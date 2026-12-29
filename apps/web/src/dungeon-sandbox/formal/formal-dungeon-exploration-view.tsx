@@ -1,3 +1,7 @@
+import {
+  ScoutingNavigationButtons,
+  ScoutingRoomEntryActions,
+} from "../expedition/scouting-shared-blocks";
 import { useState } from "react";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import {
@@ -40,7 +44,16 @@ export function FormalDungeonExplorationView({
       : undefined;
 
   const selectedRoom = d.rooms.find((room) => room.id === selectedNodeId && room.revealed);
+  const route =
+    pendingChoice && /^dungeon-(route|backtrack):/.test(pendingChoice.id) ? pendingChoice : null;
+  const destinations =
+    route?.options.map((o) => o.id).filter((id) => d.layout.nodes.some((n) => n.id === id)) ?? [];
   const onSelectNode = (nodeId: string) => {
+    if (route && destinations.includes(nodeId)) {
+      setSelectedNodeId(null);
+      dispatch({ type: "resolveChoice", choiceId: route.id, optionId: nodeId });
+      return;
+    }
     setSelectedNodeId((prev) => (prev === nodeId ? null : nodeId));
     formalUi?.selectRoomNode(nodeId);
   };
@@ -59,13 +72,16 @@ export function FormalDungeonExplorationView({
         <div className="tt-formal-exploration__map-stage" aria-label="地牢地图与当前房间">
           <header className="map-heading">
             <h2>{quest?.name ?? "地牢探索"}</h2>
-            <span>队伍位于 {d.position}</span>
+            <span className="map-key">
+              队伍位于 {d.position} {destinations.length > 0 && " · 绿线可选"}
+            </span>
           </header>
           <div className="tt-formal-exploration__map-slab tabletop-board-slab">
             <DungeonQuestMapFrame
               game={game}
               map={d.layout}
               preview={false}
+              destinations={destinations}
               selectedRoomNodeId={selectedNodeId}
               onSelectRoomNode={onSelectNode}
             />
@@ -102,21 +118,58 @@ export function FormalDungeonExplorationView({
               </button>
             )}
           </div>
-          {selectedRoom && (
-            <p className="map-selection" aria-live="polite">
-              房间 {selectedRoom.id} ·{" "}
-              {selectedRoom.cleared ? "已清理" : roomKindLabels[selectedRoom.kind]} · 相连节点{" "}
-              {d.layout.edges
-                .flatMap(([a, b]) =>
-                  a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],
-                )
-                .join("、")}
+          {route ? (
+            <p className="map-selection">
+              点选亮框目的地 · {route.prompt}
+              {destinations.map((id) => {
+                const room = d.rooms.find((r) => r.id === id);
+                return room?.revealed && !room.cleared ? (
+                  <strong key={id}>
+                    {id} ·{" "}
+                    {d.darkest && room.kind === "empty" ? "挖掘点" : roomKindLabels[room.kind]}
+                  </strong>
+                ) : null;
+              })}
             </p>
+          ) : (
+            selectedRoom && (
+              <p className="map-selection" aria-live="polite">
+                房间 {selectedRoom.id} ·{" "}
+                {selectedRoom.cleared ? "已清理" : roomKindLabels[selectedRoom.kind]} · 相连节点{" "}
+                {d.layout.edges
+                  .flatMap(([a, b]) =>
+                    a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],
+                  )
+                  .join("、")}
+              </p>
+            )
           )}
+          <div className="map-actions" aria-label="地图行动">
+            {d.phase === "ready" && !pendingChoice && (
+              <ScoutingNavigationButtons
+                game={game}
+                questId={quest?.id}
+                pendingChoice={pendingChoice}
+                dispatch={dispatch}
+              />
+            )}
+            <ScoutingRoomEntryActions
+              d={d}
+              currentRoom={currentRoom}
+              pendingChoice={pendingChoice}
+              dispatch={dispatch}
+            />
+            {d.phase === "awaitingHazards" && !pendingChoice && !d.exploration?.rolls && (
+              <button onClick={() => dispatch({ type: "rollDungeonExploration" })}>
+                掷探索骰并开始结算
+              </button>
+            )}
+          </div>
         </div>
       )}
 
       <section
+        key={showQuestMap ? d.phase + (d.monsterPool?.active ? "-deployed" : "") : "hub"}
         className="tt-formal-exploration__actions"
         aria-label="探索行动"
         data-testid="formal-dungeon-actions"

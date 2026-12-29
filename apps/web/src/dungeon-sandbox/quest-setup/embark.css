@@ -43,6 +43,9 @@
   margin-top: 6px;
 }
 .training-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   grid-area: training;
   align-self: end;
   justify-self: end;
@@ -644,4 +647,147 @@
   .muster-next button {
     padding: 10px;
   }
+}
+
+.embark-seat-column[data-linked="true"] {
+  box-shadow: 0 0 18px #dfac5577;
+  outline: 1px solid #dca854;
+}
+.embark-seat-column[data-warning="true"] {
+  background: linear-gradient(transparent 23%, #491510df 73%, #2a0b06);
+  outline: 2px solid #cb5332;
+}
+.embark-seat-column[data-warning="true"] .preferred-stances,
+.party-warning {
+  color: #ffb28c;
+}
+.preferred-stances button {
+  font-size: 12px;
+  padding: 3px 8px;
+}
+.embark-skill-icon-preview {
+  background: #100d09;
+  color: #ffcf87;
+  padding: 4px;
+  font-size: 13px;
+}
+.embark-skill-icon-preview p {
+  padding: 3px 6px;
+}
+.embark-skill-icons {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.embark-skill-icon-wrap {
+  flex: 0 1 clamp(33px, 2.65vw, 44px);
+}
+.embark-skill-icon {
+  min-height: 33px;
+}
+.embark-skill-icon__frame-slot {
+  display: block;
+  position: relative;
+}
+.hero-window {
+  height: clamp(135px, min(28vh, 19vw), 320px);
+}
+.hero-book__page .card-face__print {
+  max-height: 41vh;
+  object-fit: contain;
+}
+.hero-book__page .card-face {
+  margin-bottom: 6px;
+}
+.candidate-fit {
+  font-size: 13px;
+  line-height: 1.6;
+  padding: 8px 0 12px;
+}
+.candidate-fit strong {
+  color: #ffcc80;
+}
+.muster-next:has(.party-warning) {
+  width: clamp(280px, 28vw, 470px);
+}
+.embark-party-footer .party-warning {
+  font-size: 13px;
+}
+@media (max-height: 835px) {
+  .muster {
+    padding: 8px 0;
+    row-gap: 10px;
+  }
+  .hero-window {
+    height: 25vh;
+  }
+  .embark-skill-icons {
+    margin: 5px 0;
+  }
+  .muster-heading p {
+    margin-top: 0;
+  }
+}
+
+.tactics-dialog {
+  margin: auto;
+  background: linear-gradient(130deg, #211b13, #100d0b 65%);
+  color: #ddd2bf;
+  padding: 26px;
+  border: 1px solid var(--brass);
+  width: min(95vw, 860px);
+  line-height: 1.8;
+}
+.tactics-dialog::backdrop {
+  background: #070505db;
+}
+.tactics-dialog :is(h2, h3) {
+  font: bold 22px var(--display);
+  color: #f8d18e;
+  margin-bottom: 10px;
+}
+.tactics-dialog .close-review {
+  float: right;
+}
+.tactics-dialog table {
+  width: 100%;
+  margin: 16px auto;
+  border-collapse: collapse;
+}
+.tactics-dialog :is(td, th) {
+  padding: 10px;
+  text-align: center;
+  border-bottom: 1px solid #80643977;
+}
+.tactics-dialog td:last-child {
+  text-align: left;
+  font:
+    16px "DwarvenAxe BB",
+    serif;
+  width: 43%;
+}
+.tactics-dialog td[data-current="true"] {
+  color: #ffdf9c;
+  background: #362912;
+  box-shadow: inset 0 0 0 1px #be9352;
+}
+.tactics-dialog td[data-empty="true"] {
+  color: #dd9079;
+}
+.tactics-dialog ul {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+}
+.tactics-dialog ul b {
+  color: #f4d696;
+}
+.tactics-dialog section {
+  background: #27130d;
+  padding: 18px;
+  border-left: 2px solid #bd603c;
+}
+.tactics-dialog section button {
+  margin-top: 10px;
 }

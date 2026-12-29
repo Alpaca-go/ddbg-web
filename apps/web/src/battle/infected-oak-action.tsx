@@ -18,7 +18,7 @@ export function InfectedOakAction({
   const action = burning ?? readInfectedOakAction(game);
   if (!action) return null;
   return (
-    <fieldset data-action-group="loot" data-testid="infected-oak-action">
+    <fieldset data-testid="infected-oak-action">
       <legend>房间交互 · Infected Oak</legend>
       <button
         type="button"

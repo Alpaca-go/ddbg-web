@@ -1,0 +1,665 @@
+.save-more {
+  position: relative;
+}
+.save-more summary {
+  cursor: pointer;
+  padding: 6px;
+  color: var(--cream);
+}
+.save-more > div {
+  position: absolute;
+  right: 0;
+  z-index: 5;
+  padding: 8px;
+  background: #110e0b;
+  border: 1px solid var(--brass);
+  display: grid;
+  gap: 6px;
+}
+.save-more[open]:only-child > div,
+.save-more:not(:has(button)) > div {
+  position: static;
+  padding: 0;
+  border: none;
+}
+.save-more:not(:has(button)) summary {
+  display: none;
+}
+.tt-root--phase-battle.tt-root--formal {
+  --gutter: 8px;
+  --head: 90px;
+  grid-template-rows: var(--head) minmax(0, 1fr) clamp(224px, 27vh, 275px);
+}
+.tt-root--phase-battle.tt-root--formal .tt-top {
+  grid-template-rows: 48px 1fr;
+}
+.tt-root--phase-battle .tt-formal-center__scroll {
+  position: relative;
+}
+.tt-root--phase-battle .save-strip {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 4;
+}
+.tt-root--phase-battle .save-strip [data-testid="campaign-active-packs"] {
+  display: none;
+}
+.tt-root--phase-battle .save-strip [role="status"] {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: #1f170e;
+  padding: 6px;
+  white-space: nowrap;
+}
+.battle-notice {
+  height: 40px;
+  padding: 8px;
+  color: var(--cream);
+  font-size: 13px;
+  max-width: calc(100% - 280px);
+  overflow: auto;
+}
+.shell--formal-battle {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 390px;
+}
+.shell--formal-battle .workspace {
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.tactical-board {
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+}
+.shell--formal-battle .tactical-board .battle-room-tile-board {
+  height: 100%;
+  grid-template-columns: min(100cqh, 54cqw) minmax(0, 1fr);
+  gap: 0;
+  background: linear-gradient(120deg, #1d1610f5, #100e0cf5);
+  border-color: var(--tt-panel-edge);
+}
+.tactical-board .battle-room-tile-board .battle-room-tile-board__face {
+  aspect-ratio: 1;
+  max-height: 100%;
+  align-self: center;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.tactical-board .battle-room-tile-board__img {
+  opacity: 0.87;
+  filter: brightness(0.88);
+}
+.tactical-overlay,
+.tactical-overlay svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tactical-overlay svg {
+  stroke: #ddc599a3;
+  stroke-width: 0.58;
+  fill: none;
+  filter: drop-shadow(0 1px 1px black);
+}
+.tactical-overlay [data-edge] {
+  stroke-linejoin: round;
+}
+.tactical-overlay [data-near="true"] {
+  stroke: #ffe6ab;
+  stroke-width: 1.1;
+}
+.tactical-overlay [data-teleport="true"] {
+  stroke: #c391ff;
+  stroke-dasharray: 1.7 1.3;
+}
+.tactical-overlay [data-teleport="true"][data-near="false"][data-selected="false"] {
+  opacity: 0.35;
+}
+.portal-hint {
+  color: #dabaff;
+  font-size: inherit;
+}
+.tactical-overlay [data-selected="true"] {
+  stroke: #ffb43d;
+  stroke-width: 1.5;
+}
+.tactical-zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.tactical-zone button {
+  position: relative;
+  font: bold clamp(12px, 3.2cqw, 17px)/1.1 system-ui;
+  min-height: clamp(22px, 6cqw, 32px);
+  padding: 1px 4px;
+  min-width: clamp(27px, 8cqw, 44px);
+  border-radius: 4px;
+  background: #100e0af5;
+  color: #ede1c9;
+  box-shadow: 0 2px 5px #000;
+  border: 1px solid #a08f72;
+  white-space: nowrap;
+}
+.tactical-zone[data-lit="true"],
+.tactical-zone:focus-within {
+  z-index: 2;
+}
+.tactical-zone:is([data-lit="true"], [data-adjacent="true"]) > button {
+  border-color: #ffd27a;
+  color: #ffd27a;
+}
+.tactical-zone[data-actor="true"] > button,
+.tactical-unit[data-actor="true"] {
+  background: #654124;
+  color: white;
+}
+.tactical-pieces {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 3px;
+}
+.tactical-pieces button {
+  width: clamp(20px, 5.6cqw, 38px);
+  min-height: 0;
+  min-width: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  padding: 0;
+}
+.tactical-zone[data-strip="true"] > button {
+  min-width: 6.5cqw;
+}
+.tactical-zone[data-strip="true"] {
+  grid-auto-flow: column;
+  align-items: center;
+}
+.tactical-zone[data-strip="true"] .tactical-pieces,
+.tactical-pieces:has(> :only-child) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+}
+.tactical-zone[data-small="true"] > button {
+  min-height: 4.5cqw;
+  min-width: 6cqw;
+}
+.tactical-zone[data-crowded="true"] .tactical-pieces {
+  grid-template-columns: repeat(3, auto);
+}
+.tactical-zone[data-crowded="true"] .tactical-pieces button {
+  width: 4.8cqw;
+}
+.tactical-zone[data-transit="true"] > button {
+  border-style: dashed;
+  color: #ffd69b;
+}
+.tactical-zone[data-portal="true"] > button {
+  background: #351752;
+  border-color: #e2bcff;
+}
+.zone-token,
+.zone-plus {
+  position: absolute;
+  top: -6px;
+  right: -9px;
+  border-radius: 50%;
+  min-width: 15px;
+  line-height: 15px;
+  background: #11362c;
+  color: #beffe9;
+  font-size: 12px;
+  pointer-events: none;
+}
+.zone-token {
+  right: auto;
+  left: -9px;
+  color: #ffda83;
+  background: #4e2a0f;
+}
+.tactical-pieces .hero {
+  background: #263b43;
+  border-color: #b9e2e7;
+}
+.tactical-pieces .monster {
+  background: #741e17;
+  border-color: #ff9b77;
+}
+.tactical-zone[data-pick="ready"] > button,
+.tactical-pieces [data-pick="ready"],
+.tactical-sides [data-pick="ready"] {
+  outline: 2px solid #9ce5ce;
+  box-shadow: 0 0 10px #3cce95;
+  background: #10352e;
+  color: #ccfff2;
+}
+.tactical-zone[data-pick="chosen"] > button,
+.tactical-pieces [data-pick="chosen"],
+.tactical-sides [data-pick="chosen"] {
+  outline: 2px solid #ffd365;
+  background: #68420d;
+  color: white;
+}
+.tactical-board .battle-room-tile-board .tile-zoom {
+  inset: auto 0 0 auto;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
+  font-size: 11px;
+  line-height: 1;
+}
+.tactical-board .tile-zoom span {
+  padding: 3px;
+  font-size: 0;
+}
+.tactical-board .tile-zoom span::before {
+  content: "⤢";
+  font: bold 16px/1 system-ui;
+}
+.shell--formal-battle .tactical-board .battle-room-tile-board__grid {
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: none;
+  min-width: 0;
+  padding: clamp(6px, 2cqh, 18px);
+  gap: 1.2cqh;
+  overflow: auto;
+}
+.tactical-board header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  color: var(--cream);
+  font-size: 13px;
+}
+.tactical-board header h2 {
+  font:
+    clamp(22px, 6cqh, 34px)/1 "DwarvenAxe BB",
+    var(--display);
+  color: #ffd483;
+}
+.tactical-sides {
+  display: grid;
+  gap: 1.3cqh;
+  color: var(--cream);
+}
+.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+}
+.rank-hero .unit-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rank-hero .unit-pick {
+  justify-content: center;
+}
+.rank-hero .unit-pick .piece-face,
+.rank-hero .unit-life {
+  display: none;
+}
+.rank-hero .tactical-unit {
+  min-height: clamp(38px, 8cqh, 55px);
+}
+.rank-hero .tactical-unit button {
+  padding: 1px 4px;
+}
+.rank-hero .tactical-unit small {
+  font-size: clamp(11px, 2.45cqh, 14px);
+}
+.tactical-sides .rank-hero h3 {
+  display: none;
+}
+.tactical-sides h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tactical-sides h3::after {
+  content: "";
+  height: 1px;
+  background: #755638;
+  flex: 1;
+}
+.tactical-sides section {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1cqh;
+}
+.tactical-sides h3 {
+  font: bold 14px var(--display);
+  color: #d8b177;
+}
+.tactical-unit {
+  display: flex;
+  border: 1px solid #48392c;
+  background: #191510;
+  min-height: clamp(46px, 12cqh, 80px);
+}
+.tactical-unit[data-lit="true"] {
+  border-color: #e8b45f;
+}
+.tactical-unit button {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 2px 6px;
+  font-size: 20px;
+}
+.tactical-unit button:hover {
+  background: #ffffff0c;
+}
+.tactical-unit .unit-pick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  flex: 1;
+  font-size: clamp(13px, 3.2cqh, 17px);
+  padding: 2px;
+  line-height: 1.3;
+  overflow-wrap: normal;
+}
+.tactical-unit strong {
+  color: #f2d28e;
+}
+.tactical-unit.monster strong {
+  color: #f6b294;
+}
+.tactical-unit small {
+  display: block;
+  color: #ddd1be;
+  font-size: clamp(11px, 2.7cqh, 14px);
+}
+.piece-face {
+  display: grid;
+  place-items: center;
+  position: relative;
+  border-radius: 50%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #fff6d8;
+  line-height: 1;
+  pointer-events: none;
+}
+.piece-face img,
+.battle-tile-dialog .piece-face img {
+  max-width: none;
+  max-height: none;
+  position: absolute;
+  width: 105%;
+  height: 105%;
+  object-fit: cover;
+  inset: -2.5%;
+}
+.piece-face.foe img,
+.battle-tile-dialog .piece-face.foe img {
+  width: 242%;
+  height: auto;
+  inset: -3% auto auto -119%;
+}
+.piece-face.standee img,
+.battle-tile-dialog .piece-face.standee img {
+  inset: 0 0 auto;
+  width: 100%;
+  height: auto;
+}
+.unit-pick .piece-face {
+  width: clamp(32px, 9cqh, 64px);
+  height: auto;
+  flex: none;
+  aspect-ratio: 1;
+  border: 1px solid #85563d;
+  background: #2a1812;
+}
+.unit-pick .foe-status {
+  color: #edb36a;
+}
+.tactical-zone .tactical-pieces button {
+  overflow: visible;
+  border-width: 2px;
+}
+.piece-number,
+.piece-status,
+.piece-life,
+.zone-danger {
+  position: absolute;
+  pointer-events: none;
+}
+.piece-number {
+  top: -4px;
+  right: -5px;
+  font-size: clamp(10px, 2.2cqw, 14px);
+  line-height: 1.05;
+  background: #681a12;
+  min-width: 1.15em;
+  border-radius: 50%;
+  color: #fff1cc;
+  border: 1px solid #ef9572;
+}
+.piece-status {
+  left: -3px;
+  top: -1px;
+  background: #ffcd59;
+  box-shadow: 0 0 2px 1px #000;
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+}
+.piece-life {
+  bottom: -3px;
+  left: 7%;
+  width: 86%;
+  height: 4px;
+  background: #100c09;
+  border: 1px solid #000;
+}
+.piece-life i {
+  display: block;
+  background: #e9513d;
+  height: 100%;
+}
+.tactical-zone[data-danger="true"] > button {
+  border-color: #fb8063;
+  box-shadow:
+    0 0 0 2px #77271d,
+    0 1px 8px black;
+}
+.zone-danger {
+  right: -7px;
+  bottom: -4px;
+  font: 900 12px/14px system-ui;
+  background: #94271a;
+  color: #fff6d0;
+  width: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #ffd3a0;
+}
+.expanded-tile {
+  position: relative;
+  container-type: inline-size;
+  width: min(88vw, 78vh);
+  aspect-ratio: 1;
+}
+.expanded-tile > img {
+  display: block;
+}
+.tactical-overlay svg {
+  pointer-events: none;
+}
+.target-forecast,
+.boss-watch {
+  color: #e6d9c2;
+  font-size: clamp(13px, 3cqh, 17px);
+  line-height: 1.45;
+  padding: 1.2cqh 10px;
+  border-left: 3px solid #d6a448;
+  background: linear-gradient(90deg, #50341588, #1d160e);
+}
+.target-forecast h3,
+.target-forecast div span {
+  color: #ffd283;
+}
+.target-forecast small {
+  font-weight: 400;
+  color: #dcbba1;
+}
+.boss-watch {
+  border-color: #bc4832;
+  background: linear-gradient(90deg, #53231cc7, #261714);
+  color: #ffb892;
+}
+.boss-watch span {
+  margin-left: 1em;
+  color: #ffe1a3;
+}
+.route-summary strong {
+  display: block;
+  color: #ffae79;
+}
+.tt-battle-actions[data-active-tab="move"] fieldset[data-action-group="move"] {
+  display: grid;
+  grid-template-columns: minmax(285px, auto) 1fr;
+  align-items: start;
+  gap: 6px 20px;
+}
+.tt-battle-actions[data-active-tab="move"] fieldset > .button-row {
+  grid-column: 1;
+}
+.tt-battle-actions[data-active-tab="move"] .route-summary {
+  grid-column: 2;
+  grid-row: 1/4;
+  padding: 8px 12px;
+  border-left: 2px solid #94703c;
+  background: #22180d;
+  line-height: 1.6;
+}
+.zone-readout {
+  border-top: 1px solid #665039;
+  font-size: clamp(12px, 3.1cqh, 16px);
+  padding-top: 1.5cqh;
+  line-height: 1.55;
+  color: #e1cdab;
+}
+.zone-readout strong,
+.skill-preview {
+  color: #ffd477;
+  font-weight: bold;
+}
+.caution {
+  color: #ff9c74;
+}
+.can-pick {
+  color: #9ce5ce;
+}
+.tt-battle-actions .skill-aim {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  font-size: 13px;
+}
+.tt-battle-actions .aim-controls {
+  display: flex;
+  gap: 6px;
+}
+.tt-battle-actions .aim-controls > * {
+  flex: 1;
+  min-width: 0;
+}
+.tt-battle-actions .aim-controls button:first-child:enabled {
+  background: #74261a;
+  color: #ffdc97;
+}
+.tt-battle-actions .aim-controls select {
+  padding: 4px;
+  font-size: 13px;
+}
+.tt-battle-actions .skill-aim p {
+  min-height: 20px;
+  color: #ebcf9c;
+}
+.tt-battle-actions fieldset[data-action-group="skills"] legend {
+  display: none;
+}
+.tt-battle-actions[data-active-tab="skills"] fieldset[data-action-group="skills"] {
+  padding: 4px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+.tt-battle-actions .skill-hand .battle-skill-wrap {
+  max-width: min(10.5rem, 17vh);
+}
+.tt-battle-actions .skill-hand .card-face__caption {
+  line-height: 1.2;
+}
+.tt-root--formal .tt-hero-row__name {
+  font: bold 16px/1.15 var(--display);
+}
+@container (max-width:870px) {
+  .rank-hero .unit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rank-hero .unit-pick {
+    flex-wrap: wrap;
+  }
+  .tactical-board header {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+
+@media (min-height: 960px) and (min-width: 1550px) {
+  .tt-root--phase-battle .tt-battle-actions :is(.skill-aim, button, select, .skill-preview, p),
+  .tt-root--phase-battle .battle-notice {
+    font-size: 16px;
+  }
+  .tt-root--phase-battle .aim-controls button {
+    min-height: 38px;
+  }
+  .tt-root--phase-battle .tt-battle-actions .skill-aim {
+    gap: 9px;
+  }
+}
+
+.battle-tile-dialog .expanded-tile > img {
+  width: 100%;
+  height: 100%;
+}
+.zoom-readout {
+  width: min(88vw, 78vh);
+  min-height: 3em;
+  color: #dfc89c;
+  font-size: 14px;
+  padding-top: 6px;
+}
+.zoom-readout div {
+  color: #f3a384;
+}
+
+.tt-battle-actions[data-active-tab="provisions"] fieldset[data-action-group="provisions"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, 1fr)) auto;
+  gap: 5px 12px;
+  align-items: end;
+  max-width: 980px;
+}
+.tt-battle-actions [data-action-group="provisions"] label {
+  margin: 0;
+}
+.tt-battle-actions [data-action-group="provisions"] .supply-hint {
+  grid-column: 1/-1;
+  font-size: 13px;
+  color: #f1c378;
+  margin: 0;
+}

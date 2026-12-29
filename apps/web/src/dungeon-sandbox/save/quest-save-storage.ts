@@ -1,22 +1,26 @@
 export const questSaveKey = "ddbg.core-quest.save.v1";
 const prefix = "ddbg-gzip-v1:";
 
-/** 保留普通JSON兼容；仅在本机存储额度不足时无损压缩，不修改引擎存档协议。 */
+/** 快捷存档保留普通 JSON 兼容，额度不足再压缩。额外存档位优先压缩。 */
 export async function writeLocalQuestSave(
   json: string,
   storage: Pick<Storage, "setItem"> = localStorage,
+  key = questSaveKey,
 ) {
-  try {
-    storage.setItem(questSaveKey, json);
-    return;
-  } catch (error) {
-    if (
-      !error ||
-      typeof error !== "object" ||
-      !("name" in error) ||
-      error.name !== "QuotaExceededError"
-    )
-      throw error;
+  if (key === questSaveKey || typeof CompressionStream === "undefined") {
+    try {
+      storage.setItem(key, json);
+      return;
+    } catch (error) {
+      if (
+        typeof CompressionStream === "undefined" ||
+        !error ||
+        typeof error !== "object" ||
+        !("name" in error) ||
+        error.name !== "QuotaExceededError"
+      )
+        throw error;
+    }
   }
   const buffer = await new Response(
     new Blob([json]).stream().pipeThrough(new CompressionStream("gzip")),
@@ -25,7 +29,7 @@ export async function writeLocalQuestSave(
   let binary = "";
   for (let i = 0; i < bytes.length; i += 32768)
     binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  storage.setItem(questSaveKey, prefix + btoa(binary));
+  storage.setItem(key, prefix + btoa(binary));
 }
 
 export async function decodeLocalQuestSave(raw: string): Promise<string> {

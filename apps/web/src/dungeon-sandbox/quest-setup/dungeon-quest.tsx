@@ -1,3 +1,5 @@
+import { PartyTactics } from "./party-tactics";
+import { heroTitles } from "../../shared/hero-name";
 import { useState, type ReactNode } from "react";
 import {
   createCampaignQuest,
@@ -26,7 +28,7 @@ import { taskSources } from "../task-sources";
 import { TabletopFormalShell } from "../../tabletop/tabletop-formal-shell";
 import { projectQuestSetupHeroes } from "../../tabletop/phase/project-quest-setup-heroes";
 import { sceneArt, CampaignIcon } from "../../card-art/campaign-art";
-import { EmbarkHeroToken, heroTitles } from "./embark-hero-picker";
+import { EmbarkHeroToken } from "./embark-hero-picker";
 import "./embark.css";
 import { ExpeditionPrepSection } from "./expedition-prep-section";
 import { moveEmbarkRosterSeatToSlot, type EmbarkRosterSlotIndex } from "@ddbg/engine";
@@ -37,6 +39,7 @@ import {
   formalHeroLevel1Skills,
   formalPartySlot,
   stanceLabels,
+  stanceFit,
   toggleEmbarkSkillIds,
 } from "./formal-party";
 
@@ -65,7 +68,7 @@ function resolveQuestSeed(): number {
   return parseSeedInput(raw) ?? DEFAULT_QUEST_SEED;
 }
 
-export function DungeonQuest() {
+export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
   const beginTask = useDungeonStore((s) => s.beginTask);
   const [started, setStarted] = useState(false),
     [prepStep, setPrepStep] = useState<"party" | "expedition">("party"),
@@ -85,6 +88,8 @@ export function DungeonQuest() {
     false,
     false,
   ]);
+  const [focusSeat, focus] = useState<number | null>(null);
+  const [pickedSeat, pick] = useState<number | null>(null);
   const rosterSlotBySeat = party.map((hero) => embarkRosterSlotIndexForStance(hero.stance));
   const partyNames = party.map(
     (hero) =>
@@ -108,13 +113,14 @@ export function DungeonQuest() {
     ? CURRENT_WARRENS_LEVEL_ONE_QUESTS
     : undefined;
   const drawModes = initialQuestDrawModes(contentPacks, warrensLevelOneQuests);
-  const drawEnabled = drawModes.length > 0;
+  const hasLocationOptions = drawModes.length > 0;
   const effectiveDrawMode = drawModes.some((plan) => plan.optionId === drawMode)
     ? drawMode
     : (drawModes[0]?.optionId ?? drawMode);
   const activeDrawnMode =
     drawnMode &&
-    (drawEnabled
+    !sandbox &&
+    (hasLocationOptions
       ? drawModes.some((plan) => plan.optionId === drawnMode)
       : drawnMode === "hamlet-quest-draw:ruins-two")
       ? drawnMode
@@ -137,7 +143,9 @@ export function DungeonQuest() {
     ? initialDraw.pendingChoice.options.map((option) =>
         availableQuests.find((q) => q.id === option.id)!,
       )
-    : availableQuests;
+    : sandbox
+      ? availableQuests
+      : availableQuests.filter((q) => q.level === 1 && !("bossQuest" in q));
   const selectedQuest = startQuests.find((q) => q.id === questId) ?? startQuests[0]!;
   const setupHeroes = projectQuestSetupHeroes(party, partyNames);
   const setupSeed = seed ?? DEFAULT_QUEST_SEED;
@@ -158,7 +166,7 @@ export function DungeonQuest() {
 
   const embark = () => {
     setError("");
-    if (drawEnabled && !initialDraw) {
+    if (!sandbox && !initialDraw) {
       setError("请先抽取首趟任务");
       return;
     }
@@ -214,7 +222,7 @@ export function DungeonQuest() {
       preEmbarkPhase={preEmbarkPhase}
       setupHeroes={setupHeroes}
       setupQuest={
-        drawEnabled && !initialDraw
+        !sandbox && !initialDraw
           ? { questLabel: "待抽选首趟任务", questCardId: "", layoutId: "" }
           : setupQuest
       }
@@ -229,9 +237,11 @@ export function DungeonQuest() {
         <ExpeditionPrepSection
           quests={startQuests}
           questId={selectedQuest.id}
-          awaitingDraw={drawEnabled && !initialDraw}
+          awaitingDraw={!sandbox && !initialDraw}
           drawControls={
-            drawEnabled ? (
+            sandbox ? (
+              <p>自由选关 · 跳过首趟抽选，可直接测试首领任务。</p>
+            ) : hasLocationOptions ? (
               <fieldset>
                 <legend>首趟任务抽选</legend>
                 <label>
@@ -304,6 +314,9 @@ export function DungeonQuest() {
                 随机种子
               </button>
               {activeDrawnMode && <p>更改种子后需重新抽取任务。</p>}
+              <a href={sandbox ? "/" : "/?view=quest-sandbox"}>
+                {sandbox ? "返回正式战役" : "自由选关（另起测试队伍）"}
+              </a>
             </fieldset>
           }
           onQuestIdChange={setQuestId}
@@ -321,11 +334,21 @@ export function DungeonQuest() {
   }
 
   const incomplete = partyNames.filter((_, i) => party[i]!.skillIds.length !== 3);
+  const fits = party.map((hero, i) => stanceFit(partyNames[i]!, hero.skillIds, hero.stance));
+  const warnings = fits.flatMap((fit, i) =>
+    fit.count
+      ? []
+      : [
+          heroTitles[partyNames[i]!]! +
+            "建议" +
+            (fit.bestCount ? "换到" + fit.best + "位" : "更换技能"),
+        ],
+  );
   return shell(
     <main className="muster">
       <header className="muster-heading">
-        <h1>开局建队</h1>
-        <p>点击立牌可更换英雄。每人选 3 项技能，锁定时按技能偏好自动站位。</p>
+        <h1>{sandbox ? "自由选关 · 建队" : "开局建队"}</h1>
+        <p>点击立牌换人，每人选 3 项技能。锁定后仍可调位，自动站位可单独使用。</p>
       </header>
       <form
         id="muster-form"
@@ -337,69 +360,82 @@ export function DungeonQuest() {
         }}
       >
         <div className="embark-party-grid" data-testid="embark-party-grid">
-          {party.map((hero, index) => {
-            const name = partyNames[index]!;
-            const locked = skillsConfirmedBySeat[index]!;
-            return (
-              <fieldset
-                className="embark-seat-column"
-                key={index}
-                aria-label={`席位 ${index + 1} · ${stanceLabels[hero.stance]}`}
-              >
-                <EmbarkHeroToken
-                  seatIndex={index}
-                  heroName={name}
-                  stance={stanceLabels[hero.stance]}
-                  partyNames={partyNames}
-                  heroLocked={locked}
-                  onSelect={(next) => {
-                    setParty(
-                      party.map((h, i) =>
-                        i === index ? { ...formalPartySlot(next, index), stance: h.stance } : h,
-                      ),
-                    );
-                  }}
-                />
-                <div
-                  className="embark-seat-skills"
-                  role="group"
-                  aria-label={`${name} 起始技能（已选 ${hero.skillIds.length}/3）`}
+          {party
+            .map((hero, index) => ({ hero, index }))
+            .sort((a, b) => rosterSlotBySeat[b.index]! - rosterSlotBySeat[a.index]!)
+            .map(({ hero, index }) => {
+              const name = partyNames[index]!;
+              const locked = skillsConfirmedBySeat[index]!;
+              return (
+                <fieldset
+                  className="embark-seat-column"
+                  data-linked={focusSeat === index || pickedSeat === index}
+                  data-warning={fits[index]!.count === 0}
+                  onMouseEnter={() => focus(index)}
+                  onMouseLeave={() => focus(null)}
+                  onFocus={() => focus(index)}
+                  onBlur={() => focus(null)}
+                  key={index}
+                  aria-label={`席位 ${index + 1} · ${stanceLabels[hero.stance]}`}
                 >
-                  <EmbarkSkillIconPicker
-                    key={name}
+                  <EmbarkHeroToken
                     seatIndex={index}
                     heroName={name}
-                    skills={formalHeroLevel1Skills(name)}
-                    selectedSkillIds={hero.skillIds}
-                    skillsConfirmed={locked}
-                    onSkillsConfirmedChange={(confirmed) => {
-                      if (confirmed) {
-                        const { rosterSlot } = assignEmbarkRosterSlotForSeat(
-                          index,
-                          hero.skillIds,
-                          rosterSlotBySeat,
-                          skillsConfirmedBySeat,
-                        );
-                        moveRosterSeat(index, rosterSlot);
-                      }
-                      setSkillsConfirmedBySeat((prev) =>
-                        prev.map((value, i) => (i === index ? confirmed : value)),
-                      );
-                    }}
-                    onToggleSkill={(id) =>
+                    stance={hero.stance}
+                    selectedSkills={hero.skillIds}
+                    partyNames={partyNames}
+                    heroLocked={locked}
+                    onSelect={(next) => {
                       setParty(
                         party.map((h, i) =>
-                          i === index
-                            ? { ...h, skillIds: toggleEmbarkSkillIds(h.skillIds, id) }
-                            : h,
+                          i === index ? { ...formalPartySlot(next, index), stance: h.stance } : h,
                         ),
-                      )
-                    }
+                      );
+                    }}
                   />
-                </div>
-              </fieldset>
-            );
-          })}
+                  <div
+                    className="embark-seat-skills"
+                    role="group"
+                    aria-label={`${name} 起始技能（已选 ${hero.skillIds.length}/3）`}
+                  >
+                    <EmbarkSkillIconPicker
+                      key={name}
+                      seatIndex={index}
+                      heroName={name}
+                      skills={formalHeroLevel1Skills(name)}
+                      selectedSkillIds={hero.skillIds}
+                      skillsConfirmed={locked}
+                      usable={fits[index]!.count}
+                      onAuto={() =>
+                        moveRosterSeat(
+                          index,
+                          assignEmbarkRosterSlotForSeat(
+                            index,
+                            hero.skillIds,
+                            rosterSlotBySeat,
+                            skillsConfirmedBySeat,
+                          ).rosterSlot,
+                        )
+                      }
+                      onSkillsConfirmedChange={(confirmed) => {
+                        setSkillsConfirmedBySeat((prev) =>
+                          prev.map((value, i) => (i === index ? confirmed : value)),
+                        );
+                      }}
+                      onToggleSkill={(id) =>
+                        setParty(
+                          party.map((h, i) =>
+                            i === index
+                              ? { ...h, skillIds: toggleEmbarkSkillIds(h.skillIds, id) }
+                              : h,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                </fieldset>
+              );
+            })}
         </div>
       </form>
       <aside className="campaign-settings" aria-label="战役设置">
@@ -468,14 +504,22 @@ export function DungeonQuest() {
           partyNames={partyNames}
           rosterSlotBySeat={rosterSlotBySeat}
           onMoveRosterSeat={moveRosterSeat}
+          selected={pickedSeat}
+          select={pick}
+          focusSeat={focusSeat}
+          focus={focus}
         />
         <div className="muster-next">
           {incomplete.length > 0 ? (
             <p role="alert">
               {incomplete.map((name) => heroTitles[name]).join("、")}还需选满 3 项技能
             </p>
+          ) : warnings.length ? (
+            <p className="party-warning" role="alert">
+              {warnings.join("，")}，或调整技能后再出发。也可继续。
+            </p>
           ) : (
-            <p>已选满 12 项技能</p>
+            <p>当前姿态可用 {fits.reduce((n, f) => n + f.count, 0)}/12 项技能</p>
           )}
           <button
             type="submit"
@@ -489,6 +533,14 @@ export function DungeonQuest() {
         </div>
       </footer>
       <div className="training-link">
+        <PartyTactics
+          party={party}
+          names={partyNames}
+          onApply={(next) => {
+            pick(null);
+            setParty(next);
+          }}
+        />
         <a href="/?view=battle" aria-label="打开战斗沙盒">
           <CampaignIcon name="guild" />
           战斗沙盒

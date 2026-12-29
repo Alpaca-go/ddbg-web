@@ -3,7 +3,7 @@ export const provisionLabels = {
   bandage: "绷带",
   potion: "药水",
   torch: "火把",
-  tool: "工具（仅探索）",
+  tool: "工具（铲子）",
 };
 export const provisionEffectLabels = {
   heal: "治疗 1",

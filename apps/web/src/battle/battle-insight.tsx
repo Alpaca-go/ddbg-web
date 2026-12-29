@@ -1,0 +1,173 @@
+import { useState } from "react";
+import type { BattleState, heroSkillForecast } from "@ddbg/engine";
+import { heroName } from "../shared/hero-name";
+import { formatStatusStack } from "../tabletop/tabletop-detail-status";
+import {
+  cachedPrintMonsterUrl,
+  lookupPrintMonsterFace,
+} from "../card-art/resolve-print-monster-art";
+import {
+  lookupHeroStandeeArt,
+  cachedPrintHeroStandeeUrl,
+} from "../card-art/resolve-print-hero-standee-art";
+
+type Entity = BattleState["entities"][number];
+type Forecast = ReturnType<typeof heroSkillForecast>;
+export function monsterNumbers(entities: BattleState["entities"]) {
+  // 保留阵亡敌人的编号，姿态变化仅影响列表顺序。
+  return new Map(entities.filter((e) => e.side === "monster").map((e, i) => [e.id, i + 1]));
+}
+export function vitality(e: Entity, b: BattleState) {
+  const pool = e.oneBodyPoolId ? b.oneBodyPools?.[e.oneBodyPoolId] : undefined;
+  const life = pool?.life ?? e.life;
+  const current = life === undefined ? undefined : Math.max(0, life - (pool?.wounds ?? e.wounds));
+  return {
+    text: current === undefined ? "—" : current + "/" + life,
+    percent: life && current !== undefined ? (current / life) * 100 : undefined,
+  };
+}
+export function TokenFace({ e, fallback }: { e: Entity; fallback: string }) {
+  const [missing, setMissing] = useState<string>();
+  const card = e.monsterCardId && lookupPrintMonsterFace(e.monsterCardId);
+  const standee = e.hero && lookupHeroStandeeArt(e.hero);
+  const portrait =
+    e.hero && e.hero !== "SHIELDBREAKER"
+      ? "/campaign-art/portrait" + e.hero.toLowerCase().replace(/[^a-z]/g, "") + ".png"
+      : undefined;
+  const print = card
+    ? cachedPrintMonsterUrl(card)
+    : standee
+      ? cachedPrintHeroStandeeUrl(standee)
+      : undefined;
+  const src = portrait && !missing ? portrait : print;
+  return (
+    <span
+      className={"piece-face " + (src === portrait ? "roster" : card ? "foe" : "standee")}
+      aria-hidden="true"
+    >
+      {src && src !== missing ? (
+        <img src={src} alt="" draggable={false} onError={() => setMissing(src)} />
+      ) : (
+        fallback
+      )}
+    </span>
+  );
+}
+export function unitConditions(e: Entity) {
+  return [
+    ...new Set(
+      [
+        e.guard && "守护",
+        e.innateProtection && "防护",
+        e.untargetable && "不可选中",
+        ...(e.statusStacks ?? []).map(formatStatusStack),
+      ].filter(Boolean),
+    ),
+  ].join(" · ");
+}
+export function TargetForecast({
+  forecast,
+  battle,
+  name,
+}: {
+  forecast: Forecast;
+  battle: BattleState;
+  name: (e: Entity) => string;
+}) {
+  if (!forecast.length) return null;
+  return (
+    <section className="target-forecast" aria-label="目标试算" aria-live="polite">
+      <h3>
+        目标试算 <small>未计可选饰品与后续结算</small>
+      </h3>
+      {forecast.map((f) => {
+        const e = battle.entities.find((e) => e.id === f.targetId);
+        if (!e) return null;
+        const label =
+          f.effect === "heal"
+            ? "治疗"
+            : f.effect === "stress"
+              ? "压力"
+              : f.effect === "damage"
+                ? "伤害"
+                : "";
+        const values = [
+          f.fixed.length > 0 && label + " " + f.fixed.join(" / "),
+          f.hit.length > 0 && label + " " + f.hit.join(" / "),
+          f.critical.length > 0 && "暴击 " + f.critical.join(" / "),
+          f.riposte > 0 && "反击最高 " + f.riposte,
+        ].filter(Boolean);
+        return (
+          <div key={e.id}>
+            <b>{name(e)}</b> · 生命 {vitality(e, battle).text}
+            {f.rolled && (
+              <>
+                {" "}
+                · 命中 {f.hits * 10}%（含暴击 {f.criticals * 10}%）
+              </>
+            )}
+            {values.length > 0 && <span> {values.join(" · ")}</span>}
+            {unitConditions(e) && <small> {unitConditions(e)}</small>}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+const encounters: Record<string, string> = {
+  "room_tile:ruins:10": "死灵法师 · 留意召唤的骷髅",
+  "room_tile:ruins:11": "先知 · 留意木长椅与落石",
+  "room_tile:ruins:12": "收藏家 · 检查召唤物与宝箱",
+  "room_tile:ruins:13": "狂信徒 · 关注火刑架",
+  "room_tile:darkest:09": "圣堂骑士 · 尖刺坑在移动落点或强制位移时触发",
+  "room_tile:darkest:10": "错乱恐魔 · 位移后复查姿态与技能",
+  "room_tile:darkest:11": "巨囊 · 留意增援与位移",
+  "room_tile:darkest:12": "先祖 · 最终战",
+  "room_tile:weald:10": "女巫 · 关注锅内英雄与释放决定",
+  "room_tile:weald:11": "尖啸魔 · 鸟巢限制进入",
+  "room_tile:weald:12": "火炮 · 留意点火手与点火",
+  "room_tile:cove:10": "塞壬 · 留意控制与英雄站位",
+  "room_tile:cove:11": "跛行者 · 留意触手和祭坛",
+  "room_tile:cove:12": "溺亡船员 · 留意锚手与溺水区",
+  "room_tile:warrens:10": "猪王 · 途经毒水会触发腐蚀",
+  "room_tile:warrens:11": "血肉 · 多个部位共享生命",
+  "room_tile:warrens:12": "沃尔夫 · 关注路障与炸药桶",
+};
+export function BossWatch({
+  room,
+  battle: b,
+  phase,
+}: {
+  room: string | undefined;
+  battle: BattleState;
+  phase: { current: number; total: number } | undefined;
+}) {
+  const title = room && encounters[room];
+  if (!title) return null;
+  const details = [
+    phase && "形态 " + phase.current + " / " + phase.total,
+    b.hagCauldron && "锅中 · " + heroName(b.hagCauldron.hero.hero ?? "英雄"),
+    b.pounderFire && "火炮待发",
+    b.vvulfBarrelAreaId && "炸药桶 · " + b.vvulfBarrelAreaId,
+    b.woodenPews?.length && "木长椅 · " + b.woodenPews.map((p) => p.areaId).join(" / "),
+    ...Object.values(b.oneBodyPools ?? {}).map(
+      (p) => "共享生命 " + Math.max(0, p.life - p.wounds) + "/" + p.life,
+    ),
+    b.impendingDoomDie !== undefined && "末日骰 " + b.impendingDoomDie,
+    ...[
+      b.prophetActionsThisRound,
+      b.hagActionsThisRound,
+      b.fanaticActionsThisRound,
+      b.sirenActionsThisRound,
+      b.drownedCrewActionsThisRound,
+    ]
+      .filter((n) => n !== undefined)
+      .map((n) => "本轮已行动 " + n + " 次"),
+  ].filter(Boolean);
+  return (
+    <aside className="boss-watch" aria-label="首领动态">
+      <b>{title}</b>
+      {details.length > 0 && <span>{details.join(" ")}</span>}
+    </aside>
+  );
+}

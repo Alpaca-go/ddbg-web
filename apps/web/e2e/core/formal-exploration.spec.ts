@@ -9,6 +9,7 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await page.getByTestId("embark-mode-radiant").click();
   await click("前往出征准备");
+  await click("抽取首趟任务");
   await click("进入地牢");
   await establishInitialThreatIfShown(page);
   await click("掷开局补给骰");
@@ -33,6 +34,10 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await expect(page.getByTestId("dungeon-exploration-decisions")).toBeVisible();
   await expect(page.getByTestId("dungeon-exploration-commands")).toBeVisible();
 
+  await click("选择下一段探索");
+  const route = page.locator('[data-route="true"]').first();
+  await expect(route).toBeVisible();
+  await route.focus();
   for (const { width, height, tag } of [
     { width: 1280, height: 800, tag: "1280" },
     { width: 1920, height: 1080, tag: "1920" },
@@ -42,4 +47,19 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
       path: testInfo.outputPath(`ux02a-exploration-${tag}.png`),
     });
   }
+  await click("存档位");
+  await click("写入 1");
+  const slots = page.getByRole("dialog", { name: "本机存档位" });
+  await expect(slots.getByRole("status")).toContainText("已保存至存档位 1");
+  await click("写入 1");
+  await expect(slots.getByRole("button", { name: "确认覆盖 1" })).toBeVisible();
+  await click("取消");
+  await page.screenshot({ path: testInfo.outputPath("slots.png") });
+  await page.keyboard.press("Escape");
+  await page.reload();
+  await click("存档位");
+  await click("读取 1");
+  await expect(route).toBeVisible();
+  await route.press("Enter");
+  await expect(page.getByRole("button", { name: "掷探索骰并开始结算" })).toBeVisible();
 });

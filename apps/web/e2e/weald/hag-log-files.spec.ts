@@ -48,6 +48,7 @@ test("Hag公开命令日志文件：导入、导出、篡改拒绝及刷新恢�
     });
   const loaded = await read();
   const localBefore = await page.evaluate(() => localStorage.getItem("ddbg.core-quest.save.v1"));
+  await page.getByText("存档文件", { exact: true }).click();
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "导出存档文件", exact: true }).click();
   const download = await downloadEvent;

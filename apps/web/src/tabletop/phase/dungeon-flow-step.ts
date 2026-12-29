@@ -22,7 +22,7 @@ export function dungeonFlowStep(game: GameState): string {
     return "回村步骤进行中；探索已经结束";
   }
   if (d.phase === "exited") {
-    return `已从 ${d.position} 离开地牢；金币与英雄状态已保留，等待任务 XP / 回村接口`;
+    return `已从 ${d.position} 离开地牢；${d.questSummary ? "收益已核对，可返回村庄" : "核对本次收益，回村后发放经验"}`;
   }
   if (d.phase === "ready" && d.mustLeaveRoomId === d.position) {
     return `已撤退到 ${d.position} 地图节点；房间未清理，必须离开`;

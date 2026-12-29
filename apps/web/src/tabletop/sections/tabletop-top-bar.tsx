@@ -3,6 +3,16 @@ import { QuestThumb } from "../quest-thumb";
 import { FLOW_PHASE_BREADCRUMB, flowPhaseLabel, type FlowPhaseId } from "../phase/flow-phase";
 import type { TabletopQuestMeta, TabletopBattleMeta } from "../tabletop-types";
 
+const tips: Record<FlowPhaseId, string> = {
+  questSetup: "用队伍战术检查当前站位。锁定技能后，仍可拖动头像调整阵型。",
+  expeditionPrep: "核对出征地点、地图与经验条件。进入地牢后再处理威胁和补给。",
+  dungeonExploration:
+    "红框是已揭示的危险，金旗是队伍。选路线时点绿框，或用 Tab 定位、回车选定。点已揭示房间可查详情。",
+  battle:
+    "选移动后沿亮框逐步规划。感叹号提示地形风险，弯箭头代表只能经过。点棋子选择目标，按 Esc 取消预选。待选决定点选即提交。",
+  questReturn: "先核对任务收益，再处理意志与替补。兑换前可以使用补给，确认后发放经验。",
+  hamlet: "查看今日可行动英雄，点建筑筛选可用服务。再次点同一建筑可恢复全部行动。",
+};
 function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText: string): string {
   const phaseName = flowPhaseLabel(phase);
   switch (phase) {
@@ -77,11 +87,14 @@ export function TabletopTopBar({
         </div>
       )}
       {formalResources ? (
-        <details className="tt-top__goal">
+        <details key={phase} className="tt-top__goal">
           <summary data-testid="tabletop-flow-step" title={stepText}>
             {contextLine}
           </summary>
-          <p>{stepText}</p>
+          <p>
+            {stepText}
+            <span className="phase-tip">操作提示 {tips[phase]}</span>
+          </p>
         </details>
       ) : (
         <p className="tt-top__context" data-testid="tabletop-flow-step" title={contextLine}>

@@ -6,6 +6,7 @@ test("正式开局可选完整 Stygian 并以 0 金出征", async ({ page }) => 
   await page.getByTestId("embark-mode-stygian").click();
   await expect(page.getByTestId("embark-stygian-warning")).toContainText("17 张普通房间");
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
+  await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   await expect(page.getByTestId("tabletop-gold")).toHaveText("0");
 });
@@ -38,6 +39,7 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
   // Radiant guarantees provision choices; the UI layout check must not depend on random Wild faces.
   await page.getByTestId("embark-mode-radiant").click();
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
+  await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await expect(page.getByTestId("tabletop-detail")).toHaveCount(0);
   for (const width of [1280, 1920]) {
     await page.setViewportSize({ width, height: width === 1280 ? 800 : 1080 });
@@ -70,10 +72,7 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
   await expect(page.getByTestId("tabletop-party")).not.toContainText(/buff|protection|mark/);
   await expect(page.getByTestId("tabletop-gold")).toHaveText("—");
   await expect(page.getByTestId("tabletop-top-bar")).not.toContainText(/占位|8\/16|柴火 2/);
-  const questName = await page
-    .getByLabel("任务卡", { exact: true })
-    .locator("option:checked")
-    .innerText();
+  const questName = await page.locator('button[data-quest][aria-pressed="true"]').innerText();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   await expect(page.getByTestId("tabletop-view")).toBeVisible();
   await expect(page.getByTestId("phase-crumb-expeditionPrep")).toHaveAttribute(

@@ -1,4 +1,4 @@
-import { isInvokingMonster } from "@ddbg/engine";
+import { isInvokingMonster, PROVISION_EFFECTS } from "@ddbg/engine";
 import type { BattleState } from "@ddbg/engine";
 
 // 只呈现引擎的当前阶段，不推断合法目标、规则数值或额外行动。
@@ -131,11 +131,19 @@ const pendingSteps: Record<
 };
 
 export function battleStep(battle: BattleState): { readonly label: string; readonly hint: string } {
+  const supplies = battle.provisions?.some((p) => PROVISION_EFFECTS[p.face].length > 0);
+  if (battle.pending?.type === "turnStartProvision" && !supplies)
+    return {
+      label: "回合开始",
+      hint:
+        (battle.provisions?.length ? "仅剩工具，当前不能直接使用。" : "补给已用完。") +
+        "点击「结算回合开始效果」继续。",
+    };
   if (battle.pending) return pendingSteps[battle.pending.type];
   if (battle.shuffleIntents.length)
     return { label: "等待位移结算", hint: "点击「结算位移」，完成本次技能后继续回合。" };
   const turn = battle.encounter?.turn;
-  if (!turn) return { label: "准备战斗", hint: "确认布置与种子后，点击「开始战斗」。" };
+  if (!turn) return { label: "准备战斗", hint: "核对站位后，点击「开始战斗」。" };
   if (turn.type === "awaitingInitiative")
     return { label: "等待先攻", hint: "点击「抽取先攻」，确定下一位行动角色。" };
   if (turn.type === "hero")
@@ -179,7 +187,10 @@ export function battleStep(battle: BattleState): { readonly label: string; reado
     if (!battle.monsterAction)
       return { label: "怪物选招", hint: "点击「怪物选招与选目标」，确定本回合的技能和目标。" };
     return battle.monsterAction.positioned
-      ? { label: "怪物攻击", hint: "可先免费使用补给，再点「结算怪物技能」。" }
+      ? {
+          label: "怪物攻击",
+          hint: supplies ? "可先免费使用补给，再点「结算怪物技能」。" : "点击「结算怪物技能」。",
+        }
       : { label: "怪物移动", hint: "点击「怪物移动到射程」，完成本回合的定位。" };
   }
   return { label: "单场结束", hint: "本场已停止；选择测试布置后点击「重新布置」开始新的一场。" };

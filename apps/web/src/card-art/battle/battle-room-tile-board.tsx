@@ -8,20 +8,25 @@ export function BattleRoomTileBoard({
   tileLabel,
   inspectable = false,
   children,
+  overlay,
+  zoomDetails,
 }: {
   readonly roomTileId?: string;
   readonly tileLabel: string;
   readonly inspectable?: boolean;
+  readonly zoomDetails?: ReactNode;
+  readonly overlay?: ReactNode;
   readonly children: ReactNode;
 }) {
   const faceUrl = resolveRoomTileFaceUrl(roomTileId);
   const zoom = useRef<HTMLDialogElement>(null);
   const [missingUrl, setMissingUrl] = useState<string>();
+  const [expanded, setExpanded] = useState(false);
   const canZoom = inspectable && faceUrl && faceUrl !== missingUrl;
 
   return (
     <div className="battle-room-tile-board" data-testid="battle-room-tile-board">
-      <div className="battle-room-tile-board__face" aria-hidden={!canZoom}>
+      <div className="battle-room-tile-board__face" aria-hidden={!canZoom && !overlay}>
         <TabletopRasterImage
           key={faceUrl}
           onLoadError={() => setMissingUrl(faceUrl)}
@@ -32,18 +37,23 @@ export function BattleRoomTileBoard({
           className="battle-room-tile-board__img"
           testId="battle-room-tile-face"
         />
+        {!expanded && overlay}
         {canZoom && (
           <>
             <button
               type="button"
               className="tile-zoom"
               aria-label={`放大房间板块 ${tileLabel}`}
-              onClick={() => zoom.current?.showModal()}
+              onClick={() => {
+                setExpanded(true);
+                zoom.current?.showModal();
+              }}
             >
               <span>放大板块</span>
             </button>
             <dialog
               ref={zoom}
+              onClose={() => setExpanded(false)}
               className="battle-tile-dialog"
               aria-label={`房间板块 ${tileLabel}`}
               onClick={(e) => {
@@ -56,7 +66,11 @@ export function BattleRoomTileBoard({
                   关闭
                 </button>
               </header>
-              <img src={faceUrl} alt={tileLabel} />
+              <div className="expanded-tile">
+                <img src={faceUrl} alt={tileLabel} />
+                {expanded && overlay}
+              </div>
+              {expanded && zoomDetails}
             </dialog>
           </>
         )}

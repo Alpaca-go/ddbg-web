@@ -20,6 +20,8 @@ export function App() {
       <TabletopView />
     ) : params.get("view") === "battle" || params.get("phase") === "2" ? (
       <BattleSandbox />
+    ) : params.get("view") === "quest-sandbox" ? (
+      <DungeonQuest sandbox />
     ) : params.get("phase") === "3" && params.get("play") === "1" ? (
       <DungeonQuest />
     ) : params.get("phase") === "3" ? (

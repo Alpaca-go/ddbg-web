@@ -1,0 +1,334 @@
+import {
+  BossWatch,
+  monsterNumbers,
+  TargetForecast,
+  TokenFace,
+  unitConditions,
+  vitality,
+} from "./battle-insight";
+import { terrainNotes, type Terrain } from "./terrain";
+import type { heroSkillForecast } from "@ddbg/engine";
+import { useState, type ReactNode } from "react";
+import type { BattleState } from "@ddbg/engine";
+import { BattleRoomTileBoard } from "../card-art/battle/battle-room-tile-board";
+
+import { heroName } from "../shared/hero-name";
+import { stanceLabelZh } from "../tabletop/tabletop-stance-label";
+import { tacticalMap } from "./tactical-map";
+
+type Area = BattleState["areas"][number];
+type Entity = BattleState["entities"][number];
+export type Pick = {
+  reason?: string | undefined;
+  selected?: boolean;
+  through?: boolean;
+  mustLeave?: boolean;
+  choose?: (() => void) | undefined;
+};
+export type BoardInput = {
+  hint: string;
+  confirmAfterZoom?: boolean;
+  terrain?: (area: Area) => Terrain;
+  phase?: { current: number; total: number } | undefined;
+  forecast?: ReturnType<typeof heroSkillForecast>;
+  path: readonly string[];
+  area: (id: string) => Pick;
+  entity: (id: string) => Pick;
+};
+const stances = ["aggressive", "defensive", "ranged", "support"];
+const tone = (pick: Pick) =>
+  pick.selected ? "chosen" : pick.choose ? "ready" : pick.reason ? "blocked" : "idle";
+
+export function TacticalBoard({
+  battle,
+  roomTileId,
+  label,
+  actorId,
+  input,
+  entityName,
+  inspect,
+  renderEffects,
+}: {
+  battle: BattleState;
+  roomTileId: string | undefined;
+  label: string;
+  actorId: string | undefined;
+  input: BoardInput;
+  entityName: (id: string) => string;
+  inspect: ((side: Entity["side"], id: string) => void) | undefined;
+  renderEffects: (area: Area) => ReactNode;
+}) {
+  const [focus, setFocus] = useState<{ area: string; entity?: string }>();
+
+  const actor = battle.entities.find((e) => e.id === actorId);
+  const living = battle.entities.filter((e) => !e.dead);
+  const group = (side: Entity["side"]) =>
+    living
+      .filter((e) => e.side === side)
+      .sort((a, b) => stances.indexOf(a.stance ?? "") - stances.indexOf(b.stance ?? ""));
+  const numbers = monsterNumbers(battle.entities);
+  const name = (e: Entity) => heroName(entityName(e.id));
+  const badge = (e: Entity) =>
+    e.side === "hero" ? name(e).slice(0, 1) : String(numbers.get(e.id));
+  const selectedArea =
+    living.find((e) => input.entity(e.id).selected)?.areaId ??
+    battle.areas.find((a) => input.area(a.id).selected)?.id;
+  const active =
+    battle.areas.find(
+      (a) => a.id === (focus?.area || selectedArea || input.path.at(-1) || actor?.areaId),
+    ) ?? battle.areas[0]!;
+  const hovered = living.find((e) => e.id === focus?.entity);
+  const pick = hovered
+    ? input.entity(hovered.id)
+    : focus || selectedArea || input.path.length > 1
+      ? input.area(active.id)
+      : {};
+  const terrain = input.terrain?.(active) ?? {};
+  const map = tacticalMap(battle.areas, roomTileId, input.path);
+  const withFocus = (area: string, entity?: string) => {
+    const enter = () => setFocus(entity ? { area, entity } : { area });
+    return {
+      onMouseEnter: enter,
+      onMouseLeave: () => setFocus(undefined),
+      onFocus: enter,
+      onBlur: () => setFocus(undefined),
+    };
+  };
+  const chooseEntity = (e: Entity) => {
+    const choice = input.entity(e.id);
+    if (choice.choose) choice.choose();
+    else if (!choice.reason) inspect?.(e.side, e.id);
+  };
+  const board = (
+    <div className="tactical-overlay">
+      <svg aria-hidden="true" viewBox="0 0 100 100">
+        {map.edges.map((edge) => (
+          <polyline
+            key={edge.key}
+            data-edge={edge.key}
+            data-selected={edge.selected}
+            data-teleport={edge.teleport}
+            data-near={active.id === edge.from || active.id === edge.to}
+            points={edge.line}
+          />
+        ))}
+      </svg>
+      {battle.areas.map((a) => {
+        const [x, y] = map.points.get(a.id)!;
+        const occupants = living.filter((e) => e.areaId === a.id);
+        const option = input.area(a.id);
+        const notes = terrainNotes(input.terrain?.(a) ?? {});
+        const loot = battle.loot?.placed.some((t) => t.areaId === a.id);
+        const pewCount = battle.woodenPews?.filter((p) => p.areaId === a.id).length ?? 0;
+        const token =
+          battle.vvulfBarrelAreaId === a.id ? "炸药桶" : pewCount ? "木长椅" : loot ? "宝箱" : "";
+        const count = pewCount > 1 ? String(pewCount) : "";
+        return (
+          <div
+            key={a.id}
+            data-strip={map.strips?.includes(a.id)}
+            data-small={a.capacity === 1}
+            data-danger={notes.length > 0}
+            data-transit={a.zeroCapacity || option.through || option.mustLeave}
+            data-portal={a.teleporter}
+            data-crowded={occupants.length > 4 && !map.strips?.includes(a.id)}
+            data-area={a.id}
+            className="tactical-zone"
+            style={{ left: x + "%", top: y + "%" }}
+            data-lit={active.id === a.id}
+            data-actor={actor?.areaId === a.id}
+            data-adjacent={active.adjacent.includes(a.id)}
+            data-pick={tone(option)}
+          >
+            <button
+              type="button"
+              data-testid={"area-" + a.id}
+              aria-pressed={option.selected}
+              title={[a.id, ...notes, option.reason].filter(Boolean).join(" · ")}
+              aria-label={`区域 ${a.id}，相邻 ${a.adjacent.join("、") || "无"}${token && "，" + token + count}${a.teleporter ? "，传送区" : ""}${notes.length ? "，" + notes.join("，") : ""}`}
+              {...withFocus(a.id)}
+              onClick={() => {
+                option.choose?.();
+              }}
+            >
+              {a.id}
+              {notes.length > 0 && (
+                <i aria-hidden="true" className="zone-danger">
+                  !
+                </i>
+              )}
+              {token && (
+                <span className="zone-token" title={token}>
+                  {token === "炸药桶" ? "桶" : token === "木长椅" ? "椅" + count : "◆"}
+                </span>
+              )}
+              {option.choose && (
+                <span aria-hidden="true" className="zone-plus">
+                  {option.through || option.mustLeave ? "↝" : "＋"}
+                </span>
+              )}
+            </button>
+            {occupants.length > 0 && (
+              <div className="tactical-pieces">
+                {occupants.map((e) => (
+                  <button
+                    key={e.id}
+                    type="button"
+                    {...withFocus(a.id, e.id)}
+                    className={e.side}
+                    data-testid={"area-occupant-" + e.id}
+                    data-pick={tone(input.entity(e.id))}
+                    aria-label={`${name(e)} · 区域 ${a.id}`}
+                    aria-pressed={input.entity(e.id).selected}
+                    title={[
+                      name(e),
+                      "生命 " + vitality(e, battle).text,
+                      unitConditions(e),
+                      input.entity(e.id).reason,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    onClick={() => chooseEntity(e)}
+                  >
+                    <TokenFace e={e} fallback={badge(e)} />
+                    {e.side === "monster" && <span className="piece-number">{badge(e)}</span>}
+                    {e.life !== undefined && (
+                      <span className="piece-life" aria-hidden="true">
+                        <i style={{ width: vitality(e, battle).percent + "%" }} />
+                      </span>
+                    )}
+                    {unitConditions(e) && <span className="piece-status" aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+  return (
+    <section className="tactical-board" aria-label="区域板">
+      <BattleRoomTileBoard
+        inspectable
+        {...(map.room ? { roomTileId: map.room } : {})}
+        tileLabel={label}
+        overlay={board}
+        zoomDetails={
+          <div className="zoom-readout" aria-live="polite">
+            <b>
+              {hovered ? name(hovered) + " · " : ""}
+              {active.id}
+            </b>
+            {input.path.join(" → ")}
+            {pick.through
+              ? "仅可经过，继续选下一步"
+              : pick.mustLeave
+                ? "下一行动必须离开"
+                : (pick.reason ?? input.hint)}
+            {input.confirmAfterZoom && " · 关闭后确认"}
+            <div>{[...terrainNotes(terrain), terrain.benefit].filter(Boolean).join(" · ")}</div>
+          </div>
+        }
+      >
+        <header>
+          <h2>{label}</h2>
+          <span>
+            {input.hint}
+            {battle.areas.some((a) => a.teleporter) && (
+              <small className="portal-hint"> · 虚线为传送</small>
+            )}
+          </span>
+        </header>
+        <BossWatch room={map.room} battle={battle} phase={input.phase} />
+        <TargetForecast forecast={input.forecast ?? []} battle={battle} name={name} />
+        <div className="tactical-sides">
+          {(["monster", "hero"] as const).map((side) => (
+            <section
+              key={side}
+              className={"rank-" + side}
+              aria-label={side === "hero" ? "英雄站位" : "怪物站位"}
+            >
+              <h3>{side === "hero" ? "英雄站位" : "怪物站位"}</h3>
+              <div className="unit-grid">
+                {group(side).map((e) => {
+                  const target = input.entity(e.id);
+                  return (
+                    <div
+                      className={"tactical-unit " + side}
+                      key={e.id}
+                      data-testid={"entity-" + e.id}
+                      data-lit={active.id === e.areaId}
+                      data-actor={e.id === actorId}
+                      data-pick={tone(target)}
+                      {...withFocus(e.areaId, e.id)}
+                    >
+                      <button
+                        className="unit-pick"
+                        type="button"
+                        aria-pressed={target.selected}
+                        title={target.reason ?? name(e)}
+                        onClick={() => chooseEntity(e)}
+                      >
+                        <TokenFace e={e} fallback={badge(e)} />
+                        <span>
+                          <strong>{name(e)}</strong>
+                          <small>
+                            {e.stance ? stanceLabelZh(e.stance) : "—"} · 区域 {e.areaId}
+                            <span className="unit-life"> · 生命 {vitality(e, battle).text}</span>
+                          </small>
+                          {e.side === "monster" && unitConditions(e) && (
+                            <small className="foe-status">{unitConditions(e)}</small>
+                          )}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={"查看 " + entityName(e.id) + " 详情"}
+                        onClick={() => inspect?.(e.side, e.id)}
+                      >
+                        ›
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+        <section className="zone-readout" aria-live="polite">
+          <strong>
+            {hovered ? name(hovered) + " · " : ""}
+            {active.id}
+            {active.teleporter && " · 传送区"}
+            {active.zeroCapacity && " · 容量为零"}
+          </strong>
+          · {active.elevation === "high" ? "高地" : active.elevation === "low" ? "低地" : "平地"} ·
+          占用{" "}
+          {living
+            .filter((e) => e.areaId === active.id)
+            .reduce((n, e) => n + (e.side === "hero" ? 1 : (e.stanceSlots ?? 0)), 0)}
+          /{active.capacity} 格 · 相邻 {active.adjacent.join(" · ") || "无"}
+          {terrain.benefit && <p className="can-pick">{terrain.benefit}</p>}
+          {terrainNotes(terrain).map((note) => (
+            <p key={note} className="caution">
+              {note}
+            </p>
+          ))}
+          {pick.through || pick.mustLeave ? (
+            <p className="caution">
+              {pick.through ? "仅可经过，继续选下一步" : "临时停留，下一行动必须离开"}
+            </p>
+          ) : pick.reason ? (
+            <p className="caution">{pick.reason}</p>
+          ) : pick.choose ? (
+            <p className="can-pick">
+              {pick.selected ? "已选中" : "可选择"} · {input.hint}
+            </p>
+          ) : null}
+          {renderEffects(active)}
+        </section>
+      </BattleRoomTileBoard>
+    </section>
+  );
+}

@@ -1498,3 +1498,444 @@ button:enabled:active {
   font-size: 13px;
   line-height: 1.55;
 }
+
+.tt-root--formal .tt-top__quest-progress strong {
+  white-space: normal;
+  max-width: 26vw;
+  line-height: 1.35;
+  overflow: auto;
+  max-height: 3em;
+}
+.tt-root--formal.tt-root--phase-dungeonExploration .tt-top__goal {
+  max-width: 24vw;
+}
+.tt-root--formal.tt-root--phase-dungeonExploration .tt-top__resources {
+  max-width: 70vw;
+}
+.map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+}
+.map-actions button {
+  font-size: 13px;
+  padding: 7px 9px;
+}
+.map-actions button:nth-child(2):enabled,
+.map-actions button:only-child {
+  background: #731f16;
+  border-color: var(--brass);
+  color: #ffe4ad;
+}
+.map-actions:empty {
+  display: none;
+}
+.quest-map-frame .route-node rect:last-of-type {
+  stroke: #96f5d1;
+  fill: #163928;
+  stroke-width: 0.9;
+}
+.quest-map-frame .route-edge {
+  stroke: #95f7ca;
+  stroke-width: 1.1;
+}
+.room-enemies {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 5px 0;
+}
+.room-rules {
+  font-size: 13px;
+  color: var(--cream);
+}
+.room-rules strong {
+  color: #ffc182;
+}
+.tt-root--formal .dungeon-room-card-row .room-card-face {
+  max-width: 31%;
+}
+.tactical-unit .hero-figure {
+  max-width: 40px;
+  height: 10cqh;
+  object-fit: contain;
+}
+
+.day-plan,
+.return-inventory {
+  padding: 14px 18px;
+  border: 1px solid #6b4f32;
+  background: #19140eee;
+  color: #f8dca4;
+}
+.return-inventory h3 {
+  font: 22px var(--display);
+}
+.return-inventory > div,
+.care-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.return-inventory article,
+.care-list p {
+  background: #100e0bf5;
+  border-left: 3px solid #a44a35;
+  padding: 10px;
+}
+.care-list p {
+  margin: 0;
+  font-size: 13px;
+}
+.care-list strong {
+  color: #ffb47e;
+  display: block;
+}
+.town-map {
+  position: relative;
+  container-type: inline-size;
+  margin: 12px 0;
+  min-height: clamp(256px, 33vh, 380px);
+  border-block: 1px solid #644929;
+  background: #14120f;
+}
+.tt-root--atmosphere .town-map {
+  background:
+    linear-gradient(90deg, #09090788, transparent 44%, #09090766),
+    var(--location-art) center 50%/135% auto no-repeat,
+    #181615;
+}
+.tt-root--formal .town-map button[data-building] {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, -50%);
+  width: clamp(134px, 17cqw, 182px);
+  display: grid;
+  grid-template-columns: clamp(30px, 4cqw, 46px) 1fr;
+  column-gap: 7px;
+  align-items: center;
+  padding: 4px 7px 4px 4px;
+  margin: 0;
+  text-align: left;
+  font-size: clamp(13px, 1.55cqw, 17px);
+  background: linear-gradient(110deg, #201d19f5, #0d0b09ed);
+  border: 1px solid #735834;
+  color: #f4d38c;
+  line-height: 1.4;
+  box-shadow: 0 3px 9px #000a;
+}
+.town-map [data-building="abbey"] {
+  --x: 55%;
+  --y: 15%;
+}
+.town-map [data-building="sanitarium"] {
+  --x: 80%;
+  --y: 21%;
+}
+.town-map [data-building="graveyard"] {
+  --x: 30%;
+  --y: 19%;
+}
+.town-map [data-building="tavern"] {
+  --x: 42%;
+  --y: 54%;
+}
+.town-map [data-building="guild"] {
+  --x: 64%;
+  --y: 52%;
+}
+.town-map [data-building="survivalist"] {
+  --x: 14%;
+  --y: 57%;
+}
+.town-map [data-building="blacksmith"] {
+  --x: 86%;
+  --y: 62%;
+}
+.town-map [data-building="stagecoach"] {
+  --x: 30%;
+  --y: 85%;
+}
+.town-map [data-building="nomadWagon"] {
+  --x: 57%;
+  --y: 86%;
+}
+.town-map button .campaign-icon {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  grid-row: span 2;
+  align-self: center;
+}
+.town-map button span {
+  font-size: clamp(12px, 1.4cqw, 14px);
+  color: #d2c8ba;
+}
+.town-map button[data-status="可访问"] span {
+  color: #9ee0bb;
+}
+.town-map button[data-status$="封锁"] span {
+  color: #ff997b;
+}
+.town-map button:is([aria-pressed="true"], :hover, :focus-visible) {
+  outline: 2px solid #e9b752;
+  z-index: 1;
+}
+.town-selection {
+  color: #ebc680;
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.town-week .town-event-text {
+  font-size: 14px;
+  line-height: 1.45;
+  margin-bottom: 6px;
+}
+.town-week .town-event-text h3 {
+  float: left;
+  margin-right: 1em;
+  font-size: 21px;
+}
+.town-week .town-event-text p {
+  margin: 0;
+}
+.town-event-text::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+@container (width<715px) {
+  .tt-root--formal .town-map button[data-building] {
+    width: 20cqw;
+    font-size: 13px;
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .town-map .campaign-icon {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .town-map {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 5px;
+  }
+  .tt-root--formal .town-map button[data-building] {
+    position: static;
+    transform: none;
+    width: auto;
+  }
+}
+.tt-root--atmosphere .tt-formal-exploration__map-slab {
+  background:
+    radial-gradient(ellipse, #0605049e, #0a0806c9 75%, #0b0908),
+    var(--location-art) center/cover;
+}
+.quest-map-frame .dungeon-party-marker {
+  fill: #8d2414;
+  stroke: #ffd982;
+  stroke-width: 0.5;
+}
+.quest-map-frame [data-site="cleared"]:not(.route-node) rect:last-of-type {
+  stroke: #7fae9e;
+  fill: #132822;
+}
+.quest-map-frame
+  :is([data-site="trap"], [data-site="lair"], [data-site="dark"]):not(.route-node)
+  rect:last-of-type {
+  stroke: #df8166;
+  fill: #4c120e9c;
+}
+.quest-map-frame
+  :is([data-site="objective"], [data-site="treasure"]):not(.route-node)
+  rect:last-of-type {
+  stroke: #ffcf71;
+  fill: #4d370481;
+}
+.quest-map-frame .dungeon-node--pick:is(:hover, :focus-visible) rect:last-of-type,
+.quest-map-frame .dungeon-node--selected rect:last-of-type {
+  stroke: #fff1a3;
+  stroke-width: 1;
+}
+.map-selection strong {
+  color: #ffda8f;
+}
+.settlement-steps summary {
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.settlement-steps[open] > :is(p, section) {
+  padding: 6px 14px;
+  border-left: 2px solid #967039;
+}
+.return-inventory strong {
+  color: #f0c783;
+}
+
+.expedition-plan__settings details {
+  margin-bottom: 14px;
+}
+.expedition-plan__settings summary {
+  color: var(--tt-gold);
+  cursor: pointer;
+}
+.expedition-plan:has(.quest-pair) {
+  grid-template-columns: minmax(214px, 0.75fr) minmax(0, 2fr);
+  gap: 14px;
+}
+.tt-root--formal .quest-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+  white-space: normal;
+}
+.expedition-plan .quest-pair {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.quest-pair article {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid #574635;
+  background: #120f0c;
+}
+.quest-pair article[data-kept="true"] {
+  border-color: #d5aa5d;
+  background: linear-gradient(#332719, #17120c);
+}
+.quest-pair article > strong {
+  text-align: center;
+  font-size: 13px;
+  color: #d6ac91;
+}
+.quest-pair article[data-kept="true"] > strong {
+  color: #ffdb84;
+}
+.quest-pair article button[data-quest] {
+  flex: none;
+  width: 100%;
+  min-height: 37px;
+  color: #ffe0a7;
+}
+.tt-root--formal .quest-pair .quest-start-card img {
+  max-height: 25vh;
+}
+.tt-root--formal .quest-pair article > p {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.6;
+}
+.tt-root--formal .quest-pair article > p:last-child {
+  color: #e8c889;
+}
+@media (max-width: 1000px) {
+  .expedition-plan .quest-pair {
+    grid-column: 1/-1;
+    grid-row: auto;
+  }
+}
+
+.room-danger:not(:has(p, span)) {
+  display: none;
+}
+.room-danger {
+  color: #ead5ac;
+  padding: 6px 8px;
+  border-left: 3px solid #994830;
+  margin: 6px 0;
+  background: #311a13;
+  font-size: 13px;
+}
+.room-danger strong {
+  color: #ffc275;
+  float: left;
+  margin-right: 8px;
+}
+.room-rules summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+
+.quest-slots {
+  margin: auto;
+  width: min(590px, 94vw);
+  background: #140f0b;
+  color: #e0cdb3;
+  padding: 24px;
+  border: 1px solid #997042;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.quest-slots::backdrop {
+  background: #050403dc;
+}
+.quest-slots :is(header, div) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+}
+.quest-slots > div {
+  padding: 12px;
+  background: #211913;
+  border-left: 2px solid #946a32;
+}
+.quest-slots span {
+  flex: 1;
+}
+.quest-slots :is(b, h2) {
+  font: 22px var(--display);
+  color: #ffd387;
+}
+.tt-root--phase-battle .quest-slots p[role="status"] {
+  position: static;
+}
+@media (max-height: 835px) {
+  .town-map {
+    min-height: 230px;
+  }
+  .town-week .care-list {
+    margin: 6px 0;
+  }
+  .town-week .care-list p {
+    padding: 6px;
+  }
+  .town-week .day-plan {
+    padding: 8px;
+  }
+}
+
+.tt-top__goal .phase-tip {
+  display: block;
+  border-top: 1px solid #72542f;
+  padding-top: 8px;
+  margin-top: 10px;
+  color: #f3d9ab;
+  line-height: 1.7;
+}
+.tt-log__panel h4 {
+  color: #e2b768;
+  font: 16px var(--display);
+  margin: 10px 0 6px;
+}
+.return-tally {
+  border-left: 3px solid #9d6935;
+  color: #efe1c5;
+  padding: 8px 12px;
+  background: #30201577;
+  line-height: 1.6;
+  margin: 8px 0;
+}
+.return-tally b {
+  color: #f5c17e;
+}

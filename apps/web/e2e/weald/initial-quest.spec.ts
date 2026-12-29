@@ -11,13 +11,13 @@ test("Weald 首趟抽 2 选 1、锁定抽法、出征后刷新恢复", async ({ 
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "首趟任务抽法" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "抽取首趟任务", exact: true })).toBeDisabled();
-  const quests = page.getByRole("combobox", { name: "任务卡", exact: true });
-  await expect(quests.locator("option")).toHaveCount(2);
+  const quests = page.getByTestId("quest-pair");
+  await expect(quests.locator("button[data-quest]")).toHaveCount(2);
   const ids = await quests
-    .locator("option")
-    .evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+    .locator("button[data-quest]")
+    .evaluateAll((options) => options.map((o) => o.getAttribute("data-quest")!));
   expect(ids.every((id) => id.startsWith("quest:weald:"))).toBe(true);
-  await quests.selectOption(ids[1]!);
+  await quests.locator("button[data-quest]").nth(1).click();
   await page.screenshot({ path: testInfo.outputPath("weald-initial-draw.png"), fullPage: true });
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   await expect(page.getByTestId("campaign-active-packs")).toContainText("Weald");

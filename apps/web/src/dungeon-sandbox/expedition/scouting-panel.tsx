@@ -1,3 +1,4 @@
+import { partyName } from "../../shared/hero-name";
 import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
@@ -105,7 +106,12 @@ export function ScoutingPanel({
     : null;
 
   const pendingBlock = (
-    <ScoutingPendingChoice pendingChoice={pendingChoice} gold={d.gold} dispatch={dispatch} />
+    <ScoutingPendingChoice
+      game={game}
+      pendingChoice={pendingChoice}
+      gold={d.gold}
+      dispatch={dispatch}
+    />
   );
 
   if (d.hamletReturn || d.phase === "exited") {
@@ -125,16 +131,28 @@ export function ScoutingPanel({
           events={events}
           commands={commands}
         />
-        <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
-        <p data-testid="dungeon-pressure">
-          {d.heroes
-            .map(
-              (h) =>
-                `${h.id} 压力 ${h.stress}${h.dead ? (h.wounds === h.life ? "（死门死亡）" : "（心脏病死亡）") : h.resolveCardId ? ` · 意志卡 ${d.resolveCards.find((c) => c.id === h.resolveCardId)?.name}` : ""} · 伤口 ${h.wounds}/${h.life}`,
-            )
-            .join(" · ")}
-        </p>
-        <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
+        {!formal && (
+          <>
+            <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
+            <p data-testid="dungeon-pressure">
+              {d.heroes
+                .map(
+                  (h) =>
+                    `${partyName(game, h.id)} 压力 ${h.stress}${h.dead ? (h.wounds === h.life ? "（死门死亡）" : "（心脏病死亡）") : h.resolveCardId ? ` · 意志卡 ${d.resolveCards.find((c) => c.id === h.resolveCardId)?.name}` : ""} · 伤口 ${h.wounds}/${h.life}`,
+                )
+                .join(" · ")}
+            </p>
+            <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
+          </>
+        )}
+        {formal && d.hamletReturn?.phase === "provisions" && d.explorationSetup && (
+          <ScoutingProvisionFieldset
+            d={d}
+            provisionTarget={provisionTarget}
+            setProvisionTarget={setProvisionTarget}
+            dispatch={dispatch}
+          />
+        )}
         <DungeonStanceOrder game={game} dispatch={dispatch} />
         <ReplacementHeroActions game={game} dispatch={dispatch} />
         <p data-testid="dungeon-provision-count">
@@ -229,7 +247,7 @@ export function ScoutingPanel({
         {d.heroes
           .map(
             (h) =>
-              `${h.id} 压力 ${h.stress}${h.dead ? (h.wounds === h.life ? "（死门死亡）" : "（心脏病死亡）") : h.resolveCardId ? ` · 意志卡 ${d.resolveCards.find((c) => c.id === h.resolveCardId)?.name}` : ""} · 伤口 ${h.wounds}/${h.life}`,
+              `${partyName(game, h.id)} 压力 ${h.stress}${h.dead ? (h.wounds === h.life ? "（死门死亡）" : "（心脏病死亡）") : h.resolveCardId ? ` · 意志卡 ${d.resolveCards.find((c) => c.id === h.resolveCardId)?.name}` : ""} · 伤口 ${h.wounds}/${h.life}`,
           )
           .join(" · ")}
       </p>

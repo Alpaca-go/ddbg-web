@@ -2028,9 +2028,13 @@
 .tt-battle-actions[data-active-tab="skills"] [data-action-group="skills"],
 .tt-battle-actions[data-active-tab="move"] [data-action-group="move"],
 .tt-battle-actions[data-active-tab="stance"] [data-action-group="stance"],
+.tt-battle-actions[data-active-tab="room"] [data-action-group="room"],
 .tt-battle-actions[data-active-tab="loot"] [data-action-group="loot"],
 .tt-battle-actions[data-active-tab="provisions"] [data-action-group="provisions"] {
   display: block;
+}
+.tt-battle-actions .room-actions:empty::after {
+  content: "当前区域没有可用的房间或任务操作。";
 }
 .tt-battle-actions fieldset {
   min-width: 0;

@@ -1,3 +1,4 @@
+import { partyName } from "../../shared/hero-name";
 import { canSetDungeonStances, canSetHamletStances, DUNGEON_HERO_STANCES } from "@ddbg/engine";
 import type { Command, GameState } from "@ddbg/engine";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
@@ -13,6 +14,8 @@ export function DungeonStanceOrder({
   const d = game.dungeon;
   if (
     !d ||
+    d.phase === "exited" ||
+    (!!d.hamletReturn && d.hamletReturn.phase !== "complete") ||
     d.heroes.length !== 4 ||
     new Set(d.heroes.map((h) => h.stance)).size !== 4 ||
     d.heroes.some((h) => !DUNGEON_HERO_STANCES.includes(h.stance!))
@@ -52,7 +55,8 @@ export function DungeonStanceOrder({
                 />
               </span>
               <span>
-                {labels[i]} · {name} <small>({hero.id})</small>
+                {labels[i]} · {partyName(game, hero.id)}{" "}
+                <small>席 {d.heroes.indexOf(hero) + 1}</small>
               </span>
               <button aria-label={`${name} 前移`} disabled={i === 0} onClick={() => move(i, i - 1)}>
                 前移

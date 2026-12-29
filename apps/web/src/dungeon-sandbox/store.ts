@@ -6,6 +6,8 @@ import { loadQuestSave } from "@ddbg/engine";
 import { setup } from "./fixture-setup";
 import type { Fixture } from "./fixture-types";
 
+import { campaignCommand } from "./campaign-command";
+
 const MAX_DUNGEON_EVENT_LOG = 200;
 
 export const useDungeonStore = create<{
@@ -31,38 +33,7 @@ export const useDungeonStore = create<{
   revealedInitiative: [],
   dispatch: (command) =>
     set((s) => {
-      const recorded: Command = {
-        ...command,
-        allTrinkets: true,
-        inventoryOverflow: true,
-        ...(command.type === "startBattle" && s.game.dungeon?.contentPacks?.includes("cove")
-          ? { coveShanties: "stance-tie" as const }
-          : {}),
-        ...(!s.game.battle?.pending &&
-        !s.game.dungeon?.pending &&
-        !s.game.trinketChoice &&
-        !s.game.inventoryOverflowHold
-          ? { chainCrowding: true as const }
-          : {}),
-        ...(s.game.dungeon?.shriekerProvisionSkipRolls ||
-        ((s.game.dungeon?.wealdHigherBosses ||
-          (command.type === "establishImminentThreat" && command.wealdHigherBosses)) &&
-          !s.game.dungeon?.pending &&
-          !s.game.battle?.pending &&
-          !s.game.trinketChoice &&
-          !s.game.inventoryOverflowHold)
-          ? { shriekerProvisionSkipRolls: true as const }
-          : {}),
-        ...(command.type === "restDungeon" && s.game.dungeon?.rest?.questId === "quest:weald:p008"
-          ? { printedRestBudget: true as const }
-          : {}),
-        ...(command.type === "prepareDungeonBattle" &&
-        s.game.dungeon?.bossExpeditionRegion === "warrens" &&
-        s.game.dungeon?.questDistribution?.questId === "quest:p019"
-          ? { warrensBossTwoStep: true as const }
-          : {}),
-        ...(command.type === "resolveChoice" ? { bossEdgeRooms: true } : {}),
-      };
+      const recorded = campaignCommand(s.game, command);
       try {
         const result = applyCommand(s.game, recorded);
         return {

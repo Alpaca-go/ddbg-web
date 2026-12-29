@@ -311,6 +311,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await page.goto("/?phase=3&play=1&seed=31");
   await page.getByTestId("embark-mode-radiant").click();
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
+  await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   const forward = page.getByRole("button", { name: "VESTAL 前移", exact: true });
   await expect(forward).toBeDisabled();
@@ -319,30 +320,30 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   while (await page.getByRole("button", { name: "火把", exact: true }).count())
     await page.getByRole("button", { name: "火把", exact: true }).click();
   for (let i = 0; i < 3; i++) await forward.click();
-  await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("hero-3");
+  await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("修女");
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("hero-3");
+  await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("修女");
   const moveOther = page.getByRole("button", { name: "CRUSADER 前移", exact: true });
   await expect(moveOther).toBeEnabled();
   await page.getByRole("button", { name: "选择下一段探索", exact: true }).click();
-  await expect(moveOther).toBeDisabled();
+  await expect(moveOther).toHaveCount(0);
   // 从已保存的空闲探索回村，免费换位及正式存档在村庄同样可用。
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "离开地牢", exact: true }).click();
   await page.getByRole("button", { name: "全员同意离开", exact: true }).click();
-  await page.getByRole("button", { name: "生成任务结算摘要", exact: true }).click();
+  await page.getByRole("button", { name: "核对本次任务收益", exact: true }).click();
   await page.getByRole("button", { name: "返回村庄", exact: true }).click();
   await page.getByRole("button", { name: "兑换剩余补给并完成回村", exact: true }).click();
   await expect(moveOther).toBeEnabled();
   await moveOther.click();
-  await expect(page.getByTestId("hamlet-stance-aggressive")).toContainText("hero-0");
+  await expect(page.getByTestId("hamlet-stance-aggressive")).toContainText("十字军");
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await expect(page.getByTestId("hamlet-stance-aggressive")).toContainText("hero-0");
+  await expect(page.getByTestId("hamlet-stance-aggressive")).toContainText("十字军");
 });
 
 test("英雄射程拒绝后移动攻击，胜利停场且同种子回放一致", async ({ page }, testInfo) => {

@@ -320,11 +320,21 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await page.getByRole("button", { name: "升级生存专家（20 金）", exact: true }).click();
   await expect(page.getByTestId("hamlet-buildings")).toContainText("生存专家 II");
   const gold = journey.game.dungeon!.gold - 20;
+  const abbey = page.locator('.town-map [data-building="abbey"]');
+  await expect(abbey).toContainText("可访问");
+  const map = page.getByRole("navigation", { name: "选择村庄建筑" });
+  await expect(map.getByRole("button")).toHaveCount(9);
+  await map.screenshot({ path: testInfo.outputPath("town-map.png") });
+  await abbey.click();
+  await expect(abbey).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${gold}`);
   await expect(page.getByTestId("hamlet-buildings")).toContainText("修道院 II");
   await page
     .getByRole("button", { name: "修道院 II：获得 1 张正面怪癖（3 金）", exact: true })
     .click();
   expect(result.pendingChoice).toBeUndefined();
+  await expect(abbey).toContainText("今日已访问");
+  await expect(page.locator(".day-plan")).toContainText("今日剩余 3 人行动");
   await expect(
     page.getByText("修道院获得第四怪癖：选择替换已有正面怪癖，或弃置新卡", { exact: true }),
   ).toHaveCount(0);
@@ -348,7 +358,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await page
     .getByRole("button", { name: "生存专家 II：下次任务 +2 颗补给骰（3 金）", exact: true })
     .click();
-  await expect(page.getByTestId("next-quest-provisions")).toContainText("hero-2 +2");
+  await expect(page.getByTestId("next-quest-provisions")).toContainText("强盗 +2");
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*VESTAL/);
   await expect(
     page.getByRole("button", { name: "Pray：自身压力 −9，Debuff 6t", exact: true }),
@@ -363,7 +373,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   const storedStacks = (await readSavedDungeon(page)).heroes.map((h) => h.statusStacks);
   expect(storedStacks).toEqual(Array.from({ length: 4 }, () => [{ kind: "buff", remaining: 3 }]));
   await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${gold - 6}`);
-  await expect(page.getByTestId("next-quest-provisions")).toContainText("hero-2 +2");
+  await expect(page.getByTestId("next-quest-provisions")).toContainText("强盗 +2");
   await page.screenshot({ path: testInfo.outputPath("vestal-chant-saved.png"), fullPage: true });
   // 独立自然跨日路径：第四怪癖冻结、付款后保存刷新、弃新卡后只完成hero-2的行动。
   await seedLocalQuestSave(page, abbeyReplacementSave);
@@ -434,7 +444,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(
-    page.getByText("Caregivers Convention：hero-1可免费移除一张怪癖，或放弃（卡面p12）", {
+    page.getByText("Caregivers Convention：恶女可免费移除一张怪癖，或放弃（卡面p12）", {
       exact: true,
     }),
   ).toBeVisible();
@@ -447,7 +457,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   )!.name;
   await page.getByRole("button", { name: `移除 ${positive}`, exact: true }).click();
   await expect(
-    page.getByText("Caregivers Convention：hero-2可免费移除一张怪癖，或放弃（卡面p12）", {
+    page.getByText("Caregivers Convention：强盗可免费移除一张怪癖，或放弃（卡面p12）", {
       exact: true,
     }),
   ).toBeVisible();
@@ -586,7 +596,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page
     .getByRole("button", { name: "墓地：免费获得美德；下次压力到10直接死亡", exact: true })
     .click();
-  await expect(page.getByTestId("hamlet-virtues")).toContainText("hero-0");
+  await expect(page.getByTestId("hamlet-virtues")).toContainText("十字军");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${graveyard.game.dungeon!.gold}`,
   );
@@ -656,7 +666,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await saveQuestAndWait(page);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await page.getByRole("button", { name: /^hero-0 装备 / }).click();
+  await page.getByRole("button", { name: /^十字军 装备 / }).click();
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HELLION/);
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${nomad.game.dungeon!.gold - 4}`,
@@ -701,7 +711,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
     .getByRole("button", { name: /^购买 / })
     .first()
     .click();
-  await page.getByRole("button", { name: /^hero-0 装备 / }).click();
+  await page.getByRole("button", { name: /^十字军 装备 / }).click();
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${nomadSale.game.dungeon!.gold - 2}`,
   );
@@ -712,7 +722,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "铁匠 I：Smite → II（1金）", exact: true }).click();
-  await expect(page.getByTestId("blacksmith-plan")).toContainText("hero-0 Smite II");
+  await expect(page.getByTestId("blacksmith-plan")).toContainText("十字军 Smite II");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${journey.game.dungeon!.gold - 1}`,
   );
@@ -725,7 +735,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   expect(smithHero?.skillIds).toContain("hero_skill:core:h01:p001");
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await expect(page.getByTestId("blacksmith-plan")).toContainText("hero-0 Smite II");
+  await expect(page.getByTestId("blacksmith-plan")).toContainText("十字军 Smite II");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${journey.game.dungeon!.gold - 1}`,
   );
@@ -744,7 +754,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${guild.game.dungeon!.gold - 1}`,
   );
-  await expect(page.getByTestId("guild-skills")).toContainText("hero-0 HL1 XP 0，永久移除1张");
+  await expect(page.getByTestId("guild-skills")).toContainText("十字军 HL1 XP 0，永久移除1张");
   await expect(page.getByTestId("guild-skills")).toContainText("Smite 2");
   await expect(page.getByRole("button", { name: /^永久升级 / })).toHaveCount(0);
   await saveQuestAndWait(page);
@@ -782,7 +792,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await page.getByRole("button", { name: "永久升级英雄 I→II（4 XP，2金）", exact: true }).click();
-  await expect(page.getByTestId("guild-skills")).toContainText(`${guildActor} HL2 XP 0`);
+  await expect(page.getByTestId("guild-skills")).toContainText("十字军 HL2 XP 0");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${naturalGuild.game.dungeon!.gold - 2}`,
   );
@@ -804,7 +814,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   expect(levelTwo.stagecoachXp).toBe(4);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await expect(page.getByTestId("guild-skills")).toContainText(`${guildActor} HL2 XP 0`);
+  await expect(page.getByTestId("guild-skills")).toContainText("十字军 HL2 XP 0");
   await expect(page.getByTestId("hamlet-event")).toContainText(
     new RegExp(`当前行动英雄：\\s*${nextGuildStat.name}`),
   );
@@ -831,7 +841,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await saveQuestAndWait(page);
   await page.reload();
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await page.getByRole("button", { name: /^hero-0 装备 / }).click();
+  await page.getByRole("button", { name: /^十字军 装备 / }).click();
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${higherNomad.game.dungeon!.gold - price}`,
   );

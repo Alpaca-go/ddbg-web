@@ -36,11 +36,14 @@ export function ExpeditionPrepSection({
         <div>
           <p className="eyebrow">EXPEDITION</p>
           <h1>出征准备</h1>
-          <p>确定种子和任务，进入地牢后领取开局补给。</p>
+          <p>选择任务，进入地牢后领取开局补给。</p>
         </div>
       </header>
       <div className="expedition-plan__settings">
-        {seedControls}
+        <details>
+          <summary>高级选项 · 战役种子</summary>
+          {seedControls}
+        </details>
         {drawControls}
       </div>
       {!awaitingDraw && (

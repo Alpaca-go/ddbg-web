@@ -29,6 +29,7 @@ for (const mode of ["standard", "radiant"] as const) {
     }
     await page.goto("/");
     await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
+    await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
     await page.getByRole("button", { name: "进入地牢", exact: true }).click();
     await page.evaluate(async (game) => {
       const path = "/src/dungeon-sandbox/store.ts";
@@ -74,6 +75,11 @@ for (const mode of ["standard", "radiant"] as const) {
       };
     });
     expect(deployed.turn).toBe("awaitingInitiative");
+    const board = page.getByRole("region", { name: "区域板" });
+    await expect(board.locator('[data-area="G"] .tactical-pieces .hero')).toHaveCount(4);
+    await expect(board.locator('[data-area="A"] .tactical-pieces .monster')).toHaveCount(1);
+    await expect(board.locator('[data-edge="A-C"]')).toHaveCount(1);
+    await expect(board.locator('[data-edge="A-B"]')).toHaveCount(0);
     expect(
       deployed.entities
         .filter((e: { side: string }) => e.side === "hero")

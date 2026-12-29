@@ -9,6 +9,46 @@ const scenes = "08_加载与过场画面/loading_screen/loading_screen";
 // Public aliases are deliberately independent of the private asset tree.
 const files = new Map(
   Object.entries({
+    ...Object.fromEntries(
+      [
+        "abomination",
+        "antiquarian",
+        "arbalest",
+        "bounty_hunter",
+        "crusader",
+        "flagellant",
+        "grave_robber",
+        "hellion",
+        "highwayman",
+        "houndmaster",
+        "jester",
+        "leper",
+        "man_at_arms",
+        "musketeer",
+        "occultist",
+        "plague_doctor",
+        "vestal",
+      ].map((hero) => [
+        "portrait" + hero.replaceAll("_", ""),
+        `01_英雄与角色/${hero}/${hero}_A/${hero}_portrait_roster`,
+      ]),
+    ),
+    ...Object.fromEntries(
+      [
+        "abbey",
+        "tavern",
+        "guild",
+        "graveyard",
+        "blacksmith",
+        "nomad_wagon",
+        "stage_coach",
+        "camping_trainer",
+        "sanitarium",
+      ].map((id) => [
+        "town" + (id === "camping_trainer" ? "survivalist" : id.replaceAll("_", "")),
+        `${town}/buildings/${id}/${id}.town_button`,
+      ]),
+    ),
     mark: `${ui}/activity_log/darkest_dungeon_log_icon`,
     rules: `${town}/glossary/glossary.icon`,
     journal: `${town}/estate_title/estate_activity_log_button`,

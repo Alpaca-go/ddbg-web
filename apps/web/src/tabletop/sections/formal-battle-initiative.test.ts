@@ -51,7 +51,7 @@ it("英雄行动数与战斗结束来自遭遇状态", () => {
     actedIds: [],
     turn: { type: "hero", actorId: "hero-0", actions: 1, usedSkillIds: [] },
   };
-  expect(render(encounter)).toContain("CRUSADER · 剩余 1 行动");
+  expect(render(encounter)).toContain("十字军 · 剩余 1 行动");
   const finished = render({ ...encounter, turn: { type: "finished", outcome: "victory" } });
   expect(finished).toContain("本场战斗结束");
   expect(finished).not.toContain('aria-label="英雄先攻"');
@@ -68,6 +68,6 @@ it("等待翻牌时显示各阵营候选", () => {
     [],
     { hero: "hero-0", monster: "monster-1" },
   );
-  expect(html).toContain("抽到英雄时 · CRUSADER");
+  expect(html).toContain("抽到英雄时 · 十字军");
   expect(html).toContain("抽到怪物时 · Bone Soldier");
 });

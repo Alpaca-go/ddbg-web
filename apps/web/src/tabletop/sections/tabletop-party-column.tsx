@@ -1,3 +1,4 @@
+import { heroName } from "../../shared/hero-name";
 import { HeroFigure } from "../../card-art/campaign-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
@@ -172,7 +173,9 @@ export function TabletopPartyColumn({
               </div>
               <div className="tt-hero-row__body">
                 <div className="tt-hero-row__title">
-                  <span className="tt-hero-row__name">{hero.hero}</span>
+                  <span className="tt-hero-row__name">
+                    {compact ? heroName(hero.hero) : hero.hero}
+                  </span>
                   {hero.form && (
                     <span className="muted">{hero.form === "beast" ? "兽形" : "人形"}</span>
                   )}
@@ -196,7 +199,9 @@ export function TabletopPartyColumn({
                       className="tt-hero-row__wounds tt-stat-animate"
                       data-asset-type="punchboard_token"
                     >
-                      {compact && !hero.lifeKnown ? "伤口 —" : woundsLabel}
+                      {compact
+                        ? `生命 ${Math.max(0, hero.life - hero.wounds)}/${hero.life}`
+                        : woundsLabel}
                       {hero.dead && <span className="tt-hero-row__dead-tag">阵亡</span>}
                     </div>
                     {compact && (
@@ -247,7 +252,8 @@ export function TabletopPartyColumn({
                 {!compact && <TrinketSlots hero={hero} />}
                 <div className="tt-hero-row__meta">
                   <span>{stanceLabelZh(hero.stance)}</span>
-                  {!compact && <span>席{hero.seat}</span>}
+                  {compact && hero.lifeKnown && <span>伤口 {hero.wounds}</span>}
+                  <span>席{hero.seat}</span>
                   {(!compact || phase === "battle") && <span>区{hero.areaId}</span>}
                   {compact && hero.trinkets.length > 0 && <span>饰品×{hero.trinkets.length}</span>}
                   {hero.isCurrentActor && <span className="tt-hero-row__turn-tag">行动中</span>}

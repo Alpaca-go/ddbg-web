@@ -1,4 +1,5 @@
 import {
+  aggregateLitHeroSkillStanceCounts,
   embarkStanceForRosterSlot,
   preferredEmbarkStanceFromSelectedSkills,
   resolveEmbarkRosterSlotIndex,
@@ -67,4 +68,25 @@ export function applyRosterSlotsToParty<
     if (slot == null) return hero;
     return { ...hero, stance: embarkStanceForRosterSlot(slot as EmbarkRosterSlotIndex) };
   });
+}
+
+export function stanceFit(
+  name: FormalHeroName,
+  selected: readonly string[],
+  stance: keyof typeof stanceLabels,
+) {
+  const skills = formalHeroLevel1Skills(name);
+  const picked = skills.filter((s) => selected.includes(s.id));
+  const counts = aggregateLitHeroSkillStanceCounts(picked);
+  const best = (Object.keys(stanceLabels) as (keyof typeof stanceLabels)[]).sort(
+    (a, b) => counts[b] - counts[a],
+  )[0]!;
+  const usable = skills.filter((s) => aggregateLitHeroSkillStanceCounts([s])[stance] > 0);
+  return {
+    count: counts[stance],
+    best: stanceLabels[best],
+    bestCount: counts[best],
+    usable,
+    picked: usable.filter((s) => selected.includes(s.id)),
+  };
 }

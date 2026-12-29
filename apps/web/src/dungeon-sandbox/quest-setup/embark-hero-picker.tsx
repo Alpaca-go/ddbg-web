@@ -1,30 +1,11 @@
 import { useRef, useState } from "react";
 import { HeroFigure } from "../../card-art/campaign-art";
-import { formalPartySlot } from "./formal-party";
+import { formalPartySlot, stanceFit, stanceLabels } from "./formal-party";
 import { FORMAL_HERO_NAMES, type FormalHeroName } from "@ddbg/engine";
 import { menuArrowUrl } from "../../card-art/resolve-assets-plus-art";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
 
-export const heroTitles: Record<FormalHeroName, string> = {
-  CRUSADER: "十字军",
-  HELLION: "恶女",
-  HIGHWAYMAN: "强盗",
-  VESTAL: "修女",
-  ABOMINATION: "憎恶",
-  ANTIQUARIAN: "古董商人",
-  ARBALEST: "弩手",
-  "BOUNTY HUNTER": "赏金猎人",
-  FLAGELLANT: "苦修者",
-  "GRAVE ROBBER": "盗墓贼",
-  HOUNDMASTER: "驯犬大师",
-  JESTER: "小丑",
-  LEPER: "麻风剑客",
-  "MAN-AT-ARMS": "老兵",
-  MUSKETEER: "火枪手",
-  OCCULTIST: "神秘学者",
-  "PLAGUE DOCTOR": "瘟疫医生",
-  SHIELDBREAKER: "破盾者",
-};
+import { heroTitles } from "../../shared/hero-name";
 
 function seatHoldingHero(
   partyNames: readonly FormalHeroName[],
@@ -56,7 +37,8 @@ export function cycleEmbarkHero(
 type EmbarkHeroSeatProps = {
   readonly seatIndex: number;
   readonly heroName: FormalHeroName;
-  readonly stance: string;
+  readonly stance: keyof typeof stanceLabels;
+  readonly selectedSkills: readonly string[];
   readonly partyNames: readonly FormalHeroName[];
   readonly heroLocked: boolean;
   readonly onSelect: (name: FormalHeroName) => void;
@@ -66,6 +48,7 @@ export function EmbarkHeroToken({
   seatIndex,
   heroName,
   stance,
+  selectedSkills,
   partyNames,
   heroLocked,
   onSelect,
@@ -76,6 +59,8 @@ export function EmbarkHeroToken({
   const [missingArrow, setMissingArrow] = useState(false);
   const [candidate, setCandidate] = useState(heroName);
   const occupied = seatHoldingHero(partyNames, candidate, seatIndex);
+  const current = stanceFit(heroName, selectedSkills, stance);
+  const proposed = stanceFit(candidate, formalPartySlot(candidate, seatIndex).skillIds, stance);
   return (
     <div role="group" aria-label={seatLabel} className="embark-seat-hero">
       <button
@@ -124,7 +109,7 @@ export function EmbarkHeroToken({
         <strong aria-live="polite">{heroTitles[heroName]}</strong>
       </div>
       <p className="seat-caption">
-        席位 {seatIndex + 1} · {stance}
+        席位 {seatIndex + 1} · {stanceLabels[stance]}
       </p>
       <dialog
         className="hero-book"
@@ -140,7 +125,7 @@ export function EmbarkHeroToken({
             <header>
               <h2>英雄图鉴</h2>
               <span>
-                席位 {seatIndex + 1} · {stance}
+                席位 {seatIndex + 1} · {stanceLabels[stance]}
               </span>
               <button type="button" onClick={() => dialog.current?.close()}>
                 关闭
@@ -171,6 +156,26 @@ export function EmbarkHeroToken({
                   label={candidate}
                   testId={`embark-hero-stat-${seatIndex}`}
                 />
+                <div className="candidate-fit" aria-live="polite">
+                  <strong>
+                    {stanceLabels[stance]}位 · {heroTitles[heroName]} {current.count}/
+                    {selectedSkills.length} → {heroTitles[candidate]} {proposed.count}/3
+                  </strong>
+                  <p>
+                    默认可用 ·
+                    {proposed.picked.map((s) => s.name).join("、") || "无，建议换位或调整技能"}
+                  </p>
+                  <p>当前可用 · {current.picked.map((s) => s.name).join("、") || "无"}</p>
+                  {proposed.usable.length > proposed.picked.length && (
+                    <p>
+                      候选还可选用 ·{" "}
+                      {proposed.usable
+                        .filter((s) => !proposed.picked.includes(s))
+                        .map((s) => s.name)
+                        .join("、")}
+                    </p>
+                  )}
+                </div>
                 <button
                   className="campaign-primary"
                   type="button"

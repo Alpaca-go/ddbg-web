@@ -1,3 +1,6 @@
+import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
+import { QuestPair } from "../quest-setup/quest-card-field";
+import { playerText, heroName } from "../../shared/hero-name";
 import {
   readObjectiveRecoveryStepLabel,
   canLeaveDungeon,
@@ -62,19 +65,31 @@ export function formatScoutingEventsLine(d: DungeonState, events: readonly GameE
 }
 
 export function ScoutingPendingChoice({
+  game,
   pendingChoice,
   gold,
   dispatch,
 }: {
   readonly pendingChoice: PendingChoice | null | undefined;
+  game: GameState;
   readonly gold: number;
   readonly dispatch: DungeonViewProps["dispatch"];
 }) {
   if (!pendingChoice) return null;
+  const quests = pendingChoice.id.startsWith("hamlet-next-quest:")
+    ? pendingChoice.options.flatMap((o) => basicQuests.filter((q) => q.id === o.id))
+    : [];
   return (
     <div data-testid="dungeon-pending-choice">
-      <p>{pendingChoice.prompt}</p>
-      {pendingChoice.id.startsWith("dungeon-fundraiser:") ? (
+      <p>{playerText(game, pendingChoice.prompt)}</p>
+      {quests.length === 2 && pendingChoice.options.length === 2 ? (
+        <QuestPair
+          quests={quests}
+          choose={(optionId) =>
+            dispatch({ type: "resolveChoice", choiceId: pendingChoice.id, optionId })
+          }
+        />
+      ) : pendingChoice.id.startsWith("dungeon-fundraiser:") ? (
         <FundraiserChoice
           key={pendingChoice.id}
           choice={pendingChoice}
@@ -95,7 +110,7 @@ export function ScoutingPendingChoice({
               })
             }
           >
-            {humanizeChoiceOptionLabel(o.label, o.id)}
+            {playerText(game, humanizeChoiceOptionLabel(o.label, o.id))}
           </button>
         ))
       )}
@@ -225,6 +240,7 @@ export function ScoutingNavigationButtons({
     const nextId = a === d.position ? b : b === d.position ? a : null;
     return nextId ? d.rooms.find((r) => r.id === nextId)?.revealed === false : false;
   });
+  const atRoom = d.layout.nodes.find((n) => n.id === d.position)?.kind === "room";
   const scoutRedundant = Boolean(d.scoutBonus && !hasUnrevealedAdjacent);
   return (
     <>
@@ -234,9 +250,16 @@ export function ScoutingNavigationButtons({
             !!pendingChoice ||
             d.phase !== "ready" ||
             d.mustLeaveRoomId === d.position ||
+            !atRoom ||
             scoutRedundant
           }
-          title={scoutRedundant ? "当前房间已侦察且已享有下次探索减骰，无需重复侦察" : undefined}
+          title={
+            !atRoom
+              ? "只有在房间内才能侦察"
+              : scoutRedundant
+                ? "当前房间已侦察且已享有下次探索减骰，无需重复侦察"
+                : undefined
+          }
           onClick={() => dispatch({ type: "scoutDungeon" })}
         >
           侦察
@@ -313,7 +336,10 @@ export function ScoutingProvisionFieldset({
           >
             {livingHeroes.map((h) => (
               <option key={h.id} value={h.id}>
-                {d.battleCatalog?.heroStats.find((stat) => stat.id === h.heroStatId)?.name ?? h.id}
+                {heroName(
+                  d.battleCatalog?.heroStats.find((stat) => stat.id === h.heroStatId)?.name ??
+                    "英雄",
+                )}
               </option>
             ))}
           </select>

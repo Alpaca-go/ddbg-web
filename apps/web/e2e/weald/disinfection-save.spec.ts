@@ -40,7 +40,7 @@ test("真实公开日志停点：点击消毒、保存刷新恢复，资源只�
     await writeLocalQuestSave(JSON.stringify(data));
   }, save);
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await page.getByRole("tab", { name: "战利品", exact: true }).click();
+  await page.getByRole("tab", { name: "房间与任务", exact: true }).click();
   const button = page.getByRole("button", { name: "消毒橡树（1行动＋1药水）", exact: true });
   await expect(button).toBeEnabled();
   const read = () =>

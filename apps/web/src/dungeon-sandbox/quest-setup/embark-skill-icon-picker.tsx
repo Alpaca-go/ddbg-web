@@ -4,7 +4,8 @@ import type { FormalHeroName, HeroSkillCardView } from "@ddbg/engine";
 import { HeroSkillCardFace } from "../../card-art/hero-skill-card-face";
 import { selectedAbilityFrameUrl } from "../../card-art/resolve-assets-plus-art";
 import { heroSkillIconUrl } from "../../card-art/resolve-hero-skill-icon-art";
-import { EmbarkSkillStanceSummary } from "./embark-skill-stance-summary";
+import { aggregateLitHeroSkillStanceCounts } from "@ddbg/engine";
+import { stanceLabels } from "./formal-party";
 
 type EmbarkSkillOption = Pick<HeroSkillCardView, "id" | "top_row_icons"> & {
   readonly name: string;
@@ -16,6 +17,8 @@ export function EmbarkSkillIconPicker({
   skills,
   selectedSkillIds,
   skillsConfirmed,
+  usable,
+  onAuto,
   onSkillsConfirmedChange,
   onToggleSkill,
 }: {
@@ -23,6 +26,8 @@ export function EmbarkSkillIconPicker({
   readonly heroName: FormalHeroName;
   readonly skills: readonly EmbarkSkillOption[];
   readonly selectedSkillIds: readonly string[];
+  usable: number;
+  onAuto: () => void;
   readonly skillsConfirmed: boolean;
   readonly onSkillsConfirmedChange: (confirmed: boolean) => void;
   readonly onToggleSkill: (skillId: string) => void;
@@ -42,13 +47,13 @@ export function EmbarkSkillIconPicker({
           type="button"
           className="embark-skill-activity-btn"
           data-testid={`embark-skill-activity-btn-${seatIndex}`}
-          aria-label={skillsConfirmed ? "取消确认，重新选择技能" : "确认技能选择"}
+          aria-label={skillsConfirmed ? "解锁技能" : "锁定技能"}
           aria-pressed={skillsConfirmed}
           disabled={selectedSkillIds.length !== 3}
-          title={skillsConfirmed ? "重新选择英雄和技能" : "锁定英雄与技能，并按技能偏好安排站位"}
+          title={skillsConfirmed ? "重新选择英雄和技能" : "锁定英雄与技能，保持站位"}
           onClick={() => onSkillsConfirmedChange(!skillsConfirmed)}
         >
-          {skillsConfirmed ? "已锁定" : "锁定"}
+          {skillsConfirmed ? "解锁技能" : "锁定技能"}
         </button>
       </div>
       <div className="embark-skill-icons-row">
@@ -62,6 +67,10 @@ export function EmbarkSkillIconPicker({
                   heroName={heroName}
                   skillId={skill.id}
                   skillName={skill.name}
+                  positions={Object.entries(aggregateLitHeroSkillStanceCounts([skill]))
+                    .filter(([, n]) => n > 0)
+                    .map(([k]) => stanceLabels[k as keyof typeof stanceLabels])
+                    .join("、")}
                   selected={selected}
                   full={selectedSkillIds.length === 3}
                   locked={skillsConfirmed}
@@ -73,7 +82,12 @@ export function EmbarkSkillIconPicker({
         </div>
       </div>
       <div className="preferred-stances">
-        适用姿态 <EmbarkSkillStanceSummary skills={skills} selectedSkillIds={selectedSkillIds} />
+        <strong>
+          此位可用 {usable}/{selectedSkillIds.length}
+        </strong>{" "}
+        <button type="button" onClick={onAuto} disabled={selectedSkillIds.length !== 3}>
+          自动站位
+        </button>
       </div>
     </div>
   );
@@ -83,6 +97,7 @@ function EmbarkSkillIcon({
   heroName,
   skillId,
   skillName,
+  positions,
   selected,
   full,
   locked,
@@ -90,6 +105,7 @@ function EmbarkSkillIcon({
 }: {
   readonly heroName: FormalHeroName;
   readonly skillId: string;
+  positions: string;
   readonly skillName: string;
   readonly selected: boolean;
   readonly full: boolean;
@@ -131,7 +147,10 @@ function EmbarkSkillIcon({
         data-testid={`embark-skill-icon-${skillId}`}
         aria-pressed={selected}
         aria-label={skillName}
-        disabled={locked}
+        aria-disabled={locked || (full && !selected)}
+        aria-description={
+          positions + (locked ? "，技能已锁定" : full && !selected ? "，先取消一项已选技能" : "")
+        }
         onClick={(e) => {
           if (locked) return;
           onToggle();
@@ -177,6 +196,9 @@ function EmbarkSkillIcon({
             style={{ left: previewAnchor.x, top: previewAnchor.y }}
             aria-hidden="true"
           >
+            <p>
+              {skillName} · {positions || "查阅卡面"}
+            </p>
             <HeroSkillCardFace skillId={skillId} size="md" />
             {full && !selected && !locked && <p>技能已满，先取消一项已选技能。</p>}
           </div>,

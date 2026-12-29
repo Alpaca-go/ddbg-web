@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 test("最暗任务：16房建局、开局补给及本机存档恢复", async ({ page }) => {
   test.setTimeout(180_000);
-  await page.goto("/?seed=1");
+  await page.goto("/?view=quest-sandbox&seed=1");
   await page.getByTestId("embark-mode-radiant").click();
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
   await page.getByLabel("任务卡", { exact: true }).selectOption("quest:p016");
@@ -25,6 +25,7 @@ test("最暗任务：16房建局、开局补给及本机存档恢复", async ({ 
   await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
   await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
   await expect(page.getByTestId("dungeon-node-P")).toHaveCount(1);
+  await page.getByText("存档文件", { exact: true }).click();
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "导出存档文件", exact: true }).click();
   const download = await downloadEvent;

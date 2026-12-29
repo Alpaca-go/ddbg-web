@@ -161,7 +161,7 @@ async function verifySpecialActions(page: Page, cases: readonly (typeof scenario
       }, saves.get(scenario.questId));
       const loadButton = page.getByRole("button", { name: "读取本机存档", exact: true });
       await loadButton.click();
-      await page.getByRole("tab", { name: "战利品", exact: true }).click();
+      await page.getByRole("tab", { name: "房间与任务", exact: true }).click();
       const action = page.getByRole("button", { name: scenario.button, exact: true });
       await expect(action).toBeEnabled();
       const readOutcome = () =>

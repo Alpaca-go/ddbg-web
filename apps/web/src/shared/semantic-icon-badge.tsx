@@ -48,8 +48,8 @@ export function iconBadgeTone(key: string | null, role?: string): SemanticBadgeT
 
 export function formatStatusStackLabel(stack: StatusStack): string {
   const label = ICON_EFFECT_MAP[stack.kind]?.zh ?? stack.kind;
-  const amount = typeof stack.amount === "number" && stack.amount > 0 ? `${stack.amount}·` : "";
-  return `${label} ${amount}${stack.remaining}t`;
+  const amount = typeof stack.amount === "number" && stack.amount > 0 ? `${stack.amount} · ` : "";
+  return `${label} ${amount}${stack.remaining} 回合`;
 }
 
 export function statusStackTooltip(stack: StatusStack): string {

@@ -1,5 +1,7 @@
+import { playerText } from "../shared/hero-name";
 import { readBasicQuest } from "../../../../packages/data/src/shared/quests/basic-quests";
 import {
+  type CSSProperties,
   useCallback,
   useEffect,
   useMemo,
@@ -8,7 +10,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { readInitiativeActor, type GameEvent, type GameState } from "@ddbg/engine";
+import {
+  encounterForcesRetreatAfterRound,
+  readInitiativeActor,
+  type GameEvent,
+  type GameState,
+} from "@ddbg/engine";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { useDungeonStore } from "../dungeon-sandbox/store";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
@@ -35,19 +42,41 @@ import { battleStep } from "../battle/battle-step";
 import { sceneArt } from "../card-art/campaign-art";
 import "./tabletop.css";
 import "./campaign.css";
+import "../battle/tactical.css";
 
-function CampaignLog({ events, onClose }: { events: readonly GameEvent[]; onClose: () => void }) {
+function CampaignLog({
+  events,
+  onClose,
+  game,
+}: {
+  game: import("@ddbg/engine").GameState | null | undefined;
+  events: readonly GameEvent[];
+  onClose: () => void;
+}) {
   const [query, setQuery] = useState("");
   const needle = query.trim().toLowerCase();
+  let round: number | undefined;
   const lines = events
-    .map((event, index) => ({
-      index,
-      refused: event.type === "commandRefused",
-      text:
-        event.type === "resolveTested"
-          ? `${event.entityId} · d10 ${event.roll} · ${event.message}`
-          : event.message,
-    }))
+    .map((event, index) => {
+      if ("round" in event) round = event.round;
+      const group =
+        round !== undefined
+          ? "战斗 · 第 " + round + " 轮"
+          : event.type === "lootResolved" || event.type === "lootRevealed"
+            ? "战利品"
+            : "战役";
+      if (event.type === "battleFinished" || event.type === "battleHalted") round = undefined;
+      return {
+        group,
+        index,
+        refused: event.type === "commandRefused",
+        text:
+          event.type === "resolveTested"
+            ? `${event.entityId} · d10 ${event.roll} · ${event.message}`
+            : event.message,
+      };
+    })
+    .map((line) => (game ? { ...line, text: playerText(game, line.text) } : line))
     .reverse()
     .filter((line) => line.text.toLowerCase().includes(needle));
   return (
@@ -72,8 +101,9 @@ function CampaignLog({ events, onClose }: { events: readonly GameEvent[]; onClos
             </header>
             <p aria-live="polite">{lines.length} 条记录 · 最新在前</p>
             <ul>
-              {lines.map((line) => (
+              {lines.map((line, i) => (
                 <li key={line.index} data-refused={line.refused}>
+                  {lines[i - 1]?.group !== line.group && <h4>{line.group}</h4>}
                   {line.text}
                 </li>
               ))}
@@ -396,9 +426,10 @@ export function TabletopFormalShell({
         data-planning={beforeEmbark}
         style={
           state.ui.atmosphereEnabled
-            ? {
+            ? ({
+                "--location-art": sceneArt(scene),
                 backgroundImage: `linear-gradient(#09080720,#0908074a 42%,#090807eb 94%),${sceneArt(scene)}`,
-              }
+              } as CSSProperties)
             : undefined
         }
       >
@@ -460,6 +491,7 @@ export function TabletopFormalShell({
 
         {flowPhase === "battle" && engineGame?.battle && (
           <FormalBattleInitiative
+            fourRoundLimit={encounterForcesRetreatAfterRound(engineGame, 4)}
             encounter={engineGame.battle.encounter}
             revealed={revealedInitiative}
             candidateIds={Object.fromEntries(
@@ -483,7 +515,11 @@ export function TabletopFormalShell({
         )}
 
         {state.ui.logOpen && (
-          <CampaignLog events={engineGame ? storeEvents : []} onClose={toggleLog} />
+          <CampaignLog
+            game={engineGame}
+            events={engineGame ? storeEvents : []}
+            onClose={toggleLog}
+          />
         )}
         <RulesReferenceDrawer open={rulesOpen} onClose={closeRules} />
       </div>

@@ -1,6 +1,9 @@
 import { CoreTrinketActions } from "../shared/core-trinket-actions";
-import { InfectedOakAction } from "./infected-oak-action";
-import { useState } from "react";
+import { RoomActions } from "./room-actions";
+import { battleIntent, type Aim } from "./battle-intent";
+import { heroName, playerText } from "../shared/hero-name";
+import type { BattleTab } from "../tabletop/sections/battle-actions-surface";
+import { useCallback, useEffect, useState } from "react";
 import {
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
   encounterForcesRetreatAfterRound,
@@ -11,10 +14,6 @@ import {
   readPrintedTargets,
   PROVISION_EFFECTS,
   HERO_SKILL_TRINKET_IDS,
-  readCoveSampleAction,
-  readCovePurifySignAction,
-  readCoveShipwreckSearchAction,
-  readCoveCleanseTaintedTrinketAction,
 } from "@ddbg/engine";
 import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
@@ -23,7 +22,8 @@ import type { SandboxLayout } from "./battle-store";
 import { battleStep } from "./battle-step";
 import { HeroSkillCardFace } from "../card-art/hero-skill-card-face";
 import { SkillCardText } from "./skill-card-text";
-import { SkillRequirements } from "./skill-requirements";
+import { monsterNumbers } from "./battle-insight";
+import { SkillRequirements, skillPreview } from "./skill-requirements";
 import { humanizeChoiceOptionLabel } from "../shared/choice-display-label";
 import { provisionLabels, provisionEffectLabels } from "../shared/provision-labels";
 import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
@@ -35,6 +35,7 @@ import { BattleEventLog } from "./battle-event-log";
 
 import {
   coveBossDisplayCards,
+  monsterCardName,
   type MonsterDisplayEntry,
 } from "../shared/resolve-monster-skill-display";
 
@@ -60,16 +61,37 @@ export function BattleView({
 }) {
   const [seed, setSeed] = useState("1");
   const [selectedLayout, setSelectedLayout] = useState<SandboxLayout>("basic");
-  const [skillId, setSkillId] = useState("");
+  const [skillId, setSkillId] = useState<string | null>("");
   const [targetId, setTargetId] = useState("soldier");
   const [targetAreaId, setTargetAreaId] = useState("");
   const [emptyAreaMode, setEmptyAreaMode] = useState(false);
   const [emptyAreaId, setEmptyAreaId] = useState("");
   const [selection, setSelection] = useState({ context: "", ids: [] as string[] });
+  const [tabChoice, setTab] = useState<{ game: GameState; tab: BattleTab }>();
+  const [aim, setAim] = useState<Aim>({ ids: [] });
   const [path, setPath] = useState<string[]>([]);
   const [provisionId, setProvisionId] = useState("");
   const [provisionTargetId, setProvisionTargetId] = useState("hero-0");
   const [provisionEffect, setProvisionEffect] = useState<ProvisionEffect>("heal");
+  const [previousGame, setPreviousGame] = useState(game);
+  // 读档和引擎命令都会替换不可变状态，旧的选择不能跨越这条边界。
+  if (formal && game !== previousGame) {
+    setPreviousGame(game);
+    setAim({ ids: [] });
+    setPath([]);
+    setSkillId("");
+    // 同一英雄做完房间操作后保留页签，方便直接核对结果和剩余行动。
+    const before = previousGame.battle?.encounter;
+    const after = game.battle?.encounter;
+    const keepRoom =
+      tabChoice?.tab === "room" &&
+      before?.turn.type === "hero" &&
+      after?.turn.type === "hero" &&
+      before.round === after.round &&
+      before.turn.actorId === after.turn.actorId &&
+      !after.turn.mustMove;
+    setTab(keepRoom ? { game, tab: "room" } : undefined);
+  }
   const battle = game.battle!;
   const formalUi = useTabletopFormalUi();
   const collectorLootPending = game.dungeon?.roomCards?.active?.tileId === "room_tile:ruins:12";
@@ -84,7 +106,10 @@ export function BattleView({
   const activeProvisionTargetId = livingHeroes.some((entity) => entity.id === provisionTargetId)
     ? provisionTargetId
     : (livingHeroes[0]?.id ?? "");
-  const roomTileId = resolveBattleRoomTileId(game, battle.roomName ?? displayData.tileName);
+  const roomTileId = resolveBattleRoomTileId(
+    game,
+    battle.roomName ?? (formal ? undefined : displayData.tileName),
+  );
   const turn = battle.encounter?.turn;
   const finalSequence = readFinalFormSequence(game);
   const bossQuestActive = Boolean(
@@ -112,7 +137,7 @@ export function BattleView({
       : battleStep(battle);
   const actor =
     turn && "actorId" in turn ? battle.entities.find((e) => e.id === turn.actorId) : undefined;
-  const actorArea = battle.areas.find((area) => area.id === actor?.areaId);
+
   const dungeonChoice = game.dungeon?.pending;
   const pending =
     game.dungeon?.deathTrinketChoice ??
@@ -126,7 +151,13 @@ export function BattleView({
   const actorSkills = displayData.skills
     .filter((s) => actor?.skillIds.includes(s.id) && battle.skills.some((c) => c.id === s.id))
     .map((s) => ({ ...s, ...battle.skills.find((c) => c.id === s.id)! }));
-  const skill = actorSkills.find((s) => s.id === skillId) ?? actorSkills[0];
+  const skill =
+    formal && skillId === null
+      ? undefined
+      : (actorSkills.find((s) => s.id === skillId) ??
+        (formal && turn?.type === "hero"
+          ? actorSkills.find((s) => !turn.usedSkillIds.includes(s.id))
+          : actorSkills[0]));
   const skillBack =
     actor?.form === "beast" &&
     skill &&
@@ -154,13 +185,6 @@ export function BattleView({
       ? selection.ids.filter((id) => areaTargets.some((e) => e.id === id))
       : [];
   const heroTurn = turn?.type === "hero" && !frozen;
-  const coveQuestActions = [
-    { label: "取水样（2 行动）", action: readCoveSampleAction(game) },
-    { label: "净化异界印记（弃置 1 枚药水）", action: readCovePurifySignAction(game) },
-    { label: "搜寻沉船（1 行动）", action: readCoveShipwreckSearchAction(game) },
-    { label: "净化污染饰品（1 行动）", action: readCoveCleanseTaintedTrinketAction(game) },
-  ].flatMap(({ label, action }) => (action ? [{ label, ...action }] : []));
-  const altarSection = actor?.areaId === "C" || actor?.areaId === "I" ? actor.areaId : undefined;
   const canChangeStance = (direction: "forward" | "backward") => {
     const index = stances.indexOf(actor?.stance as SkillStance);
     const neighbor = stances[index + (direction === "forward" ? -1 : 1)];
@@ -174,19 +198,32 @@ export function BattleView({
     displayMonsters.find((m) => m.id === actor?.monsterCardId && m.name) ??
     displayMonsters.find((m) => m.id === actor?.monsterCardId);
   const monsterSkill = monsterCard?.skills?.find((s) => s.slot === action?.skillSlot);
+  const enemyNumbers = monsterNumbers(battle.entities);
   const entityName = (id: string) => {
     const entity = battle.entities.find((e) => e.id === id);
-    const duplicates = battle.entities.filter(
-      (other) => other.monsterCardId && other.monsterCardId === entity?.monsterCardId,
-    );
-    const instance =
-      duplicates.length > 1 ? ` #${duplicates.findIndex((other) => other.id === id) + 1}` : "";
     const matchedName = displayMonsters.find((m) => m.id === entity?.monsterCardId && m.name)?.name;
-    return entity?.hero ?? (matchedName ? `${matchedName}${instance}` : id);
+    if (entity?.hero) return entity.hero;
+    const label =
+      matchedName ??
+      (formal
+        ? entity?.monsterCardId
+          ? monsterCardName(entity.monsterCardId, displayMonsters)
+          : playerText(game, id)
+        : id);
+    const number = enemyNumbers.get(id);
+    if (formal) return number ? number + " · " + label : label;
+    const duplicates = battle.entities.filter(
+      (e) => e.monsterCardId && e.monsterCardId === entity?.monsterCardId,
+    );
+    return matchedName && duplicates.length > 1
+      ? label + " #" + (duplicates.indexOf(entity!) + 1)
+      : label;
   };
+  const actorName = (id: string) => (formal ? heroName(entityName(id)) : entityName(id));
   const send = (command: Command) => {
     dispatch(command);
     setPath([]);
+    if (formal) setAim({ ids: [] });
   };
   const skillName = (id: string) =>
     displayData.skills.find((s) => s.id === id)?.name ??
@@ -208,11 +245,11 @@ export function BattleView({
         : turn.type === "finished"
           ? turn.outcome === "victory"
             ? "胜利"
-            : "第 4 轮结束：撤退"
+            : `第 ${battle.encounter?.round} 轮结束：撤退`
           : turn.type === "halted"
             ? turn.reason === "mutualWipeout"
               ? "双方同次全灭：单场停止，无胜利／撤退奖励"
-              : "英雄全灭：单场停止，真实任务请结算驿站人数"
+              : "英雄全灭 · 结算驿站人数"
             : "等待抽取先攻";
   const endpoint = path.at(-1) ?? actor?.areaId;
   const adjacent = battle.areas.find((a) => a.id === endpoint)?.adjacent ?? [];
@@ -234,6 +271,49 @@ export function BattleView({
           turn.type === "hero" ||
           (turn.type === "monster" && !!action?.positioned))));
 
+  const provisionHint = !provision
+    ? "队伍没有剩余补给。"
+    : !effect
+      ? "这份补给不能直接使用，部分房间交互需要它。"
+      : !turn
+        ? "战斗开始后，可在抽取先攻前使用补给。"
+        : !canUseProvision
+          ? "当前不能使用补给，请先完成待选决定或当前行动。"
+          : null;
+  const tab =
+    tabChoice?.game === game
+      ? tabChoice.tab
+      : turn?.type === "hero"
+        ? turn.mustMove
+          ? "move"
+          : "skills"
+        : "provisions";
+  const intent = formal
+    ? battleIntent(game, tab, skill, aim, setAim, path, setPath, pending, send)
+    : undefined;
+  const targeting = intent?.skill;
+  const move = intent?.move;
+  const hasAim = !!aim.ids.length || !!aim.empty;
+  const cancel = useCallback(() => {
+    if (tab === "skills" && !hasAim) setSkillId(null);
+    setAim({ ids: [] });
+    setPath([]);
+  }, [tab, hasAim]);
+  useEffect(() => {
+    if (!formal || frozen) return;
+    const escape = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector(
+          "dialog:modal,.tt-root--detail-open,.tt-log__panel,.rules-drawer[open]",
+        )
+      )
+        cancel();
+    };
+    document.addEventListener("keydown", escape);
+    return () => document.removeEventListener("keydown", escape);
+  }, [formal, frozen, cancel]);
   return (
     <main className={`shell ${formal ? "shell--formal-battle" : ""}`}>
       <header className="topbar" hidden={formal}>
@@ -345,24 +425,34 @@ export function BattleView({
             : "此测试布局不生成宝箱；战役结算待后续阶段。"}
         </p>
       )}
-      <section className="statusbar" aria-label="战斗状态">
-        {battle.infectedOakDisinfected && (
-          <span data-testid="infected-oak-completed">本场橡树已消毒</span>
-        )}
-        <span>
-          {encounterForcesRetreatAfterRound(game, 4)
-            ? `第 ${battle.encounter?.round ?? "—"} 轮 / 4`
-            : `第 ${battle.encounter?.round ?? "—"} 轮`}
-        </span>
-        {!formal && <span>光照 {battle.light}</span>}
-        <strong data-testid="turn-status">{turnText}</strong>
-        {frozen && (
-          <span data-testid="pending-status">
-            {step.label} ·{provisionWindow ? "可免费使用补给；其他行动暂不可用" : "其他行动已冻结"}
+      {!formal && (
+        <section className="statusbar" aria-label="战斗状态">
+          {battle.infectedOakDisinfected && (
+            <span data-testid="infected-oak-completed">本场橡树已消毒</span>
+          )}
+          <span>
+            {encounterForcesRetreatAfterRound(game, 4)
+              ? `第 ${battle.encounter?.round ?? "—"} 轮 / 4`
+              : `第 ${battle.encounter?.round ?? "—"} 轮`}
           </span>
-        )}
-        {formal && <span role="status">{notice}</span>}
-      </section>
+          {!formal && <span>光照 {battle.light}</span>}
+          <strong data-testid="turn-status">{turnText}</strong>
+          {frozen && (
+            <span data-testid="pending-status">
+              {step.label} ·
+              {provisionWindow ? "可免费使用补给；其他行动暂不可用" : "其他行动已冻结"}
+            </span>
+          )}
+        </section>
+      )}
+      {formal && (
+        <div className="battle-notice" role="status">
+          {battle.infectedOakDisinfected && (
+            <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
+          )}
+          {playerText(game, notice)}
+        </div>
+      )}
       {!formal && (
         <>
           <p className="step-hint" data-testid="step-hint">
@@ -382,6 +472,7 @@ export function BattleView({
           actorId={actor?.id}
           actorAreaId={actor?.areaId}
           pending={pending}
+          input={intent?.board}
           pendingArea={!!pendingArea}
           collectorLootPending={collectorLootPending}
           entityName={entityName}
@@ -389,13 +480,19 @@ export function BattleView({
         />
         <BattleActionsSurface
           formal={formal}
-          actorKey={`${battle.encounter?.round}:${actor?.id}`}
+          tab={tab}
+          onTab={(tab) => {
+            setAim({ ids: [] });
+            setPath([]);
+            setTab({ game, tab });
+          }}
           heroTurn={turn?.type === "hero"}
-          caption={turnText}
+          caption={actor?.hero ? turnText.replace(actor.hero, heroName(actor.hero)) : turnText}
         >
           <h2>行动面板</h2>
           <fieldset data-action-group="provisions" disabled={!canUseProvision}>
             <legend>免费补给 · {battle.provisions?.length ?? 0}/16</legend>
+            {formal && provisionHint && <p className="supply-hint">{provisionHint}</p>}
             <label>
               补给
               <select
@@ -419,7 +516,7 @@ export function BattleView({
               >
                 {livingHeroes.map((entity) => (
                   <option key={entity.id} value={entity.id}>
-                    {entityName(entity.id)}
+                    {actorName(entity.id)}
                   </option>
                 ))}
               </select>
@@ -510,12 +607,17 @@ export function BattleView({
           {pending && (
             <fieldset className="choice" key={pending.id}>
               <legend>
-                待选决策 · {pending.actorId ? entityName(pending.actorId) : "当前玩家"}
+                待选决策 ·{" "}
+                {pending.actorId
+                  ? actorName(pending.actorId)
+                  : provisionWindow && actor
+                    ? actorName(actor.id)
+                    : "当前玩家"}
               </legend>
-              <p>{pending.prompt}</p>
+              {(!formal || !provisionWindow) && <p>{playerText(game, pending.prompt)}</p>}
               {battle.pending?.type === "shuffleArea" && shuffled && (
                 <p>
-                  被位移：{entityName(shuffled.entityId)} · 当前区域{" "}
+                  被位移：{actorName(shuffled.entityId)} · 当前区域{" "}
                   {battle.entities.find((e) => e.id === shuffled.entityId)?.areaId}
                   {battle.pending.path.length > 0 &&
                     ` · 已选路径 ${battle.pending.path.join(" → ")}`}
@@ -529,7 +631,7 @@ export function BattleView({
                     send({ type: "resolveChoice", choiceId: pending.id, optionId: option.id })
                   }
                 >
-                  {humanizeChoiceOptionLabel(option.label, option.id)}
+                  {playerText(game, humanizeChoiceOptionLabel(option.label, option.id))}
                 </button>
               ))}
             </fieldset>
@@ -540,25 +642,13 @@ export function BattleView({
           {turn?.type === "hero" && (
             <>
               <fieldset data-action-group="move" disabled={!heroTurn}>
-                {battle.coveMechanics &&
-                  game.dungeon?.roomCards?.active?.tileId === "room_tile:cove:11" &&
-                  altarSection &&
-                  battle.areas.some((area) => area.id === altarSection && area.shamblerAltar) && (
-                    <button
-                      disabled={turn.mustMove || turn.actions < 1}
-                      onClick={() =>
-                        send({
-                          type: "useShamblersAltar",
-                          actorId: actor!.id,
-                          tileSection: altarSection,
-                        })
-                      }
-                    >
-                      使用 Shambler 祭坛（1 行动，火把 +1）
-                    </button>
-                  )}
                 <legend>移动 · Speed {stat?.speed}</legend>
                 <p>
+                  {formal && (
+                    <>
+                      移动消耗 1 行动 · 已选 {path.length}/{intent?.limit} 步 ·
+                    </>
+                  )}
                   路径：{actor?.areaId}
                   {path.map((id) => ` → ${id}`).join("")}
                 </p>
@@ -566,7 +656,12 @@ export function BattleView({
                   {adjacent.map((id) => (
                     <button
                       key={id}
-                      disabled={path.length >= heroMovePathLimit(game, actor!.id)}
+                      title={intent?.board.area(id).reason}
+                      disabled={
+                        formal
+                          ? !intent?.board.area(id).choose
+                          : path.length >= heroMovePathLimit(game, actor!.id)
+                      }
                       onClick={() => setPath([...path, id])}
                     >
                       前往 {id}
@@ -575,15 +670,35 @@ export function BattleView({
                 </div>
                 <div className="button-row">
                   <button
-                    disabled={!!turn.mustMove && !path.length}
+                    disabled={formal ? !!move?.reason : !!turn.mustMove && !path.length}
                     onClick={() => send({ type: "moveHero", actorId: actor!.id, path })}
                   >
                     {path.length ? "确认移动" : "原地移动（花1行动）"}
                   </button>
+                  {formal && (
+                    <button disabled={!path.length} onClick={() => setPath(path.slice(0, -1))}>
+                      退一步
+                    </button>
+                  )}
                   <button disabled={!path.length} onClick={() => setPath([])}>
                     清空路径
                   </button>
                 </div>
+                {formal && (
+                  <div className="route-summary" role="status">
+                    {intent?.warnings?.map((text, i) => (
+                      <strong key={i}>{text}</strong>
+                    ))}
+                    <p>
+                      {move?.reason ??
+                        (move?.mustMove
+                          ? "落点已满，下一行动必须离开"
+                          : turn.actions === 1
+                            ? "移动后结束回合，留意落点效果"
+                            : "移动不改变姿态")}
+                    </p>
+                  </div>
+                )}
               </fieldset>
               <fieldset data-action-group="loot" disabled={!heroTurn || turn.mustMove}>
                 <legend>
@@ -598,98 +713,19 @@ export function BattleView({
                 >
                   拾取同区宝箱
                 </button>
-              </fieldset>
-              {coveQuestActions.length > 0 && (
-                <fieldset data-action-group="loot" disabled={!heroTurn}>
-                  <legend>任务操作</legend>
-                  {coveQuestActions.map(({ label, command, disabledReason }) => (
-                    <div key={command.type}>
-                      <button disabled={!!disabledReason} onClick={() => send(command)}>
-                        {label}
-                      </button>
-                      {disabledReason && <p className="muted">{disabledReason}</p>}
-                    </div>
-                  ))}
-                </fieldset>
-              )}
-              <InfectedOakAction game={game} dispatch={send} frozen={frozen} />
-              {actorArea?.lootTheChest && (
-                <button
-                  data-action-group="loot"
-                  disabled={!heroTurn || turn.mustMove || turn.actions < 2 || battle.lootChestUsed}
-                  onClick={() => send({ type: "lootTreasureChest", actorId: actor!.id })}
-                >
-                  Loot the Chest（2行动
-                  {actorArea.lootTheChestStress ? `、压力+${actorArea.lootTheChestStress}` : ""}
-                  ，本场一次）
-                </button>
-              )}
-              {battle.areas.find((area) => area.id === actor!.areaId)?.evilGaze &&
-                !battle.evilEyeDestroyed && (
-                  <button
-                    data-action-group="loot"
-                    disabled={!heroTurn || turn.mustMove || turn.actions < 2}
-                    onClick={() => send({ type: "destroyEvilEye", actorId: actor!.id })}
-                  >
-                    摧毁眼睛（2行动，正面怪癖、全体压力−5）
-                  </button>
+                {formal && (
+                  <p>
+                    {collectorLootPending
+                      ? "本场宝箱尚不能拾取"
+                      : battle.loot?.placed.length
+                        ? "拾取消耗 1 行动 · 宝箱在 " +
+                          battle.loot.placed.map((t) => t.areaId).join("、") +
+                          "，须移动至同区"
+                        : "场上没有宝箱"}
+                  </p>
                 )}
-              {actorArea?.warrensTrashSearchAction && (
-                <button
-                  data-action-group="loot"
-                  disabled={!heroTurn || turn.mustMove || turn.actions < 1}
-                  onClick={() => send({ type: "warrensTrashSearch", actorId: actor!.id })}
-                >
-                  Trash Search
-                </button>
-              )}
-              {actorArea?.warrensShiniesAction && (
-                <button
-                  data-action-group="loot"
-                  disabled={!heroTurn || turn.mustMove || turn.actions < 1}
-                  onClick={() => send({ type: "warrensShinies", actorId: actor!.id })}
-                >
-                  Shinies
-                </button>
-              )}
-              {actorArea?.eldritchVaultTrinkets && (
-                <button
-                  data-action-group="loot"
-                  disabled={!heroTurn || turn.mustMove || turn.actions < 2}
-                  onClick={() => send({ type: "eldritchVault", actorId: actor!.id })}
-                >
-                  Eldritch Vault（2 行动，按在场英雄数支付压力并抽 III 级饰品）
-                </button>
-              )}
-              {actorArea?.hallOfAscension && (
-                <button
-                  data-action-group="loot"
-                  disabled={!heroTurn || turn.mustMove || turn.actions < 2}
-                  onClick={() => send({ type: "hallAscension", actorId: actor!.id })}
-                >
-                  升华（2行动、压力+
-                  {actorArea.hallOfAscensionStress ?? 3}
-                  ，另付XP/金币）
-                </button>
-              )}
-              {actorArea?.hideAndHeal && (
-                <button
-                  data-action-group="loot"
-                  disabled={
-                    !heroTurn ||
-                    turn.mustMove ||
-                    turn.actions < 1 ||
-                    actorArea.healingForbidden ||
-                    battle.entities.some(
-                      (e) => e.side === "monster" && !e.dead && e.areaId === actor!.areaId,
-                    )
-                  }
-                  onClick={() => send({ type: "hideAndHeal", actorId: actor!.id })}
-                >
-                  Hide and Heal（1行动，压力+
-                  {actorArea.hideAndHealStress ?? 2}）
-                </button>
-              )}
+              </fieldset>
+              <RoomActions game={game} send={send} frozen={frozen} />
               <fieldset data-action-group="stance" disabled={!heroTurn || turn.mustMove}>
                 <legend>换姿态</legend>
                 <div className="button-row">
@@ -733,6 +769,7 @@ export function BattleView({
                         disabled={formal && turn.usedSkillIds.includes(s.id)}
                         onSelect={() => {
                           setSkillId(s.id);
+                          setAim({ ids: [] });
                           setSelection({ context: "", ids: [] });
                         }}
                       />
@@ -763,158 +800,253 @@ export function BattleView({
                     ))}
                   </select>
                 </label>
-                {skill &&
-                  (formal ? (
-                    <details className="tt-battle-requirements">
-                      <summary>卡面要求</summary>
-                      <SkillRequirements skill={skill} />
-                    </details>
-                  ) : (
-                    <SkillRequirements skill={skill} />
-                  ))}
-                {!selfTarget && (
-                  <div className="target-options">
-                    <label>
-                      <input
-                        type="checkbox"
-                        aria-label="选择空区域"
-                        checked={emptyAreaMode}
-                        onChange={(e) => setEmptyAreaMode(e.target.checked)}
-                      />
-                      选择空区域（仍消耗行动，成功使用后本回合不能重用）
-                    </label>
+                {formal && !skill && (
+                  <p>
+                    {skillId === null ? "点选手牌查看可用目标和消耗" : "本回合没有未使用的技能"}
+                  </p>
+                )}
+                {formal && targeting && skill && (
+                  <div className="skill-aim">
+                    <div className="skill-preview">
+                      1 行动 ·{" "}
+                      {turn?.type === "hero" &&
+                        (turn.actions === 1
+                          ? "用后结束回合"
+                          : "用后剩 " + (turn.actions - 1) + " 行动")}{" "}
+                      · {skillBack?.name ?? skill.name}
+                      {skillBack ? " · 详见背面效果" : " · 卡面 " + skillPreview(skill)}
+                    </div>
+                    <div className="aim-controls">
+                      {targeting.self ? (
+                        <span>目标为自身</span>
+                      ) : (
+                        <>
+                          <select
+                            aria-label="目标"
+                            value=""
+                            onChange={(e) => targeting.options.get(e.target.value)?.choose?.()}
+                          >
+                            <option value="">
+                              选择角色 {targeting.max > 1 ? "（同区多选）" : ""}
+                            </option>
+                            {battle.entities
+                              .filter((e) => !e.dead)
+                              .map((e) => (
+                                <option
+                                  key={e.id}
+                                  disabled={!targeting.options.get(e.id)?.choose}
+                                  value={e.id}
+                                >
+                                  {targeting.options.get(e.id)?.selected ? "✓ " : ""}
+                                  {heroName(entityName(e.id))} · {e.areaId}
+                                </option>
+                              ))}
+                          </select>
+                          <select
+                            aria-label="空区域"
+                            value={aim.empty ?? ""}
+                            onChange={(e) =>
+                              setAim(
+                                e.target.value ? { ids: [], empty: e.target.value } : { ids: [] },
+                              )
+                            }
+                          >
+                            <option value="">选择空区域</option>
+                            {emptyAreas.map((a) => (
+                              <option
+                                key={a.id}
+                                disabled={!targeting.areas.get(a.id)?.choose}
+                                value={a.id}
+                              >
+                                {a.id}
+                              </option>
+                            ))}
+                          </select>
+                        </>
+                      )}
+                    </div>
+                    <p role="status">
+                      {targeting.chosen?.reason ??
+                        (targeting.self
+                          ? "自身"
+                          : aim.empty
+                            ? aim.empty + " · 空区无目标效果，仍消耗本次技能"
+                            : aim.ids.length
+                              ? aim.ids.map((id) => heroName(entityName(id))).join("、") +
+                                " · " +
+                                aim.ids.length +
+                                "/" +
+                                targeting.max
+                              : [...targeting.options.values()].some((o) => o.choose)
+                                ? "点选高亮角色，或选择合法空区"
+                                : [...targeting.areas.values()].some((o) => o.choose)
+                                  ? "没有可选角色，可对空区使用"
+                                  : "无合法目标，检查姿态与射程，或先移动")}{" "}
+                    </p>
+                    <div className="aim-controls">
+                      <button
+                        disabled={!targeting.chosen || !!targeting.chosen.reason}
+                        onClick={() => targeting.chosen && send(targeting.chosen.command)}
+                      >
+                        使用技能
+                      </button>
+                      <button type="button" onClick={cancel}>
+                        {hasAim ? "取消目标" : "取消技能"} Esc
+                      </button>
+                    </div>
                   </div>
                 )}
-                {emptyAreaSelection ? (
+                {!formal && (
                   <>
-                    <label>
-                      空区域
-                      <select
-                        aria-label="空区域"
-                        value={selectedEmptyArea?.id ?? ""}
-                        onChange={(e) => setEmptyAreaId(e.target.value)}
-                      >
-                        {emptyAreas.map((area) => (
-                          <option key={area.id} value={area.id}>
-                            {area.id}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <details open={!formal}>
-                      <summary hidden={!formal}>空区域说明</summary>
-                      <p className="muted">
-                        须符合卡面姿态与射程；没有目标命中、暴击或目标效果。自身 Push / Pull
-                        以所选区域为参照，完成位移选择后扣行动。
-                      </p>
-                    </details>
-                    {!emptyAreas.length && <p className="muted">当前没有空区域。</p>}
-                  </>
-                ) : multiTarget ? (
-                  <>
-                    <label>
-                      目标区域
-                      <select
-                        aria-label="目标区域"
-                        value={selectedArea}
-                        onChange={(e) => {
-                          setTargetAreaId(e.target.value);
-                          setSelection({ context: "", ids: [] });
-                        }}
-                      >
-                        {battle.areas.map((area) => (
-                          <option key={area.id} value={area.id}>
-                            {area.id}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <div className="target-options" role="group" aria-label="同区目标">
-                      {areaTargets.map((entity) => (
-                        <label key={entity.id}>
+                    {skill && <SkillRequirements skill={skill} />}
+                    {!selfTarget && (
+                      <div className="target-options">
+                        <label>
                           <input
                             type="checkbox"
-                            aria-label={`选择 ${entityName(entity.id)}`}
-                            checked={selectedIds.includes(entity.id)}
-                            disabled={
-                              !selectedIds.includes(entity.id) && selectedIds.length >= maxTargets
-                            }
-                            onChange={(e) =>
-                              setSelection({
-                                context: selectionContext,
-                                ids: e.target.checked
-                                  ? [...selectedIds, entity.id]
-                                  : selectedIds.filter((id) => id !== entity.id),
-                              })
-                            }
+                            aria-label="选择空区域"
+                            checked={emptyAreaMode}
+                            onChange={(e) => setEmptyAreaMode(e.target.checked)}
                           />
-                          {entityName(entity.id)} · 伤口 {entity.wounds}/{entity.life}
+                          选择空区域（仍消耗行动，成功使用后本回合不能重用）
                         </label>
-                      ))}
-                      {!areaTargets.length && <p className="muted">此区域没有存活目标。</p>}
-                    </div>
-                    <p className="muted">
-                      已选 {selectedIds.length}/{maxTargets} ·
-                      共用一次掷骰，逐目标判定。目标类型与射程须符合卡面。
-                    </p>
-                  </>
-                ) : selfTarget ? (
-                  <p>目标：自身 · {actor ? entityName(actor.id) : ""}</p>
-                ) : (
-                  <label>
-                    目标
-                    <select
-                      aria-label="目标"
-                      value={selectedTargetId}
-                      onChange={(e) => setTargetId(e.target.value)}
+                      </div>
+                    )}
+                    {emptyAreaSelection ? (
+                      <>
+                        <label>
+                          空区域
+                          <select
+                            aria-label="空区域"
+                            value={selectedEmptyArea?.id ?? ""}
+                            onChange={(e) => setEmptyAreaId(e.target.value)}
+                          >
+                            {emptyAreas.map((area) => (
+                              <option key={area.id} value={area.id}>
+                                {area.id}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <details open={!formal}>
+                          <summary hidden={!formal}>空区域说明</summary>
+                          <p className="muted">
+                            须符合卡面姿态与射程；没有目标命中、暴击或目标效果。自身 Push / Pull
+                            以所选区域为参照，完成位移选择后扣行动。
+                          </p>
+                        </details>
+                        {!emptyAreas.length && <p className="muted">当前没有空区域。</p>}
+                      </>
+                    ) : multiTarget ? (
+                      <>
+                        <label>
+                          目标区域
+                          <select
+                            aria-label="目标区域"
+                            value={selectedArea}
+                            onChange={(e) => {
+                              setTargetAreaId(e.target.value);
+                              setSelection({ context: "", ids: [] });
+                            }}
+                          >
+                            {battle.areas.map((area) => (
+                              <option key={area.id} value={area.id}>
+                                {area.id}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <div className="target-options" role="group" aria-label="同区目标">
+                          {areaTargets.map((entity) => (
+                            <label key={entity.id}>
+                              <input
+                                type="checkbox"
+                                aria-label={`选择 ${entityName(entity.id)}`}
+                                checked={selectedIds.includes(entity.id)}
+                                disabled={
+                                  !selectedIds.includes(entity.id) &&
+                                  selectedIds.length >= maxTargets
+                                }
+                                onChange={(e) =>
+                                  setSelection({
+                                    context: selectionContext,
+                                    ids: e.target.checked
+                                      ? [...selectedIds, entity.id]
+                                      : selectedIds.filter((id) => id !== entity.id),
+                                  })
+                                }
+                              />
+                              {entityName(entity.id)} · 伤口 {entity.wounds}/{entity.life}
+                            </label>
+                          ))}
+                          {!areaTargets.length && <p className="muted">此区域没有存活目标。</p>}
+                        </div>
+                        <p className="muted">
+                          已选 {selectedIds.length}/{maxTargets} ·
+                          共用一次掷骰，逐目标判定。目标类型与射程须符合卡面。
+                        </p>
+                      </>
+                    ) : selfTarget ? (
+                      <p>目标：自身 · {actor ? entityName(actor.id) : ""}</p>
+                    ) : (
+                      <label>
+                        目标
+                        <select
+                          aria-label="目标"
+                          value={selectedTargetId}
+                          onChange={(e) => setTargetId(e.target.value)}
+                        >
+                          {battle.entities
+                            .filter((e) => !e.dead)
+                            .map((e) => (
+                              <option key={e.id} value={e.id}>
+                                {entityName(e.id)} · {e.areaId}
+                              </option>
+                            ))}
+                        </select>
+                      </label>
+                    )}
+                    <button
+                      disabled={
+                        !skill ||
+                        (formal && turn.usedSkillIds.includes(skill.id)) ||
+                        (emptyAreaSelection
+                          ? !selectedEmptyArea
+                          : multiTarget && !selectedIds.length)
+                      }
+                      onClick={() =>
+                        send(
+                          emptyAreaSelection
+                            ? {
+                                type: "playHeroSkillEmptyArea",
+                                actorId: actor!.id,
+                                skillId: skill!.id,
+                                areaId: selectedEmptyArea!.id,
+                              }
+                            : multiTarget
+                              ? {
+                                  type: "playHeroSkillTargets",
+                                  damageStoneWindow: true,
+                                  trinketWindow: HERO_SKILL_TRINKET_IDS,
+                                  actorId: actor!.id,
+                                  targetIds: selectedIds,
+                                  skillId: skill!.id,
+                                }
+                              : {
+                                  type: "playHeroSkill",
+                                  damageStoneWindow: true,
+                                  trinketWindow: HERO_SKILL_TRINKET_IDS,
+                                  actorId: actor!.id,
+                                  targetId: selfTarget ? actor!.id : selectedTargetId,
+                                  skillId: skill!.id,
+                                },
+                        )
+                      }
                     >
-                      {battle.entities
-                        .filter((e) => !e.dead)
-                        .map((e) => (
-                          <option key={e.id} value={e.id}>
-                            {entityName(e.id)} · {e.areaId}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
+                      使用技能
+                    </button>
+                  </>
                 )}
-                <button
-                  disabled={
-                    !skill ||
-                    (formal && turn.usedSkillIds.includes(skill.id)) ||
-                    (emptyAreaSelection ? !selectedEmptyArea : multiTarget && !selectedIds.length)
-                  }
-                  onClick={() =>
-                    send(
-                      emptyAreaSelection
-                        ? {
-                            type: "playHeroSkillEmptyArea",
-                            actorId: actor!.id,
-                            skillId: skill!.id,
-                            areaId: selectedEmptyArea!.id,
-                          }
-                        : multiTarget
-                          ? {
-                              type: "playHeroSkillTargets",
-                              damageStoneWindow: true,
-                              trinketWindow: HERO_SKILL_TRINKET_IDS,
-                              actorId: actor!.id,
-                              targetIds: selectedIds,
-                              skillId: skill!.id,
-                            }
-                          : {
-                              type: "playHeroSkill",
-                              damageStoneWindow: true,
-                              trinketWindow: HERO_SKILL_TRINKET_IDS,
-                              actorId: actor!.id,
-                              targetId: selfTarget ? actor!.id : selectedTargetId,
-                              skillId: skill!.id,
-                            },
-                    )
-                  }
-                >
-                  使用技能
-                </button>
               </fieldset>
               {skill && (
                 <details
@@ -923,6 +1055,7 @@ export function BattleView({
                   className="tt-battle-skill-detail"
                 >
                   <summary hidden={!formal}>技能详情 · {skillBack?.name ?? skill.name}</summary>
+                  {formal && <SkillRequirements skill={skill} />}
                   <HeroSkillCardFace
                     skillId={skill.id}
                     size="md"
@@ -960,22 +1093,26 @@ export function BattleView({
               send={send}
             />
           )}
-          <details className="debug">
-            <summary>种子与命令调试</summary>
-            <p data-testid="rng-status">
-              布置 {layout} · seed {game.seed} · RNG 游标 {battle.rngCursor} · 命令{" "}
-              {commands.length}
-            </p>
-            <pre>{JSON.stringify(commands, null, 2)}</pre>
-          </details>
+          {!formal && (
+            <details className="debug">
+              <summary>种子与命令调试</summary>
+              <p data-testid="rng-status">
+                布置 {layout} · seed {game.seed} · RNG 游标 {battle.rngCursor} · 命令{" "}
+                {commands.length}
+              </p>
+              <pre>{JSON.stringify(commands, null, 2)}</pre>
+            </details>
+          )}
         </BattleActionsSurface>
       </div>
-      <BattleEventLog
-        events={events}
-        resolveCards={displayData.resolveCards}
-        entityName={entityName}
-        skillName={skillName}
-      />
+      {!formal && (
+        <BattleEventLog
+          events={events}
+          resolveCards={displayData.resolveCards}
+          entityName={entityName}
+          skillName={skillName}
+        />
+      )}
     </main>
   );
 }
