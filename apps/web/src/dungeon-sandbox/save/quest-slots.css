@@ -34,6 +34,38 @@
   margin: 12px 0 6px;
   border-bottom: 1px solid #634829;
 }
+.slot-usage {
+  margin-left: auto;
+  color: #cbb99f;
+  font-size: 12px;
+}
+.slot-name {
+  color: #efc77c;
+  font-size: 16px;
+}
+.slot-label {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  color: #f2d499;
+}
+.quest-slots .slot-label input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: #b67b37;
+}
+.slot-label input:not([type="checkbox"]) {
+  min-width: 0;
+  flex: 1;
+  color: #faeed5;
+  padding: 4px 8px;
+  border: 1px solid #816137;
+  background: #0d0a07;
+}
 .save-strip .quest-slots nav button {
   padding: 7px 20px;
   border-bottom: none;

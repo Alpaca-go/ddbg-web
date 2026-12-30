@@ -7,7 +7,7 @@ import {
   type QuestStart,
 } from "@ddbg/engine";
 import { useDungeonStore } from "../store";
-import type { SaveTarget } from "./save-mark";
+import type { LoadOptions, SaveTarget } from "./save-mark";
 import { runReplay } from "./replay-client";
 
 export async function saveQuest(
@@ -25,7 +25,11 @@ export async function saveQuest(
   return reply.save;
 }
 
-export async function restoreQuest(json: string, source: SaveTarget, expectedGame?: GameState) {
+export async function restoreQuest(
+  json: string,
+  source: SaveTarget,
+  { expectedGame, origin }: LoadOptions & { expectedGame?: GameState } = {},
+) {
   const { game, commands, questStart, restoreTask } = useDungeonStore.getState();
   const changed = "读取期间进度已变化，请再次读取存档";
   if (expectedGame ? game !== expectedGame : questStart !== null) throw new Error(changed);
@@ -43,6 +47,6 @@ export async function restoreQuest(json: string, source: SaveTarget, expectedGam
   // Worker 的脚本注册表与页面隔离。只按验证后的战役恢复本线程的 Boss 逻辑和展示名。
   const dungeon = reply.loaded.game.dungeon;
   ensureCampaignBossScriptsRegistered(dungeon?.contentPacks, dungeon);
-  restoreTask(reply.loaded, source);
+  restoreTask(reply.loaded, source, origin);
   return true;
 }

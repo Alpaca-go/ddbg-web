@@ -1,17 +1,27 @@
-import { guardLocalSave } from "./quest-save-storage";
-import { useRef, useState } from "react";
+import { guardLocalSave, questSaveKey } from "./quest-save-storage";
+import { useEffect, useRef, useState } from "react";
 import type { FormalHeroName } from "@ddbg/engine";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import { heroTitles } from "../../shared/hero-name";
-import { hasRecovery } from "./automatic-storage";
+import {
+  hasRecovery,
+  localSaveUsage,
+  automaticRecord,
+  type SavedRecord,
+} from "./automatic-storage";
 import type { SaveTarget } from "./save-mark";
 import { readRows, slotTarget, type Row } from "./slot-record";
 import "./quest-slots.css";
+
+function origin(row: Row): SavedRecord | undefined {
+  return !automaticRecord(row.key) || row.raw === null ? undefined : { key: row.key, raw: row.raw };
+}
 
 function SlotDetail({ row }: { row: Row }) {
   const s = row.summary;
   return (
     <div className="slot-info">
+      {row.name && <strong className="slot-name">{row.name}</strong>}
       {s && (
         <div className="slot-headline">
           <strong>
@@ -63,11 +73,24 @@ export function QuestSlots({
   restore,
   disabled,
 }: {
-  writeSlot: ((n: number, key: string, check: () => void) => Promise<void>) | undefined;
-  restore: (json: string, target: SaveTarget) => Promise<void>;
+  writeSlot:
+    ((n: number, key: string, check: () => void, name: string) => Promise<void>) | undefined;
+  restore: (json: string, target: SaveTarget, origin?: SavedRecord) => Promise<void>;
   disabled: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [usage, setUsage] = useState(0);
+  const [name, setName] = useState("");
+  const [draftsOnly, setDraftsOnly] = useState(false);
+  const [changed, setChanged] = useState(false);
+  useEffect(() => {
+    const notify = (event: StorageEvent) => {
+      if (dialog.current?.open && (event.key === null || event.key.startsWith(questSaveKey + ".")))
+        setChanged(true);
+    };
+    window.addEventListener("storage", notify);
+    return () => window.removeEventListener("storage", notify);
+  }, []);
   const [rows, setRows] = useState<Row[]>([]);
   const [automatic, setAutomatic] = useState(false);
   const [recoverable] = useState(() => !writeSlot && hasRecovery());
@@ -87,11 +110,18 @@ export function QuestSlots({
       setBusy(false);
     }
   };
+  const refreshRows = async (auto: boolean) => {
+    setChanged(false);
+    const records = await readRows(auto, localStorage);
+    setUsage(localSaveUsage(localStorage));
+    setRows(records);
+  };
   const show = (auto: boolean) => {
     if (!dialog.current?.open) dialog.current?.showModal();
     setAutomatic(auto);
     setRows([]);
-    void run(async () => setRows(await readRows(auto, localStorage)));
+    setDraftsOnly(false);
+    void run(() => refreshRows(auto));
   };
   const write = (row: Row, n: number) =>
     run(async () => {
@@ -102,8 +132,9 @@ export function QuestSlots({
       }
       const check = guardLocalSave(localStorage, row.key, row.raw);
       check();
-      await writeSlot(n, row.key, check);
-      setRows(await readRows(false, localStorage));
+      await writeSlot(n, row.key, check, name.trim());
+      await refreshRows(false);
+      setName("");
       setNotice("已保存至存档位 " + n);
     });
   const load = (row: Row, n: number) =>
@@ -114,7 +145,7 @@ export function QuestSlots({
       }
       if (!row.save) throw new Error("存档位为空");
       // 读取打开时实际预览的版本。在后台完成的轮换不能悄悄换成另一份档。
-      await restore(row.save, slotTarget(row, n, automatic));
+      await restore(row.save, slotTarget(row, n, automatic), origin(row));
       dialog.current?.close();
     });
   return (
@@ -139,6 +170,7 @@ export function QuestSlots({
         onClose={() => {
           setRows([]);
           setConfirm(undefined);
+          setName("");
         }}
         onCancel={(event) => {
           if (busy) event.preventDefault();
@@ -162,16 +194,62 @@ export function QuestSlots({
           <button type="button" aria-pressed={automatic} disabled={busy} onClick={() => show(true)}>
             自动备份
           </button>
+          <span className="slot-usage" title="所有本机存档的键与值按 UTF-8 估算，包含压缩副本">
+            本机存档约 {Math.ceil(usage / 1024)} KiB
+          </span>
         </nav>
+        {changed && (
+          <div className="slot-label">
+            其他页面已更新存档，当前仍为打开时的版本。
+            <button type="button" disabled={busy} onClick={() => show(automatic)}>
+              刷新列表
+            </button>
+          </div>
+        )}
+        {!automatic && writeSlot && (
+          <label className="slot-label">
+            战役名称
+            <input
+              maxLength={24}
+              value={name}
+              disabled={busy}
+              onChange={(e) => {
+                setConfirm(undefined);
+                setName(e.target.value);
+              }}
+              placeholder="选填，随本次手动存档保存"
+            />
+          </label>
+        )}
+        {automatic && (
+          <label className="slot-label">
+            <input
+              type="checkbox"
+              checked={draftsOnly}
+              disabled={busy}
+              onChange={(e) => {
+                setConfirm(undefined);
+                setDraftsOnly(e.target.checked);
+              }}
+            />
+            只看草稿（{rows.filter((r) => !automaticRecord(r.key)).length}）
+          </label>
+        )}
         <p>
           {automatic
-            ? "最近三次节点备份与一份临时草稿。草稿未经校验，读取时会完整回放。"
+            ? "保留最近三份自动备份。其他页面轮换了备份时，仍可从本页草稿恢复。"
             : "手动存档、快捷档和自动备份分别保存，互不覆盖。"}
         </p>
-        {automatic && !rows.length && !busy && !notice && <p>本机还没有可恢复的进度。</p>}
+        {automatic &&
+          !busy &&
+          !notice &&
+          (draftsOnly ? !rows.some((r) => !automaticRecord(r.key)) : !rows.length) && (
+            <p>{draftsOnly ? "本机还没有独立草稿。" : "本机还没有可恢复的进度。"}</p>
+          )}
         {rows.map((row, i) => {
           const n = i + 1;
           const target = slotTarget(row, n, automatic);
+          if (draftsOnly && target !== "draft") return null;
           return (
             <article key={row.key} data-source={target}>
               <b>{target === "draft" ? "草稿" : target === "auto" ? "备份" : "0" + n}</b>

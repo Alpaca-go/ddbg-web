@@ -1,4 +1,4 @@
-import { isInvokingMonster, PROVISION_EFFECTS } from "@ddbg/engine";
+import { isInvokingMonster, battleProvisionEffects } from "@ddbg/engine";
 import type { BattleState } from "@ddbg/engine";
 
 // 只呈现引擎的当前阶段，不推断合法目标、规则数值或额外行动。
@@ -131,13 +131,16 @@ const pendingSteps: Record<
 };
 
 export function battleStep(battle: BattleState): { readonly label: string; readonly hint: string } {
-  const supplies = battle.provisions?.some((p) => PROVISION_EFFECTS[p.face].length > 0);
+  const supplies = battle.provisions?.some((p) => battleProvisionEffects(p).length > 0);
   if (battle.pending?.type === "turnStartProvision" && !supplies)
     return {
       label: "回合开始",
       hint:
-        (battle.provisions?.length ? "仅剩工具，当前不能直接使用。" : "补给已用完。") +
-        "点击「结算回合开始效果」继续。",
+        (!battle.provisions?.length
+          ? "补给已用完。"
+          : battle.provisions.every((p) => p.face === "tool")
+            ? "仅剩工具，当前不能直接使用。"
+            : "当前没有可直接使用的补给。") + "点击「结算回合开始效果」继续。",
     };
   if (battle.pending) return pendingSteps[battle.pending.type];
   if (battle.shuffleIntents.length)

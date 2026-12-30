@@ -146,7 +146,7 @@ export type { ResolveCard } from "./shared/core/pressure";
 export { spawnMonsters } from "./shared/core/spawn";
 export type { SpawnCard, SpawnPlacement } from "./shared/core/spawn";
 export { createLootState, nextProvisionFace } from "./shared/trinkets/loot";
-export { PROVISION_EFFECTS } from "./shared/core/provision-use";
+export { battleProvisionEffects, PROVISION_EFFECTS } from "./shared/core/provision-use";
 export type { ProvisionEffect } from "./shared/core/provision-use";
 export type { LootState, LootKind, LootToken, ProvisionFace } from "./shared/trinkets/loot";
 export { addStatusStack, tickStatusStacks, statusProjection } from "./shared/core/status";

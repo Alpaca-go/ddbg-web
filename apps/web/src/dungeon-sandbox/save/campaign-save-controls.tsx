@@ -5,7 +5,8 @@ import { QuestSaveControls } from "./quest-save-controls";
 import { restoreQuest, saveQuest } from "./quest-save-runtime";
 
 export function CampaignSaveControls() {
-  const { game, commands, questStart, saveMark, backupStep, backupWarning } = useDungeonStore();
+  const { game, commands, questStart, saveMark, backupStep, draftStep, backupWarning } =
+    useDungeonStore();
   const last = commands.at(-1)?.type;
   const copy =
     game.battle?.encounter &&
@@ -38,6 +39,7 @@ export function CampaignSaveControls() {
           questStart,
           saveMark,
           backupStep,
+          draftStep,
           backupWarning,
           info: () => slotInfo(game, questStart, commands.length),
           assertCurrent,
@@ -54,7 +56,9 @@ export function CampaignSaveControls() {
           },
         }
       }
-      restore={(json, source) => restoreQuest(json, source, game)}
+      restore={(json, source, options) =>
+        restoreQuest(json, source, { expectedGame: game, ...options })
+      }
     />
   );
 }

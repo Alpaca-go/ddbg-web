@@ -1,7 +1,7 @@
 import { captureQuestRecoveryDraft } from "@ddbg/engine";
 import { checkpoint } from "./checkpoint";
 import { useDungeonStore } from "../store";
-import { draftKey, rotateAutomatic, writeDraft } from "./automatic-storage";
+import { draftKey, rotateAutomatic, writeDraft, type SavedRecord } from "./automatic-storage";
 import { saveQuest } from "./quest-save-runtime";
 import { slotInfo } from "./save-summary";
 
@@ -16,7 +16,9 @@ export function watchAutosaves() {
   let working = false;
   let verified = initial.saveMark ? initial.commands.length : -1;
   let drafted = -1;
-  let ownDraft: string | undefined;
+  let checkpointRecord: SavedRecord | undefined;
+  const localKey =
+    draftKey + "." + Array.from(crypto.getRandomValues(new Uint32Array(4))).join(".");
   let quiet: ReturnType<typeof setTimeout> | undefined;
   let deadline: ReturnType<typeof setTimeout> | undefined;
   const pending: { state: Progress; label: string }[] = [];
@@ -27,6 +29,35 @@ export function watchAutosaves() {
   const warn = (kind: string) => {
     if (current()) useDungeonStore.setState({ backupWarning: kind + "失败，请导出存档文件。" });
   };
+
+  // 节点与草稿写入完全相同的压缩文本。即使页面被冻结，别页轮换也不会删掉本局。
+  function retain(record: SavedRecord, step: number) {
+    checkpointRecord = record;
+    verified = step;
+    if (drafted > step) return;
+    localStorage.setItem(localKey, record.raw);
+    drafted = step;
+  }
+
+  function checkShared() {
+    if (!current() || !checkpointRecord) return;
+    const { key, raw } = checkpointRecord;
+    try {
+      if (localStorage.getItem(key) === raw) return;
+      if (drafted <= verified && localStorage.getItem(localKey) !== raw) {
+        localStorage.setItem(localKey, raw);
+        drafted = verified;
+      }
+      checkpointRecord = undefined;
+      useDungeonStore.setState({ backupStep: null, draftStep: drafted });
+    } catch {
+      useDungeonStore.setState({ backupStep: null, draftStep: null });
+      warn("轮换后保留草稿");
+    }
+  }
+  function onStorage(event: StorageEvent) {
+    if (event.key === checkpointRecord?.key || event.key === null) checkShared();
+  }
 
   async function flush() {
     if (working) return;
@@ -41,16 +72,22 @@ export function watchAutosaves() {
           const info = slotInfo(game, start!, commands.length, label);
           const save = await saveQuest(start!, commands, game);
           if (!current()) return;
-          await rotateAutomatic(localStorage, JSON.stringify({ ...info, save }), () => {
-            if (!current()) throw new Error("战役已切换");
+          await rotateAutomatic(
+            localStorage,
+            JSON.stringify({ ...info, save }),
+            () => {
+              if (!current()) throw new Error("战役已切换");
+            },
+            Date.now(),
+            (record) => retain(record, commands.length),
+          );
+          if (!current()) return;
+          useDungeonStore.setState({
+            backupStep: verified,
+            draftStep: drafted > verified ? drafted : null,
+            backupWarning: "",
           });
-          verified = commands.length;
-          useDungeonStore.setState({ backupStep: verified, backupWarning: "" });
-          // 只收起本页同一局已被节点覆盖的草稿，其他标签页和更晚一步均保留。
-          if (ownDraft && drafted <= verified && localStorage.getItem(draftKey) === ownDraft) {
-            localStorage.removeItem(draftKey);
-            ownDraft = undefined;
-          }
+          checkShared();
         } catch {
           warn("自动备份");
         }
@@ -74,6 +111,7 @@ export function watchAutosaves() {
     clearTimers();
     if (!current()) return;
     const { game, commands } = useDungeonStore.getState();
+    checkShared();
     const step = commands.length;
     if (
       step <= Math.max(verified, drafted) ||
@@ -84,16 +122,34 @@ export function watchAutosaves() {
     try {
       const save = captureQuestRecoveryDraft(start!, commands, game);
       const json = JSON.stringify({ ...slotInfo(game, start!, step), save });
-      const now = Date.now();
-      writeDraft(localStorage, json, now);
-      ownDraft = now + "|" + json;
+      writeDraft(localStorage, json, Date.now(), localKey);
       drafted = step;
+      useDungeonStore.setState({ draftStep: step });
     } catch {
       warn("恢复草稿写入");
     }
   }
   const hide = () => {
     if (document.visibilityState === "hidden") draft();
+    else checkShared();
+  };
+  // 只有本页退出且备份仍在时，才回收完全重复的副本。更新的草稿仍保留。
+  function release() {
+    const record = checkpointRecord;
+    if (!record) return;
+    try {
+      if (
+        localStorage.getItem(record.key) === record.raw &&
+        localStorage.getItem(localKey) === record.raw
+      )
+        localStorage.removeItem(localKey);
+    } catch {
+      // 保留重复条目也安全，恢复列表按内容折叠。
+    }
+  }
+  const leave = (event: PageTransitionEvent) => {
+    draft();
+    if (!event.persisted) release();
   };
   const watch = useDungeonStore.subscribe((state, prev) => {
     if (!current() || state.commands === prev.commands || !state.commands.length) return;
@@ -104,14 +160,27 @@ export function watchAutosaves() {
     deadline ??= setTimeout(draft, 15000);
   });
   if (!initial.saveMark && !initial.commands.length) enqueue(initial, "进入地牢");
-  window.addEventListener("pagehide", draft);
+  if (initial.saveMark?.target === "auto" && initial.saveMark.origin) {
+    try {
+      retain(initial.saveMark.origin, verified);
+      checkShared();
+    } catch {
+      warn("保留自动备份副本");
+    }
+  }
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("pagehide", leave);
+  window.addEventListener("pageshow", checkShared);
   document.addEventListener("visibilitychange", hide);
   return () => {
     stopped = true;
     pending.length = 0;
     watch();
     clearTimers();
-    window.removeEventListener("pagehide", draft);
+    release();
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("pagehide", leave);
+    window.removeEventListener("pageshow", checkShared);
     document.removeEventListener("visibilitychange", hide);
   };
 }

@@ -11,7 +11,7 @@ import {
 import { pickQuestMapLayoutId } from "../../../../../packages/data/src/shared/quests/quest-map-pairing";
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { QuestSaveControls } from "../save/quest-save-controls";
-import type { SaveTarget } from "../save/save-mark";
+import type { Restore } from "../save/save-mark";
 import { useDungeonStore } from "../store";
 import { taskSources } from "../task-sources";
 import { TabletopFormalShell } from "../../tabletop/tabletop-formal-shell";
@@ -72,7 +72,7 @@ export function QuestExpedition({
   tools: FormalTools;
   onBack: (plan: ExpeditionPlan) => void;
   onStart: () => void;
-  restore: (json: string, source: SaveTarget) => Promise<boolean>;
+  restore: Restore;
 }) {
   const beginTask = useDungeonStore((s) => s.beginTask);
   const [questId, setQuestId] = useState<BasicQuestId>(plan?.questId ?? "quest:p001");

@@ -32,6 +32,15 @@ export const PROVISION_EFFECTS = {
   torch: ["raiseLight"],
   tool: [],
 } as const;
+
+/** 只查骰子本身。目标、治疗限制及使用时机仍在提交时逐项检查。 */
+export function battleProvisionEffects(
+  item: { id: string; face: keyof typeof PROVISION_EFFECTS },
+  legacyQuestPotionUse = false,
+): readonly ProvisionEffect[] {
+  if (!legacyQuestPotionUse && isQuestProvisionId(item.id)) return [];
+  return PROVISION_EFFECTS[item.face] ?? [];
+}
 /** 仅在完整效果间的许可窗口免费消耗，不能插入技能 / 位移结算。 */
 export function useProvision(state: GameState, command: UseProvisionCommand): ApplyResult {
   if (!state.legacyQuestPotionUse && isQuestProvisionId(command.provisionId))
@@ -60,7 +69,7 @@ export function useProvision(state: GameState, command: UseProvisionCommand): Ap
     !target ||
     target.side !== "hero" ||
     target.dead ||
-    !(PROVISION_EFFECTS[provision.face] as readonly string[] | undefined)?.includes(command.effect)
+    !battleProvisionEffects(provision, state.legacyQuestPotionUse).includes(command.effect)
   )
     return rejectBattleCommand(state, "补给、存活英雄或战斗效果无效；工具只在探索中使用");
   let updated = target;

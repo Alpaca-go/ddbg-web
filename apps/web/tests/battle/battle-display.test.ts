@@ -4,6 +4,26 @@ import { groupStatuses } from "../../src/shared/status-tray";
 import { bossVitals } from "../../src/battle/battle-insight";
 import { battleResultLine } from "../../src/battle/battle-result-line";
 
+import { battleStep } from "../../src/battle/battle-step";
+
+it("回合开始前的免费补给提示排除任务药水和工具，普通药水仍可使用", () => {
+  const battle = createBattleState(1, { light: 5, skills: [], areas: [], entities: [] }).battle!;
+  const pending = {
+    type: "turnStartProvision",
+    actorId: "hero-0",
+    choice: { id: "turn-start:1", prompt: "", options: [{ id: "continue", label: "继续" }] },
+  } as const;
+  const reserved = { id: "dungeon-quest-provision:0", face: "potion" } as const;
+  const tool = { id: "tool", face: "tool" } as const;
+  for (const provisions of [[reserved], [tool, reserved]]) {
+    expect(battleStep({ ...battle, pending, provisions }).hint).toContain("没有可直接使用的补给");
+    expect(
+      battleStep({ ...battle, pending, provisions: [...provisions, { id: "p", face: "potion" }] })
+        .hint,
+    ).toContain("可先免费使用补给");
+  }
+});
+
 it("队伍栏归类但不合并面值不同的流血层", () => {
   const groups = groupStatuses([
     { kind: "bleed", amount: 1, remaining: 2 },

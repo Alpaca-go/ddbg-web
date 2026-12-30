@@ -1,12 +1,13 @@
 import type { SlotSummary } from "./save-summary";
 import { heroTitles } from "../../shared/hero-name";
 import { questSaveKey, decodeLocalQuestSave } from "./quest-save-storage";
-import { draftKey, recoveries } from "./automatic-storage";
+import { automaticRecord, recoveries, type IndexedSaves } from "./automatic-storage";
 
 export type Row = {
   key: string;
   raw: string | null;
   title?: string;
+  name?: string;
   summary?: SlotSummary;
   save?: string;
   corrupt?: boolean;
@@ -47,6 +48,7 @@ async function parseSlot(
       key,
       raw,
       title: slot.title.slice(0, 160),
+      ...(typeof slot.name === "string" ? { name: slot.name.trim().slice(0, 24) } : {}),
       summary: validSummary(slot.summary) ? slot.summary : undefined,
       save: JSON.stringify(slot.save),
     };
@@ -55,7 +57,7 @@ async function parseSlot(
   }
 }
 
-export function readRows(automatic: boolean, storage: Pick<Storage, "getItem" | "setItem">) {
+export function readRows(automatic: boolean, storage: IndexedSaves) {
   if (automatic)
     return Promise.all(recoveries(storage).map(({ key, raw, json }) => parseSlot(key, raw, json)));
   return Promise.all(
@@ -68,5 +70,6 @@ export function readRows(automatic: boolean, storage: Pick<Storage, "getItem" | 
 }
 
 export function slotTarget(row: Row, n: number, automatic: boolean) {
-  return automatic ? (row.key === draftKey ? "draft" : "auto") : n;
+  if (!automatic) return n;
+  return automaticRecord(row.key) ? "auto" : "draft";
 }

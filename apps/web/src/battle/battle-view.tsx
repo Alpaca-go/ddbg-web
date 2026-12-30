@@ -17,7 +17,7 @@ import {
   isQuestProvisionId,
   readFinalFormSequence,
   readPrintedTargets,
-  PROVISION_EFFECTS,
+  battleProvisionEffects,
 } from "@ddbg/engine";
 import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
@@ -264,7 +264,7 @@ export function BattleView({
     supplies.find((item) => item.face !== "tool") ??
     supplies[0];
   const provisionEffects: readonly ProvisionEffect[] = provision
-    ? PROVISION_EFFECTS[provision.face]
+    ? battleProvisionEffects(provision)
     : [];
   const effect = provisionEffects.includes(provisionEffect) ? provisionEffect : provisionEffects[0];
   const provisionWindow = battle.pending?.type === "turnStartProvision";

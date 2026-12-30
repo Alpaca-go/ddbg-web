@@ -3,7 +3,7 @@ import { QuestSlots } from "./quest-slots";
 import { useState } from "react";
 import type { Command, GameState, QuestStart, QuestSaveV2 } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
-import { saveStatus, type SaveMark, type SaveTarget } from "./save-mark";
+import { saveStatus, type Restore, type SaveMark, type SaveTarget } from "./save-mark";
 import {
   questSaveKey,
   guardLocalSave,
@@ -24,27 +24,21 @@ export function QuestSaveControls({
     recovery: { label: string; create: () => Promise<QuestSaveV2> } | null;
     saveMark: SaveMark | null;
     backupStep: number | null;
+    draftStep: number | null;
     backupWarning: string;
     info: () => ReturnType<typeof slotInfo>;
     saved: (target: SaveTarget) => void;
     assertCurrent: () => void;
   } | null;
-  restore: (json: string, target: SaveTarget) => Promise<boolean> | boolean;
+  restore: Restore;
 }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const status =
     active &&
-    (active.saveMark || active.backupStep === null
-      ? saveStatus(active.saveMark, active.commands.length)
-      : "自动备份 · 第 " +
-        active.backupStep +
-        " 步" +
-        (active.commands.length > active.backupStep
-          ? " · 当前 " + active.commands.length + " 步"
-          : ""));
-  const restoreJson = async (json: string, source: SaveTarget) => {
-    const loaded = await restore(json, source);
+    saveStatus(active.saveMark, active.commands.length, active.backupStep, active.draftStep);
+  const restoreJson = async (json: string, source: SaveTarget, origin?: SaveMark["origin"]) => {
+    const loaded = await restore(json, source, { origin });
     setNotice(loaded ? "" : "已取消读取，保留当前进度。");
   };
   const run = async (action: () => Promise<void>) => {
@@ -108,9 +102,10 @@ export function QuestSaveControls({
           restore={restoreJson}
           writeSlot={
             active
-              ? async (n, key, check) => {
+              ? async (n, key, check, name) => {
                   const slot = {
                     ...active.info(),
+                    ...(name ? { name } : {}),
                     save: await active.save(),
                   };
                   await writeLocalQuestSave(JSON.stringify(slot), localStorage, key, () => {

@@ -1,3 +1,4 @@
+import type { SavedRecord } from "./save/automatic-storage";
 import { create } from "zustand";
 import { applyCommand, readRevealedInitiative, QUEST_EVENT_LOG_LIMIT } from "@ddbg/engine";
 import type { QuestStart, Command, GameEvent, GameState, DungeonState } from "@ddbg/engine";
@@ -13,6 +14,7 @@ export const useDungeonStore = create<{
   session: number;
   saveMark: SaveMark | null;
   backupStep: number | null;
+  draftStep: number | null;
   backupWarning: string;
   game: GameState;
   page: number;
@@ -25,7 +27,11 @@ export const useDungeonStore = create<{
   questStart: QuestStart | null;
   dispatch: (command: Command) => void;
   beginTask: (game: GameState, start: QuestStart) => void;
-  restoreTask: (loaded: ReturnType<typeof loadQuestSave>, source: SaveTarget) => void;
+  restoreTask: (
+    loaded: ReturnType<typeof loadQuestSave>,
+    source: SaveTarget,
+    origin?: SavedRecord,
+  ) => void;
   reset: (mode: DungeonState["mode"]) => void;
   select: (page: number, fixture: Fixture) => void;
 }>((set) => ({
@@ -33,6 +39,7 @@ export const useDungeonStore = create<{
   ...setup("standard"),
   session: 0,
   backupStep: null,
+  draftStep: null,
   backupWarning: "",
   saveMark: null,
   eventLog: [],
@@ -70,6 +77,7 @@ export const useDungeonStore = create<{
     set((s) => ({
       session: s.session + 1,
       backupStep: null,
+      draftStep: null,
       backupWarning: "",
       saveMark: null,
       game,
@@ -82,12 +90,13 @@ export const useDungeonStore = create<{
       revealedInitiative: [],
       commands: [],
     })),
-  restoreTask: (loaded, source) =>
+  restoreTask: (loaded, source, origin) =>
     set((s) => ({
       session: s.session + 1,
       backupStep: null,
+      draftStep: null,
       backupWarning: "",
-      saveMark: { target: source, action: "load", step: loaded.commands.length },
+      saveMark: { origin, target: source, action: "load", step: loaded.commands.length },
       game: loaded.game,
       questStart: loaded.start,
       commands: loaded.commands,
@@ -102,6 +111,7 @@ export const useDungeonStore = create<{
     set((s) => ({
       ...setup(mode, s.page, s.fixture),
       backupStep: null,
+      draftStep: null,
       backupWarning: "",
       saveMark: null,
       eventLog: [],
@@ -112,6 +122,7 @@ export const useDungeonStore = create<{
     set((s) => ({
       ...setup(s.game.dungeon!.mode, page, fixture),
       backupStep: null,
+      draftStep: null,
       backupWarning: "",
       saveMark: null,
       eventLog: [],

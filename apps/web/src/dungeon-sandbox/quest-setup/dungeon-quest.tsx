@@ -17,7 +17,7 @@ import { clearDraft, readDraft, reloadWithDraft } from "./embark-recovery";
 import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
 import { QuestSaveControls } from "../save/quest-save-controls";
-import type { SaveTarget } from "../save/save-mark";
+import type { Restore } from "../save/save-mark";
 import { sceneArt, CampaignIcon } from "../../card-art/campaign-art";
 import { EmbarkHeroToken } from "./embark-hero-picker";
 import "./embark.css";
@@ -72,10 +72,10 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
       return null;
     }
   };
-  const restore = async (json: string, source: SaveTarget) => {
+  const restore: Restore = async (json, source, options) => {
     const campaign = entry ?? (await loadEntry());
     if (!campaign) throw new Error("读档模块加载失败，当前编队已保留。");
-    const loaded = await campaign.restoreQuest(json, source);
+    const loaded = await campaign.restoreQuest(json, source, options);
     if (loaded) {
       setEntry(campaign);
       setStarted(true);
