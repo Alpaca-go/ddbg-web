@@ -6,15 +6,15 @@ import { isPyreCard } from "../../core/bosses/fanatic/pyre-skill";
 import { distance, rejectBattleCommand } from "./battle";
 import type { BattleEntity, BattleState } from "./battle";
 import type { PreparedMonsterAction } from "./battle-monster-action";
-import { playMonsterSkill } from "./battle-monster";
+import { playMonsterSkill } from "./battle-skill-flow";
 import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../core/command";
 import {
   applyEncounterCommand,
   endAfterCasualties,
   finishTurn,
-  newlyDefeatedIds,
   removeCasualties,
 } from "../dungeon/encounter";
+import { newlyDefeatedIds } from "../dungeon/encounter-state";
 import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-skill";
 import { monsterSkillTarget, readMonsterAttackView } from "../core/monster-skill";
 import type { SkillPrefix } from "./battle-own-effects";

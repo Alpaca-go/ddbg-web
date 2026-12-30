@@ -1,6 +1,7 @@
-import { distance, playHeroSkill } from "../../src/shared/battle/battle";
+import { playHeroSkill } from "../../src/shared/battle/battle-skill-flow";
+import { distance } from "../../src/shared/battle/battle";
 import { moveHero } from "../../src/shared/battle/battle-hero-movement";
-import { playHeroSkillTargets } from "../../src/shared/battle/battle-hero-targets";
+import { playHeroSkillTargets } from "../../src/shared/battle/battle-skill-flow";
 import type { PlayHeroSkillCommand } from "../../src/shared/battle/battle";
 import type { PlayHeroSkillTargetsCommand } from "../../src/shared/battle/battle-hero-targets";
 import type { ApplyResult, Command, GameState } from "../../src/shared/core/command";

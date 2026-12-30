@@ -3,7 +3,7 @@ import { CURRENT_WARRENS_LEVEL_TWO_QUESTS } from "../../../../data/src/shared/qu
 import { aNewBreedQuest } from "../../../../data/src/warrens/quests/p010-a-new-breed";
 import type { BattleSetup } from "../../../src/shared/battle/battle";
 import { fixedDamageResolution } from "../../../src/shared/battle/battle-fixed-damage";
-import { applyBattleShuffles } from "../../../src/shared/battle/battle-shuffle";
+import { applyBattleShuffles } from "../../../src/shared/battle/battle-skill-flow";
 import { applyBattleSkillStatuses } from "../../../src/shared/battle/battle-skill-status";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { applyANewBreedConditionImmunity } from "../../../src/warrens/quests/p010-a-new-breed";

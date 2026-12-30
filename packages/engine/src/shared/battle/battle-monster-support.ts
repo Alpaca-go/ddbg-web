@@ -1,10 +1,10 @@
+import type { SkillFlow } from "./battle-skill-flow";
 import { COVE_PELAGIC_SHAMAN_CARD_ID } from "../../../../data/src/cove/monsters/monster-pool";
 import { distance, rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import { finishTurn } from "../dungeon/encounter";
 import { resolveDarkestMonsterSupport } from "../../core/monsters/darkest-monster-support";
 import { addStatusStack, statusProjection, type StatusEffect } from "../core/status";
-import { applyBattleShuffles } from "./battle-shuffle";
 import { CORE_MONSTER_NO_ACC } from "../../../../data/src/core/monsters/monster-no-acc";
 
 export type MonsterSupportResolvedEvent = {
@@ -32,6 +32,7 @@ export function isMonsterSupportSkill(cardId: string | undefined, slot: number):
 export const isDarkestSupportSkill = isMonsterSupportSkill;
 
 export function playMonsterSupportSkill(
+  flow: SkillFlow,
   state: GameState,
   actorId: string,
   targetId: string,
@@ -85,7 +86,7 @@ export function playMonsterSupportSkill(
   };
   const next = { ...state, battle: { ...b, monsterAction: null } };
   if (!result.actorShuffle?.distance) return completeMonsterSupport(next, event);
-  const moved = applyBattleShuffles({
+  const moved = flow.shuffle({
     ...next,
     battle: {
       ...next.battle,

@@ -5,7 +5,7 @@ import type { DungeonState } from "./dungeon";
 import { createRng, rollD10 } from "../core/rng";
 import { drawDungeonCurio, resolveDungeonCurio } from "./dungeon-curio";
 import { triggerDungeonPassive } from "./dungeon-passive";
-import { resolveDungeonPressure } from "./dungeon-pressure";
+import { resolveDungeonPressure } from "./dungeon-resolution";
 import {
   completeCurioRoomWithoutCurioDraw,
   shouldSkipCurioDrawInCurioRoom,

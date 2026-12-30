@@ -1,7 +1,7 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { PROVISION_LABELS } from "../../shared/trinkets/loot";
-import { finishQuestProvisionFlow } from "../../shared/dungeon/dungeon-starting-provisions";
+import type { finishQuestProvisionFlow as resumeAfterFlip } from "../../shared/dungeon/dungeon-starting-provisions";
 import { covePackSelected } from "../mechanics";
 import { coveQuestActive } from "./quest-active";
 
@@ -44,6 +44,7 @@ export function beginCovePurifyProvisionFlip(state: GameState): ApplyResult {
 }
 
 export function chooseCovePurifyProvisionFlip(
+  finishQuestProvisionFlow: typeof resumeAfterFlip,
   state: GameState,
   choiceId: string,
   optionId: string,

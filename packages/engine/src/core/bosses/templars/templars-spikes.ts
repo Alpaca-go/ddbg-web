@@ -8,11 +8,8 @@ import { passiveDamageWounds } from "../../../shared/core/passive";
 import { applySkillHealth } from "../../../shared/battle/battle-health";
 import { applyBattleSkillStatuses } from "../../../shared/battle/battle-skill-status";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../../shared/dungeon/encounter-state";
 
 export type TemplarsSpikesTriggerReason = "shuffleIntoSpikes" | "endHeroMoveTurn";
 

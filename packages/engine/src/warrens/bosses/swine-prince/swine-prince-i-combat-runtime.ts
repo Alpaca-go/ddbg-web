@@ -8,7 +8,8 @@ import type {
 } from "../../../shared/core/command";
 import { skillTargetView, writeResolution, distance } from "../../../shared/battle/battle";
 import { applySkillHealth } from "../../../shared/battle/battle-health";
-import { newlyDefeatedIds, nextBattleRoll } from "../../../shared/dungeon/encounter";
+import { newlyDefeatedIds } from "../../../shared/dungeon/encounter-state";
+import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import {
   readMonsterAttackView,

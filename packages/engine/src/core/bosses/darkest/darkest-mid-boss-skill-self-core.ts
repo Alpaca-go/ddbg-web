@@ -3,7 +3,7 @@ import {
   type BattleEntity,
   type BattleState,
 } from "../../../shared/battle/battle";
-import { playMonsterSkill } from "../../../shared/battle/battle-monster";
+import { playMonsterSkill } from "../../../shared/battle/battle-skill-flow";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { readMonsterAttackView } from "../../../shared/core/monster-skill";
 import { resolveEncounterBossScriptId } from "../encounter-rules";

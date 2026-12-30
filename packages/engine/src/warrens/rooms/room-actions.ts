@@ -3,12 +3,9 @@ import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../../sha
 import { rejectBattleCommand, type BattleState } from "../../shared/battle/battle";
 import { gainDisease, replaceConditionQuirk } from "../../shared/core/conditions";
 import { readHeroPassiveDefence } from "../../shared/battle/battle-skill-status";
-import {
-  endAfterCasualties,
-  finishTurn,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import { settleInventoryOverflow } from "../../shared/core/inventory-overflow";
 import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";
 import { isQuestProvisionId } from "../../shared/quest/quest-provisions";

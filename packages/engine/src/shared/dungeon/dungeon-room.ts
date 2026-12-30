@@ -1,22 +1,15 @@
+import { rejectDungeonCommand as refuse, dungeonUpdated as finish } from "./dungeon-result";
 import { resolveExcavation } from "../../core/quests/darkest-excavation";
-import type { ApplyResult, GameEvent, GameState } from "../core/command";
+import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { triggerDungeonPassive } from "./dungeon-passive";
-import { resolveDungeonPressure } from "./dungeon-pressure";
+import { resolveDungeonPressure } from "./dungeon-resolution";
 import { changeDungeonLight, settleDungeonLight } from "./dungeon-light";
 import { beginDungeonCurioRoom } from "./dungeon-curio-room";
 import { beginDungeonObjectiveRoom } from "./dungeon-objective";
 import { readObjectiveRecoveryActions } from "./objective-recovery";
-
-const refuse = (state: GameState, message: string): ApplyResult => ({
-  state,
-  events: [{ type: "commandRefused", message }],
-});
-const finish = (state: GameState, dungeon: DungeonState, message: string): ApplyResult => ({
-  state: { ...state, dungeon },
-  events: [{ type: "dungeonUpdated", message }],
-  ...(dungeon.pending ? { pendingChoice: dungeon.pending } : {}),
-});
+import { continueDungeonTrap } from "./dungeon-room-completion";
+export { completeDungeonDarkRoom, continueDungeonTrap } from "./dungeon-room-completion";
 
 /** 旧版补人后可以离开还未取物的目标房。仅当从未支付过行动时，允许在另一间房开始新的结算。
  * 原目标保持未清理，不给奖励，也不能用它跳过当前房间的分配。 */
@@ -108,98 +101,6 @@ export function beginDungeonRoom(state: GameState): ApplyResult {
       pressureSource: "room",
     },
   });
-}
-
-/** Dark 永不清理；光照已降低，意志恢复只完成这次房间入口。 */
-export function completeDungeonDarkRoom(state: GameState): ApplyResult {
-  const d = state.dungeon!;
-  const active = d.roomResolution;
-  if (
-    !active ||
-    active.kind !== "dark" ||
-    active.completed ||
-    active.roomId !== d.position ||
-    d.phase !== "awaitingRoom" ||
-    (!d.heroes.some((h) => h.dead) && d.heroes.some((h) => h.stress === 10))
-  )
-    return refuse(state, "Dark 房间续接状态无效，保持停点");
-  return finish(
-    state,
-    {
-      ...d,
-      pending: null,
-      phase: d.heroes.some((h) => h.dead) ? "awaitingReplacement" : "ready",
-      ...(d.heroes.some((h) => h.dead) ? { replacementResume: "ready" as const } : {}),
-      roomResolution: { ...active, completed: true },
-    },
-    `Dark ${d.position} 已结算，保留代币；下次进入仍降低光照`,
-  );
-}
-
-/** 各英雄各付自己的分配；恢复时已完成者不再进入选项。 */
-export function continueDungeonTrap(state: GameState): ApplyResult {
-  let d = state.dungeon!;
-  let active = d.roomResolution;
-  if (!active || active.completed || active.roomId !== d.position || d.phase !== "awaitingRoom")
-    return refuse(state, "Trap 房间续接状态无效，保持停点");
-  const events: GameEvent[] = [];
-  const emit = (dungeon: DungeonState, message: string): ApplyResult => {
-    const result = finish(state, dungeon, message);
-    return { ...result, events: [...events, ...result.events] };
-  };
-  if (active.pendingAllocation) {
-    const allocation = active.pendingAllocation;
-    const hero = d.heroes.find((h) => h.id === allocation.heroId);
-    if (
-      !hero ||
-      active.resolvedHeroIds.includes(hero.id) ||
-      !Number.isInteger(allocation.wounds) ||
-      allocation.wounds < 0 ||
-      allocation.wounds > active.dungeonLevel ||
-      (!hero.dead && hero.stress === 10)
-    )
-      return refuse(state, "Trap 分配续接无效，伤口尚未支付");
-    if (!hero.dead && allocation.wounds > 0) {
-      const health = triggerDungeonPassive(d, state.seed, [hero.id], {
-        type: "stress",
-        amount: 0,
-        woundAmounts: [allocation.wounds],
-      });
-      if (health.status === "refused") return refuse(state, health.reason);
-      d = health.dungeon;
-      events.push(...health.events);
-    }
-    const { pendingAllocation: _settled, ...remainingResolution } = active;
-    void _settled;
-    active = { ...remainingResolution, resolvedHeroIds: [...active.resolvedHeroIds, hero.id] };
-    d = { ...d, pending: null, roomResolution: active };
-    events.push({
-      type: "dungeonUpdated",
-      message: hero.dead
-        ? `${hero.id} 已死亡，取消 Trap 剩余伤口`
-        : `${hero.id} Trap 压力后伤口已结算`,
-    });
-  }
-  if (d.heroes.some((h) => h.dead))
-    return emit(
-      { ...d, pending: null, phase: "awaitingReplacement", replacementResume: "trap" },
-      `Trap 已记录死亡：队伍在 ${d.position}，等待替换接口；不推定任务 / 战役结果`,
-    );
-  const remaining = d.heroes.filter((h) => !active.resolvedHeroIds.includes(h.id));
-  if (!remaining.length)
-    return emit(
-      { ...d, pending: null, phase: "ready", roomResolution: { ...active, completed: true } },
-      `Trap ${d.position} 全员结算完成，保留代币；下次进入仍需结算`,
-    );
-  const pending = {
-    id: `dungeon-trap-hero:${d.decision}`,
-    prompt: `Trap ${d.position}：选择尚未分配的英雄，每人总计 ${active.dungeonLevel} 点`,
-    options: remaining.map((h) => ({
-      id: h.id,
-      label: `${h.id}：分配陷阱房 ${active.dungeonLevel} 点`,
-    })),
-  };
-  return emit({ ...d, decision: d.decision + 1, pending }, "等待英雄分配伤口 / 压力");
 }
 
 export function chooseDungeonTrap(

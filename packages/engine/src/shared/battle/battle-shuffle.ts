@@ -1,3 +1,4 @@
+import type { SkillFlow } from "./battle-skill-flow";
 import { isPyreCard } from "../../../../data/src/core/bosses/fanatic/pyre";
 import { createRng } from "../core/rng";
 import { completeMonsterSupport } from "./battle-monster-support";
@@ -12,7 +13,7 @@ import {
   runPackAfterMonsterSkillRecorded,
 } from "../core/pack-hooks";
 import { monsterShuffleImmune } from "../core/monster-defence";
-import { newlyDefeatedIds } from "../dungeon/encounter";
+import { newlyDefeatedIds } from "../dungeon/encounter-state";
 import { hasQuirk } from "../core/passive";
 import {
   ancestorGlory,
@@ -26,7 +27,11 @@ import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 
 /** 持有 Balanced 的英雄决定是否少移 1；不改变原技能骰或其他位移意图。 */
-export function chooseBalancedShuffle(state: GameState, optionId: string): ApplyResult {
+export function resolveBalancedShuffle(
+  flow: SkillFlow,
+  state: GameState,
+  optionId: string,
+): ApplyResult {
   const b = state.battle;
   const intent = b?.shuffleIntents[0];
   const hero = b?.entities.find((e) => e.id === intent?.entityId);
@@ -43,7 +48,7 @@ export function chooseBalancedShuffle(state: GameState, optionId: string): Apply
     !["keep", "reduce"].includes(optionId)
   )
     return rejectBattleCommand(state, "Balanced 位移选择已过期或距离无效");
-  const result = applyBattleShuffles({
+  const result = flow.shuffle({
     ...state,
     battle: {
       ...b,
@@ -76,7 +81,11 @@ export function chooseBalancedShuffle(state: GameState, optionId: string): Apply
 }
 
 /** 逐条应用自身 / 目标位移；选择不重掷技能骰。 */
-export function applyBattleShuffles(state: GameState, path: readonly string[] = []): ApplyResult {
+export function resolveBattleShuffles(
+  flow: SkillFlow,
+  state: GameState,
+  path: readonly string[] = [],
+): ApplyResult {
   const battle = state.battle;
   const continuation = battle?.shuffleContinuation;
   if (!battle || !continuation || battle.shuffleIntents.length === 0)
@@ -322,7 +331,7 @@ export function applyBattleShuffles(state: GameState, path: readonly string[] = 
       "shuffled",
     );
     if (passive.status === "refused") return rejectBattleCommand(state, passive.reason);
-    return resumeSkillOwnEffects({
+    return resumeSkillOwnEffects(flow, {
       state: { ...state, battle: { ...passive.battle, shufflePassiveIds: [] } },
       events: [...events, ...passive.events],
     });

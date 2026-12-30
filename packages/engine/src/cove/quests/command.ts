@@ -43,12 +43,13 @@ export function applyCoveQuestAction(
 }
 
 export function resolveCoveQuestPending(
+  finishProvisions: Parameters<typeof chooseCovePurifyProvisionFlip>[0],
   state: GameState,
   command: Command,
 ): ApplyResult | undefined {
   if (state.dungeon?.pending?.id.startsWith("cove-provision-flip:"))
     return command.type === "resolveChoice"
-      ? chooseCovePurifyProvisionFlip(state, command.choiceId, command.optionId)
+      ? chooseCovePurifyProvisionFlip(finishProvisions, state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成 Cove 补给翻 Potion");
   if (state.dungeon?.pending?.id.startsWith("cove-shipwreck-provision:"))
     return command.type === "resolveChoice"

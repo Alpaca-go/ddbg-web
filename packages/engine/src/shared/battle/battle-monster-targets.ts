@@ -1,3 +1,4 @@
+import type { SkillFlow } from "./battle-skill-flow";
 import {
   addWarrensWeaponryBleed,
   warrensRoomAttackBonus,
@@ -20,7 +21,9 @@ import {
   stygianBossCritApplies,
   warrensStygianBossCritBonus,
 } from "../../core/bosses/stygian-boss-crit";
-import { newlyDefeatedIds, nextBattleRoll, recordMonsterSkill } from "../dungeon/encounter";
+import { newlyDefeatedIds } from "../dungeon/encounter-state";
+import { nextBattleRoll } from "./battle-roll";
+import { recordMonsterSkill } from "../dungeon/encounter";
 import {
   needsMonsterSkillShuffleChoice,
   resolveMonsterSkillEffects,
@@ -36,7 +39,7 @@ import { beforeTargetShuffle } from "./battle-target-pressure";
 import {
   TEMPLAR_BODY_SLAM_SKILL_SLOT,
   TEMPLAR_IMPALER_MONSTER_CARD_ID,
-} from "../../core/bosses/templars/darkest-templars-skills-acc";
+} from "../../core/bosses/templars/templars-skills";
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
 
@@ -44,6 +47,7 @@ const stances = ["aggressive", "defensive", "ranged", "support"];
 
 /** AI 先选区域，再按 Guard / 姿态挑英雄，共用一个技能骰。 */
 export function playMonsterSkillTargets(
+  flow: SkillFlow,
   state: GameState,
   command: PlayMonsterSkillCommand,
   actor: BattleEntity,
@@ -213,6 +217,7 @@ export function playMonsterSkillTargets(
   let results = effects.filter((e) => e.status === "resolved");
   if (!resume) {
     const own = beginSkillOwnEffects(
+      flow,
       state,
       command,
       noAttackRoll ? null : roll,

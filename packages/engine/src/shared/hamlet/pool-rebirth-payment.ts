@@ -1,7 +1,7 @@
 import type { GameEvent, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { triggerDungeonPassive } from "../dungeon/dungeon-passive";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { resolveDungeonPressure } from "../dungeon/dungeon-resolution";
 import { captureFallenHeroes } from "../../core/heroes/fallen-heroes";
 import { releaseDeadHeroCards } from "../../core/heroes/hero-death-cards";
 import { returnPoolRebirthCards } from "./pool-rebirth-card-return";

@@ -14,7 +14,7 @@ import {
   type BattleState,
 } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { readPrintedTargets } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
@@ -25,7 +25,11 @@ import { createRng } from "../../../shared/core/rng";
 import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core/summon-crowding";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { readBossCombatEntry } from "../boss-combat-entry";
-import { resolveEncounterBossScriptId } from "../encounter-rules";
+import { isShufflingHorrorMidBossBattle } from "../darkest/darkest-companions";
+export {
+  isShufflingHorrorMidBossBattle,
+  clearShufflingHorrorCompanions,
+} from "../darkest/darkest-companions";
 import { getBossScript } from "../registry";
 import { DARKEST_SHUFFLING_HORROR_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 
@@ -156,44 +160,6 @@ export const DARKEST_MID_BOSS_MONSTER_STANCE_AREAS: Readonly<Record<SkillStance,
   ranged: "darkest-mid-boss-ranged",
   support: "darkest-mid-boss-support",
 };
-
-export function isShufflingHorrorMidBossBattle(state: GameState): boolean {
-  return resolveEncounterBossScriptId(state) === DARKEST_SHUFFLING_HORROR_SCRIPT_ID;
-}
-
-export function clearShufflingHorrorCompanions(result: ApplyResult, ids: readonly string[]) {
-  const { state } = result;
-  const battle = state.battle!;
-  if (
-    state.legacyDarkestMidBossResolution ||
-    !isShufflingHorrorMidBossBattle(state) ||
-    !battle.entities.some(
-      (entity) =>
-        entity.side === "monster" &&
-        entity.monsterCardId === SHUFFLING_HORROR.id &&
-        entity.dead &&
-        ids.includes(entity.id),
-    )
-  )
-    return { result, ids };
-  const companions = livingMonsters(battle);
-  if (!companions.length) return { result, ids };
-  return {
-    ids: [...ids, ...companions.map((entity) => entity.id)],
-    result: {
-      ...result,
-      state: {
-        ...state,
-        battle: {
-          ...battle,
-          entities: battle.entities.map((entity) =>
-            companions.includes(entity) ? { ...entity, dead: true } : entity,
-          ),
-        },
-      },
-    },
-  };
-}
 
 function livingHeroes(battle: BattleState): BattleEntity[] {
   return battle.entities

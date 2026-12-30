@@ -4,7 +4,7 @@ import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
+import { roomTileBattleAreas } from "../../../shared/battle/room-tile-areas";
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
 import { questHeroSkillCount } from "../../heroes/hero-loadout";
 import { ownsBossLoadout } from "../hero-deploy";
@@ -13,7 +13,7 @@ import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { readDarkestBossEncounter } from "../darkest/darkest-content";
 import { DARKEST_SHUFFLING_HORROR_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
-import { SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID } from "./darkest-shuffling-horror-combat-runtime";
+import { SHUFFLING_HORROR } from "../../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
 import type { StoredDarkestBossEncounterPlan } from "../darkest/darkest-mid-boss-runtime";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 
@@ -202,9 +202,7 @@ export function deployShufflingHorrorI(state: GameState): ApplyResult {
     spawned.length !== 1 ||
     !spawned.some(
       (e) =>
-        e.monsterCardId === SHUFFLING_HORROR_COMBAT_MONSTER_CARD_ID &&
-        e.stance === "aggressive" &&
-        e.areaId === "H",
+        e.monsterCardId === SHUFFLING_HORROR.id && e.stance === "aggressive" && e.areaId === "H",
     )
   )
     return refuse("Shuffling Horror 须按目录进攻/H 部署");

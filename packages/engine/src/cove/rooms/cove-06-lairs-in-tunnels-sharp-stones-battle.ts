@@ -6,11 +6,8 @@ import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-statu
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applySkillHealth } from "../../shared/battle/battle-health";
 import { passiveDamageWounds } from "../../shared/core/passive";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";

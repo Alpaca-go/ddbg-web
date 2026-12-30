@@ -19,7 +19,7 @@ import type { ApplyResult, GameState, PendingChoice, GameEvent } from "../core/c
 import { createRng } from "../core/rng";
 import { expandRoomDistributionForEmbark } from "../core/room-distribution-expand";
 import type { ResolveCard } from "../core/pressure";
-import { resolveDungeonPressure } from "./dungeon-pressure";
+import { resolveDungeonPressure } from "./dungeon-resolution";
 import { applyDungeonBacktracking } from "./dungeon-backtracking";
 import { applyDungeonExploration, continueDungeonExploration } from "./dungeon-exploration";
 import type { ExplorationFace } from "../../../../data/src/shared/exploration";

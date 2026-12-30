@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { questsForCampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import { battleDataPlugin } from "../../../../../apps/web/battle-data-plugin";
 import { applyCommand } from "../../../src/shared/core/command";
-import { playHeroSkill } from "../../../src/shared/battle/battle";
+import { playHeroSkill } from "../../../src/shared/battle/battle-skill-flow";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import type { CoreQuestSources } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreQuestSources } from "../../helpers/core-quest";

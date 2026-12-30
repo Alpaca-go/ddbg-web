@@ -1,5 +1,3 @@
-import { beginHigherShriekerGain, shriekerSkipsProvisionRolls } from "../../weald/bosses/hamlet";
-import { settleInventoryOverflow } from "../core/inventory-overflow";
 import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
 import { resolveOurs } from "../../weald/rooms/weald-09-the-clearing-ours";
 import { rejectBattleCommand } from "../battle/battle";
@@ -7,15 +5,10 @@ import type { BattleState } from "../battle/battle";
 import { triggerBattlePassive } from "../battle/battle-passive";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import { resolveBattlePressure } from "../core/pressure";
-import {
-  endAfterCasualties,
-  finishTurn,
-  newlyDefeatedIds,
-  nextBattleRoll,
-  removeCasualties,
-} from "../dungeon/encounter";
+import { newlyDefeatedIds } from "../dungeon/encounter-state";
+import { nextBattleRoll } from "../battle/battle-roll";
+import type { LootSteps } from "../core/command";
 import { createRng } from "../core/rng";
-import { openFamilyTrinketsChest } from "../battle/battle-trinket";
 import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";
 
 export const PROVISION_FACES = ["food", "bandage", "potion", "torch", "tool"] as const;
@@ -112,6 +105,7 @@ export function nextProvisionFace(seed: number, cursor: number): ProvisionFace |
   return [...PROVISION_FACES, "wild" as const][Math.floor(rng.next() * 6)]!;
 }
 function finishLoot(
+  flow: LootSteps,
   state: GameState,
   actorId: string,
   token: LootToken,
@@ -191,11 +185,11 @@ function finishLoot(
         events: [...resolved, ...passive.events],
       });
       if (pressure.events.some((e) => e.type === "commandRefused")) return pressure;
-      const removed = removeCasualties(
+      const removed = flow.removeCasualties(
         pressure,
         newlyDefeatedIds(battle, pressure.state.battle!.entities),
       );
-      const ended = endAfterCasualties(removed);
+      const ended = flow.endAfterCasualties(removed);
       if (ended) return ended;
       resolvedState = removed.state;
       resolved = [...removed.events];
@@ -207,18 +201,18 @@ function finishLoot(
       state,
       ours.events.find((e) => e.type === "commandRefused")!.message,
     );
-  const acquired = beginHigherShriekerGain(
+  const acquired = flow.beginHigherShriekerGain(
     acquisitionBefore ?? state,
     ours,
     turn.actions === 1 ? { type: "finishTurn", actorId } : { type: "result" },
   );
   if (acquired.state.dungeon?.shriekerTheft) return acquired;
-  const overflow = settleInventoryOverflow(
+  const overflow = flow.settleInventoryOverflow(
     acquired,
     turn.actions === 1 ? { type: "finishTurn", actorId } : { type: "result" },
   );
   if (overflow.pendingChoice) return overflow;
-  return turn.actions === 1 ? finishTurn(acquired.state, actorId, acquired.events) : acquired;
+  return turn.actions === 1 ? flow.finishTurn(acquired.state, actorId, acquired.events) : acquired;
 }
 function rewardChoice(
   state: GameState,
@@ -266,14 +260,15 @@ function rewardChoice(
   };
 }
 function rollProvision(
+  flow: LootSteps,
   state: GameState,
   actorId: string,
   token: LootToken,
   events: readonly GameEvent[],
 ): ApplyResult {
   const battle = state.battle!;
-  if (shriekerSkipsProvisionRolls(state.dungeon))
-    return finishLoot(state, actorId, token, { ignoredProvisions: 1 }, events);
+  if (flow.shriekerSkipsProvisionRolls(state.dungeon))
+    return finishLoot(flow, state, actorId, token, { ignoredProvisions: 1 }, events);
   const face = nextProvisionFace(state.seed, battle.rngCursor);
   const next = { ...state, battle: { ...battle, rngCursor: battle.rngCursor + 1 } };
   const rolled: GameEvent[] = [
@@ -287,18 +282,19 @@ function rollProvision(
   ];
   return face === "wild"
     ? rewardChoice(next, actorId, token, "face", rolled)
-    : finishLoot(next, actorId, token, { face }, rolled);
+    : finishLoot(flow, next, actorId, token, { face }, rolled);
 }
 /** 两颗独立随机补给；Wild 保存已掷结果，完成后只移箱／扣行动一次。 */
 function lostSuppliesLoot(
+  flow: LootSteps,
   state: GameState,
   actorId: string,
   token: LootToken,
   events: readonly GameEvent[],
   selected?: ProvisionFace,
 ): ApplyResult {
-  if (shriekerSkipsProvisionRolls(state.dungeon))
-    return finishLoot(state, actorId, token, { ignoredProvisions: 2 }, events);
+  if (flow.shriekerSkipsProvisionRolls(state.dungeon))
+    return finishLoot(flow, state, actorId, token, { ignoredProvisions: 2 }, events);
   let battle = state.battle!;
   const faces = [...(battle.wealdLootFaces ?? []), ...(selected ? [selected] : [])];
   const rolled = [...events];
@@ -326,6 +322,7 @@ function lostSuppliesLoot(
   const { wealdLootFaces: _faces, ...done } = battle;
   void _faces;
   return finishLoot(
+    flow,
     {
       ...state,
       battle: {
@@ -345,7 +342,7 @@ function lostSuppliesLoot(
   );
 }
 
-export function interactLoot(state: GameState, actorId: string): ApplyResult {
+export function interactLoot(flow: LootSteps, state: GameState, actorId: string): ApplyResult {
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
   const actor = battle?.entities.find((entity) => entity.id === actorId);
@@ -362,7 +359,7 @@ export function interactLoot(state: GameState, actorId: string): ApplyResult {
   const token = battle.loot?.placed.find((token) => token.areaId === actor.areaId);
   const d = state.dungeon;
   if (token && d && familyTrinketsLair(d) && !d.familyTrinketsByLair?.[d.position])
-    return openFamilyTrinketsChest(state, actorId, token);
+    return flow.openFamilyTrinketsChest(state, actorId, token);
   if (
     !token ||
     !battle.provisions ||
@@ -398,13 +395,14 @@ export function interactLoot(state: GameState, actorId: string): ApplyResult {
   const events: GameEvent[] = [
     { type: "lootRevealed", actorId, tokenId: token.id, kind: token.kind, message: "翻开同区宝箱" },
   ];
-  if (wealdTaskActive(state, 10)) return lostSuppliesLoot(next, actorId, token, events);
+  if (wealdTaskActive(state, 10)) return lostSuppliesLoot(flow, next, actorId, token, events);
   if (token.kind === "chooseProvision") return rewardChoice(next, actorId, token, "face", events);
-  if (token.kind === "rollProvision") return rollProvision(next, actorId, token, events);
+  if (token.kind === "rollProvision") return rollProvision(flow, next, actorId, token, events);
   if (token.kind !== "doubleGold") return rewardChoice(next, actorId, token, "reward", events);
   const roll = nextBattleRoll(state.seed, battle.rngCursor);
   const gold = 2 * roll;
   return finishLoot(
+    flow,
     { ...next, battle: { ...next.battle, rngCursor: battle.rngCursor + 1 } },
     actorId,
     token,
@@ -414,7 +412,11 @@ export function interactLoot(state: GameState, actorId: string): ApplyResult {
     roll,
   );
 }
-export function resolveLootChoice(state: GameState, optionId: string): ApplyResult {
+export function resolveLootChoice(
+  flow: LootSteps,
+  state: GameState,
+  optionId: string,
+): ApplyResult {
   const battle = state.battle!;
   const pending = battle.pending;
   if (pending?.type !== "lootReward") return rejectBattleCommand(state, "战利品选择已失效");
@@ -423,13 +425,14 @@ export function resolveLootChoice(state: GameState, optionId: string): ApplyResu
     if (!PROVISION_FACES.includes(optionId as ProvisionFace))
       return rejectBattleCommand(state, "补给骰面无效");
     return wealdTaskActive(state, 10)
-      ? lostSuppliesLoot(state, actorId, token, [], optionId as ProvisionFace)
-      : finishLoot(state, actorId, token, { face: optionId as ProvisionFace }, []);
+      ? lostSuppliesLoot(flow, state, actorId, token, [], optionId as ProvisionFace)
+      : finishLoot(flow, state, actorId, token, { face: optionId as ProvisionFace }, []);
   }
   if (optionId === "gold") {
     const roll = nextBattleRoll(state.seed, battle.rngCursor);
     const multiplier = token.kind === "doubleGoldOrChoose" ? 2 : 1;
     return finishLoot(
+      flow,
       { ...state, battle: { ...battle, rngCursor: battle.rngCursor + 1 } },
       actorId,
       token,
@@ -447,5 +450,5 @@ export function resolveLootChoice(state: GameState, optionId: string): ApplyResu
     return rejectBattleCommand(state, "补给奖励无可用骰子");
   return token.kind === "doubleGoldOrChoose"
     ? rewardChoice(state, actorId, token, "face", [])
-    : rollProvision(state, actorId, token, []);
+    : rollProvision(flow, state, actorId, token, []);
 }

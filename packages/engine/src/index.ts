@@ -48,7 +48,7 @@ export type { PlayHeroSkillTargetsCommand } from "./shared/battle/battle-hero-ta
 export type { PlayHeroSkillEmptyAreaCommand } from "./shared/battle/battle-empty-area";
 export type { HeroSkillTargetsResolvedEvent } from "./shared/core/command";
 export type { MoveHeroCommand, HeroMovedEvent } from "./shared/battle/battle-hero-movement";
-export { roomTileBattleAreas } from "./shared/battle/battle-monster-movement";
+export { roomTileBattleAreas } from "./shared/battle/room-tile-areas";
 export { readActiveStygianRoom } from "./shared/core/stygian-room-effects";
 export type {
   MoveMonsterToRangeCommand,

@@ -1,24 +1,8 @@
 import { readActiveBossThreatScript, readDungeonBossThreatScript } from "./threat-script";
-export { readActiveBossThreatScript, readDungeonBossThreatScript };
-export {
-  CREEPING_SICKNESS_HAMLET_BUILDINGS,
-  effectiveHamletSanitariumHealAmount,
-  effectiveHamletStressRecoveryAmount,
-  survivalistProvisionDiceReduction,
-  hamletServiceGoldDeltaFromActiveBossThreat,
-  applyBossThreatCreepingSicknessEndOfHamletDay,
-  transferCreepingSicknessBuildingWoundsToHero,
-} from "./threat-hamlet";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { nextBattleRoll } from "../../shared/battle/battle-roll";
-import { passiveStress } from "../../shared/core/passive";
-import { resolveBattlePressure } from "../../shared/core/pressure";
-import {
-  applyHamletThreatDebuff,
-  triggerDungeonPassive,
-} from "../../shared/dungeon/dungeon-passive";
-import { resolveDungeonPressure } from "../../shared/dungeon/dungeon-pressure";
+import { applyHamletThreatDebuff } from "../../shared/dungeon/dungeon-passive";
 import type { MonsterCardView } from "../../shared/core/monster-skill";
 import { readHeroPassiveDefence } from "../../shared/battle/battle-skill-status";
 import { addStatusStack, STATUS_KINDS, statusProjection } from "../../shared/core/status";
@@ -35,13 +19,34 @@ import {
   buffTurnsOnLargeMonsterSpawnFromBossThreat,
   markTurnsOnBattleStartFromBossThreat,
   stressOnDungeonEntryPerHeroFromBossThreat,
-  stressOnHeroProvisionUseFromBossThreat,
   dungeonTorchDropOnDungeonEntryFromBossThreat,
+  skipCurioDrawInCurioRoomsFromBossThreat,
 } from "./threat-passive";
-import { skipCurioDrawInCurioRoomsFromBossThreat } from "./threat-passive";
+import { resolveCurioRows, resolveDungeonPressure } from "../../shared/dungeon/dungeon-resolution";
 import { changeDungeonLight, settleDungeonLight } from "../../shared/dungeon/dungeon-light";
-import { resolveCurioRows } from "../../shared/dungeon/dungeon-curio-effects";
+import { applyStressToHeroes, applyProvisionThreat } from "./threat-stress";
+export { applyBossThreatStressOnBattleProvisionUse } from "./threat-stress";
 
+export { readActiveBossThreatScript, readDungeonBossThreatScript };
+export {
+  CREEPING_SICKNESS_HAMLET_BUILDINGS,
+  effectiveHamletSanitariumHealAmount,
+  effectiveHamletStressRecoveryAmount,
+  survivalistProvisionDiceReduction,
+  hamletServiceGoldDeltaFromActiveBossThreat,
+  applyBossThreatCreepingSicknessEndOfHamletDay,
+  transferCreepingSicknessBuildingWoundsToHero,
+} from "./threat-hamlet";
+
+const threatResolution = { curio: resolveCurioRows, pressure: resolveDungeonPressure };
+export function applyBossThreatStressOnProvisionUse(
+  state: GameState,
+  heroId: string,
+  provision?: string,
+  keepDrawnCurio = false,
+): ApplyResult {
+  return applyProvisionThreat(threatResolution, state, heroId, provision, keepDrawnCurio);
+}
 const HAMLET_HERO_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
 /** 怪物类型标签 + 当前威胁 → 对英雄攻击的 flat 伤害加值（Beast / Eldritch）。 */
@@ -62,67 +67,6 @@ export function monsterCombatThreatDamageBonus(
   monster: Pick<MonsterCardView, "type_position_tags">,
 ): number {
   return monsterThreatFlatDamageBonus(d, monster.type_position_tags);
-}
-
-function applyStressToHeroes(
-  state: GameState,
-  heroIds: readonly string[],
-  amount: number,
-  pressureSource: DungeonState["pressureSource"],
-  message: string,
-): ApplyResult {
-  if (amount <= 0 || !heroIds.length) {
-    return { state, events: [] };
-  }
-  let d = state.dungeon!;
-  const passive = triggerDungeonPassive(d, state.seed, heroIds, { type: "stress", amount });
-  if (passive.status === "refused") {
-    return { state, events: [{ type: "commandRefused", message: passive.reason }] };
-  }
-  d = passive.dungeon;
-  const events = [...passive.events, { type: "dungeonUpdated" as const, message }];
-  if (d.heroes.some((h) => h.dead)) {
-    if (d.curio?.active && d.heroes.find((h) => h.id === d.curio?.active?.heroId)?.dead) {
-      const cancelled = resolveCurioRows({ ...state, dungeon: d });
-      return { ...cancelled, events: [...events, ...cancelled.events] };
-    }
-    const resume =
-      (pressureSource === "curioProvision" || d.phase === "awaitingCurio") && d.curio?.active
-        ? ("curio" as const)
-        : d.phase === "awaitingHazards" && d.exploration
-          ? ("exploration" as const)
-          : ("ready" as const);
-    return {
-      state: {
-        ...state,
-        dungeon: {
-          ...d,
-          phase: "awaitingReplacement",
-          pending: null,
-          replacementResume: resume,
-        },
-      },
-      events: [
-        ...events,
-        { type: "dungeonUpdated", message: "Boss 威胁压力导致死亡，等待英雄替换" },
-      ],
-    };
-  }
-  if (d.heroes.some((h) => h.stress === 10)) {
-    const source =
-      pressureSource ??
-      (d.phase === "awaitingCurio"
-        ? "curioProvision"
-        : d.phase === "awaitingHazards" && d.exploration
-          ? "exploration"
-          : "provision");
-    const resolved = resolveDungeonPressure({
-      ...state,
-      dungeon: { ...d, phase: "blockedPressure", pressureSource: source },
-    });
-    return { ...resolved, events: [...events, ...resolved.events] };
-  }
-  return { state: { ...state, dungeon: d }, events };
 }
 
 /** Thick Darkness：进入地牢探索时下调探索 Torch（与进地牢压力威胁并列）。 */
@@ -159,86 +103,13 @@ export function applyBossThreatStressOnDungeonEntry(state: GameState): ApplyResu
   if (!script) return { state, events: [] };
   const perHero = stressOnDungeonEntryPerHeroFromBossThreat(script);
   return applyStressToHeroes(
+    threatResolution,
     state,
     d.heroes.filter((h) => !h.dead).map((h) => h.id),
     perHero,
     state.legacyEntryPressure ? "exploration" : "dungeonEntry",
     `迫近威胁：每名英雄进地牢压力 +${perHero}（${script.displayName}）`,
   );
-}
-
-/** 英雄消耗一颗补给（探索 / 战斗）时的额外压力。 */
-export function applyBossThreatStressOnProvisionUse(
-  state: GameState,
-  heroId: string,
-  provision?: string,
-  keepDrawnCurio = false,
-): ApplyResult {
-  if (state.battle) return applyBossThreatStressOnBattleProvisionUse(state, heroId, provision);
-  const d = state.dungeon;
-  if (!d) return { state, events: [] };
-  const script = readDungeonBossThreatScript(d);
-  if (!script) return { state, events: [] };
-  const delta = stressOnHeroProvisionUseFromBossThreat(script, provision);
-  return applyStressToHeroes(
-    state,
-    [heroId],
-    delta,
-    keepDrawnCurio && d.phase === "awaitingCurio" && d.curio?.active
-      ? "curioProvision"
-      : (d.pressureSource ?? "provision"),
-    `迫近威胁：${heroId} 使用补给压力 +${delta}（${script.displayName}）`,
-  );
-}
-
-/** 战斗内使用补给时的 Hag 等威胁压力（更新 battle.entities）。 */
-export function applyBossThreatStressOnBattleProvisionUse(
-  state: GameState,
-  heroId: string,
-  provision?: string,
-): ApplyResult {
-  const d = state.dungeon;
-  const battle = state.battle;
-  if (!d || !battle) return { state, events: [] };
-  const script = readDungeonBossThreatScript(d);
-  if (!script) return { state, events: [] };
-  const delta = stressOnHeroProvisionUseFromBossThreat(script, provision);
-  if (delta <= 0) return { state, events: [] };
-  const entity = battle.entities.find((e) => e.id === heroId && e.side === "hero" && !e.dead);
-  if (!entity || entity.stress === undefined) {
-    return {
-      state,
-      events: [{ type: "commandRefused", message: "战斗补给威胁压力缺有效英雄压力" }],
-    };
-  }
-  const next = {
-    ...state,
-    battle: {
-      ...battle,
-      entities: battle.entities.map((e) =>
-        e.id === heroId
-          ? {
-              ...e,
-              stress: Math.max(
-                0,
-                Math.min(10, e.stress! + passiveStress(e, delta, battle.light).amount),
-              ),
-            }
-          : e,
-      ),
-    },
-  };
-  const pressure = resolveBattlePressure({ state: next, events: [] });
-  return {
-    ...pressure,
-    events: [
-      ...pressure.events,
-      {
-        type: "dungeonUpdated",
-        message: `迫近威胁：${heroId} 战斗中使用补给压力 +${delta}（${script.displayName}）`,
-      },
-    ],
-  };
 }
 
 /** Collector I 等：Curio 房间清理后不进入 Curio 抽牌流程。 */
@@ -300,6 +171,7 @@ export function applyBossThreatBlackSheepBeforeHamletEvent(
   const message = `迫近威胁 · The Black Sheep：d10 ${rollSummary}，最低 ${lowest}`;
   if (legacyCardReview)
     return applyStressToHeroes(
+      threatResolution,
       { ...state, dungeon: { ...d, cursor } },
       losers,
       4,

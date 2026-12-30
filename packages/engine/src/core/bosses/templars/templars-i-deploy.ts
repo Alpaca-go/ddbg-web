@@ -4,7 +4,7 @@ import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
+import { roomTileBattleAreas } from "../../../shared/battle/room-tile-areas";
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
 import { questHeroSkillCount } from "../../heroes/hero-loadout";
 import { ownsBossLoadout } from "../hero-deploy";
@@ -16,7 +16,7 @@ import { DARKEST_TEMPLARS_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts"
 import {
   TEMPLAR_IMPALER_MONSTER_CARD_ID,
   TEMPLAR_WARLORD_MONSTER_CARD_ID,
-} from "./darkest-templars-skills-acc";
+} from "./templars-skills";
 import type { StoredDarkestBossEncounterPlan } from "../darkest/darkest-mid-boss-runtime";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 

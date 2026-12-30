@@ -1,36 +1,9 @@
-import { projectHagCombatFaces } from "./hag-i-projection";
 import { captureHagHero, releaseHagHero } from "./hag-cauldron-runtime";
-import { bossEnabledForPacks } from "../../../../../data/src/shared/content-packs";
-import { FACE_THE_THREAT_QUEST_ID } from "../../../core/bosses/quest-script";
 import { rejectBattleCommand } from "../../../shared/battle/reject-battle-command";
 import type { GameState } from "../../../shared/core/command";
 
-import { WEALD_HAG_HIGHER_CONTENT as content } from "./hag-higher-content";
-
-export function hagHigherContext(level: 2 | 3) {
-  const card = content.cards.find((c) => c.level === level)!;
-  const hagId = card.faces[0]!.rawId;
-  const emptyId = card.faces[1]!.rawId;
-  const fullId = `${emptyId}:back`;
-  return {
-    scriptId: `boss:weald:hag:${level}` as const,
-    matchesEncounter: (state: GameState) => {
-      const d = state.dungeon;
-      const scriptId = `boss:weald:hag:${level}` as const;
-      return (
-        d?.activeBossThreatScriptId === scriptId &&
-        bossEnabledForPacks(d.contentPacks, scriptId) &&
-        d.questDistribution?.questId === FACE_THE_THREAT_QUEST_ID &&
-        d.campaignLevel === level &&
-        d.imminentThreatDescriptionCardId === card.abilities.descriptionCardId
-      );
-    },
-    hagId,
-    emptyId,
-    fullId,
-    catalog: projectHagCombatFaces(card.faces, { hag: hagId, empty: emptyId, full: fullId }),
-  };
-}
+import { hagHigherContext } from "./hag-shared";
+export { hagHigherContext } from "./hag-shared";
 
 /** 技能命中和 Self Pull 先行完成；本原语只处理入锅／翻面。 */
 export function captureHagHigherHero(state: GameState, level: 2 | 3, heroId: string) {

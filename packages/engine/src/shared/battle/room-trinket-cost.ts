@@ -2,7 +2,7 @@ import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "./reject-battle-command";
 import { triggerBattlePassive } from "./battle-passive";
 import { pressureCasualties, resolveBattlePressure } from "../core/pressure";
-import { removeCasualties } from "../dungeon/encounter";
+import { removeCasualties } from "../dungeon/encounter-casualties";
 
 /** Stygian 宝箱与秘库先支付两行动及压力。调用方只给存活使用者开启抽牌。 */
 export function payRoomTrinketCost(

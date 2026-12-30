@@ -12,7 +12,8 @@ import {
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { payRoomTrinketCost } from "../../shared/battle/room-trinket-cost";
 import { pressureCasualties, resolveBattlePressure } from "../../shared/core/pressure";
-import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
 
 const heroesInPlay = (state: GameState) => {
   const battle = state.battle!;

@@ -2,12 +2,9 @@ import { distance, rejectBattleCommand, writeResolution } from "./battle";
 import { applySkillHealth } from "./battle-health";
 import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
-import {
-  encounterSkillProblem,
-  nextBattleRoll,
-  newlyDefeatedIds,
-  recordEncounterSkill,
-} from "../dungeon/encounter";
+import { encounterSkillProblem, newlyDefeatedIds } from "../dungeon/encounter-state";
+import { nextBattleRoll } from "./battle-roll";
+import { recordEncounterSkill } from "../dungeon/encounter";
 import {
   hasHeroSkillRoll,
   resolveHeroSkillEmptyAreaEffects,

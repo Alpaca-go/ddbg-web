@@ -5,14 +5,13 @@ import {
   type BattleEntity,
   type BattleState,
 } from "../../../shared/battle/battle";
-import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
+import { roomTileBattleAreas } from "../../../shared/battle/room-tile-areas";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { createRng } from "../../../shared/core/rng";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
-import { questHeroSkillCount } from "../../heroes/hero-loadout";
-import { ownedHeroSkills } from "../../heroes/hero-loadout";
+import { questHeroSkillCount, ownedHeroSkills } from "../../heroes/hero-loadout";
 import {
   applyTemporarySkillUpgrades,
   restoreTemporarySkillUpgrades,

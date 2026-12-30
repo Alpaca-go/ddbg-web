@@ -1,24 +1,23 @@
 import { settleFreeTrinket } from "./trinket-lifecycle";
 import { resolveAttackDamage } from "../core/attack-damage";
-import { passiveDamageWounds } from "../core/passive";
+import { passiveDamageWounds, passiveHeal } from "../core/passive";
 import { gainNegativeQuirk, replaceConditionQuirk } from "../core/conditions";
-import { trinketChoice } from "./trinket-reactions";
-import { CORE_TRINKET_BINDINGS } from "../../../../data/src/core/trinkets/trinket-bindings";
-import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
-import type { GameState, ApplyResult, GameEvent } from "../core/command";
-import { rejectBattleCommand } from "../battle/battle";
 import {
+  trinketChoice,
   availableTrinket,
   spendTrinket,
   healingTrinketReaction,
   damageTrinketReaction,
 } from "./trinket-reactions";
+import { CORE_TRINKET_BINDINGS } from "../../../../data/src/core/trinkets/trinket-bindings";
+import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
+import type { GameState, ApplyResult, GameEvent } from "../core/command";
+import { rejectBattleCommand } from "../battle/battle";
 import { triggerBattlePassive } from "../battle/battle-passive";
 import { triggerDungeonPassive } from "../dungeon/dungeon-passive";
 import { resolveBattlePressure } from "../core/pressure";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { resolveCurioRows, resolveDungeonPressure } from "../dungeon/dungeon-resolution";
 import { resolveSeededHeroHealth } from "../../core/heroes/hero-health";
-import { passiveHeal } from "../core/passive";
 import { healingForbidden } from "../battle/battle-healing";
 import { changeDungeonLight } from "../dungeon/dungeon-light";
 import { dungeonProvisionWindow } from "../dungeon/dungeon-provision-window";
@@ -509,6 +508,6 @@ export function useCoreTrinket(state: GameState, command: UseCoreTrinketCommand)
     });
     return { ...r, events: [...events, ...r.events] };
   }
-  const settled = settleFreeTrinket(current);
+  const settled = settleFreeTrinket(resolveCurioRows, current);
   return { ...settled, events: [...events, ...settled.events] };
 }

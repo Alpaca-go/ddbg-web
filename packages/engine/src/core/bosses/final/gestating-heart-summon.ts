@@ -1,4 +1,4 @@
-import { isAbsoluteNothingnessEntity } from "../ancestor/absolute-nothingness-piece";
+export { clearFinalFormCompanions } from "../darkest/darkest-companions";
 import { GESTATING_HEART_DISPERSION } from "../../../../../data/src/core/bosses/final/gestating-heart";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { planSummonCrowding } from "../../../shared/core/summon-crowding";
@@ -11,7 +11,7 @@ import {
   type BattleState,
 } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import { insertMonsterInitiative } from "../monster-initiative";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { readCoreMonsterNoAcc, type MonsterCardView } from "../../../shared/core/monster-skill";
@@ -35,48 +35,6 @@ function summonActive(state: GameState): boolean {
 
 function livingMonsters(battle: BattleState): BattleEntity[] {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
-}
-
-/** 最终战形态被击败时，收起该形态的伴随怪或区域棋子。 */
-export function clearFinalFormCompanions(result: ApplyResult, ids: readonly string[]) {
-  const { state } = result;
-  const sequence = readFinalFormSequence(state);
-  if (!sequence?.current || sequence.progress.status !== "fighting") return { result, ids };
-  if (sequence.current.id === "heartOfDarkness") return { result, ids };
-  const bossCardId = sequence.current.actor.cardId;
-  const battle = state.battle!;
-  if (
-    !battle.entities.some(
-      (entity) =>
-        entity.side === "monster" &&
-        entity.monsterCardId === bossCardId &&
-        entity.dead &&
-        ids.includes(entity.id),
-    )
-  )
-    return { result, ids };
-  // 区域棋子不算击杀，不生成阵亡事件，不参与姿态补位。
-  if (sequence.current.id === "ancestor2") {
-    const entities = battle.entities.filter((entity) => !isAbsoluteNothingnessEntity(entity));
-    return { result: { ...result, state: { ...state, battle: { ...battle, entities } } }, ids };
-  }
-  const companions = livingMonsters(battle);
-  if (!companions.length) return { result, ids };
-  return {
-    ids: [...ids, ...companions.map((entity) => entity.id)],
-    result: {
-      ...result,
-      state: {
-        ...state,
-        battle: {
-          ...battle,
-          entities: battle.entities.map((entity) =>
-            companions.includes(entity) ? { ...entity, dead: true } : entity,
-          ),
-        },
-      },
-    },
-  };
 }
 
 function gestatingHeartActor(

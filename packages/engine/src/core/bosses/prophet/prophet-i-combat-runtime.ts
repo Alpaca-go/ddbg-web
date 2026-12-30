@@ -19,13 +19,10 @@ import {
   distance,
   rejectBattleCommand,
 } from "../../../shared/battle/battle";
-import {
-  nextBattleRoll,
-  finishTurn,
-  newlyDefeatedIds,
-  removeCasualties,
-  endAfterCasualties,
-} from "../../../shared/dungeon/encounter";
+import { nextBattleRoll } from "../../../shared/battle/battle-roll";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
+import { newlyDefeatedIds } from "../../../shared/dungeon/encounter-state";
+import { removeCasualties, endAfterCasualties } from "../../../shared/dungeon/encounter-casualties";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
 import { multiTargetHealthEffects, projectActorWounds } from "../../heroes/hero-skill-actor-health";
 import { runBossHook } from "../hooks";
@@ -36,14 +33,19 @@ import {
   prophetRoomMarkerForD10Roll,
   type ProphetRoomD10Marker,
 } from "./prophet-i";
-import { readBossCombatEntry } from "../boss-combat-entry";
 import { getBossScript } from "../registry";
-import { defaultMonsterTurnActionCount } from "../hooks";
 import type { BossScriptDefinition, BossSummonOk, ProphetWoodenPewIndex } from "../types";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { resolveMonsterSkillEffects } from "../../../shared/core/monster-skill";
 import { monsterCombatThreatDamageBonus } from "../threat-passive-runtime";
 import { readProphetIRoomD10Binding } from "./prophet-i-room-runtime";
+import { prophetEntity } from "./prophet-initiative";
+export {
+  type InitiativeSide,
+  expandProphetIInitiativeDeckSides,
+  prophetShouldEnterActedIdsAfterTurn,
+  bumpProphetIActionRoundCount,
+} from "./prophet-initiative";
 
 const STANCES: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 
@@ -51,24 +53,6 @@ const STANCES: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "s
 export const PROPHET_I_FIRST_ACTION_INDEX = 0 as const;
 export const PROPHET_I_SECOND_ACTION_INDEX = 1 as const;
 export const PROPHET_I_THIRD_ACTION_INDEX = 2 as const;
-
-export type InitiativeSide = "hero" | "monster";
-
-/** Prophet 的一张基础先攻补至三张，伴战怪物各自的先攻保留。 */
-export function expandProphetIInitiativeDeckSides(
-  deck: readonly InitiativeSide[],
-  battle: BattleState,
-  state: GameState,
-): InitiativeSide[] {
-  if (!ruinsCombatForScript("prophet", resolveEncounterBossScriptId(state))) return [...deck];
-  const script = getBossScript(resolveEncounterBossScriptId(state)!);
-  const entry = script ? readBossCombatEntry(script) : undefined;
-  if (!entry) return [...deck];
-  if (!prophetEntity(battle)) return [...deck];
-  const extra = entry.printedInitiativeCards - 1;
-  if (extra <= 0) return [...deck];
-  return [...deck, ...Array.from({ length: extra }, (): InitiativeSide => "monster")];
-}
 
 /** 第 2 行动走卡面姿态骰表选招（仅第 1 / 3 行动有特殊替代）。 */
 export function prophetSecondActionUsesDefaultSkillSelection(
@@ -80,25 +64,6 @@ export function prophetSecondActionUsesDefaultSkillSelection(
     return false;
   }
   return prophetActionIndexBeforeTurn(battle) === PROPHET_I_SECOND_ACTION_INDEX;
-}
-
-/** 多行动轮内：完成 3 次先知行动后再记入 `actedIds`（配合先攻 3 张）。 */
-export function prophetShouldEnterActedIdsAfterTurn(state: GameState, actorId: string): boolean {
-  const battle = state.battle;
-  if (!battle?.encounter) return true;
-  const actor = battle.entities.find((entity) => entity.id === actorId);
-  if (!actor || actor.side !== "monster") return true;
-  if (!ruinsCombatForScript("prophet", resolveEncounterBossScriptId(state))) return true;
-  if (!isRuinsCombatCard("prophet", actor.monsterCardId)) return true;
-  const script = getBossScript(resolveEncounterBossScriptId(state)!);
-  if (!script) return true;
-  const budget = defaultMonsterTurnActionCount(script, {
-    scriptId: script.id,
-    monsterEntityId: actorId,
-    round: battle.encounter.round,
-  });
-  if (budget.status !== "ok" || budget.value <= 1) return true;
-  return (battle.prophetActionsThisRound ?? 0) >= budget.value;
 }
 
 export function readProphetICalamitousEnabled(script: BossScriptDefinition): boolean {
@@ -133,23 +98,6 @@ export function prophetActionIndexBeforeTurn(battle: BattleState): number {
   return battle.prophetActionsThisRound ?? 0;
 }
 
-export function bumpProphetIActionRoundCount(state: GameState, actorId: string): GameState {
-  const battle = state.battle;
-  if (!battle?.encounter) return state;
-  const actor = battle.entities.find((entity) => entity.id === actorId);
-  if (
-    !actor ||
-    actor.side !== "monster" ||
-    actor.dead ||
-    !isRuinsCombatCard("prophet", actor.monsterCardId)
-  ) {
-    return state;
-  }
-  if (!ruinsCombatForScript("prophet", resolveEncounterBossScriptId(state))) return state;
-  const count = battle.prophetActionsThisRound ?? 0;
-  return { ...state, battle: { ...battle, prophetActionsThisRound: count + 1 } };
-}
-
 export function readProphetIWwoodenPewPlan(
   script: BossScriptDefinition,
   pewIndex: ProphetWoodenPewIndex,
@@ -174,15 +122,6 @@ export function resolveProphetAreaIdForD10Roll(
   if (!marker) return null;
   const bindings = table.filter((entry) => entry.marker === marker);
   return bindings.length === 1 ? bindings[0]!.areaId || null : null;
-}
-
-function prophetEntity(battle: BattleState) {
-  return battle.entities.find(
-    (entity) =>
-      entity.side === "monster" &&
-      !entity.dead &&
-      isRuinsCombatCard("prophet", entity.monsterCardId),
-  );
 }
 
 export function prophetCalamitousShouldReplaceSkill(state: GameState, actorId: string): boolean {

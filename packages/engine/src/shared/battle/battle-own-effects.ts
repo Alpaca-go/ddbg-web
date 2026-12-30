@@ -1,6 +1,6 @@
-import { playHeroSkill, rejectBattleCommand, writeResolution } from "./battle";
+import type { SkillFlow } from "./battle-skill-flow";
+import { rejectBattleCommand, writeResolution } from "./battle";
 import type { BattleState, PlayHeroSkillCommand } from "./battle";
-import { playHeroSkillTargets } from "./battle-hero-targets";
 import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { ApplyResult, GameState } from "../core/command";
 import type { SkillCombatState, SkillEffectsResolution } from "../../core/heroes/hero-skill";
@@ -9,8 +9,6 @@ import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import { resolveBattlePressure } from "../core/pressure";
-import { applyBattleShuffles } from "./battle-shuffle";
-import { playMonsterSkill } from "./battle-monster";
 import type { PlayMonsterSkillCommand } from "./battle-monster";
 import type { MonsterCombatState } from "../core/monster-skill";
 import type { HeroTrinketAttack } from "./battle-trinket-ability";
@@ -90,6 +88,7 @@ export function afterMonsterOwnCombat(
 }
 
 export function beginSkillOwnEffects(
+  flow: SkillFlow,
   state: GameState,
   command: SkillPrefix["command"],
   roll: number | null,
@@ -286,10 +285,10 @@ export function beginSkillOwnEffects(
       ...statuses.events,
     ],
   };
-  return resolution.actorShuffle ? result : resumeSkillOwnEffects(result);
+  return resolution.actorShuffle ? result : resumeSkillOwnEffects(flow, result);
 }
 
-export function resumeSkillOwnEffects(input: ApplyResult): ApplyResult {
+export function resumeSkillOwnEffects(flow: SkillFlow, input: ApplyResult): ApplyResult {
   const prefix = input.state.battle?.skillPrefix;
   if (!prefix) return rejectBattleCommand(input.state, "缺少自身效果续接快照");
   const pressure = resolveBattlePressure(input);
@@ -310,18 +309,13 @@ export function resumeSkillOwnEffects(input: ApplyResult): ApplyResult {
       },
       prefix.original,
     );
-  let completed =
-    prefix.command.type === "playMonsterSkill"
-      ? playMonsterSkill(state, prefix.command, prefix)
-      : prefix.command.type === "playHeroSkill"
-        ? playHeroSkill(state, prefix.command, prefix)
-        : playHeroSkillTargets(state, prefix.command, prefix);
+  let completed = flow.resume(state, prefix);
   if (
     completed.state.battle!.shuffleIntents.length &&
     !completed.pendingChoice &&
     !completed.events.some((event) => event.type === "commandRefused")
   ) {
-    const moved = applyBattleShuffles(completed.state);
+    const moved = flow.shuffle(completed.state);
     completed = { ...moved, events: [...completed.events, ...moved.events] };
   }
   if (

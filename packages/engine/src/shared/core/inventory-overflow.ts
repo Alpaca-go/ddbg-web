@@ -1,10 +1,7 @@
-import { resumeShriekerAfterOverflow } from "../../weald/bosses/hamlet";
 import { runTrinketCommand } from "../trinkets/trinket-reactions";
-import type { ApplyResult, Command, GameState, PendingChoice } from "./command";
+import type { ApplyResult, Command, GameState, PendingChoice, OverflowSteps } from "./command";
 import type { BattleState } from "../battle/battle";
 import { rejectBattleCommand } from "../battle/battle";
-import { finishTurn } from "../dungeon/encounter";
-import { finishQuestProvisionFlow } from "../dungeon/dungeon-starting-provisions";
 import { isQuestProvisionId } from "../quest/quest-provisions";
 import { PROVISION_FACES, PROVISION_LABELS } from "../trinkets/loot";
 
@@ -101,7 +98,11 @@ export function settleInventoryOverflow(
     pendingChoice: choice,
   };
 }
-export function chooseInventoryOverflow(state: GameState, command: Command): ApplyResult {
+export function chooseInventoryOverflow(
+  steps: OverflowSteps,
+  state: GameState,
+  command: Command,
+): ApplyResult {
   const hold = state.inventoryOverflowHold!;
   if (
     command.type !== "resolveChoice" ||
@@ -142,19 +143,24 @@ export function chooseInventoryOverflow(state: GameState, command: Command): App
   if (provisions.length > 16) return settleInventoryOverflow(result, hold.resume);
   if (hold.resume.type === "finishTurn") {
     const resumed = finishInventoryOverflowTurn(
+      steps.finishTurn,
       { ...next, inventoryOverflowTurn: hold.resume.actorId },
       command,
     );
     return { ...resumed, events: [...result.events, ...resumed.events] };
   }
-  if (hold.resume.type === "shriekerTheft") return resumeShriekerAfterOverflow(result);
+  if (hold.resume.type === "shriekerTheft") return steps.resumeShriekerAfterOverflow(result);
   if (hold.resume.type === "questProvisionFlow")
-    return finishQuestProvisionFlow(next, [...result.events]);
+    return steps.finishQuestProvisionFlow(next, [...result.events]);
   return result;
 }
 
 /** 最后一行动的拾取，弃置完成才结束回合；保留既有饰品待选重试机制。 */
-export function finishInventoryOverflowTurn(state: GameState, command: Command): ApplyResult {
+export function finishInventoryOverflowTurn(
+  finishTurn: OverflowSteps["finishTurn"],
+  state: GameState,
+  command: Command,
+): ApplyResult {
   return runTrinketCommand(state, command, (current) => {
     const { inventoryOverflowTurn: actorId, ...ready } = current;
     if (!actorId) return rejectBattleCommand(current, "补给超额后的回合续接缺失");

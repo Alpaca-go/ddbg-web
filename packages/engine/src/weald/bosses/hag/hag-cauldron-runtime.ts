@@ -7,11 +7,8 @@ import type {
   MonsterSkillResolvedEvent,
   PendingChoice,
 } from "../../../shared/core/command";
-import {
-  finishTurnStartAfterStatus,
-  recordEncounterSkill,
-  recordMonsterSkill,
-} from "../../../shared/dungeon/encounter";
+import { finishTurnStartAfterStatus } from "../../../shared/dungeon/encounter-turn-start";
+import { recordEncounterSkill, recordMonsterSkill } from "../../../shared/dungeon/encounter-skills";
 import { hagIContext, readHagRuntimeContext, type HagCaptiveContext } from "./hag-shared";
 
 export type { HagCaptiveContext } from "./hag-shared";

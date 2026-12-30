@@ -4,7 +4,7 @@ import { rejectBattleCommand } from "../battle/battle";
 import type { BattleArea } from "../battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "./command";
 import type { DungeonState } from "../dungeon/dungeon";
-import { endAfterCasualties, removeCasualties } from "../dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../dungeon/encounter-casualties";
 import { resolveSeededHeroHealth } from "../../core/heroes/hero-health";
 import { readCampaignLevel } from "../hamlet/campaign-level";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";

@@ -5,7 +5,7 @@ import geometry from "../../../../../data/normalized/corebox/room_tile_geometry.
 import { fanaticRoomSchema } from "../../../../../data/src/core/tiles/ruins-13-fanatic-room-tile";
 import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
-import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
+import { roomTileBattleAreas } from "../../../shared/battle/room-tile-areas";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { getBossScript } from "../registry";
 import { resolveBossScriptIdForQuest } from "../quest-bridge";

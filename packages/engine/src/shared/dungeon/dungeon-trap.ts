@@ -9,7 +9,7 @@ import { readHeroPassiveDefence } from "../battle/battle-skill-status";
 import heroStats from "../../../../data/normalized/corebox/hero_stat.json";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import { resolveAttackDamage } from "../core/attack-damage";
-import { completeDungeonHazard } from "./dungeon-exploration";
+import type { completeDungeonHazard as CompleteHazard } from "./dungeon-exploration";
 import { triggerDungeonPassive } from "./dungeon-passive";
 import type { PassiveInput } from "../core/passive-runtime";
 import { criticalStress, hasQuirk, passiveDamageWounds } from "../core/passive";
@@ -17,7 +17,12 @@ import { createRng, rollD10 } from "../core/rng";
 import { statusProjection, statusStackProblem } from "../core/status";
 
 /** 官方 环境攻击只结算掷探索骰的英雄。 */
-export function resolveDungeonTrap(state: GameState, rollId: string, heroId: string): ApplyResult {
+export function resolveDungeonTrap(
+  completeDungeonHazard: typeof CompleteHazard,
+  state: GameState,
+  rollId: string,
+  heroId: string,
+): ApplyResult {
   const refuse = (message: string): ApplyResult => ({
     state,
     events: [{ type: "commandRefused", message }],

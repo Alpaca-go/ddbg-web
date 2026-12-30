@@ -5,7 +5,7 @@ import {
   type BattleEntity,
   type BattleState,
 } from "../../../shared/battle/battle";
-import { playMonsterSkill } from "../../../shared/battle/battle-monster";
+import { playMonsterSkill } from "../../../shared/battle/battle-skill-flow";
 import { moveMonsterToRange } from "../../../shared/battle/battle-monster-movement";
 import { readPrintedRange } from "../../heroes/hero-skill";
 import type { ApplyResult, GameState } from "../../../shared/core/command";

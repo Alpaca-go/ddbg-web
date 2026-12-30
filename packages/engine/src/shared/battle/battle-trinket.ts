@@ -7,7 +7,8 @@ import {
   chooseTrinket,
   trinketOptions,
 } from "../trinkets/trinket-acquisition";
-import { finishTurn, endAfterCasualties } from "../dungeon/encounter";
+import { finishTurn } from "../dungeon/encounter-turn-end";
+import { endAfterCasualties } from "../dungeon/encounter-casualties";
 import { payRoomTrinketCost } from "./room-trinket-cost";
 import { resolveEldritchVaultChoice } from "../../core/rooms/darkest-03-eldritch-vault-battle";
 import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";

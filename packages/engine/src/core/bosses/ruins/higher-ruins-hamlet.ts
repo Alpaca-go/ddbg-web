@@ -15,7 +15,7 @@ import {
   applyHamletThreatDebuff,
   triggerDungeonPassive,
 } from "../../../shared/dungeon/dungeon-passive";
-import { resolveDungeonPressure } from "../../../shared/dungeon/dungeon-pressure";
+import { resolveDungeonPressure } from "../../../shared/dungeon/dungeon-resolution";
 
 export function hamletBuildingForCommand(state: GameState, command: Command): string | undefined {
   if (command.type === "visitGuild") return "guild";

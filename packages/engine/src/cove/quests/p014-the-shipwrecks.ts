@@ -1,7 +1,8 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import { nextBattleRoll } from "../../shared/battle/battle-roll";
-import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { resolveSeededHeroHealth } from "../../core/heroes/hero-health";
 import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";

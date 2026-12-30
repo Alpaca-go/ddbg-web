@@ -1,605 +1,81 @@
-import { trackPackWounds } from "../core/pack-hooks";
-import { WHITE_CELL_STALK } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import {
-  clearShufflingHorrorCompanions,
-  continueShufflingHorrorSkill,
-} from "../../core/bosses/shuffling-horror/darkest-shuffling-horror-combat-runtime";
-import { clearMammothCystCompanions } from "../../core/bosses/mammoth-cyst/darkest-mammoth-cyst-combat-runtime";
-import { clearFinalFormCompanions } from "../../core/bosses/final/gestating-heart-summon";
-import { readFinalFormSequence } from "../../core/bosses/final/final-form-sequence";
+  removeCasualties as removeCasualtiesStep,
+  endAfterCasualties as endAfterCasualtiesStep,
+  finishBattle,
+} from "./encounter-casualties";
+import { finishTurn as finishTurnStep } from "./encounter-turn-end";
+import {
+  finishTurnStartAfterStatus as finishTurnStartAfterStatusStep,
+  completeTurnStart as completeTurnStartStep,
+} from "./encounter-turn-start";
+import {
+  advanceAfterRound as advanceAfterRoundStep,
+  startRound,
+  finishEncounterRound,
+} from "./encounter-round";
+import {
+  recordEncounterSkill as recordEncounterSkillStep,
+  recordMonsterSkill as recordMonsterSkillStep,
+} from "./encounter-skills";
 import { ensurePackHooksRegistered } from "../core/registry";
 import {
-  packActionQuotaReached,
   packEntityExcludedFromStanceTrack,
   packEntityHasNoInitiative,
   packIsLivingCombatMonster,
-  packPreventsVictoryOnAllMonstersDefeated,
-  readPackMonsterSkipActionMessage,
-  runPackAfterEndTurnAreaHeal,
-  runPackAfterHeroSkillPressure,
-  readPackObjectiveVictoryMessage,
-  runPackAfterMonsterAttackWounds,
-  runPackAfterMonsterSkillCasualties,
-  runPackAfterMonsterSkillTurn,
   runPackBattleStartAfterLoot,
   runPackAfterFirstRoundDeckDealt,
   runPackBattleStartStage,
-  runPackBeforeFinishTurn,
-  runPackBeforeFinishTurnStart,
-  runPackBeforeMonsterSkillCasualties,
-  runPackBeforeMonsterSkillConditions,
-  runPackBeforeRemoveCasualties,
-  runPackClearCompanionCasualties,
-  runPackClearRoundTracking,
-  runPackExpandInitiativeDeckSides,
-  runPackFinishTurnEarly,
-  runPackFinishTurnStep,
-  runPackTurnStartAfterStatus,
-  runPackRecordTurnActionCount,
-  runPackRejectFinishTurn,
-  runPackRoundEnd,
-  runPackRoundOneInitiativePostShuffle,
-  runPackRoundOneInitiativePreShuffle,
 } from "../core/encounter-pack-hooks";
-import { applyAncestor1ImperfectReflectionDeath } from "../../core/bosses/ancestor/ancestor1-reflections-death";
-import { ancestor1Fighting } from "../../core/bosses/ancestor/ancestor1-skill-ai";
-import {
-  applyAncestor1PerfectReplication,
-  PERFECT_REPLICATION_SKILL_SLOT,
-} from "../../core/bosses/ancestor/ancestor1-perfect-replication";
-import {
-  summonImperfectReflection,
-  IMPERFECT_REPRODUCTION_SKILL_SLOT,
-} from "../../core/bosses/ancestor/ancestor1-imperfect-reproduction";
-import { ANCESTOR_1_MONSTER_CARD_ID } from "../../core/bosses/ancestor/ancestor1-time-heals-all";
-import { withAncestor1ReflectionsGuardState } from "../../core/bosses/ancestor/ancestor1-reflections-guard";
-import { clearRuinsBossCompanions } from "../../core/bosses/ruins/ruins-boss-death";
-import { applyNecromancerIIIReanimation } from "../../core/bosses/necromancer/necromancer-iii-reanimation";
-import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import { rejectBattleCommand } from "../battle/reject-battle-command";
-import type { BattleEntity, BattleState } from "../battle/battle";
-import type {
-  ApplyResult,
-  GameEvent,
-  GameState,
-  HeroSkillResolvedEvent,
-  HeroSkillEmptyAreaResolvedEvent,
-  MonsterSkillResolvedEvent,
-} from "../core/command";
-import type { SkillStance, SkillTargetSide } from "../../core/heroes/hero-skill";
-import { createRng } from "../core/rng";
+import type { BattleEntity } from "../battle/battle";
+import type { ApplyResult, GameEvent, GameState } from "../core/command";
+import type { SkillTargetSide } from "../../core/heroes/hero-skill";
 import { statusStackProblem } from "../core/status";
-import { resolveTurnStartStatus } from "../battle/battle-status";
-import { pressureCasualties, resolveBattlePressure } from "../core/pressure";
+import { resolveBattlePressure } from "../core/pressure";
 import { beginResolveTurn } from "../core/resolve-trigger";
-import { closeBattleLoot, placeBattleLoot } from "../trinkets/loot";
-import { displaceSmallForHero } from "../battle/battle-small";
-import { triggerBattlePassive } from "../battle/battle-passive";
-import { resolveHeroHealth } from "../../core/heroes/hero-health";
-import { passiveHeal } from "../core/passive";
-import { gainDisease, gainNegativeQuirk } from "../core/conditions";
-import { battleHeroCardHolders } from "../battle/battle-hero-card-holders";
-import { applyBattleSkillStatuses, readHeroPassiveDefence } from "../battle/battle-skill-status";
-import { applyPassiveHero } from "../core/passive-runtime";
-import { endTurnOldAbbey } from "../../core/rooms/ruins-09-old-abbey-battle";
-import { endTurnPoolOfRebirth } from "../../core/rooms/darkest-01-pool-of-rebirth-battle";
-import { endTurnStygianArea } from "../core/stygian-room-effects";
-import {
-  endRoundInvocation,
-  isInvokingMonster,
-} from "../../core/rooms/ruins-08-invocation-chamber-battle";
-import { endTurnSpikedPit } from "../../core/rooms/ruins-04-spiked-pit-battle";
-import { clearTemplarsSpikesTurnTracking } from "../../core/bosses/templars/templars-spikes";
-import { chainTemplarImpalerBodySlamPitTossAfterMonsterSkill } from "../../core/bosses/templars/templars-pit-toss";
-import { chainWhiteCellTeleportAfterMonsterSkill } from "../../core/bosses/mammoth-cyst/mammoth-cyst-teleport";
-import { endTurnRiteOfTheChosen } from "../../core/rooms/darkest-08-temple-of-the-chosen-battle";
-import { endTurnEvilEye } from "../../core/rooms/darkest-07-evil-eye-battle";
-import { endTurnEldritchPower } from "../../core/rooms/darkest-05-eldritch-power-chamber-battle";
-import {
-  ceaseThreatForBossCombat,
-  encounterForcesRetreatAfterRound,
-} from "../../core/bosses/encounter-rules";
+import { placeBattleLoot } from "../trinkets/loot";
+import { isInvokingMonster } from "../../core/rooms/ruins-08-invocation-chamber-battle";
+import { ceaseThreatForBossCombat } from "../../core/bosses/encounter-rules";
 import { applyBossThreatMarkedForDeathOnBattleStart } from "../../core/bosses/threat-passive-runtime";
-import {
-  applyHeartOfDarknessImpendingDoomOnBattleStart,
-  bumpHeartOfDarknessImpendingDoomAfterAction,
-} from "../../core/bosses/final/heart-of-darkness-impending-doom";
-import { bumpAncestor2SwiftTeleportationAfterAction } from "../../core/bosses/ancestor/ancestor2-swift-teleportation";
+import { applyHeartOfDarknessImpendingDoomOnBattleStart } from "../../core/bosses/final/heart-of-darkness-impending-doom";
 import { isAbsoluteNothingnessEntity } from "../../core/bosses/ancestor/ancestor2-absolute-nothingness";
 import { applyFanaticIPyreBattleStart } from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
 import { applyNecromancerIIArmyBattleStart } from "../../core/bosses/necromancer/necromancer-ii-army";
-import {
-  bumpProphetIActionRoundCount,
-  expandProphetIInitiativeDeckSides,
-  prophetShouldEnterActedIdsAfterTurn,
-} from "../../core/bosses/prophet/prophet-i-combat-runtime";
 import { readCollectorIRoomLootPlacement } from "../../core/bosses/collector/collector-i-room-runtime";
 import { readProphetIRoomD10Binding } from "../../core/bosses/prophet/prophet-i-room-runtime";
 import {
-  clearNecromancerICompanions,
-  continueNecromancerISummon,
-} from "../../core/bosses/necromancer/necromancer-i-combat-runtime";
-import {
-  bumpFanaticIActionRoundCount,
-  clearFanaticIPyre,
-  expandFanaticIInitiativeDeckSides,
-  fanaticShouldEnterActedIdsAfterTurn,
-} from "../../core/bosses/fanatic/fanatic-i-combat-runtime";
-import {
-  darkestMidBossCombatActive,
-  expandDarkestMidBossInitiativeDeckSides,
-} from "../../core/bosses/darkest/darkest-mid-boss-deploy";
-import { readDarkestBossEncounter } from "../../core/bosses/darkest/darkest-content";
+  STANCES,
+  type EncounterState,
+  type EncounterCommand,
+  currentFinalActor,
+  encounterEvent,
+} from "./encounter-state";
+export {
+  type EncounterState,
+  type EncounterCommand,
+  type EncounterEvent,
+  encounterSkillProblem,
+  newlyDefeatedIds,
+} from "./encounter-state";
 
-const STANCES: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
+/** 旧入口也可直接调用。只在进入遭遇流程时装配扩展，内部步骤依赖已登记的钩子。 */
+function withPackHooks<Args extends unknown[], Result>(step: (...args: Args) => Result) {
+  return (...args: Args): Result => {
+    ensurePackHooksRegistered();
+    return step(...args);
+  };
+}
 
-/** 普通遭遇战；不包含 Boss / 多行动怪物与战役结束规则。 */
-export type EncounterState = {
-  readonly round: number;
-  readonly deck: readonly SkillTargetSide[];
-  readonly actedIds: readonly string[];
-  readonly darkestBossActions?: Readonly<Record<string, number>>;
-  readonly swinePrinceActions?: number;
-  readonly vvulfActions?: number;
-  readonly turn:
-    | { readonly type: "awaitingInitiative" }
-    | {
-        readonly type: "hero";
-        readonly actorId: string;
-        readonly actions: number;
-        readonly usedSkillIds: readonly string[];
-        /** 第一行动停在无空间区域后，下一行动必须移动离开。 */
-        readonly mustMove?: boolean;
-      }
-    | { readonly type: "monster"; readonly actorId: string }
-    /** 只记录单场全灭事实；驿站 / 任务类型尚未接入，不能判定战役结果。 */
-    | {
-        readonly type: "halted";
-        readonly reason: "heroesDefeated" | "mutualWipeout";
-        readonly monstersDefeated: boolean;
-      }
-    | { readonly type: "finished"; readonly outcome: "victory" | "retreat" };
-};
-
-export type EncounterCommand =
-  | {
-      readonly type: "startBattle";
-      readonly coveShanties?: BattleState["coveShanties"];
-      readonly wealdUnprepared?: true;
-      readonly wealdPrecious?: true;
-      readonly wealdAbyssalPuff?: true;
-      readonly wealdOurs?: true;
-      readonly wealdClearingHeroes?: true;
-      readonly wealdClearingMonsters?: true;
-      readonly wealdWhisperingWoods?: true;
-    }
-  | { readonly type: "drawInitiative" }
-  | {
-      readonly type: "changeStance";
-      readonly actorId: string;
-      readonly direction: "forward" | "backward";
-    }
-  /** 沙盒手动确认回合边界，不代替尚未接入的怪物 AI。 */
-  | { readonly type: "finishMonsterTurn"; readonly actorId: string };
-
-export type EncounterEvent = {
-  readonly type:
-    | "roundStarted"
-    | "turnStarted"
-    | "turnEnded"
-    | "initiativeDiscarded"
-    | "stanceChanged"
-    | "casualtyRemoved"
-    | "battleHalted"
-    | "battleFinished";
-  readonly message: string;
-  readonly round: number;
-  readonly actorId?: string;
-  readonly side?: SkillTargetSide;
-  readonly outcome?: "victory" | "retreat";
-  readonly monstersDefeated?: boolean;
-  readonly haltReason?: "heroesDefeated" | "mutualWipeout";
-};
+export const removeCasualties = withPackHooks(removeCasualtiesStep);
+export const endAfterCasualties = withPackHooks(endAfterCasualtiesStep);
+export const finishTurn = withPackHooks(finishTurnStep);
+export const finishTurnStartAfterStatus = withPackHooks(finishTurnStartAfterStatusStep);
+export const completeTurnStart = withPackHooks(completeTurnStartStep);
+export const advanceAfterRound = withPackHooks(advanceAfterRoundStep);
+export const recordEncounterSkill = withPackHooks(recordEncounterSkillStep);
+export const recordMonsterSkill = withPackHooks(recordMonsterSkillStep);
 
 export { nextBattleRoll } from "../battle/battle-roll";
-
-function currentFinalActor(state: GameState) {
-  return state.dungeon?.finalFormSequence?.status === "fighting"
-    ? readFinalFormSequence(state)?.current?.actor
-    : undefined;
-}
-
-function startRound(
-  seed: number,
-  battle: BattleState,
-  round: number,
-  gameState?: GameState,
-): BattleState {
-  ensurePackHooksRegistered();
-  let deck: SkillTargetSide[] = battle.entities
-    .filter(
-      (entity) =>
-        !entity.dead &&
-        !isAbsoluteNothingnessEntity(entity) &&
-        !packEntityHasNoInitiative(gameState, entity),
-    )
-    .map((entity) => entity.side);
-  if (gameState) {
-    deck = expandProphetIInitiativeDeckSides(deck, battle, gameState);
-    deck = expandFanaticIInitiativeDeckSides(deck, battle, gameState);
-    deck = expandDarkestMidBossInitiativeDeckSides(deck, battle, gameState);
-    deck = runPackExpandInitiativeDeckSides(deck, battle, gameState);
-    const final = currentFinalActor(gameState);
-    if (final && battle.entities.some((e) => !e.dead && e.monsterCardId === final.cardId)) {
-      if (final.actionsPerRound === "special") deck = deck.filter((side) => side === "hero");
-      const additional = final.initiativeCards - Number(final.actionsPerRound !== "special");
-      for (let i = 0; i < additional; i++) deck.push("monster");
-    }
-  }
-  const rng = createRng(seed);
-  for (let index = 0; index < battle.rngCursor; index += 1) rng.next();
-  let cursor = battle.rngCursor;
-  const roundOnePreShuffle =
-    gameState && round === 1
-      ? runPackRoundOneInitiativePreShuffle(gameState, seed, cursor)
-      : undefined;
-  if (roundOnePreShuffle) {
-    cursor = roundOnePreShuffle.cursor;
-    // d10 已消耗一个随机数，洗牌须接着取下一个，不能重用该次掷骰。
-    rng.next();
-  }
-  for (let index = deck.length - 1; index > 0; index -= 1) {
-    const other = Math.floor(rng.next() * (index + 1));
-    [deck[index], deck[other]] = [deck[other]!, deck[index]!];
-    cursor += 1;
-  }
-  if (gameState && round === 1 && roundOnePreShuffle) {
-    deck = runPackRoundOneInitiativePostShuffle(
-      gameState,
-      deck,
-      roundOnePreShuffle.packId,
-      roundOnePreShuffle.roll,
-    );
-  }
-  const {
-    prophetCalamitousUsedThisRound: _calamitousRoundFlag,
-    prophetActionsThisRound: _prophetRoundActions,
-    fanaticActionsThisRound: _fanaticRoundActions,
-    ...battleRest
-  } = runPackClearRoundTracking(battle, gameState);
-  void _calamitousRoundFlag;
-  void _prophetRoundActions;
-  void _fanaticRoundActions;
-  return {
-    ...battleRest,
-    rngCursor: cursor,
-    encounter: { round, deck, actedIds: [], turn: { type: "awaitingInitiative" } },
-  };
-}
-
-function event(battle: BattleState, type: EncounterEvent["type"], message: string): EncounterEvent {
-  return { type, message, round: battle.encounter!.round };
-}
-
-function finishBattle(
-  state: GameState,
-  outcome: "victory" | "retreat",
-  events: readonly GameEvent[],
-  victoryMessage = "怪物全灭，战斗胜利",
-): ApplyResult {
-  const battle = state.battle!;
-  return {
-    state: {
-      ...state,
-      battle: {
-        ...battle,
-        loot: closeBattleLoot(battle.loot),
-        encounter: { ...battle.encounter!, deck: [], turn: { type: "finished", outcome } },
-        monsterAction: null,
-      },
-    },
-    events: [
-      ...events,
-      {
-        ...event(
-          battle,
-          "battleFinished",
-          outcome === "victory" ? victoryMessage : "第 4 轮结束，被迫撤退",
-        ),
-        outcome,
-      },
-    ],
-  };
-}
-
-export function finishTurn(
-  state: GameState,
-  actorId: string,
-  events: readonly GameEvent[],
-  evilEyeResolved = false,
-  warrensAuraResolved = false,
-): ApplyResult {
-  ensurePackHooksRegistered();
-  const fire = state.battle?.pounderFire;
-  if (fire && actorId === fire.pounderId) {
-    actorId = fire.matchmanId;
-    const { pounderFire: _fire, ...battle } = state.battle!;
-    void _fire;
-    state = { ...state, battle };
-  }
-  state = runPackBeforeFinishTurn(state, actorId);
-  const small = displaceSmallForHero(state, actorId, events);
-  if (small) {
-    if (small.pendingChoice || small.events.some((e) => e.type === "commandRefused")) return small;
-    state = small.state;
-    events = small.events;
-  }
-  const packRefused = runPackRejectFinishTurn(state, actorId);
-  if (packRefused) return packRefused;
-  const roomTurn = runPackFinishTurnEarly(state, actorId, events, warrensAuraResolved);
-  if (roomTurn.stop) return roomTurn.result;
-  state = roomTurn.result.state;
-  events = roomTurn.result.events;
-  const original = state.battle!;
-  const actor = original.entities.find((entity) => entity.id === actorId)!;
-  const area = original.areas.find((area) => area.id === actor.areaId);
-  if (!actor.dead && actor.side === "hero" && area?.endTurnHeal === 3) {
-    const perLevel = area.endTurnHealPerHeroLevel;
-    if (perLevel && ![1, 2, 3].includes(actor.heroLevel ?? 0))
-      return rejectBattleCommand(state, "Healing Waters 需要已核实的英雄等级");
-    const amount = perLevel ? perLevel * actor.heroLevel! : area.endTurnHeal;
-    const effect = {
-      type: "heal" as const,
-      amount: passiveHeal(actor, healingTrinketReaction(original, undefined, actor.id, amount)),
-    };
-    const health = resolveHeroHealth(
-      { life: actor.life!, wounds: actor.wounds, dead: actor.dead },
-      effect,
-    );
-    if (health.status !== "resolved")
-      return rejectBattleCommand(
-        state,
-        health.status === "refused" ? health.reason : "Healing Waters治疗不应请求死门骰",
-      );
-    const beforeHeal = original.entities;
-    state = runPackAfterEndTurnAreaHeal(
-      {
-        ...state,
-        battle: {
-          ...original,
-          entities: original.entities.map((e) =>
-            e.id === actorId ? { ...e, wounds: health.state.wounds } : e,
-          ),
-        },
-      },
-      beforeHeal,
-    );
-    events = [
-      ...events,
-      {
-        type: "heroHealthResolved",
-        entityId: actorId,
-        effect,
-        resolution: health,
-        message: `Healing Waters：英雄在本面获批泉水区结束回合治疗${amount}`,
-      },
-    ];
-  }
-  if (!actor.dead && actor.side === "hero" && area?.endTurnStress !== undefined) {
-    const name = area.endTurnStressName ?? "Cornered";
-    if (!Number.isSafeInteger(actor.stress) || actor.stress! < 0 || actor.stress! > 10)
-      return rejectBattleCommand(state, `${name} 缺少已知压力`);
-    const passive = triggerBattlePassive(state.battle!, state.seed, [actorId], {
-      type: "stress",
-      amount: area.endTurnStress,
-    });
-    if (passive.status === "refused") return rejectBattleCommand(state, passive.reason);
-    const pressure = resolveBattlePressure({
-      state: { ...state, battle: passive.battle },
-      events: [
-        ...events,
-        ...passive.events,
-        {
-          type: "areaStressResolved",
-          actorId,
-          message: `${name}：英雄结束回合压力 ${area.endTurnStress > 0 ? `+${area.endTurnStress}，低光修正按事件一次` : "−1"}`,
-        },
-      ],
-    });
-    if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-    const removed = removeCasualties(pressure, pressureCasualties(original, pressure));
-    const ended = endAfterCasualties(removed);
-    if (ended) return ended;
-    state = removed.state;
-    events = removed.events;
-  }
-  const aura = endTurnStygianArea(state, actorId, events);
-  if (aura) {
-    if (
-      aura.events.some((event) => event.type === "commandRefused") ||
-      ["halted", "finished"].includes(aura.state.battle!.encounter!.turn.type)
-    )
-      return aura;
-    state = aura.state;
-    events = aura.events;
-  }
-  const abbey = endTurnOldAbbey(state, actorId, events);
-  if (abbey) {
-    if (
-      abbey.events.some((e) => e.type === "commandRefused") ||
-      abbey.state.battle!.encounter?.turn.type === "halted" ||
-      abbey.state.battle!.encounter?.turn.type === "finished"
-    )
-      return abbey;
-    state = abbey.state;
-    events = abbey.events;
-  }
-  const pool = endTurnPoolOfRebirth(state, actorId, events);
-  if (pool) {
-    if (
-      pool.events.some((event) => event.type === "commandRefused") ||
-      pool.state.battle!.encounter?.turn.type === "halted" ||
-      pool.state.battle!.encounter?.turn.type === "finished"
-    )
-      return pool;
-    state = pool.state;
-    events = pool.events;
-  }
-  const spiked = endTurnSpikedPit(state, actorId, events);
-  if (spiked) {
-    if (
-      spiked.events.some((event) => event.type === "commandRefused") ||
-      spiked.state.battle!.encounter?.turn.type === "halted" ||
-      spiked.state.battle!.encounter?.turn.type === "finished"
-    )
-      return spiked;
-    state = spiked.state;
-    events = spiked.events;
-  }
-  const packMid = runPackFinishTurnStep("mid", state, actorId, events);
-  if (packMid.stop) return packMid.result;
-  state = packMid.result.state;
-  events = packMid.result.events;
-  const eye = evilEyeResolved ? null : endTurnEvilEye(state, actorId, events);
-  if (eye) {
-    if (
-      eye.pendingChoice ||
-      eye.events.some((e) => e.type === "commandRefused") ||
-      ["halted", "finished"].includes(eye.state.battle!.encounter!.turn.type)
-    )
-      return eye;
-    state = eye.state;
-    events = eye.events;
-  }
-  const rite = endTurnRiteOfTheChosen(state, actorId, events);
-  if (rite) {
-    if (
-      rite.events.some((e) => e.type === "commandRefused") ||
-      ["halted", "finished"].includes(rite.state.battle!.encounter!.turn.type)
-    )
-      return rite;
-    state = rite.state;
-    events = rite.events;
-  }
-  const eldritch = endTurnEldritchPower(state, actorId, events);
-  if (eldritch) {
-    if (
-      eldritch.events.some((event) => event.type === "commandRefused") ||
-      eldritch.state.battle!.encounter?.turn.type === "halted" ||
-      eldritch.state.battle!.encounter?.turn.type === "finished"
-    )
-      return eldritch;
-    state = eldritch.state;
-    events = eldritch.events;
-  }
-  const packLate = runPackFinishTurnStep("late", state, actorId, events);
-  if (packLate.stop) return packLate.result;
-  state = packLate.result.state;
-  events = packLate.result.events;
-  state = bumpProphetIActionRoundCount(state, actorId);
-  state = bumpFanaticIActionRoundCount(state, actorId);
-  state = bumpHeartOfDarknessImpendingDoomAfterAction(state, actorId);
-  state = bumpAncestor2SwiftTeleportationAfterAction(state, actorId);
-  state = runPackRecordTurnActionCount(state, actor);
-  const battle = state.battle!;
-  const encounter = battle.encounter!;
-  const final = currentFinalActor(state);
-  const midBoss =
-    actor.side === "monster" && state.dungeon?.darkest && darkestMidBossCombatActive(state)
-      ? readDarkestBossEncounter(state.dungeon.questDistribution?.questId)
-      : undefined;
-  const boss =
-    final?.cardId === actor.monsterCardId
-      ? final
-      : midBoss?.actors.find((entry) => entry.cardId === actor.monsterCardId);
-  const quota =
-    midBoss?.supportCardIds.includes(WHITE_CELL_STALK.id) &&
-    actor.monsterCardId === WHITE_CELL_STALK.id &&
-    !state.legacyDarkestMidBossResolution
-      ? WHITE_CELL_STALK.actionsPerRound
-      : boss?.actionsPerRound;
-  let darkestBossActions = encounter.darkestBossActions;
-  let reachedQuota = true;
-  if (typeof quota === "number" && quota > 1) {
-    const used = (darkestBossActions?.[actorId] ?? 0) + 1;
-    darkestBossActions = { ...darkestBossActions, [actorId]: used };
-    reachedQuota = used >= quota;
-  }
-  const actedIds =
-    reachedQuota &&
-    !encounter.actedIds.includes(actorId) &&
-    prophetShouldEnterActedIdsAfterTurn(state, actorId) &&
-    fanaticShouldEnterActedIdsAfterTurn(state, actorId) &&
-    packActionQuotaReached(state, actor)
-      ? [...encounter.actedIds, actorId]
-      : encounter.actedIds;
-  const updatedEncounter = {
-    ...encounter,
-    actedIds,
-    ...(darkestBossActions ? { darkestBossActions } : {}),
-  };
-  const spareAncestorInitiative =
-    final?.actionsPerRound === "special" &&
-    encounter.deck.includes("monster") &&
-    battle.entities.some((e) => !e.dead && e.monsterCardId === final.cardId);
-  const ended = [...events, { ...event(battle, "turnEnded", "回合结束"), actorId }];
-  if (
-    encounter.deck.length === 0 ||
-    (!spareAncestorInitiative &&
-      battle.entities.every(
-        (entity) =>
-          entity.dead ||
-          actedIds.includes(entity.id) ||
-          isAbsoluteNothingnessEntity(entity) ||
-          packEntityHasNoInitiative(state, entity),
-      ))
-  ) {
-    return finishEncounterRound({
-      state: { ...state, battle: { ...battle, encounter: updatedEncounter } },
-      events: ended,
-    });
-  }
-  return {
-    state: {
-      ...state,
-      battle: {
-        ...battle,
-        encounter: { ...updatedEncounter, turn: { type: "awaitingInitiative" } },
-      },
-    },
-    events: ended,
-  };
-}
-
-/** 已完成轮末效果／待选后统一交接，不重放轮末效果。 */
-export function advanceAfterRound(result: ApplyResult): ApplyResult {
-  const b = result.state.battle!;
-  if (
-    result.pendingChoice ||
-    b.pending ||
-    result.events.some((e) => e.type === "commandRefused") ||
-    ["halted", "finished"].includes(b.encounter!.turn.type)
-  )
-    return result;
-  const ended = b.wealdOakIgnitedRound !== undefined ? endAfterCasualties(result) : null;
-  if (ended) return ended;
-  if (encounterForcesRetreatAfterRound(result.state, b.encounter!.round))
-    return finishBattle(result.state, "retreat", result.events);
-  const next = startRound(result.state.seed, b, b.encounter!.round + 1, result.state);
-  return {
-    state: { ...result.state, battle: next },
-    events: [...result.events, event(next, "roundStarted", "开始下一轮")],
-  };
-}
-function finishEncounterRound(result: ApplyResult): ApplyResult {
-  const invoked = endRoundInvocation(result);
-  if (
-    invoked.events.some((e) => e.type === "commandRefused") ||
-    ["halted", "finished"].includes(invoked.state.battle!.encounter!.turn.type)
-  )
-    return invoked;
-  return advanceAfterRound(runPackRoundEnd(invoked));
-}
 
 /** 状态代币缺 duration 时，不跳过回合开始结算继续运行。 */
 function unsupportedTurnStart(entity: BattleEntity): boolean {
@@ -623,609 +99,6 @@ function unsupportedTurnStart(entity: BattleEntity): boolean {
     (entity.protection === true && entity.innateProtection !== true) ||
     entity.riposte === true ||
     entity.stress === 10
-  );
-}
-
-export function encounterSkillProblem(
-  battle: BattleState,
-  actorId: string,
-  skillId: string,
-): string | null {
-  if (!battle.encounter) return null;
-  if (battle.shuffleIntents.length > 0) return "位移意图尚未应用，不能继续遭遇战";
-  const turn = battle.encounter.turn;
-  if (turn.type !== "hero" || turn.actorId !== actorId || turn.actions <= 0)
-    return "当前不是这名英雄的行动回合";
-  if (turn.usedSkillIds.includes(skillId)) return "本回合已成功使用该技能";
-  if (turn.mustMove) return "必须用下一行动离开无空间区域";
-  return null;
-}
-
-/** 只补本次死亡空位；旧尸体保留日志身份，不再占位。 */
-export function removeCasualties(result: ApplyResult, ids: readonly string[]): ApplyResult {
-  ensurePackHooksRegistered();
-  result = runPackBeforeRemoveCasualties(result, ids);
-  if (result.events.some((e) => e.type === "commandRefused")) return result;
-  ({ result, ids } = clearNecromancerICompanions(result, ids));
-  ({ result, ids } = clearFanaticIPyre(result, ids));
-  ({ result, ids } = runPackClearCompanionCasualties(result, ids));
-  ({ result, ids } = clearRuinsBossCompanions(result, ids));
-  ({ result, ids } = clearShufflingHorrorCompanions(result, ids));
-  ({ result, ids } = clearMammothCystCompanions(result, ids));
-  ({ result, ids } = applyAncestor1ImperfectReflectionDeath(result, ids));
-  ({ result, ids } = clearFinalFormCompanions(result, ids));
-  const battle = result.state.battle!;
-  const casualties = battle.entities.filter((entity) => entity.dead && ids.includes(entity.id));
-  if (!casualties.length) {
-    const guardedState = withAncestor1ReflectionsGuardState(result.state);
-    return guardedState === result.state ? result : { ...result, state: guardedState };
-  }
-  const removed: ApplyResult = {
-    ...result,
-    state: {
-      ...result.state,
-      battle: {
-        ...battle,
-        entities: battle.entities.map((entity) => {
-          if (entity.dead || packEntityExcludedFromStanceTrack(entity)) return entity;
-          const position = STANCES.indexOf(entity.stance!);
-          const steps = casualties
-            .filter(
-              (dead) =>
-                !packEntityExcludedFromStanceTrack(dead) &&
-                dead.side === entity.side &&
-                STANCES.indexOf(dead.stance!) < position,
-            )
-            .reduce((sum, dead) => sum + (dead.side === "hero" ? 1 : dead.stanceSlots!), 0);
-          return steps ? { ...entity, stance: STANCES[position - steps]! } : entity;
-        }),
-      },
-    },
-    events: [
-      ...result.events,
-      ...casualties.map((entity) => ({
-        ...event(battle, "casualtyRemoved", "阵亡角色退出战场，后方角色只在姿态轨补位"),
-        actorId: entity.id,
-        side: entity.side,
-      })),
-    ],
-  };
-  const guardedState = withAncestor1ReflectionsGuardState(removed.state);
-  const guarded = guardedState === removed.state ? removed : { ...removed, state: guardedState };
-  return applyNecromancerIIIReanimation(guarded, casualties);
-}
-
-export function endAfterCasualties(result: ApplyResult): ApplyResult | null {
-  ensurePackHooksRegistered();
-  const battle = result.state.battle!;
-  const monstersDefeated = battle.entities.every((entity) => !packIsLivingCombatMonster(entity));
-  if (
-    battle.entities.every((entity) => entity.side !== "hero" || entity.dead) &&
-    (!battle.hagCauldron || battle.hagCauldron.hero.dead)
-  ) {
-    return {
-      state: {
-        ...result.state,
-        battle: {
-          ...battle,
-          loot: closeBattleLoot(battle.loot),
-          monsterAction: null,
-          encounter: {
-            ...battle.encounter!,
-            deck: [],
-            turn: {
-              type: "halted",
-              reason: monstersDefeated ? "mutualWipeout" : "heroesDefeated",
-              monstersDefeated,
-            },
-          },
-        },
-      },
-      events: [
-        ...result.events,
-        {
-          ...event(
-            battle,
-            "battleHalted",
-            monstersDefeated
-              ? "双方同次全灭：停止单场，无胜利或撤退奖励，不自动判战役失败"
-              : "英雄全灭，停止单场战斗，等待战役层处理",
-          ),
-          monstersDefeated,
-          haltReason: monstersDefeated ? "mutualWipeout" : "heroesDefeated",
-        },
-      ],
-    };
-  }
-  const victory = readPackObjectiveVictoryMessage(result.state);
-  if (victory !== undefined) return finishBattle(result.state, "victory", result.events, victory);
-  return monstersDefeated && !packPreventsVictoryOnAllMonstersDefeated(result.state)
-    ? finishBattle(result.state, "victory", result.events)
-    : null;
-}
-
-/** 技能前后死亡差集；位移待选时保存，续接只应用一次。 */
-export function newlyDefeatedIds(battle: BattleState, entities: readonly BattleEntity[]): string[] {
-  return entities
-    .filter(
-      (entity) => entity.dead && !battle.entities.find((before) => before.id === entity.id)!.dead,
-    )
-    .map((entity) => entity.id);
-}
-
-/** 技能成功才锁定重用；落空仍消耗一个行动。 */
-export function recordEncounterSkill(
-  result: ApplyResult,
-  resolved:
-    HeroSkillResolvedEvent | HeroSkillEmptyAreaResolvedEvent | undefined = result.events.find(
-    (entry) => entry.type === "heroSkillResolved",
-  ),
-  casualtyIds: readonly string[] = [],
-): ApplyResult {
-  const battle = result.state.battle;
-  if (!battle?.encounter) return result;
-  if (!resolved || battle.encounter.turn.type !== "hero") return result;
-  const pressure = resolveBattlePressure(result);
-  if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-  const ids = [
-    ...casualtyIds,
-    ...pressureCasualties(battle, pressure),
-    ...(resolved.type === "heroSkillResolved" && resolved.resolution.targetDead
-      ? [resolved.resolution.targetId]
-      : []),
-  ];
-  ensurePackHooksRegistered();
-  const packAfterHero = runPackAfterHeroSkillPressure(pressure, resolved, ids);
-  if (packAfterHero.intercept) return packAfterHero.intercept;
-  const removed = removeCasualties(packAfterHero.result, ids);
-  const ended = endAfterCasualties(removed);
-  if (ended) return ended;
-  const state = removed.state;
-  const next = state.battle!;
-  const turn = battle.encounter.turn;
-  const usedSkillIds =
-    resolved.type === "heroSkillResolved" && resolved.resolution.outcome === "miss"
-      ? turn.usedSkillIds
-      : [
-          ...turn.usedSkillIds,
-          resolved.type === "heroSkillResolved" ? resolved.resolution.skillId : resolved.skillId,
-        ];
-  const actions = turn.actions - 1;
-  if (actions === 0 || next.entities.find((entity) => entity.id === turn.actorId)!.dead)
-    return finishTurn(state, turn.actorId, removed.events);
-  return {
-    ...removed,
-    state: {
-      ...state,
-      battle: {
-        ...next,
-        encounter: { ...next.encounter!, turn: { ...turn, actions, usedSkillIds } },
-      },
-    },
-  };
-}
-
-function applyMonsterAfterAttackWounds(
-  result: ApplyResult,
-  resolved: MonsterSkillResolvedEvent,
-): ApplyResult {
-  const battle = result.state.battle!;
-  if (battle.shuffleIntents.length || battle.shuffleContinuation !== null) return result;
-  const actor = battle.entities.find((entity) => entity.id === resolved.actorId);
-  const card = battle.monsters?.find((monster) => monster.id === actor?.monsterCardId);
-  if (
-    !actor ||
-    actor.side !== "monster" ||
-    actor.dead ||
-    actor.life === undefined ||
-    !card ||
-    card.verification.unverified
-  )
-    return result;
-  const amount = card.skills.find((skill) => skill.slot === resolved.skillSlot)?.rules
-    ?.afterAttackSelfWounds;
-  if (amount === undefined) return result;
-  const wounds = actor.wounds + amount;
-  return {
-    state: {
-      ...result.state,
-      battle: {
-        ...battle,
-        entities: battle.entities.map((entity) =>
-          entity.id === actor.id ? { ...actor, wounds, dead: wounds >= actor.life! } : entity,
-        ),
-      },
-    },
-    events: [
-      ...result.events,
-      {
-        type: "passiveTriggered",
-        entityId: actor.id,
-        trigger: "afterAttackSelfWounds",
-        message: `${actor.id}：攻击结算后承受 ${amount} 点伤口`,
-      },
-    ],
-  };
-}
-
-/** 已选怪物技能结算完毕才结束回合；反弹死亡 补姿态空位。 */
-export function recordMonsterSkill(
-  result: ApplyResult,
-  resolved: MonsterSkillResolvedEvent,
-  casualtyIds: readonly string[] = [],
-  conditionsDone = false,
-  remainingConditionTargets?: readonly import("../../core/heroes/hero-skill").HeroSkillResolution[],
-): ApplyResult {
-  ensurePackHooksRegistered();
-  const summoned = continueNecromancerISummon(result, resolved, casualtyIds);
-  if (summoned) return summoned;
-  const packSummoned = runPackBeforeMonsterSkillConditions(result, resolved, casualtyIds);
-  if (packSummoned) return packSummoned;
-  if (!conditionsDone) {
-    const initial = result.state.battle!;
-    const targets = result.events.flatMap((e) =>
-      e.type === "monsterSkillTargetsResolved"
-        ? e.resolutions
-        : e.type === "monsterSkillResolved"
-          ? [e.resolution]
-          : [],
-    );
-    // 第四怪癖待选保留未处理目标，已完成的光照/压力/感染不重付。
-    const selectedConditionTargets =
-      remainingConditionTargets ??
-      (targets.length
-        ? targets.filter((r) => r.targetDisease || r.targetNegativeQuirk)
-        : resolved.resolution.targetDisease || resolved.resolution.targetNegativeQuirk
-          ? [resolved.resolution]
-          : []);
-    const requiresOrderedEffects = selectedConditionTargets.some(
-      (r) => r.orderedMonsterTargetEffects || r.targetNegativeQuirk,
-    );
-    const conditionTargets =
-      !remainingConditionTargets && requiresOrderedEffects
-        ? [...selectedConditionTargets].sort(
-            (a, b) =>
-              STANCES.indexOf(initial.entities.find((e) => e.id === a.targetId)!.stance!) -
-              STANCES.indexOf(initial.entities.find((e) => e.id === b.targetId)!.stance!),
-          )
-        : selectedConditionTargets;
-    let next = initial;
-    const events: GameEvent[] = [...result.events];
-    const settlePressure = (): string | null => {
-      const pressure = resolveBattlePressure({
-        state: { ...result.state, battle: next },
-        events: [],
-      });
-      const refused = pressure.events.find((e) => e.type === "commandRefused");
-      if (refused) return refused.message;
-      next = pressure.state.battle!;
-      events.push(...pressure.events);
-      return null;
-    };
-    // 先完成攻击／暴击压力，再逐名结算目标效果。
-    if (!remainingConditionTargets && requiresOrderedEffects) {
-      const problem = settlePressure();
-      if (problem) return rejectBattleCommand(result.state, problem);
-    }
-    for (const [conditionIndex, resolution] of conditionTargets.entries()) {
-      let hero = next.entities.find((e) => e.id === resolution.targetId)!;
-      if (hero.dead) continue;
-      const ordered = resolution.orderedMonsterTargetEffects;
-      if (ordered) {
-        const light = applyBattleSkillStatuses(
-          next,
-          next.entities,
-          resolved.actorId,
-          [
-            {
-              ...resolution,
-              actorLightDelta: 0,
-              targetLightDelta: ordered.light,
-              actorStatusEffects: [],
-              targetStatusEffects: [],
-            },
-          ],
-          result.state.seed,
-          next.rngCursor,
-        );
-        if (light.status === "refused") return rejectBattleCommand(result.state, light.reason);
-        next = {
-          ...next,
-          entities: light.entities,
-          light: light.light,
-          rngCursor: light.rngCursor,
-        };
-        events.push(...light.events);
-        const lightProblem = settlePressure();
-        if (lightProblem) return rejectBattleCommand(result.state, lightProblem);
-        hero = next.entities.find((e) => e.id === resolution.targetId)!;
-        if (hero.dead) continue;
-      }
-      const quirk = resolution.targetNegativeQuirk;
-      const stressAmount = ordered?.stress ?? quirk?.stress;
-      if (stressAmount !== undefined) {
-        const stress = applyPassiveHero(
-          hero,
-          { type: "stress", amount: stressAmount },
-          result.state.seed,
-          next.rngCursor,
-          next.light,
-          next.provisions,
-          readHeroPassiveDefence(next, hero),
-        );
-        if (stress.status === "refused") return rejectBattleCommand(result.state, stress.reason);
-        next = {
-          ...next,
-          entities: next.entities.map((e) => (e.id === hero.id ? stress.hero : e)),
-          rngCursor: stress.cursor,
-          provisions: stress.provisions,
-        };
-        events.push(...stress.events, {
-          type: "monsterTargetEffectsResolved",
-          entityId: hero.id,
-          light: next.light,
-          stress: stress.hero.stress!,
-          message: quirk
-            ? `Offkilter Jig：目标压力${stress.hero.stress}`
-            : `Howl：光照降至${next.light}，目标压力${stress.hero.stress}`,
-        });
-        const stressProblem = settlePressure();
-        if (stressProblem) return rejectBattleCommand(result.state, stressProblem);
-        hero = next.entities.find((e) => e.id === resolution.targetId)!;
-        if (hero.dead) continue;
-      }
-      const defence = quirk ? undefined : readHeroPassiveDefence(next, hero);
-      if (!next.conditions || (!quirk && !defence))
-        return rejectBattleCommand(
-          result.state,
-          quirk ? "负面怪癖需要完整实体牌堆" : "疾病需要完整实体牌堆与已核实免疫栏",
-        );
-      if (defence?.diseaseImmune) {
-        events.push({
-          type: "passiveTriggered",
-          entityId: hero.id,
-          trigger: "diseaseImmunity",
-          message: "免疫本次疾病；保留已有疾病，不抽牌或推进RNG",
-        });
-        continue;
-      }
-      const holders = battleHeroCardHolders(next);
-      const acquired = quirk
-        ? gainNegativeQuirk(next.conditions, holders, hero.id, result.state.seed, next.rngCursor)
-        : gainDisease(next.conditions, holders, hero.id, result.state.seed, next.rngCursor, next);
-      if (acquired.status === "refused") return rejectBattleCommand(result.state, acquired.reason);
-      next = {
-        ...next,
-        conditions: acquired.pool,
-        rngCursor: acquired.cursor,
-        entities: next.entities.map((e) => ({
-          ...e,
-          ...acquired.heroes.find((h) => h.id === e.id),
-        })),
-      };
-      events.push(
-        "diseaseId" in acquired
-          ? {
-              type: "diseaseAcquired",
-              entityId: hero.id,
-              diseaseId: acquired.diseaseId,
-              ...(acquired.quirkId ? { quirkId: acquired.quirkId } : {}),
-              message: "疾病已抽取；重复感染替换旧病并获得负面怪癖",
-            }
-          : {
-              type: "passiveTriggered",
-              entityId: hero.id,
-              trigger: "negativeQuirkAcquired",
-              message: `Offkilter Jig：抽取负面怪癖 ${acquired.quirkId}`,
-            },
-      );
-      if (acquired.replaceOptions?.length) {
-        const choice = {
-          id: `condition-replace:${next.choiceCursor}:${hero.id}`,
-          actorId: hero.id,
-          prompt: "获得第四个怪癖：选择替换一张已有正面怪癖",
-          options: acquired.replaceOptions.map((id) => ({
-            id,
-            label: next.conditions!.quirks.find((c) => c.id === id)!.name,
-          })),
-        };
-        return {
-          state: {
-            ...result.state,
-            battle: {
-              ...next,
-              choiceCursor: next.choiceCursor + 1,
-              pending: {
-                type: "conditionReplace",
-                choice,
-                resolved,
-                events,
-                remainingInfections: conditionTargets.slice(conditionIndex + 1),
-                casualtyIds: [
-                  ...new Set([...casualtyIds, ...newlyDefeatedIds(initial, next.entities)]),
-                ],
-              },
-            },
-          },
-          events,
-          pendingChoice: choice,
-        };
-      }
-    }
-    casualtyIds = [...new Set([...casualtyIds, ...newlyDefeatedIds(initial, next.entities)])];
-    result = { ...result, state: { ...result.state, battle: next }, events };
-  }
-  const battle = result.state.battle;
-  if (!battle?.encounter || battle.encounter.turn.type !== "monster") return result;
-  const pressure = resolveBattlePressure(result);
-  if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-  const afterAttack = runPackAfterMonsterAttackWounds(
-    applyMonsterAfterAttackWounds(pressure, resolved),
-    resolved,
-  );
-  if (afterAttack.events.some((e) => e.type === "commandRefused")) return afterAttack;
-  const ids = [
-    ...casualtyIds,
-    ...pressureCasualties(battle, pressure),
-    ...(afterAttack === pressure
-      ? []
-      : newlyDefeatedIds(pressure.state.battle!, afterAttack.state.battle!.entities)),
-    ...(resolved.actorDead ? [resolved.actorId] : []),
-  ];
-  const packBeforeCasualties = runPackBeforeMonsterSkillCasualties(afterAttack, resolved, ids);
-  if (packBeforeCasualties) return packBeforeCasualties;
-  const removed = removeCasualties(afterAttack, ids);
-  const packAfterCasualties = runPackAfterMonsterSkillCasualties(removed, resolved);
-  if (packAfterCasualties.intercept) return packAfterCasualties.intercept;
-  const morphed = packAfterCasualties.result;
-  const post = morphed.state.battle!;
-  if (
-    !morphed.state.legacyAncestorReplication &&
-    !resolved.actorDead &&
-    post.shuffleIntents.length === 0 &&
-    post.shuffleContinuation === null &&
-    ancestor1Fighting(morphed.state) &&
-    post.entities.some(
-      (entity) =>
-        entity.id === resolved.actorId &&
-        !entity.dead &&
-        entity.monsterCardId === ANCESTOR_1_MONSTER_CARD_ID,
-    )
-  ) {
-    if (resolved.skillSlot === PERFECT_REPLICATION_SKILL_SLOT)
-      return applyAncestor1PerfectReplication(morphed.state, resolved.actorId, morphed.events);
-    if (resolved.skillSlot === IMPERFECT_REPRODUCTION_SKILL_SLOT)
-      return summonImperfectReflection(morphed.state, resolved.actorId, morphed.events);
-  }
-  const ended = endAfterCasualties(morphed);
-  if (ended) return ended;
-  if (post.shuffleIntents.length > 0 || post.shuffleContinuation !== null) return morphed;
-  if (post.deferTemplarsPitToss === true) {
-    const battleRest = { ...post };
-    delete battleRest.deferTemplarsPitToss;
-    const withPitToss = chainTemplarImpalerBodySlamPitTossAfterMonsterSkill(
-      { ...morphed, state: { ...morphed.state, battle: battleRest } },
-      resolved,
-    );
-    return finishTurn(withPitToss.state, resolved.actorId, withPitToss.events);
-  }
-  const horror = resolved.shufflingHorror;
-  if (horror) {
-    const applied = continueShufflingHorrorSkill(morphed, horror.effect, horror.hit);
-    if (applied.events.some((event) => event.type === "commandRefused")) return applied;
-    return finishTurn(applied.state, resolved.actorId, applied.events);
-  }
-  const withPitToss = chainTemplarImpalerBodySlamPitTossAfterMonsterSkill(morphed, resolved);
-  const withTeleport = chainWhiteCellTeleportAfterMonsterSkill(withPitToss, resolved);
-  const withTentacles = runPackAfterMonsterSkillTurn(
-    withTeleport,
-    resolved.actorId,
-    resolved.skillSlot,
-  );
-  return finishTurn(withTentacles.state, resolved.actorId, withTentacles.events);
-}
-
-/** 意志触发（含待选补给）完成后，只执行一次压力、状态与死亡收尾。 */
-export function completeTurnStart(result: ApplyResult, actorId: string): ApplyResult {
-  const turnActor = result.state.battle!.entities.find((entity) => entity.id === actorId);
-  if (turnActor?.side === "hero" && result.state.battle!.templarsSpikesResolvedThisTurn?.length) {
-    result = {
-      ...result,
-      state: {
-        ...result.state,
-        battle: clearTemplarsSpikesTurnTracking(result.state.battle!),
-      },
-    };
-  }
-  const before = result.state.battle!;
-  const pressure = resolveBattlePressure(result);
-  if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-  const battle = pressure.state.battle!;
-  const actor = battle.entities.find((entity) => entity.id === actorId)!;
-  const status = actor.dead
-    ? {
-        status: "resolved" as const,
-        entity: actor,
-        rngCursor: battle.rngCursor,
-        events: [],
-        stunned: false,
-      }
-    : resolveTurnStartStatus(actor, pressure.state.seed, battle.rngCursor);
-  if (status.status === "refused") return rejectBattleCommand(result.state, status.reason);
-  const turn = battle.encounter!.turn;
-  const started: ApplyResult = {
-    state: {
-      ...pressure.state,
-      battle: {
-        ...battle,
-        entities: battle.entities.map((entity) => (entity.id === actorId ? status.entity : entity)),
-        rngCursor: status.rngCursor,
-        encounter: {
-          ...battle.encounter!,
-          turn: turn.type === "hero" ? { ...turn, actions: status.stunned ? 1 : 2 } : turn,
-        },
-      },
-    },
-    events: [...pressure.events, ...status.events],
-  };
-  ensurePackHooksRegistered();
-  const afterRoomEffects = runPackTurnStartAfterStatus(
-    trackPackWounds(pressure.state, started),
-    actorId,
-  );
-  const triggerDeaths = pressure.events.flatMap((event) =>
-    event.type === "heroHealthResolved" && event.resolution.deathblow ? [event.entityId] : [],
-  );
-  return finishTurnStartAfterStatus(
-    afterRoomEffects,
-    actorId,
-    status.entity.dead,
-    status.stunned,
-    [
-      ...pressureCasualties(before, pressure),
-      ...triggerDeaths,
-      ...(status.entity.dead ? [actorId] : []),
-    ].filter((id, index, ids) => ids.indexOf(id) === index),
-  );
-}
-
-/** 回合开始状态已结算；释放待选续接只能进入这里，不能重复状态或掷骰。 */
-export function finishTurnStartAfterStatus(
-  result: ApplyResult,
-  actorId: string,
-  dead: boolean,
-  stunned: boolean,
-  ids: readonly string[],
-): ApplyResult {
-  ensurePackHooksRegistered();
-  const release = runPackBeforeFinishTurnStart(result, {
-    actorId,
-    dead,
-    stunned,
-    casualtyIds: ids,
-  });
-  if (release) return release;
-  const actor = result.state.battle!.entities.find((e) => e.id === actorId)!;
-  const removed = removeCasualties(result, ids);
-  const packSkipMessage = readPackMonsterSkipActionMessage(removed.state, actorId);
-  return (
-    endAfterCasualties(removed) ??
-    (isAbsoluteNothingnessEntity(actor)
-      ? finishTurn(removed.state, actorId, [
-          ...removed.events,
-          {
-            type: "dungeonUpdated",
-            message: "Absolute Nothingness 无战斗行动，自动结束怪物回合",
-          },
-        ])
-      : packSkipMessage
-        ? finishTurn(removed.state, actorId, [
-            ...removed.events,
-            { type: "dungeonUpdated", message: packSkipMessage },
-          ])
-        : dead || (actor.side === "monster" && stunned)
-          ? finishTurn(removed.state, actorId, removed.events)
-          : removed)
   );
 }
 
@@ -1434,7 +307,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
               },
             ]
           : []),
-        event(next, "roundStarted", "开始第 1 轮"),
+        encounterEvent(next, "roundStarted", "开始第 1 轮"),
       ],
     };
   }
@@ -1451,7 +324,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
       const actor = readInitiativeActor(state, side);
       if (!actor) {
         events.push({
-          ...event(battle, "initiativeDiscarded", "对应阵营没有可行动角色，弃掉先攻卡"),
+          ...encounterEvent(battle, "initiativeDiscarded", "对应阵营没有可行动角色，弃掉先攻卡"),
           side,
         });
         continue;
@@ -1482,7 +355,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           events: [
             ...events,
             {
-              ...event(battle, "turnStarted", "先攻确定，等待回合开始效果"),
+              ...encounterEvent(battle, "turnStarted", "先攻确定，等待回合开始效果"),
               actorId: actor.id,
               side,
             },
@@ -1502,7 +375,11 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
           },
           events: [
             ...events,
-            { ...event(battle, "turnStarted", "按当前姿态开始回合"), actorId: actor.id, side },
+            {
+              ...encounterEvent(battle, "turnStarted", "按当前姿态开始回合"),
+              actorId: actor.id,
+              side,
+            },
           ],
         },
         actor.id,
@@ -1552,7 +429,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
   };
   const events = [
     {
-      ...event(
+      ...encounterEvent(
         battle,
         "stanceChanged",
         other ? "与相邻英雄交换姿态，棋子区域不变" : "移入相邻空姿态格，棋子区域不变",

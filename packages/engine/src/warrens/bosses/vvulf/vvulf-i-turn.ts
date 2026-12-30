@@ -11,12 +11,9 @@ import { resolveAttackDamage } from "../../../shared/core/attack-damage";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { passiveDamageWounds } from "../../../shared/core/passive";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
-import {
-  endAfterCasualties,
-  finishTurn,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
+import { newlyDefeatedIds } from "../../../shared/dungeon/encounter-state";
 import { readVvulfRoomContent, summonVvulfBrigand, vvulfSummonEntityId } from "./vvulf-i-summon";
 
 export function expandVvulfInitiative(

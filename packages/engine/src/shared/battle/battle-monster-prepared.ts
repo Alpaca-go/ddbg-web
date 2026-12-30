@@ -1,5 +1,5 @@
 import { moveMonsterToRange } from "./battle-monster-movement";
-import { playMonsterSkill } from "./battle-monster";
+import { playMonsterSkill } from "./battle-skill-flow";
 import { rejectBattleCommand } from "./reject-battle-command";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 

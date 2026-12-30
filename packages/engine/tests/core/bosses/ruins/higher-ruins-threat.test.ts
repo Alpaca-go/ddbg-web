@@ -3,7 +3,7 @@ import { applyCommand, type Command, type GameState } from "../../../../src/shar
 import { coreParty, coreQuestSources } from "../../../helpers/core-quest";
 import { createCoreDungeonQuest } from "../../../../src/shared/dungeon/dungeon-quest-entry";
 import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
-import { resolveCurioRows } from "../../../../src/shared/dungeon/dungeon-curio-effects";
+import { resolveCurioRows } from "../../../../src/shared/dungeon/dungeon-resolution";
 import { scoutRestSchema } from "../../../../../data/src/shared/quests/scout-rest";
 import { trinketPoolProblem } from "../../../../src/shared/trinkets/trinket-acquisition";
 

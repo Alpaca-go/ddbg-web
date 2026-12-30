@@ -7,7 +7,7 @@ import { selectRoomTile } from "../../../../data/src/core/tiles/room-tile-select
 import { applyCommand, createBattleState } from "../../../src/index";
 import type { BattleArea, BattleEntity, GameState, MonsterCardView } from "../../../src/index";
 import { distance } from "../../../src/shared/battle/battle";
-import { applyBattleShuffles } from "../../../src/shared/battle/battle-shuffle";
+import { applyBattleShuffles } from "../../../src/shared/battle/battle-skill-flow";
 import { moveMonsterToRange } from "../../../src/shared/battle/battle-monster-movement";
 import { roomTileBattleAreas } from "../../../src/shared/battle/battle-monster-movement";
 import { readRoomTile } from "../../../src/shared/core/room-tile-selection";

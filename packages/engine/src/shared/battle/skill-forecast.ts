@@ -1,7 +1,8 @@
 import { heroSkillUsesSelfTarget, readPrintedTargets } from "../../core/heroes/hero-skill";
 import type { GameState, Command } from "../core/command";
-import { playHeroSkill, type PlayHeroSkillCommand } from "./battle";
-import { playHeroSkillTargets, type PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
+import { playHeroSkill, playHeroSkillTargets } from "./battle-skill-flow";
+import type { PlayHeroSkillCommand } from "./battle";
+import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 
 import { playHeroSkillEmptyArea } from "./battle-empty-area";
 import { moveHero } from "./battle-hero-movement";

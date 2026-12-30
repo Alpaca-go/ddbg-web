@@ -76,6 +76,7 @@ export function registerWarrensPackHooks(): void {
     packId: "warrens",
     monsterMovementGoal: experimentDepositGoal,
     trackWounds: trackExperimentDepositWounds,
+    afterMonsterSummon: applyVvulfBrigandThreat,
     afterEntityShuffled: (state, entityId, path) =>
       applyWarrensSewageOrWater(state, entityId, true, path),
     afterHeroEnteredAreas: applyWarrensBossRoomEntry,

@@ -3,11 +3,8 @@ import type { ApplyResult, GameEvent, GameState } from "../../shared/core/comman
 import { conditionPoolProblem } from "../../shared/core/conditions";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import { captureFallenHeroes } from "../heroes/fallen-heroes";
 import { releaseDeadHeroCards } from "../heroes/hero-death-cards";
 import { applyStygianRoomWounds } from "../../shared/core/stygian-room-effects";

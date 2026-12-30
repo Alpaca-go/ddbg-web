@@ -5,7 +5,8 @@ import {
   type BattleState,
 } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { endAfterCasualties, finishTurn } from "../../../shared/dungeon/encounter";
+import { endAfterCasualties } from "../../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { withAncestor1ReflectionsGuardState } from "./ancestor1-reflections-guard";

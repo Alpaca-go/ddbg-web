@@ -18,7 +18,7 @@ import {
 } from "../../../src/shared/trinkets/trinket-acquisition";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import rawTrinkets from "../../../../data/normalized/corebox/trinket.json";
-import { resolveDungeonPressure } from "../../../src/shared/dungeon/dungeon-pressure";
+import { resolveDungeonPressure } from "../../../src/shared/dungeon/dungeon-resolution";
 import { grantGraveyardVirtue } from "../../../src/shared/hamlet/hamlet-graveyard";
 import { releaseDeadHeroCards } from "../../../src/core/heroes/hero-death-cards";
 import { recoverHamletPools } from "../../../src/shared/hamlet/hamlet-return-pools";

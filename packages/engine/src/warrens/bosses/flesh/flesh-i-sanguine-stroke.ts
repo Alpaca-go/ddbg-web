@@ -3,7 +3,8 @@ import { warrensStygianBossCritBonus } from "../../../core/bosses/stygian-boss-c
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { finishTurn, nextBattleRoll } from "../../../shared/dungeon/encounter";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
+import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import { FLESH_I_ONE_BODY_POOL_ID } from "./flesh-i";
 import { usesFleshIRoomSetup, withFleshOneBodyPoolState } from "./flesh-i-combat-runtime";
 import { fleshHeartI, fleshHeartII, fleshHeartIII } from "./flesh-i-catalog";

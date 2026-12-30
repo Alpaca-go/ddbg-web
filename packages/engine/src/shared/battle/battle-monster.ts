@@ -1,3 +1,4 @@
+import type { SkillFlow } from "./battle-skill-flow";
 import {
   addWarrensWeaponryBleed,
   warrensRoomAttackBonus,
@@ -34,14 +35,16 @@ import {
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { playMonsterSkillTargets } from "./battle-monster-targets";
-import { readPrintedTargets } from "../../core/heroes/hero-skill";
+import { readPrintedTargets, resolveMonsterAttackEffects } from "../../core/heroes/hero-skill";
 import type {
   ApplyResult,
   GameState,
   MonsterSkillResolvedEvent,
   PendingChoice,
 } from "../core/command";
-import { nextBattleRoll, newlyDefeatedIds, recordMonsterSkill } from "../dungeon/encounter";
+import { nextBattleRoll } from "./battle-roll";
+import { newlyDefeatedIds } from "../dungeon/encounter-state";
+import { recordMonsterSkill } from "../dungeon/encounter";
 import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
 import { templarAttackTriggersPitToss } from "../../core/bosses/templars/templars-pit-toss";
 import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
@@ -60,7 +63,6 @@ import type { SkillPrefix } from "./battle-own-effects";
 import { beforeTargetShuffle } from "./battle-target-pressure";
 import type { MonsterCardView } from "../core/monster-skill";
 import type { HeroSkillCardView } from "../../core/heroes/hero-skill";
-import { resolveMonsterAttackEffects } from "../../core/heroes/hero-skill";
 import { alphaSwineCritBonus } from "../../warrens/quests/p012-alpha-swine";
 import {
   stygianBossCritApplies,
@@ -70,6 +72,7 @@ import { applyPackMonsterSkillHealthEffects, trackPackWounds } from "../core/pac
 
 /** Self 目标、无英雄目标：不掷攻击骰，走 verified 自身效果。 */
 function playMonsterSelfSkill(
+  flow: SkillFlow,
   state: GameState,
   command: PlayMonsterSkillCommand,
   actor: BattleEntity,
@@ -105,7 +108,7 @@ function playMonsterSelfSkill(
   if (effects.resolution.skipped.length)
     return rejectBattleCommand(state, "怪物完整效果尚未接入，整次拒绝");
   if (!resume) {
-    const own = beginSkillOwnEffects(state, command, roll, effects);
+    const own = beginSkillOwnEffects(flow, state, command, roll, effects);
     if (own) return own;
   }
   const current = resume ? state.battle! : battle;
@@ -184,7 +187,8 @@ export type PlayMonsterSkillCommand = {
 };
 
 /** 说明书 §6.5、§6.10；共享技能骰与先攻 RNG。 */
-export function playMonsterSkill(
+export function resolveMonsterSkillAction(
+  flow: SkillFlow,
   state: GameState,
   command: PlayMonsterSkillCommand,
   resume?: SkillPrefix,
@@ -210,6 +214,7 @@ export function playMonsterSkill(
     return rejectBattleCommand(state, "必须使用本回合已保存的技能与英雄目标");
   if (prepared?.positioned && isPounderMatchmanAction(state, command.actorId))
     return applyPounderIFireInTheHole(
+      (current, shot) => resolveMonsterSkillAction(flow, current, shot),
       { ...state, battle: { ...battle, monsterAction: null } },
       command.actorId,
       command.damageStoneWindow,
@@ -230,7 +235,13 @@ export function playMonsterSkill(
   if (actor?.monsterCardId === WHITE_CELL_STALK.id && command.skillSlot === RECONSTITUTE_SLOT)
     return playWhiteCellReconstitute(state, command.actorId, command.targetId, command.skillSlot);
   if (isMonsterSupportSkill(actor?.monsterCardId, command.skillSlot))
-    return playMonsterSupportSkill(state, command.actorId, command.targetId, command.skillSlot);
+    return playMonsterSupportSkill(
+      flow,
+      state,
+      command.actorId,
+      command.targetId,
+      command.skillSlot,
+    );
   if (isPyreCard(actor?.monsterCardId))
     return playPyreSkill(state, command.actorId, command.targetId, command.skillSlot);
   if (
@@ -277,14 +288,14 @@ export function playMonsterSkill(
   if (monsterSkillTarget(skillEntry) === "Self") {
     if (command.targetId !== command.actorId)
       return rejectBattleCommand(state, "Self 怪物技能只能以使用者自身为目标");
-    return playMonsterSelfSkill(state, command, actor, card, attack.view, resume);
+    return playMonsterSelfSkill(flow, state, command, actor, card, attack.view, resume);
   }
   const target = battle.entities.find((entry) => entry.id === command.targetId);
   if (!target || target.side !== "hero" || target.dead)
     return rejectBattleCommand(state, "怪物、英雄目标或已关联怪物卡不可用");
   const count = readPrintedTargets(attack.view);
   if (count.kind === "exact" && count.max > 1)
-    return playMonsterSkillTargets(state, command, actor, target, card, count.max, resume);
+    return playMonsterSkillTargets(flow, state, command, actor, target, card, count.max, resume);
   const areaDistance = distance(battle.areas, actor.areaId, target.areaId);
   if (areaDistance === null) return rejectBattleCommand(state, "英雄目标区域不可达");
   const heights = { low: 0, normal: 1, high: 2 };
@@ -384,7 +395,7 @@ export function playMonsterSkill(
   let effects = resolveMonsterSkillEffects(card, command.skillSlot, effectCombat, roll);
   if (effects.status === "refused") return rejectBattleCommand(state, effects.reason);
   if (!resume) {
-    const own = beginSkillOwnEffects(state, command, noAttackRoll ? null : roll, effects);
+    const own = beginSkillOwnEffects(flow, state, command, noAttackRoll ? null : roll, effects);
     if (own) return own;
   }
   if (current.trinketRuntime) {

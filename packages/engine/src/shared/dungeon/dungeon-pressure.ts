@@ -2,21 +2,28 @@ import type { DungeonState } from "./dungeon";
 import { settleDungeonStress } from "./dungeon-stress";
 import { settleFreeTrinket } from "../trinkets/trinket-lifecycle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
-import { continueDungeonExploration } from "./dungeon-exploration";
-import { completeDungeonBacktrack } from "./dungeon-backtracking";
-import { continueDungeonTrap, completeDungeonDarkRoom } from "./dungeon-room";
-import { resolveCurioRows } from "./dungeon-curio-effects";
+import type { DungeonFlow } from "./dungeon-resolution";
+import {
+  completeDungeonBacktrack,
+  continueDungeonTrap,
+  completeDungeonDarkRoom,
+} from "./dungeon-room-completion";
+
 import { completeScoutAheadAction } from "../hamlet/hamlet-scout-ahead";
 import { completeExperimentalVapoursAction } from "../hamlet/hamlet-experimental-vapours";
 import { completeDarkRitualAction } from "../hamlet/hamlet-dark-ritual";
 import { completeCoreHamletSkillAction } from "../hamlet/hamlet-core-skills";
 
 /** 侦察支付压力后恢复；沿英雄数组顺序，完整牌堆与 RNG 游标属于本次地牢。 */
-export function resolveDungeonPressure(
+export function settlePressure(
+  flow: DungeonFlow,
   state: GameState,
   options: { readonly settleOnly?: true } = {},
 ): ApplyResult {
-  return settleDungeonStress(state, options.settleOnly ? undefined : resumePressureSource);
+  return settleDungeonStress(
+    state,
+    options.settleOnly ? undefined : (current) => resumePressureSource(flow, current),
+  );
 }
 
 function syncResolveFields(heroes: DungeonState["heroes"]): DungeonState["heroes"] {
@@ -37,13 +44,13 @@ function syncResolveFields(heroes: DungeonState["heroes"]): DungeonState["heroes
   );
 }
 
-function resumePressureSource(state: GameState): ApplyResult {
+function resumePressureSource(flow: DungeonFlow, state: GameState): ApplyResult {
   let d = state.dungeon!;
   const events: GameEvent[] = [];
   if (d.pressureSource === "freeTrinket" && d.freeTrinketResume) {
     const { freeTrinketResume: resume, pressureSource: _source, ...rest } = d;
     void _source;
-    const continued = settleFreeTrinket({
+    const continued = settleFreeTrinket(flow.curio, {
       ...state,
       dungeon: {
         ...rest,
@@ -72,7 +79,7 @@ function resumePressureSource(state: GameState): ApplyResult {
     (d.pressureSource === "curioRoom" &&
       d.heroes.find((h) => h.id === d.curio?.active?.heroId)?.dead)
   ) {
-    const continued = resolveCurioRows({
+    const continued = flow.curio({
       ...state,
       dungeon: { ...d, phase: "awaitingCurio", pending: null },
     });
@@ -156,7 +163,7 @@ function resumePressureSource(state: GameState): ApplyResult {
   } else if (d.pressureSource === "exploration") {
     d = { ...d, phase: "awaitingHazards", pending: null };
     events.push({ type: "dungeonUpdated", message: "意志检定完成，续接剩余探索骰；不触发侦察" });
-    return continueDungeonExploration({ state: { ...state, dungeon: d }, events });
+    return flow.exploration({ state: { ...state, dungeon: d }, events });
   } else {
     const nearby = d.layout.edges.flatMap(([a, b]) =>
       a === d.position ? [b] : b === d.position ? [a] : [],

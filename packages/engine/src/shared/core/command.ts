@@ -21,6 +21,9 @@ import {
   applyPounderIHamletThreat,
   beginShriekerDungeonTheft,
   chooseShriekerTheft,
+  beginHigherShriekerGain,
+  shriekerSkipsProvisionRolls,
+  resumeShriekerAfterOverflow,
 } from "../../weald/bosses/hamlet";
 import {
   deployHagHigher,
@@ -71,8 +74,10 @@ import {
   deployFanaticIII,
 } from "../../core/bosses/fanatic/fanatic-i-deploy";
 import { deployTemplarsI } from "../../core/bosses/templars/templars-i-deploy";
-import { shufflingHorrorProductionCombatActive } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
-import { deployShufflingHorrorI } from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
+import {
+  shufflingHorrorProductionCombatActive,
+  deployShufflingHorrorI,
+} from "../../core/bosses/shuffling-horror/shuffling-horror-i-deploy";
 import { deployMammothCystI } from "../../core/bosses/mammoth-cyst/mammoth-cyst-i-deploy";
 import {
   deployNecromancerI,
@@ -91,8 +96,17 @@ import { applyCreepingDarknessUnholySpawnStress } from "../../core/quests/p014-c
 import { useCoreTrinket } from "../trinkets/core-trinket-free";
 import type { UseCoreTrinketCommand } from "../trinkets/core-trinket-free";
 import { runTrinketCommand } from "../trinkets/trinket-reactions";
-import { chooseDamageStone } from "../battle/battle-damage-stone";
-import { playHeroSkill, rejectBattleCommand } from "../battle/battle";
+import {
+  chooseDamageStone,
+  playHeroSkill,
+  playHeroSkillTargets,
+  applyBattleShuffles,
+  chooseBalancedShuffle,
+  playMonsterSkill,
+  chooseHeroTrinket,
+  chooseAttackTrinkets,
+} from "../battle/battle-skill-flow";
+import { rejectBattleCommand } from "../battle/battle";
 import {
   drawHamletEvent,
   rollHamletCaretaker,
@@ -105,7 +119,7 @@ import { chooseGuildTraining, chooseMilitiaTraining } from "../hamlet/hamlet-gui
 import { chooseTravelingMerchants } from "../hamlet/hamlet-traveling-merchants";
 import { chooseWarmUpProvisionTorch } from "./warm-up-starting-provisions";
 import { chooseScoutAheadReveal } from "../hamlet/hamlet-scout-ahead";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { resolveDungeonPressure } from "../dungeon/dungeon-resolution";
 import { continueDeathEstates, chooseDeathTrinket } from "../../core/heroes/hero-death-estate";
 import { joinPreparedReplacements } from "../hamlet/replacement-join";
 import { setDungeonStances } from "../dungeon/dungeon-stances";
@@ -188,7 +202,13 @@ import {
 import { startDungeonBattle, finishDungeonBattle } from "../dungeon/dungeon-battle";
 import { conditionPoolProblem, replaceConditionQuirk } from "./conditions";
 import { battleHeroCardHolders } from "../battle/battle-hero-card-holders";
-import { recordMonsterSkill } from "../dungeon/encounter";
+import {
+  recordMonsterSkill,
+  finishTurn,
+  applyEncounterCommand,
+  endAfterCasualties,
+  removeCasualties,
+} from "../dungeon/encounter";
 import { chooseNecromancerISummon } from "../../core/bosses/necromancer/necromancer-i-combat-runtime";
 import { chooseRulebook31Summon } from "../battle/battle-monster-summon";
 import { chooseWealdMonsterSummon } from "../../weald/monsters/monster-summon";
@@ -251,19 +271,14 @@ import {
   resolveDungeonTrinketChoice,
 } from "../dungeon/dungeon-curio";
 import { displaceSmallForHero } from "../battle/battle-small";
-import { finishTurn } from "../dungeon/encounter";
 import type { DungeonCommand, DungeonState } from "../dungeon/dungeon";
 import type { BattleState, PlayHeroSkillCommand } from "../battle/battle";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
-import { playHeroSkillTargets } from "../battle/battle-hero-targets";
 import { playHeroSkillEmptyArea } from "../battle/battle-empty-area";
 import type { PlayHeroSkillEmptyAreaCommand } from "../battle/battle-empty-area";
 import type { PlayHeroSkillTargetsCommand } from "../battle/battle-hero-targets";
 import type { HeroHealthEffect, HeroHealthResolution } from "../../core/heroes/hero-health";
-import { applyEncounterCommand } from "../dungeon/encounter";
 import type { EncounterCommand, EncounterEvent } from "../dungeon/encounter";
-import { applyBattleShuffles, chooseBalancedShuffle } from "../battle/battle-shuffle";
-import { playMonsterSkill } from "../battle/battle-monster";
 import type { PlayMonsterSkillCommand } from "../battle/battle-monster";
 import { prepareMonsterAction } from "../battle/battle-monster-action";
 import { autoMonsterTurn } from "../battle/battle-monster-auto";
@@ -275,10 +290,8 @@ import type {
   MonsterPositionedEvent,
 } from "../battle/battle-monster-movement";
 import { moveHero } from "../battle/battle-hero-movement";
-import { consumeResolveProvision } from "./resolve-trigger";
+import { consumeResolveProvision, beginResolveTurn } from "./resolve-trigger";
 import { lootTreasureChest, resolveBattleTrinketChoice } from "../battle/battle-trinket";
-import { chooseHeroTrinket } from "../battle/battle-trinket-ability";
-import { chooseAttackTrinkets } from "../battle/battle-attack-trinkets";
 import { chooseMonsterRetargetAfterFreeTrinket } from "../battle/battle-monster-retarget";
 import { useTrinket } from "../battle/battle-fortunate-armlet";
 import type { UseTrinketCommand } from "../battle/battle-fortunate-armlet";
@@ -307,12 +320,28 @@ import { interactLoot, resolveLootChoice } from "../trinkets/loot";
 import { chooseStartingProvision, startWithProvisions } from "../hamlet/starting-provisions";
 import { useProvision } from "./provision-use";
 import type { UseProvisionCommand } from "./provision-use";
-import { beginResolveTurn } from "./resolve-trigger";
 import type { MoveHeroCommand, HeroMovedEvent } from "../battle/battle-hero-movement";
 import type {
   MonsterActionPreparedEvent,
   PrepareMonsterActionCommand,
 } from "../battle/battle-monster-action";
+
+import { openFamilyTrinketsChest } from "../battle/battle-trinket";
+
+// 共享目录在开战前即可读取；只有玩家发出命令时才需要拾取、弃置和回合结束的处理函数。
+const casualties = { removeCasualties, endAfterCasualties };
+const lootSteps = {
+  ...casualties,
+  finishTurn,
+  beginHigherShriekerGain,
+  shriekerSkipsProvisionRolls,
+  openFamilyTrinketsChest,
+  settleInventoryOverflow,
+};
+const overflowSteps = { resumeShriekerAfterOverflow, finishQuestProvisionFlow, finishTurn };
+export type CasualtySteps = typeof casualties;
+export type LootSteps = typeof lootSteps;
+export type OverflowSteps = typeof overflowSteps;
 
 export type GameState = {
   /** Transient replay context, removed before returning a command result. */
@@ -883,7 +912,7 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseScoutAheadReveal(state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成Scout Ahead房间揭示");
-  const coveQuestPending = resolveCoveQuestPending(state, command);
+  const coveQuestPending = resolveCoveQuestPending(finishQuestProvisionFlow, state, command);
   if (coveQuestPending) return coveQuestPending;
   if (state.dungeon?.pending?.id.startsWith("dungeon-traveling-merchants:"))
     return command.type === "resolveChoice"
@@ -1084,7 +1113,7 @@ function dispatchCommand(
     if (pending.type === "hallAscension") return chooseHallAscension(state, command.optionId);
     if (pending.type === "trinketReward")
       return resolveBattleTrinketChoice(state, command.optionId);
-    if (pending.type === "lootReward") return resolveLootChoice(state, command.optionId);
+    if (pending.type === "lootReward") return resolveLootChoice(lootSteps, state, command.optionId);
     if (pending.type === "startingProvision")
       return chooseStartingProvision(state, command.optionId);
     if (pending.type === "turnStartProvision")
@@ -1156,7 +1185,7 @@ function dispatchCommand(
   if (command.type === "eldritchVault") return beginEldritchVault(state, command.actorId);
   if (command.type === "hideAndHeal") return hideAndHeal(state, command.actorId);
   if (isCoveRoomAction(command)) return applyCoveRoomAction(state, command);
-  if (command.type === "interactLoot") return interactLoot(state, command.actorId);
+  if (command.type === "interactLoot") return interactLoot(lootSteps, state, command.actorId);
   if (command.type === "prepareMonsterAction")
     return prepareMonsterAction(
       state,
@@ -1186,7 +1215,7 @@ function dispatchCommand(
   if (command.type === "applyMammothCystSummonWhiteCell")
     return applyMammothCystSummonWhiteCell(state, command.actorId);
   if (command.type === "applyPounderIFireInTheHole")
-    return applyPounderIFireInTheHole(state, command.actorId);
+    return applyPounderIFireInTheHole(playMonsterSkill, state, command.actorId);
   if (command.type === "applyPounderIReinforcements")
     return applyPounderIReinforcements(state, command.actorId);
   if (command.type === "applyGestatingHeartSummon")
@@ -1414,7 +1443,7 @@ function applyCommandRules(
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
   if (state.inventoryOverflowHold) {
-    const chosen = chooseInventoryOverflow(state, command);
+    const chosen = chooseInventoryOverflow(overflowSteps, state, command);
     const refused = chosen.events.find((e) => e.type === "commandRefused");
     return refused ? rejectBattleCommand(state, refused) : chosen;
   }
@@ -1449,7 +1478,7 @@ function runCommand(
   historicalFanaticRules = false,
   historicalShufflingHorror = false,
 ): ApplyResult {
-  if (state.inventoryOverflowTurn) return finishInventoryOverflowTurn(state, command);
+  if (state.inventoryOverflowTurn) return finishInventoryOverflowTurn(finishTurn, state, command);
   const apply = (input: GameState, next: Command, legacy: boolean) =>
     applyCommandCore(
       input,
@@ -1463,7 +1492,7 @@ function runCommand(
   if (d?.shriekerTheft) {
     const resolveTheft = (current: GameState, chosen: Command) =>
       chosen.type === "resolveChoice"
-        ? chooseShriekerTheft(current, chosen.choiceId, chosen.optionId, (next) =>
+        ? chooseShriekerTheft(finishTurn, current, chosen.choiceId, chosen.optionId, (next) =>
             finishQuestProvisionFlow(next, [], true),
           )
         : rejectBattleCommand(current, "请先完成 Shrieker 补给弃置");
@@ -1604,6 +1633,7 @@ function applyCommandCore(
       applyCreepingDarknessUnholySpawnStress(
         state,
         applyHigherRuinsBattleSpawn(
+          casualties,
           state,
           applyHigherRuinsHamlet(
             state,

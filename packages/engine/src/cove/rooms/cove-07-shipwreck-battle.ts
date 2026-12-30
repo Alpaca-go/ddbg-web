@@ -1,6 +1,6 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { finishTurn } from "../../shared/dungeon/encounter";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
 import { nextBattleRoll } from "../../shared/battle/battle-roll";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
