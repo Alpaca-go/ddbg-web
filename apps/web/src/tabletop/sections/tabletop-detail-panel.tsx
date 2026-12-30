@@ -325,7 +325,11 @@ function HeroDetail({
         {hero.dead ? " · 阵亡" : ""}
       </p>
       <h4 className="tt-detail__section">当前状态</h4>
-      <TabletopStatusList stacks={hero.statusStacks} testId="tabletop-detail-hero-status" />
+      <TabletopStatusList
+        stacks={hero.statusStacks}
+        entityId={hero.id}
+        testId="tabletop-detail-hero-status"
+      />
 
       {resolve}
       {trinkets}
@@ -428,7 +432,11 @@ function MonsterDetail({
         </div>
       )}
       <h4 className="tt-detail__section">当前状态 / 修正</h4>
-      <TabletopStatusList stacks={monster.statusStacks} testId="tabletop-detail-monster-status" />
+      <TabletopStatusList
+        stacks={monster.statusStacks}
+        entityId={monster.id}
+        testId="tabletop-detail-monster-status"
+      />
       <h4 className="tt-detail__section">本回合选招（只读）</h4>
       {prepared ? (
         <div

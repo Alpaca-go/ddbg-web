@@ -1,3 +1,7 @@
+import { TablePlayersButton } from "../shared/table-players-button";
+import { usePlayers } from "../shared/table-players";
+import { partyName } from "../shared/hero-name";
+import { handoff, partySeats } from "../dungeon-sandbox/handoff";
 import { QuestThumb } from "./quest-thumb";
 import { FormalFrame, FormalCenter, type FormalTools } from "./formal-frame";
 import { readBasicQuest } from "../../../../packages/data/src/shared/quests/basic-quests";
@@ -91,6 +95,9 @@ function changeQuickBattle(enabled: boolean) {
 }
 
 function SessionSettings() {
+  const game = useDungeonStore((s) => s.game);
+  const journal = useDungeonStore((s) => s.journal);
+  const party = partySeats(game, journal);
   const dialog = useRef<HTMLDialogElement>(null);
   const quickBattle = useDungeonStore((s) => s.quickBattle);
   return (
@@ -110,6 +117,7 @@ function SessionSettings() {
             关闭
           </button>
         </header>
+        <TablePlayersButton heroes={party.map((id) => partyName(game, id))} />
         <label className="slot-label">
           <input
             type="checkbox"
@@ -139,12 +147,15 @@ export function TabletopFormalShell({
 }) {
   const quickBattle = useDungeonStore((s) => s.quickBattle);
   const quickSummary = useDungeonStore((s) => s.quickSummary);
+  const table = usePlayers((s) => s.table);
+  const journal = useDungeonStore((s) => s.journal);
   const storeGame = useDungeonStore((s) => s.game);
   const send = useDungeonStore((s) => s.dispatch);
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
   const beforeEmbark = Boolean(preEmbarkPhase);
   const engineGame: GameState | null = beforeEmbark ? null : storeGame;
 
+  const currentPlayer = engineGame ? handoff(engineGame, journal, table) : undefined;
   const [uiBase, dispatchUi] = useReducer(formalUiReducer, undefined, () =>
     createFormalDisplayState(),
   );
@@ -291,8 +302,22 @@ export function TabletopFormalShell({
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
 
   const formalUiApi = useMemo(
-    () => ({ selectBattleEntity, selectRoomCard, selectRoomNode, selectQuest, battleActionHost }),
-    [selectBattleEntity, selectRoomCard, selectRoomNode, selectQuest, battleActionHost],
+    () => ({
+      selectBattleEntity,
+      selectRoomCard,
+      selectRoomNode,
+      selectQuest,
+      battleActionHost,
+      conditions: journal.conditions,
+    }),
+    [
+      selectBattleEntity,
+      selectRoomCard,
+      selectRoomNode,
+      selectQuest,
+      battleActionHost,
+      journal.conditions,
+    ],
   );
 
   const explorationObjective =
@@ -353,6 +378,7 @@ export function TabletopFormalShell({
         detailOpen={detailOpen}
       >
         <TabletopTopBar
+          handoff={currentPlayer?.text}
           settings={engineGame && <SessionSettings />}
           formalResources={formalResources}
           phase={flowPhase}
@@ -378,6 +404,7 @@ export function TabletopFormalShell({
             activeHeroId={state.ui.activeHeroId}
             compact
             dataSource={beforeEmbark ? "setup" : "engine"}
+            handoff={currentPlayer}
             onSelectHero={selectHero}
           />
         )}

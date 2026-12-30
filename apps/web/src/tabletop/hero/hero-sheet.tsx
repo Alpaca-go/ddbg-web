@@ -156,7 +156,11 @@ export function HeroSheet({
             <p>抗性 · {names(p.defence?.resistances)}</p>
             <p>免疫 · {names(p.defence?.immunities)}</p>
             <h4>当前状态</h4>
-            <TabletopStatusList stacks={hero.statusStacks} testId="tabletop-detail-hero-status" />
+            <TabletopStatusList
+              stacks={hero.statusStacks}
+              entityId={hero.id}
+              testId="tabletop-detail-hero-status"
+            />
             {resolve}
           </div>
           <div>

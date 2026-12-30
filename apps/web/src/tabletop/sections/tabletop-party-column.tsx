@@ -95,6 +95,7 @@ export function TabletopPartyColumn({
   phaseCaption,
   heroes,
   activeHeroId,
+  handoff,
   dataSource = "mock",
   compact = false,
   onSelectHero,
@@ -103,6 +104,13 @@ export function TabletopPartyColumn({
   readonly phaseCaption: string;
   readonly heroes: readonly TabletopHeroState[];
   readonly activeHeroId: string;
+  readonly handoff?:
+    | {
+        owners: ReadonlyMap<string, string | undefined>;
+        actor: string | undefined;
+        seats: readonly string[];
+      }
+    | undefined;
   readonly dataSource?: "mock" | "engine" | "setup";
   readonly compact?: boolean;
   readonly onSelectHero: (id: string) => void;
@@ -142,6 +150,7 @@ export function TabletopPartyColumn({
             );
           }
           const standee = lookupHeroStandeeArt(hero.hero);
+          const owner = handoff?.owners.get(hero.id);
           const active = hero.id === activeHeroId;
           const danger = compact && atDeathsDoor(hero);
           const woundsLabel = hero.lifeKnown
@@ -161,10 +170,16 @@ export function TabletopPartyColumn({
               ].join(" ")}
               onClick={() => onSelectHero(hero.id)}
               data-testid={`tabletop-hero-row-${hero.id}`}
+              data-decision={handoff?.actor === hero.id || undefined}
               aria-pressed={active}
               disabled={hero.dead && !compact}
             >
               <div className="tt-hero-row__art">
+                {owner && (
+                  <span className="owner-chip" title={owner} data-now={handoff?.actor === hero.id}>
+                    {owner}
+                  </span>
+                )}
                 {compact ? (
                   <>
                     <span aria-hidden="true">
@@ -254,7 +269,7 @@ export function TabletopPartyColumn({
                   hidden={compact && !hero.statusStacks.length}
                 >
                   {compact ? (
-                    <StatusTray stacks={hero.statusStacks} />
+                    <StatusTray stacks={hero.statusStacks} id={hero.id} />
                   ) : hero.statusStacks.length ? (
                     hero.statusStacks.map((s, index) => {
                       const tone = iconBadgeTone(s.kind, "effect");
@@ -279,7 +294,7 @@ export function TabletopPartyColumn({
                 <div className="tt-hero-row__meta">
                   {!hero.inCauldron && <span>{stanceLabelZh(hero.stance)}</span>}
                   {compact && hero.lifeKnown && <span>伤口 {hero.wounds}</span>}
-                  <span>席{hero.seat}</span>
+                  <span>席{owner && handoff ? handoff.seats.indexOf(hero.id) + 1 : hero.seat}</span>
                   {(!compact || phase === "battle") && (
                     <span>{hero.inCauldron ? "锅内" : "区" + hero.areaId}</span>
                   )}

@@ -35,6 +35,7 @@ function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText
 
 export function TabletopTopBar({
   settings,
+  handoff,
   formalResources,
   phase,
   stepText,
@@ -52,6 +53,7 @@ export function TabletopTopBar({
   questDetailSelected,
 }: {
   readonly settings?: React.ReactNode;
+  readonly handoff?: string | undefined;
   readonly formalResources?: {
     gold: number | undefined;
     light: number | undefined;
@@ -93,6 +95,11 @@ export function TabletopTopBar({
       {formalResources ? (
         <details key={phase} className="tt-top__goal">
           <summary data-testid="tabletop-flow-step" title={stepText}>
+            {handoff && (
+              <span className="handoff" aria-live="polite" data-testid="player-handoff">
+                {handoff}
+              </span>
+            )}
             {contextLine}
           </summary>
           <p>

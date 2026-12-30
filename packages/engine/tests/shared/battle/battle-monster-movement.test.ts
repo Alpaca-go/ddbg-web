@@ -1,6 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { applyCommand, createBattleState, roomTileBattleAreas } from "../../../src/index";
+import {
+  applyCommand,
+  createBattleState,
+  readPreparedMonsterPlan,
+  roomTileBattleAreas,
+} from "../../../src/index";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import type {
   BattleArea,
@@ -278,6 +283,14 @@ describe("普通怪单目标 Speed 定位", () => {
     });
     const waiting = applyCommand(initial, move);
     expect(waiting.pendingChoice!.options.map((option) => option.id)).toEqual(["B", "E"]);
+    expect(readPreparedMonsterPlan(initial)?.routes).toEqual([
+      ["A", "B"],
+      ["A", "E"],
+    ]);
+    expect(readPreparedMonsterPlan(waiting.state)?.routes).toEqual([
+      ["A", "B"],
+      ["A", "E"],
+    ]);
     const result = applyCommand(waiting.state, {
       type: "resolveChoice",
       choiceId: waiting.pendingChoice!.id,
@@ -302,8 +315,21 @@ describe("普通怪单目标 Speed 定位", () => {
 
   it("不换 Guard 目标：移动进射程后保留选招，随后只攻击保存的英雄", () => {
     const initial = ready(soldier, graph(), "a", "c", { h1: { areaId: "b", wounds: 5 } });
+    const before = structuredClone(initial);
+    expect(readPreparedMonsterPlan(initial)).toMatchObject({
+      targetId: "h0",
+      routes: [["a", "b"]],
+      range: "1",
+      distance: 2,
+    });
+    expect(initial).toEqual(before);
     const moved = applyCommand(initial, move);
     expect(position(moved.state)).toBe("b");
+    expect(readPreparedMonsterPlan(moved.state)).toMatchObject({
+      positioned: true,
+      routes: [],
+      distance: 1,
+    });
     expect(moved.state.battle!.monsterAction).toEqual({
       ...initial.battle!.monsterAction,
       positioned: true,

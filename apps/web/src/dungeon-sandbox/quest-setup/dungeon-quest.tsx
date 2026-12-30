@@ -1,4 +1,6 @@
 import { PartyTactics } from "./party-tactics";
+import { TablePlayersButton } from "../../shared/table-players-button";
+import { seatOwner, usePlayers } from "../../shared/table-players";
 import { heroTitles } from "../../shared/hero-name";
 import { useEffect, useState } from "react";
 import {
@@ -36,6 +38,7 @@ const { contentPacks: CONTENT_PACKS } = roster;
 const setup = createFormalDisplayState();
 
 export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
+  const table = usePlayers((s) => s.table);
   const [entry, setEntry] = useState<typeof import("../campaign-entry") | null>(null);
   const [started, setStarted] = useState(false);
   const [draft] = useState(readDraft);
@@ -165,6 +168,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 .map(({ hero, index }) => {
                   const name = partyNames[index]!;
                   const locked = skillsConfirmedBySeat[index]!;
+                  const player = seatOwner(table, index);
                   return (
                     <fieldset
                       className="embark-seat-column"
@@ -177,6 +181,11 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                       key={index}
                       aria-label={`席位 ${index + 1} · ${stanceLabels[hero.stance]}`}
                     >
+                      {player && (
+                        <span className="setup-owner" title={player}>
+                          {player}
+                        </span>
+                      )}
                       <EmbarkHeroToken
                         seatIndex={index}
                         heroName={name}
@@ -341,6 +350,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
             </div>
           </footer>
           <div className="training-link">
+            <TablePlayersButton heroes={partyNames.map((n) => heroTitles[n])} />
             <PartyTactics
               party={party}
               names={partyNames}

@@ -8,7 +8,7 @@ import {
   vitality,
 } from "./battle-insight";
 import { terrainNotes, type Terrain } from "./terrain";
-import type { heroSkillForecast } from "@ddbg/engine";
+import type { heroSkillForecast, readPreparedMonsterPlan } from "@ddbg/engine";
 import { useState, type ReactNode } from "react";
 import type { BattleState } from "@ddbg/engine";
 import { BattleRoomTileBoard } from "../card-art/battle/battle-room-tile-board";
@@ -30,6 +30,7 @@ export type BoardInput = {
   hint: string;
   result?: string;
   enemyTarget?: string;
+  plan?: ReturnType<typeof readPreparedMonsterPlan>;
   confirmAfterZoom?: boolean;
   terrain?: (area: Area) => Terrain;
   phase?: { current: number; total: number } | undefined;
@@ -87,6 +88,11 @@ export function TacticalBoard({
       ? input.area(active.id)
       : {};
   const terrain = input.terrain?.(active) ?? {};
+  const plan = input.plan;
+  const plannedRoute =
+    plan?.routes.length === 1
+      ? plan.routes[0]
+      : plan?.routes.find((path) => path.at(-1) === focus?.area);
   const map = tacticalMap(battle.areas, roomTileId, input.path);
   const withFocus = (area: string, entity?: string) => {
     const enter = () => setFocus(entity ? { area, entity } : { area });
@@ -252,6 +258,24 @@ export function TacticalBoard({
           </p>
         )}
         <TargetForecast forecast={input.forecast ?? []} battle={battle} name={name} />
+        {plan && (
+          <section className="enemy-plan" aria-label="怪物意图">
+            <strong>
+              {entityName(plan.actorId)} · {plan.skill || "技能 " + plan.slot} →{" "}
+              {heroName(entityName(plan.targetId))}
+            </strong>
+            <small>
+              卡面射程 {plan.range} · 当前距离 {plan.distance ?? "不可达"} ·{" "}
+              {plan.positioned
+                ? "已定位"
+                : plannedRoute
+                  ? plannedRoute.length === 1
+                    ? "原地"
+                    : "路线示例 " + plannedRoute.join(" → ")
+                  : "候选落点 " + plan.routes.map((path) => path.at(-1)).join("、")}
+            </small>
+          </section>
+        )}
         <div className="tactical-sides">
           {(["monster", "hero"] as const).map((side) => (
             <section
@@ -310,7 +334,7 @@ export function TacticalBoard({
                           )}
                           {e.side === "monster" && unitConditions(e) && (
                             <small className="foe-status" title={unitConditions(e)}>
-                              <StatusTray stacks={e.statusStacks ?? []} />
+                              <StatusTray stacks={e.statusStacks ?? []} id={e.id} />
                               {[
                                 e.guard && "守护",
                                 e.innateProtection && "防护",

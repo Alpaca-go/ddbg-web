@@ -407,3 +407,19 @@
 .optional-actions {
   color: #ffe097;
 }
+
+.move-skill-preview {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.move-skill-preview span {
+  border-left: 1px solid #806238;
+  padding-left: 8px;
+}
+.move-skill-preview b {
+  color: #ffdfaa;
+  font-weight: 400;
+}

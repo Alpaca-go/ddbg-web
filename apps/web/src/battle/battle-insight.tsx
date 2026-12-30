@@ -2,6 +2,7 @@ import { hasBossAbilities } from "@ddbg/engine";
 import { useState } from "react";
 import { art } from "../card-art/private-art";
 import type { BattleState, heroSkillForecast } from "@ddbg/engine";
+import { ICON_EFFECT_MAP } from "../shared/icon-catalog";
 import { heroName } from "../shared/hero-name";
 import { formatStatusStack } from "../tabletop/tabletop-detail-status";
 import {
@@ -93,10 +94,25 @@ export function TargetForecast({
               : f.effect === "damage"
                 ? "伤害"
                 : "";
+        const impact = (kind: "hit" | "critical" | "fixed") => {
+          const life = f.remaining[kind];
+          return (
+            f[kind].length > 0 &&
+            (kind === "critical"
+              ? "暴击 " + f.criticals * 10 + "% "
+              : kind === "hit"
+                ? "普通命中 " + (f.hits - f.criticals) * 10 + "% "
+                : "") +
+              label +
+              " " +
+              f[kind].join("/") +
+              (life.length ? " → 余 " + life.join("/") : "")
+          );
+        };
         const values = [
-          f.fixed.length > 0 && label + " " + f.fixed.join(" / "),
-          f.hit.length > 0 && label + " " + f.hit.join(" / "),
-          f.critical.length > 0 && "暴击 " + f.critical.join(" / "),
+          impact("fixed"),
+          impact("hit"),
+          impact("critical"),
           f.riposte > 0 && "反击最高 " + f.riposte,
         ].filter(Boolean);
         return (
@@ -109,6 +125,14 @@ export function TargetForecast({
               </>
             )}
             {values.length > 0 && <span> {values.join(" · ")}</span>}
+            {f.possibleStatuses.length > 0 && (
+              <small className="possible-effects">
+                {" "}
+                卡面可能附加{" "}
+                {f.possibleStatuses.map((kind) => ICON_EFFECT_MAP[kind]?.zh ?? kind).join("、")} ·
+                以抗性及免疫结算为准
+              </small>
+            )}
             {unitConditions(e) && <small> {unitConditions(e)}</small>}
           </div>
         );

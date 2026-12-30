@@ -264,7 +264,7 @@ export function BattleView({
   const reserved = (battle.provisions?.length ?? 0) - supplies.length;
   const provision =
     supplies.find((item) => item.id === provisionId) ??
-    supplies.find((item) => item.face !== "tool") ??
+    supplies.find((item) => battleProvisionEffects(item).length > 0) ??
     supplies[0];
   const provisionEffects: readonly ProvisionEffect[] = provision
     ? battleProvisionEffects(provision)
@@ -283,13 +283,14 @@ export function BattleView({
   const showSupplyInputs =
     !formal ||
     (provision &&
+      provisionEffects.length > 0 &&
       (canUseProvision || (tabChoice?.game === game && tabChoice.tab === "provisions")));
   const provisionHint = !provision
     ? reserved
       ? null
       : "队伍没有剩余补给，无法免费使用补给。"
     : !effect
-      ? "这份补给不能直接使用，部分房间交互需要它。"
+      ? "工具 × " + supplies.length + " · 仅供探索或房间交互使用"
       : !turn
         ? "战斗开始后，可在抽取先攻前使用补给。"
         : !canUseProvision
@@ -307,6 +308,28 @@ export function BattleView({
     ? battleIntent(game, tab, skill, aim, setAim, path, setPath, pending, send)
     : undefined;
   const targeting = intent?.skill;
+  const hasChoice = (target: typeof targeting) =>
+    target && [...target.options.values(), ...target.areas.values()].some((item) => item.choose);
+  const alternative =
+    targeting && !targeting.chosen && !hasChoice(targeting)
+      ? actorSkills.find(
+          (candidate) =>
+            candidate.id !== skill?.id &&
+            hasChoice(
+              battleIntent(
+                game,
+                "skills",
+                candidate,
+                { ids: [] },
+                setAim,
+                [],
+                setPath,
+                pending,
+                send,
+              ).skill,
+            ),
+        )
+      : undefined;
   const move = intent?.move;
   const hasAim = !!aim.ids.length || !!aim.empty;
   const cancel = useCallback(() => {
@@ -734,6 +757,24 @@ export function BattleView({
                             ? "移动后结束回合，留意落点效果"
                             : "移动不改变姿态")}
                     </p>
+                    {intent?.projected && (
+                      <div className="move-skill-preview">
+                        落点 {endpoint} · 剩余 {turn.actions - 1} 行动
+                        {intent.projected.length === 0 && " · 未找到可选角色"}
+                        {intent.projected.map(({ skillId, targetIds }) => (
+                          <span key={skillId}>
+                            {skillName(skillId)}{" "}
+                            <b>
+                              →{" "}
+                              {targetIds
+                                .map((id) => (id === actor?.id ? "自身" : actorName(id)))
+                                .join("、")}
+                            </b>
+                          </span>
+                        ))}
+                        <small>入场、挤出与饰品效果按实际结算</small>
+                      </div>
+                    )}
                   </div>
                 )}
               </fieldset>
@@ -928,6 +969,11 @@ export function BattleView({
                                   : "无合法目标，检查姿态与射程，或先移动")}{" "}
                     </p>
                     <div className="aim-controls">
+                      {alternative && (
+                        <button type="button" onClick={() => pickSkill(alternative.id)}>
+                          改选 {alternative.name}
+                        </button>
+                      )}
                       <button
                         disabled={!targeting.chosen || !!targeting.chosen.reason}
                         onClick={() => targeting.chosen && send(targeting.chosen.command)}

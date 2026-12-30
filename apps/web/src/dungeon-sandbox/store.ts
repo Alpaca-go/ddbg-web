@@ -1,6 +1,6 @@
 import type { SavedRecord } from "./save/automatic-storage";
 import { create } from "zustand";
-import type { readRevealedInitiative } from "@ddbg/engine";
+import type { CampaignJournal, readRevealedInitiative } from "@ddbg/engine";
 import type { QuestStart, Command, GameEvent, GameState, DungeonState } from "@ddbg/engine";
 import type { DungeonLayout } from "../../../../packages/data/src/shared/quests/dungeon-layout";
 import type { loadQuestSave } from "@ddbg/engine";
@@ -12,6 +12,7 @@ import { campaignAction } from "./campaign-action";
 
 export const useDungeonStore = create<{
   session: number;
+  journal: CampaignJournal;
   quickBattle: boolean;
   quickSummary: string;
   saveMark: SaveMark | null;
@@ -40,6 +41,7 @@ export const useDungeonStore = create<{
   // 当前房间为导航就绪的测试注入点；没有通过走廊，也没有获得奖励。
   ...setup("standard"),
   session: 0,
+  journal: {},
   quickBattle: false,
   quickSummary: "",
   backupStep: null,
@@ -54,6 +56,7 @@ export const useDungeonStore = create<{
     set((s) => ({
       session: s.session + 1,
       quickSummary: "",
+      journal: {},
       backupStep: null,
       draftStep: null,
       backupWarning: "",
@@ -72,6 +75,7 @@ export const useDungeonStore = create<{
     set((s) => ({
       session: s.session + 1,
       quickSummary: "",
+      journal: loaded.journal,
       backupStep: null,
       draftStep: null,
       backupWarning: "",
@@ -90,6 +94,7 @@ export const useDungeonStore = create<{
     set((s) => ({
       ...setup(mode, s.page, s.fixture),
       quickSummary: "",
+      journal: {},
       backupStep: null,
       draftStep: null,
       backupWarning: "",
@@ -102,6 +107,7 @@ export const useDungeonStore = create<{
     set((s) => ({
       ...setup(s.game.dungeon!.mode, page, fixture),
       quickSummary: "",
+      journal: {},
       backupStep: null,
       draftStep: null,
       backupWarning: "",

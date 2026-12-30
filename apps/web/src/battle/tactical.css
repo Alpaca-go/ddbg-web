@@ -600,6 +600,21 @@
   font-weight: 400;
   color: #dcbba1;
 }
+.target-forecast .possible-effects {
+  color: #f4dfae;
+}
+.enemy-plan {
+  background: linear-gradient(100deg, #53241dba, #25151198);
+  border-left: 3px solid #c95135;
+  padding: 6px 10px;
+  font-size: 14px;
+  color: #ffce97;
+}
+.enemy-plan small {
+  display: block;
+  color: #ead9be;
+  font-size: 13px;
+}
 .boss-watch {
   border-color: #bc4832;
   background: linear-gradient(90deg, #53231cc7, #261714);

@@ -32,6 +32,7 @@ export type {
 } from "./shared/dungeon/dungeon";
 export {
   heroSkillForecast,
+  heroTargetsAfterMove,
   checkHeroAction,
   type HeroAction,
 } from "./shared/battle/skill-forecast";
@@ -164,6 +165,8 @@ export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-
 export { canBaitSwineSkiver, baitThemOutActive } from "./warrens/quests/p008-bait-them-out";
 export { dungeonProvisionWindow } from "./shared/dungeon/dungeon-provision-window";
 
+export { updateCampaignJournal, type CampaignJournal } from "./shared/quest/quest-save";
+export { readPreparedMonsterPlan } from "./shared/battle/battle-monster-movement";
 export { isInvokingMonster } from "./core/rooms/ruins-08-invocation-chamber-battle";
 
 export { createCoreDungeonQuest } from "./shared/dungeon/dungeon-quest-entry";

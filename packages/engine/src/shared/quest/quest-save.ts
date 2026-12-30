@@ -31,6 +31,7 @@ import { createCoreDungeonQuest } from "../dungeon/dungeon-quest-entry";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import { readCampaignLevel } from "../hamlet/campaign-level";
 import { readRevealedInitiative } from "../dungeon/encounter";
+import { followPartySeats, observeStatuses, type StatusOrigins } from "./status-origins";
 import { applyCommand } from "../core/command";
 import type { Command, GameEvent, GameState } from "../core/command";
 import { normalizeContentPacks } from "../../../../data/src/shared/content-packs";
@@ -131,6 +132,38 @@ function withoutDeepHorrorsKills(game: GameState): GameState {
   return { ...game, dungeon };
 }
 
+/** 仅从已经公开的回合重建交接与状态来源，存档和摘要不记录这些展示信息。 */
+export type CampaignJournal = {
+  readonly seats?: readonly string[];
+  readonly conditions?: StatusOrigins | undefined;
+};
+
+export function updateCampaignJournal(
+  previous: CampaignJournal,
+  before: GameState,
+  after: GameState,
+  command: Command,
+  events: readonly GameEvent[],
+  step: number,
+): CampaignJournal {
+  const party = after.dungeon?.heroes;
+  if (!party || events.some((event) => event.type === "commandRefused")) return previous;
+  let seats = previous.seats;
+  const original = before.dungeon;
+  if (original && original.heroes !== party) {
+    const order = seats ?? original.heroes.map((hero) => hero.id);
+    const next = followPartySeats(
+      order,
+      party,
+      command.type === "joinPreparedReplacements" ? original.preparedReplacements : undefined,
+    );
+    if (next !== order || next.some((id, index) => id !== party[index]?.id)) seats = next;
+  }
+  const conditions = observeStatuses(previous.conditions, after, events, step);
+  if (seats === previous.seats && conditions === previous.conditions) return previous;
+  return { ...(seats && { seats }), conditions };
+}
+
 type ReplayObserver = (index: number, command: Command, before: GameState) => void;
 
 function replayCommandsFromStart(
@@ -202,8 +235,10 @@ function replayCommandsFromStart(
   let entryResolveTest = false;
   // 近期日志只从已接受的命令重建，不写入快照。events 仍表示末次操作。
   const eventLog: GameEvent[] = [];
+  let journal: CampaignJournal = {};
   let revealedInitiative: ReturnType<typeof readRevealedInitiative> = [];
   for (const [index, command] of commands.entries()) {
+    const beforeStep = game;
     observe?.(index, command, game);
     const oldPlan = game.dungeon?.faceTheThreatEmbarkPlan;
     const legacyWealdTargets = index < (legacyWealdCount ?? 0);
@@ -288,6 +323,7 @@ function replayCommandsFromStart(
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
     events = result.events;
+    journal = updateCampaignJournal(journal, beforeStep, game, command, events, index + 1);
     eventLog.push(...events);
     if (eventLog.length > QUEST_EVENT_LOG_LIMIT)
       eventLog.splice(0, eventLog.length - QUEST_EVENT_LOG_LIMIT);
@@ -300,6 +336,7 @@ function replayCommandsFromStart(
     events,
     eventLog,
     revealedInitiative,
+    journal,
     previousDisruptionDeck,
     beforeCarrion,
     beforeArmy,

@@ -2,6 +2,8 @@ import { heroSkillOptions } from "./battle-command-options";
 import { areaTerrain, routeWarnings } from "./terrain";
 import {
   checkHeroAction,
+  readPreparedMonsterPlan,
+  heroTargetsAfterMove,
   type HeroAction,
   heroMovePathLimit,
   heroSkillForecast,
@@ -42,9 +44,13 @@ export function battleIntent(
   const b = game.battle!,
     turn = b.encounter?.turn;
   const sequence = readFinalFormSequence(game);
+  const plan = turn?.type === "monster" ? readPreparedMonsterPlan(game) : undefined;
+  const route = plan?.routes.length === 1 ? plan.routes[0]! : [];
   const idle: BoardInput = {
     hint: "选择棋子查看详情 · 悬停查看相邻区域",
-    path: [],
+    path: route,
+    plan,
+    ...(plan && { enemyTarget: plan.targetId }),
     terrain: (a) => areaTerrain(game, a),
     phase:
       sequence?.progress.status === "fighting"
@@ -69,7 +75,7 @@ export function battleIntent(
         path:
           b.pending?.type === "shuffleArea" && displaced
             ? [displaced.areaId, ...b.pending.path]
-            : [],
+            : route,
         hint: forced
           ? "点选亮框区域提交决定"
           : b.entities.some((e) => pending.options.some((o) => o.id === e.id))
@@ -143,7 +149,19 @@ export function battleIntent(
       area,
       entity: (id) => area(b.entities.find((e) => e.id === id)!.areaId),
     };
-    return { board, move: move(path), limit, warnings: routeWarnings(game, path, actor.areaId) };
+    const projected = path.length
+      ? heroTargetsAfterMove(
+          game,
+          campaignCommand(game, { type: "moveHero" as const, actorId, path }),
+        )
+      : undefined;
+    return {
+      board,
+      projected,
+      move: move(path),
+      limit,
+      warnings: routeWarnings(game, path, actor.areaId),
+    };
   }
   if (tab !== "skills" || !skill || turn.mustMove)
     return { board: { ...idle, hint: turn.mustMove ? "必须先移动离开当前区域" : idle.hint } };

@@ -1,6 +1,8 @@
 import { createContext, useContext, type ReactNode } from "react";
+import type { CampaignJournal } from "@ddbg/engine";
 
 export type TabletopFormalUiApi = {
+  readonly conditions?: CampaignJournal["conditions"];
   readonly battleActionHost: HTMLDivElement | null;
   readonly selectBattleEntity: (side: "hero" | "monster", entityId: string) => void;
   readonly selectQuest?: (questId: string) => void;

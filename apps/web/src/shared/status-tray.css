@@ -5,6 +5,26 @@
   max-width: 100%;
   vertical-align: middle;
 }
+.condition-popover {
+  position: fixed;
+  z-index: 200;
+  box-sizing: border-box;
+  width: min(308px, 90vw);
+  padding: 10px 13px;
+  border: 1px solid #bf9559;
+  background: linear-gradient(125deg, #302117, #110d0a);
+  color: #e8dcca;
+  box-shadow: 0 8px 25px #000c;
+  font: 14px/1.55 system-ui;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.condition-popover strong {
+  display: block;
+  color: #ffd683;
+  margin-bottom: 5px;
+}
 
 .effect-symbol {
   display: inline-block;

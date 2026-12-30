@@ -29,6 +29,7 @@ function ready(
     commands: [],
     events: [],
     eventLog: [],
+    journal: { conditions: undefined, quests: [] },
     revealedInitiative: [],
   };
 }

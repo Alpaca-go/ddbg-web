@@ -101,3 +101,31 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   await click("读取 1");
   await expect(status).toContainText("已读取存档位 1 · 第 8 步");
 });
+
+test("两名玩家按席位接手开局补给，读档后还能修改或关闭同屏分配", async ({ page }) => {
+  await page.goto("/?seed=15");
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await click("分配同屏玩家");
+  await click("2 人");
+  await page.getByLabel("玩家 1 昵称").fill("甲");
+  await page.getByLabel("玩家 2 昵称").fill("乙");
+  await click("确认分配");
+  for (const label of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "掷开局补给骰"])
+    await click(label);
+  const cue = page.getByTestId("player-handoff");
+  await expect(cue).toHaveText("乙 · 恶女");
+  await page.getByTestId("dungeon-pending-choice").getByRole("button").first().click();
+  await expect(cue).toHaveText("甲 · 强盗");
+  await click("保存进度");
+  await expect(page.getByRole("status")).toContainText("已保存到本机快捷档");
+  await page.reload();
+  await click("读取本机存档");
+  await expect(cue).toHaveText("甲 · 强盗");
+  await click("战役设置");
+  await click("分配同屏玩家");
+  await click("单人");
+  await click("确认分配");
+  await page.keyboard.press("Escape");
+  await expect(cue).toHaveCount(0);
+  await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
+});

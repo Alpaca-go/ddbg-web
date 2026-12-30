@@ -46,13 +46,8 @@ export type MonsterPositionedEvent = {
   readonly message: string;
 };
 
-/** 。Large 只挤出一名非目标角色。 */
-export function moveMonsterToRange(
-  state: GameState,
-  command: MoveMonsterToRangeCommand,
-  chosenArea?: string,
-  chosenDisplacement?: string,
-): ApplyResult {
+/** 定位与预览共用几何、射程、速度和候选落点。此处不处理挤出、入场或出手。 */
+function movementPlan(state: GameState, command: MoveMonsterToRangeCommand) {
   const battle = state.battle;
   const action = battle?.monsterAction;
   const turn = battle?.encounter?.turn;
@@ -233,6 +228,106 @@ export function moveMonsterToRange(
     }
   }
   options = [...preferEldritchPowerMoveOptions(movementAreas, origin.id, options)].sort();
+  return {
+    battle,
+    action,
+    actor,
+    target,
+    origin,
+    goal,
+    selfAfterMove,
+    minRange,
+    maxRange,
+    inRange,
+    options,
+    skipped,
+    movementAreas,
+    unreachable,
+  };
+}
+
+// 距离规则没有指定同长路线的先后次序。只给出一条最短路线示例，落点仍以玩家选择为准。
+function exampleRoute(areas: readonly BattleArea[], from: string, to: string) {
+  const queue = [[from]],
+    seen = new Set([from]);
+  for (const path of queue) {
+    const here = path.at(-1)!;
+    if (here === to) return path;
+    for (const id of areas.find((a) => a.id === here)?.adjacent ?? []) {
+      if (seen.has(id)) continue;
+      seen.add(id);
+      queue.push([...path, id]);
+    }
+  }
+  return [];
+}
+
+export function readPreparedMonsterPlan(state: GameState) {
+  const battle = state.battle,
+    action = battle?.monsterAction;
+  if (
+    !battle ||
+    !action ||
+    action.selfAfterMove ||
+    battle.shuffleIntents.length ||
+    (battle.pending &&
+      battle.pending.type !== "monsterMove" &&
+      battle.pending.type !== "monsterDisplace")
+  )
+    return;
+  const actor = battle.entities.find((e) => e.id === action.actorId && !e.dead);
+  const target = battle.entities.find((e) => e.id === action.targetId && !e.dead);
+  const card = battle.monsters?.find((c) => c.id === actor?.monsterCardId);
+  if (!actor || !target || !card) return;
+  const view = readMonsterAttackView(card, action.skillSlot);
+  if (view.status === "refused") return;
+  const range = readPrintedRange(view.view);
+  if (range.kind !== "exact" && range.kind !== "interval") return;
+  const summary = {
+    actorId: actor.id,
+    targetId: target.id,
+    skill: card.skills.find((s) => s.slot === action.skillSlot)?.name,
+    slot: action.skillSlot,
+    range: range.kind === "exact" ? String(range.distance) : range.min + "–" + range.max,
+    distance: distance(battle.areas, actor.areaId, target.areaId),
+  };
+  if (action.positioned) return { ...summary, positioned: true, routes: [] };
+  const plan = movementPlan(state, { type: "moveMonsterToRange", actorId: actor.id });
+  if ("state" in plan) return;
+  const destinations =
+    battle.pending?.type === "monsterDisplace" ? [battle.pending.to] : plan.options;
+  return {
+    ...summary,
+    positioned: false,
+    routes: destinations
+      .map((to) => exampleRoute(plan.movementAreas, actor.areaId, to))
+      .filter((path) => path.length),
+  };
+}
+
+/** Large 只挤出一名非目标角色。 */
+export function moveMonsterToRange(
+  state: GameState,
+  command: MoveMonsterToRangeCommand,
+  chosenArea?: string,
+  chosenDisplacement?: string,
+): ApplyResult {
+  const plan = movementPlan(state, command);
+  if ("state" in plan) return plan;
+  const {
+    battle,
+    action,
+    actor,
+    target,
+    origin,
+    goal,
+    selfAfterMove,
+    inRange,
+    options,
+    movementAreas,
+    unreachable,
+  } = plan;
+  let { skipped } = plan;
   if (chosenArea !== undefined && !options.includes(chosenArea))
     return rejectBattleCommand(state, "选择的怪物移动落点无效");
   if (chosenArea === undefined && options.length > 1) {

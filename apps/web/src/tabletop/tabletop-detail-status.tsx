@@ -1,11 +1,9 @@
-import { StatusImage } from "../shared/status-tray";
+import { useState } from "react";
+import { conditionNote, StatusImage, ConditionPopover } from "../shared/status-tray";
+import { useTabletopFormalUi } from "./tabletop-formal-ui-context";
 import type { TabletopHeroState } from "./tabletop-types";
 import type { StatusStack } from "@ddbg/engine";
-import {
-  formatStatusStackLabel,
-  iconBadgeTone,
-  statusStackTooltip,
-} from "../shared/semantic-icon-badge";
+import { formatStatusStackLabel, iconBadgeTone } from "../shared/semantic-icon-badge";
 
 export function formatStatusStack(stack: StatusStack): string {
   return formatStatusStackLabel(stack);
@@ -13,11 +11,15 @@ export function formatStatusStack(stack: StatusStack): string {
 
 export function TabletopStatusList({
   stacks,
+  entityId,
   testId,
 }: {
   readonly stacks: readonly StatusStack[];
+  readonly entityId?: string;
   readonly testId?: string;
 }) {
+  const sources = useTabletopFormalUi()?.conditions;
+  const [focus, setFocus] = useState<{ index: number; rect: DOMRect }>();
   if (!stacks.length) {
     return <p className="tt-detail__muted muted">无状态堆叠</p>;
   }
@@ -25,18 +27,28 @@ export function TabletopStatusList({
     <ul className="tt-detail__status-list" {...(testId ? { "data-testid": testId } : {})}>
       {stacks.map((stack, index) => {
         const tone = iconBadgeTone(stack.kind, "effect");
-        const tip = statusStackTooltip(stack);
+        const tip = formatStatusStack(stack) + "\n" + conditionNote(stack.kind, sources, entityId);
         return (
           <li
             key={`${stack.kind}-${index}`}
             className={`tt-condition-chip sem-badge sem-badge--${tone}`}
             data-asset-type="punchboard_token"
-            title={tip}
-            data-tooltip={tip}
+            aria-description={tip}
+            onMouseEnter={(e) => setFocus({ index, rect: e.currentTarget.getBoundingClientRect() })}
+            onMouseLeave={() => setFocus(undefined)}
+            onFocus={(e) => setFocus({ index, rect: e.currentTarget.getBoundingClientRect() })}
+            onBlur={() => setFocus(undefined)}
             tabIndex={0}
           >
             <StatusImage kind={stack.kind} />
             {formatStatusStack(stack)}
+            {focus?.index === index && (
+              <ConditionPopover
+                rect={focus.rect}
+                label={formatStatusStack(stack)}
+                note={conditionNote(stack.kind, sources, entityId)}
+              />
+            )}
           </li>
         );
       })}
