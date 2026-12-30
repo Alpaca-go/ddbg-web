@@ -2,7 +2,7 @@ import type { BattleEntity } from "@ddbg/engine";
 import { TokenFace } from "../../battle/battle-insight";
 import { stanceLabelZh } from "../tabletop-stance-label";
 import { CampaignIcon } from "../../card-art/campaign-art";
-import { type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTabletopFormalUi } from "../tabletop-formal-ui-context";
 
@@ -21,6 +21,7 @@ export function BattleActionsSurface({
   formal,
   tab,
   onTab,
+  supplyInspection,
   heroTurn,
   actor,
   actions,
@@ -31,6 +32,7 @@ export function BattleActionsSurface({
   readonly formal: boolean;
   readonly tab: BattleTab;
   readonly onTab: (tab: BattleTab) => void;
+  readonly supplyInspection: { open: boolean; toggle: () => void } | null;
   readonly heroTurn: boolean;
   readonly actor: BattleEntity | undefined;
   readonly actions: number | undefined;
@@ -39,6 +41,10 @@ export function BattleActionsSurface({
   readonly children: ReactNode;
 }) {
   const ui = useTabletopFormalUi();
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (body.current) body.current.scrollTop = 0;
+  }, [tab, actor?.id, actions, caption, supplyInspection?.open]);
   if (!formal)
     return (
       <aside className="panel actions" aria-label="行动面板">
@@ -76,52 +82,66 @@ export function BattleActionsSurface({
             </span>
           )}
         </div>
-        <div role="tablist" aria-label="战斗行动分页">
-          {tabs.map(([id, label]) => (
-            <button
-              key={id}
-              id={`battle-tab-${id}`}
-              type="button"
-              role="tab"
-              aria-selected={tab === id}
-              aria-controls="battle-action-panel"
-              tabIndex={tab === id ? 0 : -1}
-              disabled={!heroTurn && id !== "provisions"}
-              onKeyDown={(event) => {
-                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-                event.preventDefault();
-                const buttons = [
-                  ...event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
-                    "button:not(:disabled)",
-                  ),
-                ];
-                const offset = event.key === "ArrowRight" ? 1 : -1;
-                const next =
-                  buttons[
-                    (buttons.indexOf(event.currentTarget) + offset + buttons.length) %
-                      buttons.length
-                  ]!;
-                next.focus();
-                next.click();
-              }}
-              onClick={() => onTab(id)}
-            >
-              {(id === "provisions" || id === "move" || id === "room") && (
-                <CampaignIcon
-                  name={id === "provisions" ? "supplies" : id === "move" ? "statusmove" : "map"}
-                />
-              )}
-              {label}
-              {id === "provisions" && <small aria-hidden="true"> {supplies}</small>}
-            </button>
-          ))}
-        </div>
+        {supplyInspection ? (
+          <button
+            type="button"
+            aria-expanded={supplyInspection.open}
+            className="inspect-battle-stock"
+            onClick={supplyInspection.toggle}
+          >
+            <CampaignIcon name="supplies" />
+            {supplyInspection.open ? "收起补给" : "查看补给"} · {supplies}
+          </button>
+        ) : (
+          <div role="tablist" aria-label="战斗行动分页">
+            {tabs.map(([id, label]) => (
+              <button
+                key={id}
+                id={`battle-tab-${id}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                aria-controls="battle-action-panel"
+                tabIndex={tab === id ? 0 : -1}
+                disabled={!heroTurn && id !== "provisions"}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                  event.preventDefault();
+                  const buttons = [
+                    ...event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
+                      "button:not(:disabled)",
+                    ),
+                  ];
+                  const offset = event.key === "ArrowRight" ? 1 : -1;
+                  const next =
+                    buttons[
+                      (buttons.indexOf(event.currentTarget) + offset + buttons.length) %
+                        buttons.length
+                    ]!;
+                  next.focus();
+                  next.click();
+                }}
+                onClick={() => onTab(id)}
+              >
+                {(id === "provisions" || id === "move" || id === "room") && (
+                  <CampaignIcon
+                    name={id === "provisions" ? "supplies" : id === "move" ? "statusmove" : "map"}
+                  />
+                )}
+                {label}
+                {id === "provisions" && <small aria-hidden="true"> {supplies}</small>}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
       <div
+        ref={body}
         id="battle-action-panel"
         className="tt-battle-actions__body"
-        role="tabpanel"
-        aria-labelledby={`battle-tab-${tab}`}
+        role={supplyInspection ? "group" : "tabpanel"}
+        aria-label={supplyInspection ? "怪物行动" : undefined}
+        aria-labelledby={supplyInspection ? undefined : `battle-tab-${tab}`}
       >
         {children}
       </div>

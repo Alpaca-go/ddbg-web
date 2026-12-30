@@ -2,11 +2,11 @@ import { HeroPortrait } from "../../card-art/hero-portrait";
 import { AidIcon } from "../../card-art/player-aid-icon";
 import type { FormalHeroName } from "@ddbg/engine";
 import { eventSummary } from "./event-summary";
-import { BuildingService, ServiceEstimate } from "./building-services";
+import { BuildingService, GuildVisit, ServiceAction } from "./building-services";
 import { PartyReadiness } from "./party-readiness";
 import "./hamlet.css";
 import { EmbarkGearWarning, embarkGearIssues } from "./embark-gear";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { partyName, playerText } from "../../shared/hero-name";
 import { CampaignIcon, sceneArt } from "../../card-art/campaign-art";
 import {
@@ -16,7 +16,7 @@ import {
   currentHamletHero,
   hamletActionOptions,
   blacksmithOptions,
-  canVisitGuild,
+  guildVisitPreview,
   canSetEquippedSkills,
   ownedHeroSkills,
   heroSkillSlotCount,
@@ -60,6 +60,22 @@ export function HamletEventSection({
     buildingTrigger.current?.focus();
   };
   const d = game.dungeon!;
+  const caretaker = useRef<HTMLButtonElement>(null);
+  const embarkActions = useRef<HTMLElement>(null);
+  const readyToDepart = formal && !pendingChoice && d.hamlet?.phase === "preparationComplete";
+  useEffect(() => {
+    if (!readyToDepart || !embarkActions.current || document.querySelector("dialog[open]")) return;
+    const section = embarkActions.current;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [readyToDepart]);
+  const newDay =
+    formal && !pendingChoice && d.hamlet?.phase === "awaitingCaretaker" ? d.hamlet.day : undefined;
+  useEffect(() => {
+    if (!newDay || !caretaker.current || document.querySelector("dialog[open]")) return;
+    caretaker.current.focus({ preventScroll: true });
+    caretaker.current.scrollIntoView({ block: "center" });
+  }, [newDay]);
   const hamletCard = currentHamletEvent(game);
   const sequence = readFinalFormSequence(game);
   const darkestEntry = readDarkestDungeonEntryReadiness(game);
@@ -74,7 +90,7 @@ export function HamletEventSection({
   const buildings = [...upgradableBuildings, "guild", "graveyard"] as const;
   const selected = view?.game === game ? view.building : "";
   const smith = blacksmithOptions(game);
-  const guild = current && canVisitGuild(game, current.id);
+  const guild = current && guildVisitPreview(game, current.id);
   const wagon = current && canVisitNomadWagon(game, current.id);
   const guarding = isHauntedGraveyardGuard(d, currentHamletHero(game)?.id);
   const status = (id: string) => {
@@ -84,6 +100,7 @@ export function HamletEventSection({
     if (id === "stagecoach") return "仅升级";
     if (day.phase === "awaitingCaretaker") return "待看守人";
     if (day.phase !== "heroActions" || pendingChoice) return "暂停访问";
+    if (id === "guild" && guild && !guarding && !guild.available) return "暂无可升级项";
     const available =
       id === "guild"
         ? guild && !guarding
@@ -199,7 +216,11 @@ export function HamletEventSection({
         </p>
       )}
       {d.hamlet.phase === "awaitingCaretaker" && (
-        <button onClick={() => dispatch({ type: "rollHamletCaretaker" })}>
+        <button
+          ref={caretaker}
+          disabled={!!pendingChoice}
+          onClick={() => dispatch({ type: "rollHamletCaretaker" })}
+        >
           {d.hamlet.day === 1 ? "开始首日看守人" : `开始第 ${d.hamlet.day} 天看守人`}
         </button>
       )}
@@ -335,18 +356,8 @@ export function HamletEventSection({
               />
             )}
             <div aria-label="村庄行动" hidden={pendingChoice?.id.startsWith("hamlet-haunted:")}>
-              {!guarding && (!selected || selected === "guild") && guild && (
-                <button
-                  onClick={() =>
-                    dispatch({
-                      type: "visitGuild",
-                      actorId: currentHamletHero(game)!.id,
-                    })
-                  }
-                >
-                  <CampaignIcon name="guild" />
-                  访问公会：永久升级英雄/技能
-                </button>
+              {!guarding && (!selected || selected === "guild") && guild && current && (
+                <GuildVisit actorId={current.id} offer={guild} send={dispatch} />
               )}
               {!guarding && (!selected || selected === "nomadWagon") && wagon && (
                 <button
@@ -385,16 +396,13 @@ export function HamletEventSection({
                   serviceIcon(option.command.serviceId);
                 if (selected && selected !== icon) return null;
                 return (
-                  <button
-                    aria-label={playerText(game, option.label)}
-                    data-action={option.command.type}
+                  <ServiceAction
                     key={JSON.stringify(option.command)}
-                    onClick={() => dispatch(option.command)}
-                  >
-                    {icon && <CampaignIcon name={icon} />}
-                    {playerText(game, option.label)}
-                    {selected && <ServiceEstimate game={game} option={option} />}
-                  </button>
+                    game={game}
+                    option={option}
+                    icon={icon}
+                    send={dispatch}
+                  />
                 );
               })}
             </div>
@@ -532,7 +540,12 @@ export function HamletEventSection({
         <EmbarkGearWarning issues={gear} send={dispatch} />
       )}
       {d.hamlet.phase === "preparationComplete" && !drawn && (
-        <section className="next-expedition" tabIndex={-1} aria-label="出征操作">
+        <section
+          className="next-expedition"
+          ref={embarkActions}
+          tabIndex={-1}
+          aria-label="出征操作"
+        >
           {d.hamlet.finalPreparation ? (
             <div>
               <p>最后四天准备已完成。继续准备最终战补给与形态。</p>
@@ -592,8 +605,8 @@ export function HamletEventSection({
           ) : (
             <>
               <p>
-                准备天数已用完。可抽取下一任务（至多两张选一，未选永久弃置）；出征时应用铁匠临时技能并在开局掷奖励补给骰。战役等级{" "}
-                {d.campaignLevel ?? 1}。遗迹 I/II 幕击败 Boss 后须先推进战役等级，再进入村庄准备。
+                准备天数已用完。第 {d.campaignLevel ?? 1} 幕 ·
+                抽取后可先比较任务，确认出征时永久弃置未选的卡。铁匠临时技能与奖励补给在出征时生效。
               </p>
               {!formal && (d.campaignLevel ?? 1) === 1 && (
                 <button

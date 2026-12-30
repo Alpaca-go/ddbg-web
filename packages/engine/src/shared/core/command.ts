@@ -269,6 +269,7 @@ import type { EncounterCommand, EncounterEvent } from "../dungeon/encounter";
 import type { PlayMonsterSkillCommand } from "../battle/battle-monster";
 import { prepareMonsterAction } from "../battle/battle-monster-action";
 import { autoMonsterTurn } from "../battle/battle-monster-auto";
+import type { BattleLog } from "../battle/battle-log";
 import type { AutoMonsterTurnCommand } from "../battle/battle-monster-auto";
 import { moveInvokingMonster } from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import { moveMonsterToRange } from "../battle/battle-monster-movement";
@@ -559,7 +560,9 @@ type BaseCommand =
       readonly message: string;
     };
 
-export type GameEvent =
+export type GameEvent = RuleEvent & { readonly battleLog?: BattleLog; readonly detail?: string };
+
+type RuleEvent =
   | MonsterSupportResolvedEvent
   | {
       readonly type: "trinketUsed";

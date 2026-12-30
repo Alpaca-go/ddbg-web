@@ -320,7 +320,9 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
     page.getByRole("button", { name: "Pray：自身压力 −9，Debuff 6t", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Chant：全体压力 −1，Buff 3t", exact: true }).click();
-  await page.getByRole("button", { name: "开始第 2 天看守人", exact: true }).click();
+  const caretaker = page.getByRole("button", { name: "开始第 2 天看守人", exact: true });
+  await expect(caretaker).toBeInViewport({ ratio: 1 });
+  await caretaker.click();
   await expect(page.getByTestId("hamlet-event")).toContainText("当前第 2 天");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${gold - 6}`);
   await saveQuestAndWait(page);

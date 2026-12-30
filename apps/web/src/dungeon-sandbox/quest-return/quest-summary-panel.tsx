@@ -3,7 +3,7 @@ import { provisionGroups } from "../../shared/provision-groups";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { heroName, partyName } from "../../shared/hero-name";
 import { CampaignIcon } from "../../card-art/campaign-art";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { advanceActCommand } from "../campaign-options";
 import type { PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
@@ -20,6 +20,7 @@ import {
 } from "@ddbg/engine";
 import { buildingLabels } from "../labels";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";
+import { buildingBenefit } from "../hamlet/building-services";
 import type { DungeonViewProps } from "../view-props";
 import { ReplacementHeroActions } from "../expedition/replacement-hero-actions";
 
@@ -28,10 +29,15 @@ export function QuestSummaryPanel({
   dispatch,
   formal,
   pendingChoice,
-}: DungeonViewProps & { pendingChoice: PendingChoice | null | undefined }) {
+  returnSupplies,
+}: DungeonViewProps & {
+  pendingChoice: PendingChoice | null | undefined;
+  returnSupplies?: ReactNode;
+}) {
   const eventRef = useRef<HTMLDivElement>(null);
   const buildingsRef = useRef<HTMLElement>(null);
   const reportRef = useRef<HTMLDetailsElement>(null);
+  const exchangeRef = useRef<HTMLElement>(null);
   const jump = (target: HTMLElement | null) => {
     if (!target) return;
     if (target instanceof HTMLDetailsElement) target.open = true;
@@ -49,6 +55,29 @@ export function QuestSummaryPanel({
   const provisions = d.explorationSetup?.provisions.length ?? 0;
   const stock = provisionGroups(d.explorationSetup?.provisions ?? []);
   const done = d.hamlet?.phase === "preparationComplete";
+  const exchange = d.hamletReturn?.phase === "provisions" && (
+    <section
+      className="return-exchange"
+      ref={exchangeRef}
+      tabIndex={-1}
+      aria-label="回村补给与兑换"
+    >
+      <p>
+        {provisions
+          ? "每剩 1 份补给兑换 1 金，完成回村后发放经验。"
+          : "没有剩余补给，完成回村后发放经验。"}
+      </p>
+      {returnSupplies && provisions > 0 && (
+        <details className="return-use">
+          <summary>先使用补给</summary>
+          {returnSupplies}
+        </details>
+      )}
+      <button disabled={!!pendingChoice} onClick={() => dispatch({ type: "finishReturnToHamlet" })}>
+        兑换剩余补给并完成回村
+      </button>
+    </section>
+  );
   return (
     <div className="quest-report" data-testid="dungeon-quest-summary">
       {formal && (
@@ -56,7 +85,7 @@ export function QuestSummaryPanel({
           <h2>{d.hamlet ? `村庄 · 第 ${d.hamlet.day} 天` : "回村结算"}</h2>
           {!d.hamlet && (
             <nav aria-label="回村快捷导航">
-              <button type="button" onClick={() => jump(reportRef.current)}>
+              <button type="button" onClick={() => jump(exchangeRef.current ?? reportRef.current)}>
                 {d.hamletReturn?.phase === "awaitingReplacement"
                   ? "前往补员"
                   : d.hamletReturn?.phase === "provisions"
@@ -151,7 +180,7 @@ export function QuestSummaryPanel({
               "无剩余补给"
             ) : (
               <>
-                剩余补给{" "}
+                <span data-testid="dungeon-provision-count">剩余补给 {provisions}/16</span>
                 {stock.groups
                   .filter((g) => g.items.length)
                   .map((g) => (
@@ -169,12 +198,22 @@ export function QuestSummaryPanel({
               </>
             )}
           </p>
+          {exchange}
           <div>
             {d.heroes.map((h) => {
               const items = d.trinkets?.held
                 .filter((t) => t.heroId === h.id)
                 .map((t) => d.trinkets?.cards.find((c) => c.id === t.cardId)?.name)
                 .filter(Boolean);
+              if (
+                !h.dead &&
+                !h.wounds &&
+                !h.stress &&
+                !h.diseaseId &&
+                !h.resolveCardId &&
+                !items?.length
+              )
+                return null;
               return (
                 <article key={h.id}>
                   <strong>
@@ -202,13 +241,19 @@ export function QuestSummaryPanel({
       )}
       <section className="return-report">
         <details
-          key={d.hamlet ? "archive" : "return"}
-          open={!d.hamlet}
+          key={d.hamlet ? "archive" : exchange ? "exchange" : "return"}
+          open={!d.hamlet && !(formal && exchange)}
           ref={reportRef}
           tabIndex={-1}
           className="settlement-steps"
         >
-          <summary>{d.hamlet ? "结算记录 · 已完成" : "任务收益与回村步骤"}</summary>
+          <summary>
+            {d.hamlet
+              ? "结算记录 · 已完成"
+              : formal && exchange
+                ? "查看本次任务收益与已完成的回村步骤"
+                : "任务收益与回村步骤"}
+          </summary>
           {d.questSummary ? (
             <p>
               {d.questSummary.name} ·{" "}
@@ -271,7 +316,7 @@ export function QuestSummaryPanel({
               disabled={!!pendingChoice}
               onClick={() => dispatch({ type: "beginReturnToHamlet" })}
             >
-              返回村庄
+              开始回村结算
             </button>
           )}
           {d.hamletReturn && (
@@ -286,17 +331,7 @@ export function QuestSummaryPanel({
                   <ReplacementHeroActions game={game} dispatch={dispatch} />
                 </>
               )}
-              {d.hamletReturn.phase === "provisions" && (
-                <>
-                  <p>可在下方使用补给，剩余每颗兑换1金币；完成后发放XP。</p>
-                  <button
-                    disabled={!!pendingChoice}
-                    onClick={() => dispatch({ type: "finishReturnToHamlet" })}
-                  >
-                    兑换剩余补给并完成回村
-                  </button>
-                </>
-              )}
+              {!formal && exchange}
               {d.hamletReturn.phase === "complete" && (
                 <>
                   <p>
@@ -352,23 +387,30 @@ export function QuestSummaryPanel({
                 const level = recoveryBuildingLevel(d, building);
                 const command = { type: "upgradeHamletBuilding", building } as const;
                 const allowed = canUpgradeHamletBuilding(game, building);
+                const cost = hamletUpgradeCost(building, d);
                 return (
                   <div key={building}>
                     <CampaignIcon name={building.toLowerCase()} />
                     <strong>
                       {buildingLabels[building]} {["I", "II", "III"][level - 1]}
                     </strong>
+                    {level < 3 && (
+                      <small>
+                        {buildingBenefit(building, level)}
+                        {allowed && " · 余额 " + (d.gold - cost) + " 金"}
+                      </small>
+                    )}
                     {!allowed && (
                       <small>
                         {level === 3
                           ? "已满级"
-                          : (d.gold ?? 0) < hamletUpgradeCost(building, d)
+                          : (d.gold ?? 0) < cost
                             ? "金币不足"
                             : "先完成当前决定"}
                       </small>
                     )}
                     <button disabled={!allowed} onClick={() => dispatch(command)}>
-                      升级{buildingLabels[building]}（{hamletUpgradeCost(building, d)} 金）
+                      升级{buildingLabels[building]}（{cost} 金）
                     </button>
                   </div>
                 );

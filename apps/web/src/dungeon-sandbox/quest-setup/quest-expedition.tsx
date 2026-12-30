@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ExpeditionSummary } from "./expedition-summary";
 import { createCampaignQuest, initialQuestDrawModes, drawInitialQuestOffers } from "@ddbg/engine";
 import type { QuestParty, DungeonState, FormalHeroName, ContentPackId } from "@ddbg/engine";
 import type { HamletQuestDrawOptionId } from "@ddbg/engine";
@@ -203,6 +204,14 @@ export function QuestExpedition({
       }
     >
       <ExpeditionPrepSection
+        summary={
+          <ExpeditionSummary
+            mode={mode}
+            party={party}
+            partyNames={partyNames}
+            contentPacks={contentPacks}
+          />
+        }
         quests={startQuests}
         questId={selectedQuest.id}
         awaitingDraw={!sandbox && !initialDraw}

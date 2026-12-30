@@ -63,10 +63,10 @@ export default defineConfig({
               name: "vendor",
               test: /node_modules|vite[\\/]preload-helper|shared[\\/]error-boundary\.tsx$/,
             },
-            // 建队只需站位计算。先初始化技能、房间、怪物和首领资料，再执行战斗与地点注册。
+            // 建队只需站位计算和模式常量，不能因此提前下载完整战役引擎。
             {
               name: "engine-roster",
-              test: /engine[\\/]src[\\/]shared[\\/]hamlet[\\/]embark-roster-slots\.ts$/,
+              test: /engine[\\/]src[\\/]shared[\\/](?:hamlet[\\/]embark-roster-slots|dungeon[\\/]expedition-mode)\.ts$/,
             },
             {
               name: "engine-catalogs",

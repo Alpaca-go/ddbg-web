@@ -99,7 +99,15 @@ it("正式 Worm Squash 在三个 08 号目标房复用指定怪物并按击杀�
   ] as const) {
     const save = createCompactQuestSave(start, commands, state, sources);
     expect(save.start.warrensLevelOneQuests).toBe(CURRENT_WARRENS_LEVEL_ONE_QUESTS);
-    expect(loadQuestSave(JSON.parse(JSON.stringify(save)), sources).game).toEqual(state);
+    const restored = loadQuestSave(JSON.parse(JSON.stringify(save)), sources);
+    expect(restored.game).toEqual(state);
+    if (state === deployed!.state) {
+      const pool = state.dungeon!.monsterPool!;
+      const size = pool.active!.monsters.length;
+      // 任务指定的食腐虫不消耗普通牌堆。跳过的非当地牌也算抽过。
+      expect(restored.events[0]!.message).toMatch(new RegExp(`抽取 \\d+ 张，部署 ${size} 只守卫`));
+      expect(restored.events[0]!.message).toContain("任务指定");
+    }
   }
 });
 

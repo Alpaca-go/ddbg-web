@@ -1,6 +1,7 @@
 import { dungeonChoiceActor } from "../shared/dungeon-choice-actor";
 import { QuestThumb } from "./quest-thumb";
 import { CampaignOverview } from "../dungeon-sandbox/campaign-overview";
+import { playerEvent } from "../dungeon-sandbox/player-event";
 import { FormalFrame, FormalCenter, type FormalTools } from "./formal-frame";
 import { readBasicQuest } from "../../../../packages/data/src/shared/quests/basic-quests";
 import {
@@ -243,6 +244,14 @@ export function TabletopFormalShell({
   }, [detailValid]);
   useEffect(() => {
     if (!detailOpen || tools.rulesOpen || tools.logOpen) return;
+    // 小屏详情覆盖部分棋盘。Tab 移回被遮挡的位置时先露出控件，保留正常的跨栏导航。
+    const revealFocus = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement) || !target.closest(".tt-formal-center")) return;
+      const box = target.getBoundingClientRect();
+      const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      if (top?.closest(".tt-detail")) dispatchUi({ type: "closeDetail" });
+    };
     const onKeyDown = (event: KeyboardEvent) => {
       if (
         event.key === "Escape" &&
@@ -254,13 +263,19 @@ export function TabletopFormalShell({
       }
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", revealFocus);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", revealFocus);
+    };
   }, [detailOpen, closeDetail, tools.rulesOpen, tools.logOpen]);
   const revealedInitiative = useDungeonStore((s) => s.revealedInitiative);
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
 
   const formalUiApi = useMemo(
     () => ({
+      currentOwner: currentPlayer?.owner,
+      quests: journal.quests,
       selectBattleEntity,
       selectRoomCard,
       selectRoomNode,
@@ -269,6 +284,8 @@ export function TabletopFormalShell({
       conditions: journal.conditions,
     }),
     [
+      currentPlayer?.owner,
+      journal.quests,
       selectBattleEntity,
       selectRoomCard,
       selectRoomNode,
@@ -338,6 +355,7 @@ export function TabletopFormalShell({
         flowPhase={flowPhase}
         engineGame={engineGame}
         events={engineGame ? storeEvents : []}
+        describeEvent={(event) => (engineGame ? playerEvent(engineGame, event) : event.message)}
         detailOpen={detailOpen}
       >
         <TabletopTopBar

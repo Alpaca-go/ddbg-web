@@ -261,6 +261,10 @@ function drawDungeonMonsters(
   if (spawned.type === "refused") return refuse(spawned.reason);
   if (!bait && spawned.monsters.reduce((n, m) => n + m.stanceSlots, 0) !== 4)
     return refuse("牌堆未填满四姿态，不提交半场部署");
+  // 被跳过的实体牌也经过抽取，额外插入的任务组件不属于牌池。
+  const drawnFromPool = deploymentDeck
+    .slice(0, placed.drawn)
+    .filter((card) => poolIds.has(card.instanceId)).length;
   const missing = spawned.monsters.flatMap((m) => {
     const card = pool.cards.find((c) => c.combatCardId === m.cardId);
     if (!card) return [];
@@ -295,12 +299,13 @@ function drawDungeonMonsters(
       {
         type: "dungeonUpdated",
         message: large
-          ? `Bigger Troubles：首位部署 ${large.first.cardId}，此前弃置 ${large.discarded.length} 张牌${bait ? `；诱敌增援骰 ${baitRoll}` : ""}`
+          ? `Bigger Troubles · 首位部署 ${pool.cards.find((c) => c.combatCardId === large.first.cardId)?.name ?? "大型守卫"}，此前弃置 ${large.discarded.length} 张牌${bait ? ` · 诱敌增援骰 ${baitRoll}` : ""}`
           : bait
             ? `Bait Them Out：增援骰 ${baitRoll}，Swine Skiver 与 ${bait.reinforcementCount} 只增援入场`
             : carrionInfestation
               ? "Carrion Infestation：已部署一只 Large Carrion Eater 和两只 Carrion Eater"
-              : `完整 ${catalog.length} 张怪物池（DL${dungeonLevel}）已抽 ${spawned.drawn - Number(forcedWorm || ringleaders || (forcedLair && !poolIds.has(forcedLair.instanceId)))} 张${forcedWorm ? "；首位部署任务指定的 II 级 Large Carrion Eater" : ""}${ringleaders ? "；先部署 III 级 Swine Skiver 与 II 级 Large Carrion Eater" : ""}${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}：${blockedReason}`,
+              : `怪物牌堆抽取 ${drawnFromPool} 张，部署 ${spawned.monsters.length} 只守卫${forcedWorm ? "；首位部署任务指定的 II 级 Large Carrion Eater" : ""}${ringleaders ? "；先部署 III 级 Swine Skiver 与 II 级 Large Carrion Eater" : ""}${threatDeck.forced ? "；Army of the Dead 首位生成 Bone Captain" : ""}${missing.length ? " · 部分卡牌仍需核对" : ""}`,
+        detail: `怪物池 ${catalog.length} 张（DL${dungeonLevel}） · ${large ? "首位 " + large.first.cardId + " · " : ""}${blockedReason}`,
       },
     ],
   };

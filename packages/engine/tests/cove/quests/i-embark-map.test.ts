@@ -1,3 +1,4 @@
+import { revealedRoomAreas } from "../../../src/shared/dungeon/revealed-room-areas";
 import { describe, expect, it } from "vitest";
 import coveCurio from "../../../../data/normalized/extension/cove/curio.json";
 import coveRoom from "../../../../data/normalized/extension/cove/room.json";
@@ -110,6 +111,7 @@ describe("Cove I 级开图出征（整合分支）", () => {
         ),
       ).toBe(true);
       const started = applyCommand(deployed.state, { type: "startDungeonBattle" });
+      expect(revealedRoomAreas(deployed.state.dungeon!)).toEqual(started.state.battle?.areas);
       expect(started.events.filter((event) => event.type === "commandRefused")).toEqual([]);
       expect(started.state.battle?.entities.some((entry) => entry.monsterCardId === cardId)).toBe(
         true,

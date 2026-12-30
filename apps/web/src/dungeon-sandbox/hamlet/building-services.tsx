@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import {
   canUpgradeHamletBuilding,
   hamletUpgradeCost,
@@ -7,12 +7,14 @@ import {
   recoveryBuildingLevel,
   upgradableBuildings,
   hamletServicePreview,
+  type guildVisitPreview,
   type GameState,
   type Command,
   type blacksmithOptions,
   type hamletActionOptions,
 } from "@ddbg/engine";
-import { heroName, partyName } from "../../shared/hero-name";
+import { heroName, partyName, playerText } from "../../shared/hero-name";
+import { CampaignIcon } from "../../card-art/campaign-art";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import { lookupQuirkRule, lookupDiseaseRule } from "../../shared/card-rule-catalog";
 import { SkillEmblem } from "../../card-art/skill-emblem";
@@ -26,18 +28,113 @@ type Action = ReturnType<typeof hamletActionOptions>[number];
 type Send = (c: Command) => void;
 const level = (n: number) => ["I", "II", "III"][n - 1] ?? "—";
 
-export function ServiceEstimate({ game, option }: { game: GameState; option: Action }) {
+/** 核心规格 §4.5（规则书 33–34 页）。只提示解锁项，结算价格和效果读当前服务。 */
+export function buildingBenefit(building: (typeof upgradableBuildings)[number], rank: number) {
+  if (rank >= 3) return;
+  const benefits = {
+    abbey: ["新增获得正面怪癖", "移除怪癖降价，新增减压服务"],
+    sanitarium: ["基础治疗提高至 7 或 14", "基础治疗提高至 9 或 18"],
+    tavern: ["新增减压 9", "新增治疗和移除疾病"],
+    survivalist: ["可选 2 颗补给骰", "可选 3 颗，1 颗免费"],
+    blacksmith: ["临时强化至 III 级", "强化时额外获得 1 颗补给骰"],
+    nomadWagon: ["陈列新增 II 级饰品", "陈列新增 III 级饰品"],
+    stagecoach: ["增加 1 枚等待英雄代币", "增加 1 枚等待英雄代币"],
+  };
+  return benefits[building][rank - 1];
+}
+
+type Preview = NonNullable<ReturnType<typeof hamletServicePreview>>;
+
+function noBenefit({ hero, life, stress, service, exposure }: Preview) {
+  if (exposure) return;
+  if (stress !== undefined && stress >= hero.stress)
+    return hero.stress === 0 ? "压力已为零" : "预计无法减压";
+  if (
+    life !== undefined &&
+    hero.life !== undefined &&
+    hero.wounds !== undefined &&
+    life <= hero.life - hero.wounds
+  )
+    return hero.wounds === 0 ? "生命已满" : "预计无法恢复生命";
+  if (service.effect === "provisions" && !service.amount) return "不会增加补给骰";
+}
+
+export function ServiceAction({
+  game,
+  option,
+  icon,
+  send,
+}: {
+  game: GameState;
+  option: Action;
+  icon: string | false | undefined;
+  send: Send;
+}) {
+  const id = useId();
   const preview = hamletServicePreview(game, option.command);
-  if (!preview || option.command.type !== "visitHamletBuilding") return null;
+  const warning = preview && noBenefit(preview);
+  const actor = partyName(game, option.command.actorId);
+  const label =
+    option.command.type === "passHamletDay"
+      ? "跳过" + actor + "今天的行动"
+      : playerText(game, option.label);
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      aria-describedby={preview ? id : undefined}
+      data-action={option.command.type}
+      onClick={() => {
+        if (
+          warning &&
+          preview &&
+          !window.confirm(
+            actor +
+              warning +
+              "。仍要花费 " +
+              preview.total +
+              " 金、用掉今天的行动并占用" +
+              buildingLabels[preview.service.building] +
+              "吗？",
+          )
+        )
+          return;
+        send(option.command);
+      }}
+    >
+      {icon && <CampaignIcon name={icon} />}
+      {label}
+      {preview && (
+        <ServiceEstimate id={id} game={game} option={option} preview={preview} warning={warning} />
+      )}
+    </button>
+  );
+}
+
+function ServiceEstimate({
+  id,
+  game,
+  option,
+  preview,
+  warning,
+}: {
+  id: string;
+  game: GameState;
+  option: Action;
+  preview: Preview;
+  warning: string | undefined;
+}) {
+  if (option.command.type !== "visitHamletBuilding") return null;
   const { hero, life, stress, total, service, base, exposure } = preview;
   const coins = game.dungeon!.gold;
   return (
-    <span className="service-estimate">
+    <span className="service-estimate" id={id}>
       <strong>
         {total === 0 ? "免费" : total + " 金"} · 余额 {coins - total} 金
         {total > base && " · 含加价 " + (total - base) + " 金"}
       </strong>
       {!!exposure && <span className="watch-party">进门须先结算 {exposure} 个伤口，结果未定</span>}
+      {warning && <b className="service-caution">{warning} · 仍会占用今日行动</b>}
       {stress !== undefined && (
         <span>
           压力 {hero.stress} → {stress}
@@ -73,6 +170,48 @@ export function ServiceEstimate({ game, option }: { game: GameState; option: Act
   );
 }
 
+export function GuildVisit({
+  actorId,
+  offer,
+  send,
+}: {
+  actorId: string;
+  offer: NonNullable<ReturnType<typeof guildVisitPreview>>;
+  send: Send;
+}) {
+  const id = useId();
+  const { available, limit, missing, exposure } = offer;
+  const needs = [missing?.xp && missing.xp + " XP", missing?.gold && missing.gold + " 金"]
+    .filter(Boolean)
+    .join("、");
+  return (
+    <button
+      type="button"
+      aria-label="访问公会：永久升级英雄/技能"
+      aria-describedby={id}
+      onClick={() => {
+        if (!available && !window.confirm("当前没有可升级项目。仍要占用公会并用掉今天的行动吗？"))
+          return;
+        send({ type: "visitGuild", actorId });
+      }}
+    >
+      <CampaignIcon name="guild" />
+      访问公会：永久升级英雄/技能
+      <span className="service-estimate" id={id}>
+        <strong>
+          本次最多 {limit} 项 · 当前可选 {available} 项
+        </strong>
+        {!available && (
+          <b className="service-caution">
+            {needs ? "还差 " + needs : "没有可升级的卡"} · 访问消耗行动
+          </b>
+        )}
+        {!!exposure && <span>进门须先结算 {exposure} 个伤口</span>}
+      </span>
+    </button>
+  );
+}
+
 export function GrowthSummary({
   profile: p,
   compact = false,
@@ -81,6 +220,9 @@ export function GrowthSummary({
   compact?: boolean;
 }) {
   const next = p.nextStat;
+  const [compare, setCompare] = useState("");
+  const [inspect, show] = useState<CardInspectPayload | null>(null);
+  const selected = p.skills?.find((s) => s.base.id === compare);
   return (
     <div className="guild-overview">
       <strong>
@@ -107,16 +249,34 @@ export function GrowthSummary({
       </p>
       {p.prices.surcharge > 0 && <p>每次升级已含首领威胁加价 {p.prices.surcharge} 金</p>}
       {!compact && (
-        <div className="guild-owned">
-          {p.skills?.map((s) => (
-            <span key={s.base.id} title={s.base.name + " " + level(s.base.level)}>
-              <SkillEmblem id={s.base.id} />
-              <small>
-                {level(s.base.level)} {s.equipped ? "已装" : "备用"}
-              </small>
-            </span>
-          ))}
-        </div>
+        <>
+          <p>点技能比较升级前后，查看不消耗行动。</p>
+          <div className="guild-owned">
+            {p.skills?.map((s) => (
+              <button
+                key={s.base.id}
+                type="button"
+                title={s.base.name + " " + level(s.base.level)}
+                aria-label={"预览升级 " + s.base.name}
+                disabled={!s.next}
+                aria-pressed={selected === s}
+                onClick={() => setCompare(selected === s ? "" : s.base.id)}
+              >
+                <SkillEmblem id={s.base.id} />
+                <small>
+                  {level(s.base.level)} {s.equipped ? "已装" : "备用"}
+                </small>
+              </button>
+            ))}
+          </div>
+          {selected?.next && (
+            <div className="skill-split">
+              <SkillComparison label="当前" skill={selected.base} inspect={show} />
+              <SkillComparison label="永久升级后" skill={selected.next} inspect={show} />
+            </div>
+          )}
+          <CardInspectModal payload={inspect} onClose={() => show(null)} />
+        </>
       )}
     </div>
   );
@@ -229,22 +389,24 @@ export function BuildingService({
       {id === "survivalist" && <p>奖励补给骰在下一次出征时掷出。</p>}
       {id === "tavern" && <p>减压预览已计入当前英雄与首领威胁的修正。</p>}
       {id === "graveyard" && <p>获得美德后，下次压力达到 10 时会死亡。</p>}
-      {blocked && id !== "stagecoach" && (
+      {blocked && id !== "stagecoach" && status !== "暂无可升级项" && (
         <p className="town-closed">
           {status === "无可用服务"
             ? "当前英雄没有可用服务，请检查金币与英雄状况。"
             : buildingLabels[id] + status + "，请选择其他建筑。"}
         </p>
       )}
-      {upgradable && rank && rank < 3 && (
+      {upgradable && rank && rank < 3 && cost !== undefined && (
         <button
           type="button"
           className="service-upgrade"
           disabled={!canUpgradeHamletBuilding(game, upgradable)}
           onClick={() => send({ type: "upgradeHamletBuilding", building: upgradable })}
         >
-          升至 {level(rank + 1)} 级 · {cost} 金
-          {upgradable === "stagecoach" ? " · 增加 1 枚等待代币" : ""} · 不消耗英雄行动
+          升至 {level(rank + 1)} 级 · {cost} 金 ·{" "}
+          {d.gold >= cost ? "余额 " + (d.gold - cost) + " 金" : "金币不足"} · 不消耗英雄行动
+          <br />
+          {buildingBenefit(upgradable, rank)}
         </button>
       )}
     </div>

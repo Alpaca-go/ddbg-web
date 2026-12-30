@@ -1,5 +1,5 @@
 import { HeroSheet } from "../hero/hero-sheet";
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   hamletUpgradeCost,
   recoveryBuildingLevel,
@@ -764,6 +764,13 @@ export function TabletopDetailPanel({
 }) {
   const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
   const closeInspect = useCallback(() => setInspectPayload(null), []);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!collapsible || !targetId) return;
+    if (scroll.current) scroll.current.scrollTop = 0;
+    closeButton.current?.focus({ preventScroll: true });
+  }, [collapsible, kind, targetId]);
 
   const hero = kind === "hero" && targetId ? heroes.find((h) => h.id === targetId) : undefined;
   const monster =
@@ -788,12 +795,12 @@ export function TabletopDetailPanel({
       <div className="tt-detail__header">
         <h3 className="tt-detail__title">{hero && engineGame?.dungeon ? "英雄详情" : "详情"}</h3>
         {onClose && (
-          <button type="button" onClick={onClose} aria-label="关闭详情">
+          <button ref={closeButton} type="button" onClick={onClose} aria-label="关闭详情">
             关闭
           </button>
         )}
       </div>
-      <div className="tt-detail__scroll">
+      <div className="tt-detail__scroll" ref={scroll}>
         {!showObject && (
           <p className="tt-detail__hint muted" data-testid="tabletop-detail-phase-hint">
             {detailCaption}

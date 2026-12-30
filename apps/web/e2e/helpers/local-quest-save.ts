@@ -40,6 +40,6 @@ export async function saveQuestAndWait(page: Page) {
 
 // 首次读取还需加载战役和回放 Worker。先确认严格回放完成，再断言场景内容。
 export async function loadQuestAndWait(page: Page) {
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  await page.getByRole("button", { name: "读取快捷档", exact: true }).click();
   await expect(questStatus(page)).toContainText("已读取本机快捷档", { timeout: 20_000 });
 }

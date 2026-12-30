@@ -61,6 +61,9 @@ it.each([
   const state = fixture(id);
   const deployed = applyCommand(state, { type: "prepareDungeonMonsters" });
   expect(deployed.state.dungeon!.monsterPool!.active?.monsters[0]?.cardId).toBeTruthy();
+  expect(deployed.events[0]?.message).toContain(name);
+  expect(deployed.events[0]?.message).not.toMatch(/字段|QUEST p|monster_\w+:/);
+  expect(deployed.events[0]?.detail).toContain("QUEST p");
   expect(deployed.state.dungeon!.cursor).toBe(state.dungeon!.cursor);
   const repeat = applyCommand(deployed.state, { type: "prepareDungeonMonsters" });
   expect(repeat.events[0]).toMatchObject({ type: "commandRefused" });
@@ -68,6 +71,9 @@ it.each([
     applyCommand(JSON.parse(JSON.stringify(deployed.state)), { type: "prepareDungeonMonsters" }),
   ).toEqual(repeat);
   expect(deployed.state.dungeon!.monsterPool!.active!.blockedReason).toContain(name);
+  expect(deployed.events[0]?.detail).toContain(
+    deployed.state.dungeon!.monsterPool!.active!.blockedReason,
+  );
 });
 
 it.each(["quest:p009", "quest:p013"])("%s 已存在普通部署也不能绕过入场检查", (id) => {

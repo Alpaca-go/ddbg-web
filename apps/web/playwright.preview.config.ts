@@ -11,6 +11,7 @@ export default defineConfig({
     "core/content-packs.spec.ts",
     "core/chunk-recovery.spec.ts",
     "core/campaign-recovery.spec.ts",
+    "core/expedition-decisions.spec.ts",
     "core/formal-battle.spec.ts",
   ],
   workers: 1,

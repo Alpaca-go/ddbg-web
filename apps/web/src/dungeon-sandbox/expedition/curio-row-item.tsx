@@ -18,9 +18,7 @@ export function CurioRowItem({
 }) {
   const effect = row.effect as CurioEffect | null;
   const torchProtected = Boolean(effect && protectedByTorch && isNegativeCurioEffect(effect));
-  const summary = effect
-    ? `${curioEffectLabel(effect)}${torchProtected ? " · 火把保护" : ""}`
-    : `待确认（${row.reason}）`;
+  const summary = effect ? curioEffectLabel(effect) : `待确认（${row.reason}）`;
 
   return (
     <li className="curio-row-item" data-protected={torchProtected}>
@@ -34,6 +32,7 @@ export function CurioRowItem({
             {" "}
             <SemanticIconBadge
               iconKey="torch_provision"
+              suffix="保护"
               bracketed={false}
               extraHint="抽卡前已使用火把：此负面行将被抵消"
             />

@@ -80,7 +80,8 @@ describe("掷探索骰前离开地牢", () => {
         decision: initial.dungeon!.decision + 1,
         phase: "exited",
       });
-      expect(exited.events[0]!.message).toContain("等待任务 XP / 回村接口");
+      expect(exited.events[0]!.message).toContain("下一步核对任务收益");
+      expect(exited.events[0]!.message).not.toContain("接口");
       expect(initial).toEqual(before);
     },
   );

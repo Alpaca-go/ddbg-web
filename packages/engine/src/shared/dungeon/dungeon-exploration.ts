@@ -104,7 +104,8 @@ export function applyDungeonExploration(
         rolled,
         rolls.length
           ? `探索骰：${rolls.map((r) => `${r.id} ${faceLabels[r.face]}`).join("；")}`
-          : "侦察后的 Radiant：每人 0 骰，不消耗 RNG",
+          : "Radiant · 侦察后本段无需掷探索骰",
+        rolls.length ? undefined : "本段未消耗 RNG",
       ),
     );
     return { ...continued, events: [...passiveEvents, ...continued.events] };

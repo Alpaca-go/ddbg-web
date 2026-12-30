@@ -133,7 +133,8 @@ export function cleanseCoveTaintedTrinket(state: GameState, actorId: string): Ap
     {
       type: "roomInteractionResolved",
       actorId,
-      message: `Tainted Trinkets：花费 1 行动净化 ${cardId}；累计 ${cleansed} 件`,
+      message: `Tainted Trinkets · 花费 1 行动净化 ${d.trinkets?.cards?.find((c) => c.id === cardId)?.name ?? "污染饰品"}，累计 ${cleansed} 件`,
+      detail: cardId,
     },
   ];
   const next: ApplyResult = {
@@ -179,7 +180,13 @@ export function chooseEmbarkTaintedTrinket(
   };
   return finishStartingProvisionsToExploration(
     next,
-    [{ type: "dungeonUpdated", message: `已将 ${cardId} 标为污染` }],
+    [
+      {
+        type: "dungeonUpdated",
+        message: `已将 ${d.trinkets?.cards?.find((c) => c.id === cardId)?.name ?? "所选饰品"} 标为污染`,
+        detail: cardId,
+      },
+    ],
     "污染饰品已分配，可以开始探索",
   );
 }

@@ -9,8 +9,9 @@ export const dungeonUpdated = (
   state: GameState,
   dungeon: DungeonState,
   message: string,
+  detail?: string,
 ): ApplyResult => ({
   state: { ...state, dungeon },
-  events: [{ type: "dungeonUpdated", message }],
+  events: [{ type: "dungeonUpdated", message, ...(detail ? { detail } : {}) }],
   ...(dungeon.pending ? { pendingChoice: dungeon.pending } : {}),
 });

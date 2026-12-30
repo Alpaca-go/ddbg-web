@@ -1,3 +1,4 @@
+import { expeditionModes, startingGoldForMode } from "./expedition-mode";
 import type { WarrensStygianRoomRulesVersion } from "../../../../data/src/warrens/rooms/stygian-rooms";
 import type {
   SUPPLY_RUN,
@@ -525,10 +526,7 @@ export type DungeonCommand =
   | { readonly type: "resolveDungeonRoom" }
   | { readonly type: "resolveDungeonPressure" };
 
-/** 规则书：Standard 开局 10 金、Radiant 20 金、Stygian 0 金。 */
-export function startingGoldForMode(mode: "standard" | "radiant" | "stygian"): number {
-  return mode === "radiant" ? 20 : mode === "stygian" ? 0 : 10;
-}
+export { startingGoldForMode } from "./expedition-mode";
 
 /** 固定地图/任务首切片沙盒。当前位置可注入，以测试房间结算后的侦察接口；不是战役布置。 */
 export function createDungeonSandbox(
@@ -683,7 +681,7 @@ export function explorationCost(d: DungeonState, destination?: string) {
     d.rooms.some((room) => room.id === destination && room.revealed && room.kind === "lair");
   return {
     immediate,
-    dicePerHero: immediate ? 0 : (d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0),
+    dicePerHero: immediate ? 0 : expeditionModes[d.mode].exploration - (d.scoutBonus ? 1 : 0),
   };
 }
 export function forwardDestinations(d: DungeonState) {

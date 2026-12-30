@@ -1,38 +1,60 @@
-import type { GameState } from "@ddbg/engine";
+import type { DungeonState, GameState } from "@ddbg/engine";
 import { needsInitialThreat } from "../../dungeon-sandbox/initial-threat";
+import { partyName } from "../../shared/hero-name";
 import {
   missingObjectivePotion,
+  guildChoiceSummary,
+  readCurioRoomAlwaysGuarded,
   darkestActEntryPending,
   requiresRuinsActAdvance,
 } from "@ddbg/engine";
+
+export function curioGuardAction(d: DungeonState) {
+  return readCurioRoomAlwaysGuarded(d) ? "确认奇物房守卫（无需掷骰）" : "投掷奇物房守卫骰";
+}
 
 /** 与引擎 phase / 子状态一一对应的步骤文案（原 dungeon-checkpoint 逻辑）。 */
 export function dungeonFlowStep(game: GameState): string {
   const d = game.dungeon;
   if (!d) return "等待开始任务";
   const currentRoom = d.rooms?.find((r) => r.id === d.position);
-  if (d.hamletReturn) {
-    if (d.hamletReturn.phase === "complete") {
-      if (!d.hamlet && requiresRuinsActAdvance(d)) return "Boss已击败；等待推进战役等级";
-      if (d.hamlet?.phase === "preparationComplete")
-        return d.hamlet.finalPreparation
-          ? "最终战准备完成；可领取最终战开战补给"
-          : darkestActEntryPending(d)
-            ? "村庄准备完成；第 4 幕进入最暗地牢"
-            : "村庄准备完成；可抽取下一任务";
-      if (d.hamlet) return "村庄准备进行中";
-      return "回村完成；等待村庄事件";
-    }
-    return "回村步骤进行中；探索已经结束";
+  const choice = d.pending?.id ?? "";
+  if (choice.startsWith("dungeon-exit:")) return "核对任务进度与返程收益，全员同意后离开地牢";
+  if (choice.startsWith("hamlet-next-quest:"))
+    return d.pending?.options.length === 1
+      ? "查看本次任务，确认后出征"
+      : "选择保留的任务，确认出征后永久弃置另一张";
+  if (d.pending && choice.startsWith("hamlet-guild:"))
+    return guildChoiceSummary(d.pending.options, d.hamlet?.guildUpgrades);
+  if (d.hamlet) {
+    if (d.hamlet.phase === "preparationComplete")
+      return d.hamlet.finalPreparation
+        ? "最终战准备完成，领取开战补给"
+        : darkestActEntryPending(d)
+          ? "村庄准备完成，第 4 幕进入最暗地牢"
+          : "村庄准备完成，抽取下一任务";
+    const today = "村庄第 " + d.hamlet.day + " 天 · ";
+    if (choice || d.hamlet.phase === "eventBlocked") return today + "完成当前选择";
+    if (d.hamlet.phase === "awaitingCaretaker") return today + "开始看守人行动";
+    if (d.hamlet.phase === "heroActions") return today + "按姿态顺序访问建筑，或跳过当前英雄的行动";
+    return today + "查看村庄事件";
   }
+  if (d.hamletReturn?.phase === "complete") {
+    if (requiresRuinsActAdvance(d)) return "首领已击败，等待推进战役等级";
+    return "回村完成，抽取村庄事件";
+  }
+  if (d.hamletReturn?.phase === "provisions") return "按需使用补给，再兑换剩余补给并完成回村";
+  if (d.hamletReturn?.phase === "converting") return "回村结算 · 完成当前选择后继续兑换";
   if (d.phase === "exited") {
-    return `已从 ${d.position} 离开地牢；${d.questSummary ? "收益已核对，可返回村庄" : "核对本次收益，回村后发放经验"}`;
+    return `已从 ${d.position} 离开地牢 · ${d.questSummary ? "收益已核对，开始回村结算" : "核对本次收益，回村后发放经验"}`;
   }
   if (d.phase === "ready" && d.mustLeaveRoomId === d.position) {
-    return `已撤退到 ${d.position} 地图节点；房间未清理，必须离开`;
+    return `已撤退到 ${d.position} · 房间未清理，必须离开`;
   }
   if (d.phase === "awaitingCurio") {
-    return `Curio 待结算；${d.curio?.active?.roomId ? "队伍已在房间" : "队伍尚未移动"}，不能补用 Torch 或重抽`;
+    const card = d.curio?.active;
+    const owner = card?.heroId ? partyName(game, card.heroId) + "的" : "当前";
+    return `结算${owner}奇物 · ${card?.roomId ? "队伍已在房间" : "队伍尚未移动"}`;
   }
   if (d.phase === "awaitingReplacement") {
     return `英雄死亡：请完成驿站替补准备与入队，${d.pressureSource === "room" ? `队伍已在 ${d.position}` : "队伍尚未移动"}`;
@@ -42,29 +64,38 @@ export function dungeonFlowStep(game: GameState): string {
   }
   if (d.phase === "awaitingRoom") {
     if (missingObjectivePotion(d)) return `目标房 ${d.position} 缺少任务药水，可返回探索`;
-    return `进入 ${d.position}：等待${d.roomCards?.active ? "守卫战斗准备完成；原牌已记录，房间未清理" : currentRoom?.kind === "trap" ? " Trap 分配，保留代币" : currentRoom?.kind === "dark" ? " Dark 降光，保留代币" : "非 Empty 房间效果"}`;
+    const here = `进入 ${d.position} · `;
+    if (choice.startsWith("dungeon-room-curio-hero:")) return here + "选择调查奇物的英雄";
+    if (choice.startsWith("dungeon-room-curio-draw:")) return here + "决定是否使用火把，再抽取奇物";
+    if (currentRoom?.kind === "trap")
+      return here + (choice ? "分配陷阱伤害" : "结算陷阱房") + "，保留代币";
+    if (currentRoom?.kind === "dark") return here + "结算暗房，保留代币";
+    if (currentRoom?.kind === "curio" && d.curioRoom?.roomId !== d.position)
+      return here + curioGuardAction(d);
+    if (currentRoom?.kind === "empty" && d.darkest) return here + "结算挖掘点";
+    if (d.roomResolution?.kind === "objective" && d.roomResolution.roomId === d.position)
+      return here + "结算任务目标";
+    if (choice) return here + "完成当前房间选择";
+    const active = d.roomCards?.active;
+    if (!active) return here + "抽房间牌并匹配战斗板块";
+    if (d.darkest?.ordinaryDeployment || d.monsterPool?.active)
+      return here + "核对守卫部署，进入房间战斗";
+    if (!active.tileId || d.roomCards?.cards.find((c) => c.id === active.cardId)?.boss)
+      return here + "查看房间牌与战斗准备";
+    return here + (d.darkest ? "布置房间怪物" : "查看区域效果，抽取怪物并记录部署");
   }
   if (d.phase === "ready" && (d.exploration || (d.visited?.length ?? 0) > 1)) {
-    return `已到达 ${d.position}；${currentRoom?.cleared ? (currentRoom.kind === "empty" ? "Empty 已清理，移除房间代币" : "已清理，移除房间代币") : currentRoom?.kind === "trap" ? "Trap 已结算，保留代币" : currentRoom?.kind === "dark" ? "Dark 已结算，保留代币" : currentRoom?.kind === "objective" ? "目标房未清理" : "灰点必须停留"}`;
+    return `已到达 ${d.position} · ${currentRoom?.cleared ? "已清理，选择下一步行动" : currentRoom?.kind === "trap" ? "陷阱已结算，保留代币" : currentRoom?.kind === "dark" ? "暗房已结算，保留代币" : currentRoom?.kind === "objective" ? "目标房未清理" : "灰点必须停留"}`;
   }
   if (d.exploration) {
-    return `${d.exploration.from} → ${d.exploration.to} · ${d.exploration.rolls ? "处理探索骰" : "准备掷骰"}；每人 ${d.exploration.dicePerHero} 骰，等待危险结算，队伍尚未移动`;
+    const route = `${d.exploration.from} → ${d.exploration.to}`;
+    return d.exploration.rolls
+      ? route + " · 结算探索骰，队伍尚未移动"
+      : route + " · 每人 " + d.exploration.dicePerHero + " 骰，准备掷骰";
   }
   if (d.phase === "awaitingProvisions" || (d.startingProvisionChoices?.length ?? 0) > 0) {
     if (needsInitialThreat(d)) return "入口：先确定迫近威胁，再领取开局补给";
     return "入口：领取开局补给后进入探索";
   }
-  if (d.hamlet) {
-    if (d.hamlet.phase === "preparationComplete")
-      return d.hamlet.finalPreparation
-        ? "最终战准备完成；可领取最终战开战补给"
-        : darkestActEntryPending(d)
-          ? "村庄准备完成；第 4 幕进入最暗地牢"
-          : "村庄准备完成；可抽取下一任务";
-    if (d.hamlet.phase === "awaitingCaretaker") return "村庄：等待掷看守人";
-    if (d.hamlet.phase === "heroActions") return "村庄：英雄按姿态顺序访问建筑";
-    if (d.hamlet.phase === "eventBlocked") return "村庄：等待事件选择";
-    return "村庄准备进行中";
-  }
-  return "等待侦察 / 路线选择";
+  return "查看地图，选择下一段探索";
 }

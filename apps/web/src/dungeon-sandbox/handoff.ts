@@ -35,6 +35,7 @@ export function handoff(game: GameState, journal: CampaignJournal, table: TableP
     owners,
     seats: ids,
     actor,
+    owner: name,
     text:
       name && actor
         ? name + " · " + partyName(game, actor)

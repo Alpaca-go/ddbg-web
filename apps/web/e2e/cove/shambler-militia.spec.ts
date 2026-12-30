@@ -16,7 +16,7 @@ test("Shambler I 双抽民兵训练和 Busy Week，读档后放弃训练保留�
   await click("离开地牢");
   await click("全员同意离开");
   await click("核对本次任务收益");
-  await click("返回村庄");
+  await click("开始回村结算");
   await click("兑换剩余补给并完成回村");
   await click("抽村庄事件");
   const panel = page.getByTestId("hamlet-event");

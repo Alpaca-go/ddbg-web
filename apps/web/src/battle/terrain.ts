@@ -19,7 +19,7 @@ export type Terrain = {
 export function areaTerrain(game: GameState, a: Area): Terrain {
   const d = game.dungeon,
     active = d?.roomCards?.active,
-    b = game.battle!;
+    b = game.battle;
   const t: Terrain = {};
   const add = (timing: keyof Terrain, text: string) => {
     t[timing] = [t[timing], text].filter(Boolean).join(" · ");
@@ -44,7 +44,7 @@ export function areaTerrain(game: GameState, a: Area): Terrain {
       "结束回合时治疗 " + a.endTurnHeal + (a.endTurnHealPerHeroLevel ? " × 英雄等级" : ""),
     );
   if (a.staringEyes) add("end", "凝视 · 压力 +" + (a.staringEyesStress ?? 2));
-  if (a.evilGaze && !b.evilEyeDestroyed)
+  if (a.evilGaze && !b?.evilEyeDestroyed)
     add("end", "邪眼 · 获得负面怪癖" + (a.evilGazeDisease ? "，存活后结算疾病" : ""));
   if (a.feelingThePresence)
     add(
@@ -86,7 +86,7 @@ export function areaTerrain(game: GameState, a: Area): Terrain {
   if (a.warrensToxicSewage || a.warrensBlightedWater) add("end", "污水 · 腐蚀");
   if (a.warrensInfectiousMucus) add("end", "感染黏液 · 有补给时弃 1 份");
   if (a.warrensCorruptingAura) add("end", "腐化光环 · 负面怪癖风险");
-  if (b.warrensMechanics && d?.contentPacks?.includes("warrens")) {
+  if ((!b || b.warrensMechanics) && d?.contentPacks?.includes("warrens")) {
     const level = d.explorationSetup?.dungeonLevel;
     const sewer = a.warrensPutridSewerage && readPutridSewerageEntryRule(d);
     if (sewer) {

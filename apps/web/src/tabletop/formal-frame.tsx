@@ -7,10 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import type { GameEvent, GameState } from "@ddbg/engine";
-import { playerText } from "../shared/hero-name";
 import { RulesReferenceDrawer } from "../shared/rules-reference-drawer";
 import type { FlowPhaseId } from "./phase/flow-phase";
 import { sceneArt } from "../card-art/campaign-art";
+import { useTabletopFormalUi } from "./tabletop-formal-ui-context";
 import "./tabletop.css";
 import "./campaign.css";
 import "../battle/tactical.css";
@@ -18,9 +18,9 @@ import "../battle/tactical.css";
 function CampaignLog({
   events,
   onClose,
-  game,
+  describe,
 }: {
-  game: GameState | null;
+  describe: ((event: GameEvent) => string) | undefined;
   events: readonly GameEvent[];
   onClose: () => void;
 }) {
@@ -30,6 +30,7 @@ function CampaignLog({
   const lines = events
     .map((event, index) => {
       if ("round" in event) round = event.round;
+      if (event.battleLog?.round) round = event.battleLog.round;
       const group =
         round !== undefined
           ? "战斗 · 第 " + round + " 轮"
@@ -41,13 +42,10 @@ function CampaignLog({
         group,
         index,
         refused: event.type === "commandRefused",
-        text:
-          event.type === "resolveTested"
-            ? `${event.entityId} · d10 ${event.roll} · ${event.message}`
-            : event.message,
+        text: describe?.(event) ?? event.message,
+        detail: event.detail,
       };
     })
-    .map((line) => (game ? { ...line, text: playerText(game, line.text) } : line))
     .reverse()
     .filter((line) => line.text.toLowerCase().includes(needle));
   return (
@@ -76,6 +74,12 @@ function CampaignLog({
                 <li key={line.index} data-refused={line.refused}>
                   {lines[i - 1]?.group !== line.group && <h4>{line.group}</h4>}
                   {line.text}
+                  {line.detail && (
+                    <details>
+                      <summary>查看记录详情</summary>
+                      {line.detail}
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>
@@ -89,9 +93,11 @@ function CampaignLog({
 export function useFormalTools() {
   const [atmosphereEnabled, setAtmosphereEnabled] = useState(true);
   const [logOpen, setLogOpen] = useState(false);
-  const [rulesOpen, setRulesOpen] = useState(false);
-  const onToggleRules = useCallback(() => setRulesOpen((open) => !open), []);
-  const closeRules = useCallback(() => setRulesOpen(false), []);
+  const [reference, setReference] = useState<"rules" | "guide" | null>(null);
+  const rulesOpen = reference !== null;
+  const onToggleRules = useCallback(() => setReference((open) => (open ? null : "rules")), []);
+  const openGuide = useCallback(() => setReference("guide"), []);
+  const closeRules = useCallback(() => setReference(null), []);
   const logTrigger = useRef<HTMLElement | null>(null);
   const toggleLog = useCallback(() => {
     if (!logOpen) {
@@ -121,6 +127,8 @@ export function useFormalTools() {
     logOpen,
     atmosphereEnabled,
     rulesOpen,
+    openGuide,
+    guideFirst: reference === "guide",
     onToggleRules,
     closeRules,
     onToggleLog: toggleLog,
@@ -136,6 +144,7 @@ export function FormalFrame({
   flowPhase,
   engineGame = null,
   events = [],
+  describeEvent,
   detailOpen = false,
   children,
 }: {
@@ -144,11 +153,35 @@ export function FormalFrame({
   flowPhase: FlowPhaseId;
   engineGame?: GameState | null;
   events?: readonly GameEvent[];
+  describeEvent?: (event: GameEvent) => string;
   detailOpen?: boolean;
   children: ReactNode;
 }) {
+  const owner = useTabletopFormalUi()?.currentOwner;
+  const firstClickOwner = useRef<string | undefined>(undefined);
+  const keyOwner = useRef<string | undefined>(undefined);
+  // 只阻止同一次连续输入越过交接。单击、独立按键和同一人的连选不受影响。
+  const crossed = (first: string | undefined) => first !== undefined && first !== owner;
   return (
     <div
+      onMouseDownCapture={(e) => {
+        if (e.detail > 1 && crossed(firstClickOwner.current)) e.preventDefault();
+      }}
+      onClickCapture={(e) => {
+        if (e.detail === 1) firstClickOwner.current = owner;
+        if (e.detail > 1 && crossed(firstClickOwner.current)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onKeyDownCapture={(e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        if (!e.repeat) keyOwner.current = owner;
+        else if (crossed(keyOwner.current)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
       className={[
         "tt-root",
         "tt-root--formal",
@@ -171,9 +204,14 @@ export function FormalFrame({
     >
       {children}
       {tools.logOpen && (
-        <CampaignLog game={engineGame} events={events} onClose={tools.onToggleLog} />
+        <CampaignLog describe={describeEvent} events={events} onClose={tools.onToggleLog} />
       )}
-      <RulesReferenceDrawer open={tools.rulesOpen} onClose={tools.closeRules} phase={flowPhase} />
+      <RulesReferenceDrawer
+        open={tools.rulesOpen}
+        guideFirst={tools.guideFirst}
+        onClose={tools.closeRules}
+        phase={flowPhase}
+      />
     </div>
   );
 }

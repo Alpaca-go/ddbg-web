@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   getBossScript,
+  REGULAR_QUESTS_PER_ACT_BEFORE_FACE_THE_THREAT as regularLimit,
   readFinalFormSequence,
   type CampaignJournal,
   type GameEvent,
@@ -24,6 +25,7 @@ import { useBattleShortcuts } from "../shared/battle-shortcuts";
 import { TablePlayersButton } from "../shared/table-players-button";
 import { usePlayers } from "../shared/table-players";
 import { partySeats } from "./handoff";
+import { playerEvent } from "./player-event";
 import "./campaign-overview.css";
 
 function nextAction(game: GameState, last?: GameEvent) {
@@ -45,6 +47,7 @@ function nextAction(game: GameState, last?: GameEvent) {
       choice.actorId && choice.actorId !== "party" ? partyName(game, choice.actorId) : "全队";
     return who + "自选补给骰面 · 尚有 " + (d.startingProvisionChoices?.length ?? 1) + " 颗待选";
   }
+  if (choice?.id.startsWith("hamlet-guild:")) return dungeonFlowStep(game);
   if (choice) return playerText(game, choice.prompt);
   if (d.finalFormSequence?.status === "awaitingDeployment")
     return "准备下一形态，确认部署后开始战斗";
@@ -91,8 +94,8 @@ export function actGoal(game: GameState, journal: CampaignJournal) {
   if (completed.some((q) => q.bossVictory))
     return act === 3 ? "首领已击败，村庄准备后进入最暗地牢" : "首领已击败，等待推进下一幕";
   if (d.bossQuestVictory) return "已击败首领，回村完成结算";
-  if (d.faceTheThreatEmbarkPlan || count >= 2) return "本幕目标 · 击败迫近威胁";
-  return "本幕已结算 " + count + " / 2 个普通任务，随后挑战首领";
+  if (d.faceTheThreatEmbarkPlan || count >= regularLimit) return "本幕目标 · 击败迫近威胁";
+  return "本幕已结算 " + count + " / " + regularLimit + " 个普通任务，随后挑战首领";
 }
 
 const change = (value: number) => (value > 0 ? "+" + value : String(value));
@@ -272,7 +275,7 @@ function OverviewBody({
           {recent.length ? (
             <ul className="overview-events">
               {recent.map((event, i) => (
-                <li key={i}>{playerText(game, event.message)}</li>
+                <li key={i}>{playerEvent(game, event)}</li>
               ))}
             </ul>
           ) : (

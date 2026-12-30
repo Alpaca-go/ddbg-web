@@ -1,4 +1,5 @@
 import { useState } from "react";
+import "./expedition-prep.css";
 import { CampaignIcon } from "../../card-art/campaign-art";
 import { CardInspectModal, type CardInspectPayload } from "../../shared/card-inspect-modal";
 import { lookupPrintQuestFace, cachedPrintQuestUrl } from "../../card-art/resolve-print-quest-art";
@@ -135,7 +136,7 @@ export function QuestPair({
   choose,
 }: {
   quests: readonly QuestCardOption[];
-  selected?: string;
+  selected: BasicQuestId;
   choose: (id: BasicQuestId) => void;
 }) {
   const [inspect, setInspect] = useState<CardInspectPayload | null>(null);
@@ -144,7 +145,7 @@ export function QuestPair({
       className="quest-pair"
       tabIndex={-1}
       role="group"
-      aria-label="比较任务"
+      aria-label={quests.length === 1 ? "本次任务" : "比较任务"}
       data-testid="quest-pair"
     >
       {quests.map((quest) => (
@@ -159,7 +160,7 @@ export function QuestPair({
           >
             {quest.name}
           </button>
-          {selected && <strong>{selected === quest.id ? "已选 · 保留" : "出征时永久弃置"}</strong>}
+          <strong>{selected === quest.id ? "已选 · 保留" : "出征时永久弃置"}</strong>
           <div className="quest-start-card">
             <CoreboxPrintCardFace
               deck="quest"
@@ -167,16 +168,14 @@ export function QuestPair({
               label={quest.name}
               testId={"quest-card-face-" + quest.id}
             />
-            {selected && (
-              <button
-                type="button"
-                className="quest-art-inspect"
-                aria-label={"放大查看任务卡 " + quest.name}
-                onClick={() => setInspect(inspectQuest(quest))}
-              >
-                查看原卡
-              </button>
-            )}
+            <button
+              type="button"
+              className="quest-art-inspect"
+              aria-label={"放大查看任务卡 " + quest.name}
+              onClick={() => setInspect(inspectQuest(quest))}
+            >
+              查看原卡
+            </button>
           </div>
           <div className="quest-brief" id={"brief-" + quest.id}>
             <div>
@@ -191,6 +190,46 @@ export function QuestPair({
         </article>
       ))}
       <CardInspectModal payload={inspect} onClose={() => setInspect(null)} />
+    </div>
+  );
+}
+
+export function QuestSelectionSummary({
+  quests,
+  selected,
+}: {
+  quests: readonly QuestCardOption[];
+  selected: BasicQuestId;
+}) {
+  const kept = quests.find((q) => q.id === selected);
+  const discarded = quests.find((q) => q.id !== selected);
+  if (!kept) return null;
+  return (
+    <span className="quest-kept" aria-live="polite" aria-atomic="true">
+      <strong>保留 {kept.name}</strong>
+      {discarded && <>永久弃置 {discarded.name}</>}
+    </span>
+  );
+}
+
+/** 待选期间只改变局部选择。确认前不消耗待选决定，也不再抽牌。 */
+export function NextQuestChoice({
+  quests,
+  confirm,
+}: {
+  quests: readonly QuestCardOption[];
+  confirm: (id: BasicQuestId) => void;
+}) {
+  const [selected, select] = useState(quests[0]!.id);
+  return (
+    <div className="next-quest">
+      <QuestPair quests={quests} selected={selected} choose={select} />
+      <div className="expedition-prep-actions">
+        <QuestSelectionSummary quests={quests} selected={selected} />
+        <button className="campaign-primary" type="button" onClick={() => confirm(selected)}>
+          确认出征
+        </button>
+      </div>
     </div>
   );
 }

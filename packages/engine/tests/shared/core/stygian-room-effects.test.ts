@@ -1,3 +1,4 @@
+import { revealedRoomAreas } from "../../../src/shared/dungeon/revealed-room-areas";
 import { expect, it } from "vitest";
 import rooms from "../../../../data/normalized/corebox/stygian_rooms.json";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
@@ -37,12 +38,17 @@ function room(page: number) {
   const selected = readRoomTile(d.roomCards.cards.find((c) => c.id === card.replacesCardId));
   if (selected.status !== "matched") throw new Error(`Stygian p${page} 缺少正式板块`);
   const standard = roomTileBattleAreas(selected.tile);
-  return { d, standard, areas: stygianRoomBattleAreas(standard, d) };
+  const revealed = {
+    ...d,
+    roomCards: { ...d.roomCards, active: { ...d.roomCards.active, tileId: selected.tile.id } },
+  };
+  return { d: revealed, standard, areas: stygianRoomBattleAreas(standard, d) };
 }
 
 it.each(rooms.cards)("$name 绑定正式板块并覆盖至少一个实际区域", (card) => {
   const { d, standard, areas } = room(card.source.page);
   expect(readActiveStygianRoom(d)?.id).toBe(card.id);
+  expect(revealedRoomAreas(d)).toEqual(areas);
   expect(areas).not.toEqual(standard);
   expect(areas.map((a) => [a.id, a.capacity, a.adjacent])).toEqual(
     standard.map((a) => [a.id, a.capacity, a.adjacent]),
@@ -116,6 +122,7 @@ it("p03 III 级英雄先治疗 9，再承受压力 1。净化前两项均停用"
   });
   expect(disabled.find((a) => a.id === area.id)).not.toHaveProperty("endTurnStress");
   expect(disabled.find((a) => a.id === area.id)).not.toHaveProperty("endTurnHeal");
+  expect(revealedRoomAreas({ ...d, questDistribution: purify.distribution })).toEqual(disabled);
 });
 
 it("p04 按地牢等级治疗怪物，尖刺坑只伤英雄", () => {

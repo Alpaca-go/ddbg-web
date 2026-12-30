@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { HeroSkillCardFace } from "./hero-skill-card-face";
 import { art } from "./private-art";
@@ -28,7 +28,7 @@ export function SkillEmblem({ id, back = false }: { id: string; back?: boolean }
   );
 }
 
-/** 卡图只在需要时载入。悬停层移至文档根部，以免被可滚动的行动栏裁切。 */
+/** 只在主动移入或键盘聚焦时预览。回合切换后按钮出现在静止的指针下不弹卡。 */
 export function SkillPrintPreview({
   id,
   back = false,
@@ -38,45 +38,78 @@ export function SkillPrintPreview({
   back?: boolean;
   children: ReactNode;
 }) {
-  const [anchor, setAnchor] = useState<{ left: number; top: number }>();
+  const [board, setBoard] = useState<HTMLElement | null>(null);
+  const [failed, setFailed] = useState<string>();
+  const face = back ? "back" : "front";
+  const previewKey = id + "/" + face;
+  useEffect(() => {
+    if (!board) return;
+    // 鼠标预览时焦点可能仍在棋子上。先消费预览的 Esc，避免一起取消已选目标。
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.isComposing || document.querySelector("dialog:modal"))
+        return;
+      event.preventDefault();
+      setBoard(null);
+    };
+    document.addEventListener("keydown", dismiss, true);
+    return () => document.removeEventListener("keydown", dismiss, true);
+  }, [board]);
   const show = (element: HTMLElement) => {
-    const rect = element.getBoundingClientRect();
-    const width = Math.min(390, window.innerWidth - 24);
-    const height = Math.min(width * 0.72 + 20, window.innerHeight * 0.5);
-    const left = Math.max(
-      12,
-      Math.min(window.innerWidth - width - 12, rect.left + (rect.width - width) / 2),
-    );
-    const top =
-      rect.top > height + 12
-        ? rect.top - height - 8
-        : Math.min(rect.bottom + 8, window.innerHeight - height - 12);
-    setAnchor({ left, top });
+    if (!board && art.print && failed !== previewKey && lookupPrintHeroSkillFace(id))
+      setBoard(element.closest(".tt-root")?.querySelector<HTMLElement>(".tactical-board") ?? null);
   };
-  const hide = () => setAnchor(undefined);
+  const hide = () => setBoard(null);
   return (
     <span
       className="skill-hover"
-      onMouseEnter={(e) => show(e.currentTarget)}
-      onFocus={(e) => show(e.currentTarget)}
-      onMouseLeave={hide}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "touch" && !e.buttons && (e.movementX || e.movementY))
+          show(e.currentTarget);
+      }}
+      onFocus={(e) => {
+        if (e.target.matches(":focus-visible")) show(e.currentTarget);
+      }}
+      onPointerLeave={hide}
       onBlur={hide}
       onClick={hide}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          hide();
-        }
-      }}
     >
       {children}
-      {anchor &&
-        art.print &&
+      {board &&
         createPortal(
-          <div className="skill-print-preview" aria-hidden="true" style={anchor}>
-            <HeroSkillCardFace skillId={id} face={back ? "back" : "front"} />
-          </div>,
-          document.body,
+          <LoadedSkillCard
+            key={previewKey}
+            id={id}
+            face={face}
+            onFailure={() => {
+              setFailed(previewKey);
+              hide();
+            }}
+          />,
+          board,
         )}
     </span>
+  );
+}
+
+function LoadedSkillCard({
+  id,
+  face,
+  onFailure,
+}: {
+  id: string;
+  face: "front" | "back";
+  onFailure: () => void;
+}) {
+  const [ready, setReady] = useState(false);
+  return (
+    <div
+      className="skill-print-preview"
+      aria-hidden="true"
+      style={{ visibility: ready ? "visible" : "hidden" }}
+      onLoadCapture={() => setReady(true)}
+      onErrorCapture={onFailure}
+    >
+      <HeroSkillCardFace skillId={id} face={face} />
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { revealedRoomAreas } from "../../../src/shared/dungeon/revealed-room-areas";
 import { expect, it } from "vitest";
 import {
   CURRENT_WARRENS_LEVEL_ONE_QUESTS,
@@ -385,8 +386,10 @@ it("公开命令完成两趟普通出征、击败 Vvulf 并进入 II 幕，完�
     },
   };
   step({ type: "prepareDungeonBattle" });
+  const revealed = revealedRoomAreas(game.dungeon!);
   step({ type: "prepareDungeonMonsters" });
   step({ type: "startDungeonBattle" });
+  expect(revealed).toEqual(game.battle!.areas);
   step({ type: "startBattle" });
   const originals = game.battle!.entities.filter(({ side }) => side === "monster");
   expect(originals.map(({ monsterCardId }) => monsterCardId)).toEqual([

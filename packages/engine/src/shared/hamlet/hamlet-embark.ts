@@ -275,7 +275,8 @@ function drawNextQuest(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `下一任务候选项：${faceQuest.name}（Face the Threat；不消耗 RNG 洗牌）`,
+          message: `本幕下一任务 · ${faceQuest.name}`,
+          detail: "固定任务，不消耗 RNG 洗牌",
         },
       ],
       pendingChoice: pending,
@@ -353,7 +354,8 @@ function drawNextQuest(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `待选任务抽法：${modes.map((m) => m.label).join(" / ")}（未消耗 RNG）`,
+          message: `待选任务抽法：${modes.map((m) => m.label).join(" / ")}`,
+          detail: "未消耗 RNG",
         },
       ],
       pendingChoice: pending,
@@ -583,6 +585,10 @@ function chooseNextQuestWithLayout(
     ...(d.nextQuestOffers ?? []).filter((id) => id !== optionId),
   ].filter((id) => !priorDiscarded.includes(id));
   const discardedQuests = [...priorDiscarded, ...newlyDiscarded];
+  const discardedNames = newlyDiscarded.flatMap((id) => {
+    const removed = basicQuests.find((q) => q.id === id);
+    return removed ? [removed.name] : [];
+  });
   if (new Set(discardedQuests).size !== discardedQuests.length)
     return rejectBattleCommand(state, "任务弃置列表冲突，未出征");
   const { last: _last, ...curioBase } = d.curio!;
@@ -799,7 +805,8 @@ function chooseNextQuestWithLayout(
     events: [
       {
         type: "dungeonUpdated",
-        message: `出征 ${quest.name}：临时技能已装备，游商陈列已洗回，等待开局补给；未选/已完成任务永久弃置${lightNote}${merchantNote}${warmUpNote}${faceNote}`,
+        message: `出征 ${quest.name}${discardedNames.length ? " · 永久弃置 " + discardedNames.join("、") : ""} · 等待开局补给${lightNote}${merchantNote}${warmUpNote}`,
+        detail: `临时技能已装备，游商陈列已洗回${faceNote}`,
       },
     ],
   };

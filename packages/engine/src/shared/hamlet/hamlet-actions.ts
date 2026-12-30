@@ -544,7 +544,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
         visitedBuildings: [...((next.hamlet ?? h).visitedBuildings ?? []), service.building],
       },
     };
-    message = `${hero.id}访问${service.building}，支付${cost}金币并完成一个选项`;
+    message = `${hero.id} · ${service.label.split("（")[0]} · 实付 ${cost} 金`;
   }
   if (pending)
     return {

@@ -47,9 +47,11 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
     await expect(page.getByTestId(`embark-hero-prev-${seat - 1}`)).toBeVisible();
     await expect(page.getByTestId(`embark-hero-next-${seat - 1}`)).toBeVisible();
   }
+  await expect(page.getByRole("link", { name: "打开战斗沙盒" })).toBeHidden();
+  await page.getByText("调试入口", { exact: true }).click();
   await page.getByRole("link", { name: "打开战斗沙盒" }).click();
   await expect(page).toHaveURL(/view=battle/);
-  await expect(page.getByTestId("turn-status")).toHaveText("尚未开始");
+  await expect(page.getByTestId("turn-status")).toHaveText("尚未开始", { timeout: 20000 });
   await page.goto("/");
   await expect(page.getByLabel("任务卡", { exact: true })).toHaveCount(0);
   // Radiant guarantees provision choices; the UI layout check must not depend on random Wild faces.

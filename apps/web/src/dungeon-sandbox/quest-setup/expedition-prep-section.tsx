@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import { focusNewDecision } from "../expedition/focus-new-decision";
-import "./expedition-prep.css";
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import type { QuestCardOption } from "./quest-card-field";
-import { QuestCardField } from "./quest-card-field";
+import { QuestCardField, QuestSelectionSummary } from "./quest-card-field";
 import type { ReactNode } from "react";
 
 export function ExpeditionPrepSection({
+  summary,
   quests,
   questId,
   onQuestIdChange,
@@ -19,6 +19,7 @@ export function ExpeditionPrepSection({
   awaitingDraw = false,
 }: {
   readonly quests: readonly QuestCardOption[];
+  readonly summary?: ReactNode;
   readonly questId: BasicQuestId;
   readonly onQuestIdChange: (id: BasicQuestId) => void;
   readonly onBack: () => void;
@@ -30,7 +31,6 @@ export function ExpeditionPrepSection({
   readonly awaitingDraw?: boolean;
 }) {
   const choosing = !awaitingDraw && quests.length === 2;
-  const current = choosing ? quests.find((q) => q.id === questId) : undefined;
   const plan = useRef<HTMLElement>(null);
   useEffect(() => {
     if (choosing) focusNewDecision(plan.current?.querySelector<HTMLElement>(".quest-pair") ?? null);
@@ -63,6 +63,7 @@ export function ExpeditionPrepSection({
         </details>
         {drawControls}
       </div>
+      {awaitingDraw && summary}
       {!awaitingDraw && (
         <QuestCardField quests={quests} questId={questId} onQuestIdChange={onQuestIdChange} />
       )}
@@ -72,11 +73,7 @@ export function ExpeditionPrepSection({
         <button type="button" onClick={onBack}>
           返回建队
         </button>
-        {current && (
-          <span className="quest-kept" aria-live="polite">
-            本次出征 <strong>{current.name}</strong>
-          </span>
-        )}
+        {choosing && <QuestSelectionSummary quests={quests} selected={questId} />}
         <button
           type="button"
           onClick={onEmbark}

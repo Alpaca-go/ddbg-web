@@ -73,7 +73,8 @@ export function setDungeonStances(
     events: [
       {
         type: "dungeonUpdated",
-        message: `探索姿态：${command.heroIds.join(" → ")}；未花行动/资源或RNG`,
+        message: `探索姿态 · ${command.heroIds.join(" → ")} · 未消耗行动或资源`,
+        detail: "调整姿态未推进 RNG",
       },
     ],
   };

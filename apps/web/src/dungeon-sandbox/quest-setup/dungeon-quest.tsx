@@ -1,4 +1,5 @@
 import { PartyTactics } from "./party-tactics";
+import { modeSummary, regionNames } from "./expedition-settings";
 import { TablePlayersButton } from "../../shared/table-players-button";
 import { seatOwner, usePlayers } from "../../shared/table-players";
 import { heroTitles } from "../../shared/hero-name";
@@ -119,10 +120,13 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
     );
 
   const stygianHint =
-    "Stygian：起始 0 金，自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit。核心 17 张普通房间使用 Stygian 卡。" +
-    (contentPacks.some((id) => id !== "core") ? "所选扩展各替换九张普通房，Boss 房不替换。" : "");
+    "核心 17 张普通房间使用 Stygian 卡" +
+    (contentPacks.some((id) => id !== "core") ? "，所选扩展各替换九张普通房" : "") +
+    "。Boss 房不替换，有 Boss 能力卡的角色技能暴击 +1。";
   const incomplete = partyNames.filter((_, i) => party[i]!.skillIds.length !== 3);
   const fits = party.map((hero, i) => stanceFit(partyNames[i]!, hero.skillIds, hero.stance));
+  const ready = fits.flatMap((fit) => fit.picked);
+  const healing = ready.filter((s) => s.heal).length;
   const warnings = fits.flatMap((fit, i) =>
     fit.count
       ? []
@@ -151,7 +155,12 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
         <main className="muster" aria-busy={loading}>
           <header className="muster-heading">
             <h1>{sandbox ? "自由选关 · 建队" : "开局建队"}</h1>
-            <p>点立牌换人，每人选 3 项技能。姿态下方显示可用技能数，点姿态可换位。</p>
+            <p>
+              点立牌换人，每人选 3 项技能。点下方姿态换位。
+              <button type="button" className="muster-guide" onClick={tools.openGuide}>
+                新手指引
+              </button>
+            </p>
           </header>
           <form
             id="muster-form"
@@ -271,11 +280,14 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 </button>
               ))}
             </div>
-            {mode === "stygian" && (
-              <p className="embark-roster-hint" data-testid="embark-stygian-warning">
-                {stygianHint}
-              </p>
-            )}
+            <p className="embark-roster-hint" aria-live="polite">
+              {modeSummary(mode)}
+              {mode === "stygian" ? (
+                <span data-testid="embark-stygian-warning">{stygianHint}</span>
+              ) : (
+                "使用标准房间卡。"
+              )}
+            </p>
             <fieldset aria-label="战役内容包" data-testid="campaign-content-packs">
               <legend>战役内容包</legend>
               {CONTENT_PACKS.map((pack) => (
@@ -287,13 +299,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                     backgroundImage: `linear-gradient(90deg, #090706ef, #0b090735 68%, #08070699),${sceneArt(pack.id === "core" ? "ruins" : pack.id, "region")}`,
                   }}
                 >
-                  <strong>
-                    {
-                      ({ core: "核心包", weald: "荒野", cove: "海湾", warrens: "兽窟" } as const)[
-                        pack.id
-                      ]
-                    }
-                  </strong>
+                  <strong>{pack.id === "core" ? "核心包" : regionNames[pack.id]}</strong>
                   <span>{pack.id === "core" ? "Ruins" : pack.name}</span>
                   <input
                     type="checkbox"
@@ -335,9 +341,20 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 <p className="party-warning" role="alert">
                   {warnings.join("，")}，或调整技能后再出发。也可继续。
                 </p>
-              ) : (
-                <p>当前姿态可用 {fits.reduce((n, f) => n + f.count, 0)}/12 项技能</p>
-              )}
+              ) : null}
+              <div className="formation-brief">
+                <span aria-live="polite">
+                  当前姿态 {ready.length}/12 · 治疗 {healing} 项
+                </span>
+                <PartyTactics
+                  party={party}
+                  names={partyNames}
+                  onApply={(next) => {
+                    pick(null);
+                    setParty(next);
+                  }}
+                />
+              </div>
               <button
                 type="submit"
                 form="muster-form"
@@ -351,18 +368,27 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
           </footer>
           <div className="training-link">
             <TablePlayersButton heroes={partyNames.map((n) => heroTitles[n])} />
-            <PartyTactics
-              party={party}
-              names={partyNames}
-              onApply={(next) => {
-                pick(null);
-                setParty(next);
+            <details
+              className="sandbox-menu"
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget))
+                  event.currentTarget.open = false;
               }}
-            />
-            <a href="/?view=battle" aria-label="打开战斗沙盒">
-              <CampaignIcon name="guild" />
-              战斗沙盒
-            </a>
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }
+              }}
+            >
+              <summary>调试入口</summary>
+              <div>
+                <a href="/?view=battle" aria-label="打开战斗沙盒">
+                  战斗沙盒
+                </a>
+                <a href="/?view=quest-sandbox">自由选关</a>
+              </div>
+            </details>
           </div>
         </main>
       </FormalCenter>

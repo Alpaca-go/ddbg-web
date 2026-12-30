@@ -18,14 +18,22 @@ export function warrensBattleCreationEnabled(
   );
 }
 
+export function warrensBattleAreas(
+  tile: WarrensRoomTile,
+  enableMechanics: boolean,
+  dungeon?: WarrensStygianRoomContext,
+) {
+  const areas = warrensRoomTileBattleAreas(tile, { warrensMechanics: enableMechanics });
+  return enableMechanics ? applyWarrensRoomEffectBattleAreas(areas, dungeon) : areas;
+}
+
 export function applyWarrensBattleSetup<T extends BattleSetup>(
   setup: T,
   tile: WarrensRoomTile,
   enableMechanics: boolean,
   dungeon?: WarrensStygianRoomContext,
 ): T {
-  let areas = warrensRoomTileBattleAreas(tile, { warrensMechanics: enableMechanics });
-  if (enableMechanics) areas = applyWarrensRoomEffectBattleAreas(areas, dungeon);
+  const areas = warrensBattleAreas(tile, enableMechanics, dungeon);
   if (!enableMechanics) return { ...setup, areas };
   return { ...setup, warrensMechanics: true, areas };
 }

@@ -17,6 +17,7 @@ type DisplayMonsterCard = {
 };
 
 export function BattleMonsterControls({
+  formal,
   battle,
   actor,
   action,
@@ -28,6 +29,7 @@ export function BattleMonsterControls({
   entityName,
   send,
 }: {
+  readonly formal: boolean;
   readonly battle: BattleState;
   readonly actor: BattleEntity | undefined;
   readonly action: PreparedMonsterAction | null | undefined;
@@ -122,14 +124,25 @@ export function BattleMonsterControls({
         </div>
       )}
       {monsterCard && monsterSkill && (
-        <>
-          <MonsterCardFace monsterCardId={monsterCard.id} size="md" />
-          <SkillCardText
-            name={monsterSkill.name ?? `技能位 ${monsterSkill.slot}`}
-            level={monsterCard.level ?? 1}
-            lines={monsterSkill.lines ?? []}
-          />
-        </>
+        <details
+          className="monster-skill-reference"
+          key={actor?.id + "-" + monsterSkill.slot}
+          open={!formal}
+          onToggle={(event) => {
+            if (formal && event.currentTarget.open)
+              event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }}
+        >
+          <summary>查看怪物原卡与技能</summary>
+          <div>
+            <MonsterCardFace monsterCardId={monsterCard.id} size="md" />
+            <SkillCardText
+              name={monsterSkill.name ?? `技能位 ${monsterSkill.slot}`}
+              level={monsterCard.level ?? 1}
+              lines={monsterSkill.lines ?? []}
+            />
+          </div>
+        </details>
       )}
     </>
   );

@@ -1,3 +1,4 @@
+import { expeditionModes } from "./expedition-mode";
 import { LOST_SHIPMENT, SUPPLY_RUN } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { settleInventoryOverflow } from "../core/inventory-overflow";
 import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
@@ -281,7 +282,7 @@ export function setupDungeonProvisions(
             : [
                 {
                   id,
-                  label: `取消${["进攻", "防御", "远程", "支援"][i]}姿态英雄的第${index + 1}颗${d.mode === "radiant" && index === 1 ? "自选骰" : "掷出骰"}`,
+                  label: `取消${["进攻", "防御", "远程", "支援"][i]}姿态英雄的第${index + 1}颗${index >= expeditionModes[d.mode].rolled ? "自选骰" : "掷出骰"}`,
                 },
               ];
         }),
@@ -442,7 +443,8 @@ export function setupDungeonProvisions(
     let cursor = d.cursor;
     for (const stance of STANCES) {
       const actorId = d.heroes.find((h) => h.stance === stance)!.id;
-      for (let index = 0; index < 2; index++) {
+      const { rolled, chosen } = expeditionModes[d.mode];
+      for (let index = 0; index < rolled + chosen; index++) {
         const id = `dungeon-starting-provision:${stance}:${index}`;
         if (
           wealdTaskActive(state, 10) ||
@@ -450,7 +452,7 @@ export function setupDungeonProvisions(
           (shriekerHigherThreatLevel(state) === 3 && index === 1)
         )
           continue;
-        if (d.mode === "radiant" && index === 1) {
+        if (index >= rolled) {
           choices.push({ id, actorId });
           continue;
         }

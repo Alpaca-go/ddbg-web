@@ -137,6 +137,18 @@ export function ScoutingPanel({
           pendingChoice={pendingChoice}
           events={events}
           commands={commands}
+          returnSupplies={
+            formal &&
+            d.hamletReturn?.phase === "provisions" &&
+            d.explorationSetup && (
+              <ScoutingProvisionFieldset
+                d={d}
+                provisionTarget={provisionTarget}
+                setProvisionTarget={setProvisionTarget}
+                dispatch={dispatch}
+              />
+            )
+          }
         />
         {!formal && (
           <>
@@ -152,22 +164,18 @@ export function ScoutingPanel({
             <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
           </>
         )}
-        {formal && d.hamletReturn?.phase === "provisions" && d.explorationSetup && (
-          <ScoutingProvisionFieldset
-            d={d}
-            provisionTarget={provisionTarget}
-            setProvisionTarget={setProvisionTarget}
-            dispatch={dispatch}
-          />
-        )}
         <DungeonStanceOrder game={game} dispatch={dispatch} />
         {d.hamletReturn?.phase !== "awaitingReplacement" && (
           <ReplacementHeroActions game={game} dispatch={dispatch} />
         )}
-        <p data-testid="dungeon-provision-count">
-          公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
-        </p>
-        <p data-testid="dungeon-gold">共享金币：{d.gold}</p>
+        {(!formal || d.hamlet) && (
+          <>
+            <p data-testid="dungeon-provision-count">
+              公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
+            </p>
+            <p data-testid="dungeon-gold">共享金币：{d.gold}</p>
+          </>
+        )}
       </FormalPhaseSection>
     );
   }

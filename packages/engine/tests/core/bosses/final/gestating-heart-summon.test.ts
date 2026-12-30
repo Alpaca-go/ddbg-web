@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import poolFile from "../../../../../data/normalized/corebox/darkest_monster_pool.json";
 import { applyCommand, type GameState } from "../../../../src/shared/core/command";
 import { readFinalFormSequence } from "../../../../src/core/bosses/final/final-form-sequence";
 import { finalPreparationFixture } from "../../../helpers/final-preparation";
@@ -251,19 +252,23 @@ it("RNG 可复现：同 seed + rngCursor 抽到相同 cardId", () => {
   expect(pick(a.state)).toBe(pick(b.state));
 });
 
-it("显式命令经 applyCommand 接线", () => {
+it("显式召唤命令的记录说明随机性、怪物和区域，编号与姿态保留在详情", () => {
   const state = onHeartTurn(gestatingHeartFighting(), 0);
   const result = applyCommand(state, {
     type: "applyGestatingHeartSummon",
     actorId: heart(state).id,
   });
   expect(result.events.some((event) => event.type === "commandRefused")).toBe(false);
-  expect(
-    result.events.some(
-      (event) =>
-        event.type === "dungeonUpdated" && event.message.includes("Gestating Heart · Summon"),
-    ),
-  ).toBe(true);
+  const summon = result.events.find(
+    (event) =>
+      event.type === "dungeonUpdated" && event.message.includes("Gestating Heart · Summon"),
+  );
+  const entity = result.state.battle!.entities.find((e) => e.id.startsWith("gestating-summon:"))!;
+  const card = poolFile.cards.find((entry) => entry.combatCardId === entity.monsterCardId)!;
+  expect(summon?.message).toContain(`随机召唤 ${card.name} 至 ${entity.areaId} 区`);
+  expect(summon?.message).toContain("洗入 1 张怪物先攻");
+  expect(summon?.message).not.toContain("monster_");
+  expect(summon?.detail).toBe(`${card.combatCardId} · ${entity.stance}`);
 });
 
 it("boss_ability:p036 combatReady 已批准为 true", () => {

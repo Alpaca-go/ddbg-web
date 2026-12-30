@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { HamletEventSection } from "./hamlet-event-section";
+import { HamletEventSection } from "../../../src/dungeon-sandbox/hamlet/hamlet-event-section";
 import { createCoreDungeonQuest } from "@ddbg/engine";
 import { actThreeCompleteFixture } from "../../../../../packages/engine/tests/helpers/act-three-complete";
 import {
@@ -8,11 +8,13 @@ import {
   coreQuestSources,
 } from "../../../../../packages/engine/tests/helpers/core-quest";
 import { ruinsActReadyFixture } from "../../../../../packages/engine/tests/helpers/ruins-act";
-import { useDungeonStore } from "../store";
-import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
+import { useDungeonStore } from "../../../src/dungeon-sandbox/store";
+import { dungeonFlowStep } from "../../../src/tabletop/phase/dungeon-flow-step";
 
 // 本测试直接安装明确的回村夹具，不加载 Vite 沙盒虚拟模块。
-vi.mock("../fixture-setup", () => ({ setup: () => ({ game: { seed: 1, notes: [] } }) }));
+vi.mock("../../../src/dungeon-sandbox/fixture-setup", () => ({
+  setup: () => ({ game: { seed: 1, notes: [] } }),
+}));
 
 function markup() {
   const s = useDungeonStore.getState();
@@ -109,7 +111,7 @@ it("II 级村庄准备完成仍走普通抽取入口，不显示最暗按钮", (
   }
 });
 
-it("村庄行动阶段向当前英雄渲染英雄村庄技能与空过当天按钮", () => {
+it("村庄技能与跳过按钮区分全队结束当天和仅跳过当前英雄", () => {
   const previous = useDungeonStore.getState();
   try {
     useDungeonStore.setState({
@@ -138,7 +140,8 @@ it("村庄行动阶段向当前英雄渲染英雄村庄技能与空过当天按�
     }
     const html = markup();
     expect(html).toContain("Zealous Speech：全体压力 −5，结束当天");
-    expect(html).toContain("空过当天（不访问建筑、不使用村庄技能）");
+    expect(html).toContain("跳过十字军今天的行动");
+    expect(html).not.toContain("跳过修女今天的行动");
   } finally {
     useDungeonStore.setState(previous);
   }

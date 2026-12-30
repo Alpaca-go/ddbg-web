@@ -1,3 +1,4 @@
+import { revealedRoomAreas } from "../../../src/shared/dungeon/revealed-room-areas";
 import { describe, expect, it } from "vitest";
 import medium from "../../../../data/normalized/extension/weald/monster_medium.json";
 import large from "../../../../data/normalized/extension/weald/monster_large.json";
@@ -160,6 +161,7 @@ describe("Circle of Witches 沙盒出征", () => {
       WEALD_CRONE_EXCEPTION_INSTANCE_ID,
     ]);
     const started = applyCommand(deployed.state, { type: "startDungeonBattle" });
+    expect(revealedRoomAreas(state.dungeon!)).toEqual(started.state.battle?.areas);
     expect(started.events.filter((e) => e.type === "commandRefused")).toEqual([]);
     expect(started.state.battle?.entities.find((e) => e.id === crone.instanceId)).toMatchObject({
       life: 12,

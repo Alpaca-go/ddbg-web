@@ -69,6 +69,7 @@ test("村庄抽选 Warrens 普通任务，清理巢穴并回村重载 XP", async
     const quest = page.getByRole("button", { name: "Disarm Them", exact: true });
     await expect(quest).toBeVisible();
     await quest.click();
+    await page.getByRole("button", { name: "确认出征", exact: true }).click();
 
     const embarked: GameState = await page.evaluate(async (path) => {
       const { useDungeonStore } = await import(/* @vite-ignore */ path);
@@ -109,7 +110,7 @@ test("村庄抽选 Warrens 普通任务，清理巢穴并回村重载 XP", async
     await page.getByRole("button", { name: "离开地牢", exact: true }).click();
     await page.getByRole("button", { name: "全员同意离开", exact: true }).click();
     await page.getByRole("button", { name: "核对本次任务收益" }).click();
-    await page.getByRole("button", { name: "返回村庄", exact: true }).click();
+    await page.getByRole("button", { name: "开始回村结算", exact: true }).click();
     await page.getByRole("button", { name: "兑换剩余补给并完成回村" }).click();
     await expect(page.getByTestId("dungeon-quest-summary")).toContainText("已发 1 XP");
     await saveQuestAndWait(page);

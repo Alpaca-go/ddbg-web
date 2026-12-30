@@ -179,7 +179,13 @@ export function chooseDeathTrinket(
   const pending = next.battle?.pending?.choice ?? next.dungeon?.pending;
   return continueDeathEstates({
     state: next,
-    events: [{ type: "dungeonUpdated", message: `${option.label}；未消耗行动或RNG` }],
+    events: [
+      {
+        type: "dungeonUpdated",
+        message: `${option.label} · 未消耗行动`,
+        detail: "分配遗物未推进 RNG",
+      },
+    ],
     ...(pending ? { pendingChoice: pending } : {}),
   });
 }

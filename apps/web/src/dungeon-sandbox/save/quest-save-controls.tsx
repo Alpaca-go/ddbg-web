@@ -2,7 +2,7 @@ import type { ReplayProgress } from "./quest-replay";
 import type { slotInfo } from "./save-summary";
 import { useOtherCampaignTab } from "./other-campaign-tab";
 import { QuestSlots } from "./quest-slots";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import type { Command, GameState, QuestStart, QuestSaveV2 } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
 import { saveStatus, type Restore, type SaveMark, type SaveTarget } from "./save-mark";
@@ -40,11 +40,14 @@ export function QuestSaveControls({
   restore: Restore;
 }) {
   const shared = useOtherCampaignTab(active?.questStart);
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState("");
   const [previousStep, setPreviousStep] = useState(active?.commands);
   if (active?.commands !== previousStep) {
     setPreviousStep(active?.commands);
     setNotice("");
+    setExpanded(false);
   }
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<ReplayProgress>();
@@ -82,7 +85,30 @@ export function QuestSaveControls({
     }
   };
   return (
-    <section className="save-strip" aria-label="任务存档">
+    <section
+      className="save-strip"
+      aria-label="任务存档"
+      onBlur={(e) => {
+        if (
+          expanded &&
+          e.relatedTarget instanceof Node &&
+          !e.currentTarget.contains(e.relatedTarget)
+        )
+          setExpanded(false);
+      }}
+      onKeyDown={(e) => {
+        if (
+          !expanded ||
+          e.key !== "Escape" ||
+          e.defaultPrevented ||
+          e.currentTarget.querySelector("dialog[open]")
+        )
+          return;
+        e.preventDefault();
+        setExpanded(false);
+        toggle.current?.focus();
+      }}
+    >
       {active && (
         <p data-testid="campaign-active-packs">
           {active.game.dungeon?.contentPacks
@@ -92,6 +118,17 @@ export function QuestSaveControls({
                 .join(" + ")}`
             : "旧存档：沿用原内容目录"}
         </p>
+      )}
+      {active?.game.battle && !active.retry && (
+        <button
+          type="button"
+          ref={toggle}
+          className="save-toggle"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          存档管理
+        </button>
       )}
       <div className="button-row">
         {active?.retry && (
@@ -126,13 +163,13 @@ export function QuestSaveControls({
           onClick={() =>
             run(async () => {
               const raw = localStorage.getItem(questSaveKey);
-              if (!raw) throw new Error("本机还没有任务存档");
+              if (!raw) throw new Error("本机还没有快捷档，可在存档位查看手动档与自动备份。");
               const json = await decodeLocalQuestSave(raw);
               await restoreJson(json, "quick");
             })
           }
         >
-          读取本机存档
+          读取快捷档
         </button>
         <QuestSlots
           working={working}
@@ -248,7 +285,19 @@ export function QuestSaveControls({
       {busy && <p role="status">{working}</p>}
       {!busy && (notice || status || shared || active?.backupWarning) && (
         <p role="status">
-          {notice && <span className="save-notice">{notice}</span>} {!notice && status}
+          {notice ? (
+            <span className="save-notice">{notice}</span>
+          ) : (
+            <span
+              title={
+                active?.saveMark && active.saveMark.step !== active.commands.length
+                  ? "上次手动操作 · " + saveStatus(active.saveMark, active.saveMark.step)
+                  : undefined
+              }
+            >
+              {status}
+            </span>
+          )}
           {shared && (
             <strong className="backup-warning"> 同种子任务另有页面打开，快捷档共用。</strong>
           )}

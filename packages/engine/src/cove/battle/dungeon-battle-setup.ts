@@ -17,15 +17,28 @@ export function coveBattleCreationEnabled(
   );
 }
 
+type CoveRoomContext = Pick<
+  DungeonState,
+  "roomCards" | "mode" | "stygianRoomRules" | "contentPacks"
+>;
+
+export function coveBattleAreas(
+  tile: CoveRoomTileGeometry,
+  enableMechanics: boolean,
+  dungeon?: CoveRoomContext,
+) {
+  const areas = coveRoomTileBattleAreas(tile, { coveMechanics: enableMechanics });
+  return enableMechanics ? applyCoveRoomEffectBattleAreas(areas, dungeon) : areas;
+}
+
 /** 在 createBattleState 入参校验通过后，叠加 Cove 零容量等区域投影。 */
 export function applyCoveBattleSetup<T extends BattleSetup>(
   setup: T,
   tile: CoveRoomTileGeometry,
   enableMechanics: boolean,
-  dungeon?: Pick<DungeonState, "roomCards" | "mode" | "stygianRoomRules" | "contentPacks">,
+  dungeon?: CoveRoomContext,
 ): T {
-  let areas = coveRoomTileBattleAreas(tile, { coveMechanics: enableMechanics });
-  if (enableMechanics) areas = applyCoveRoomEffectBattleAreas(areas, dungeon);
+  const areas = coveBattleAreas(tile, enableMechanics, dungeon);
   if (!enableMechanics) return { ...setup, areas };
   return {
     ...setup,

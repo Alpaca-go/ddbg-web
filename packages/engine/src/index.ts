@@ -1,5 +1,6 @@
 export { applyCommand, createInitialState } from "./shared/core/command";
 export { updateCampaignJournal, type CampaignJournal } from "./shared/quest/campaign-journal";
+export { campaignEvents } from "./shared/battle/battle-log";
 export { readWealdOakAction } from "./weald/quests/p011-no-other-way-burning-oak";
 export { readInfectedOakAction } from "./weald/rooms/weald-05-infected-oak-battle";
 export { buildWealdMonsterCatalog } from "./weald/monsters/monster-catalog";
@@ -9,6 +10,7 @@ export type { WealdBattleMonster } from "./weald/monsters/monster-catalog";
 export { canSetDungeonStances, DUNGEON_HERO_STANCES } from "./shared/dungeon/dungeon-stances";
 export { canSetHamletStances } from "./shared/hamlet/hamlet-stances";
 export { readRoomTile } from "./shared/core/room-tile-selection";
+export { revealedRoomAreas } from "./shared/dungeon/revealed-room-areas";
 export { resolveQuestMapEdgeCorridor } from "./shared/dungeon/corridor-tile-catalog";
 export type { CorridorLayoutBinding } from "./shared/dungeon/corridor-tile-catalog";
 export { createTrinketPool } from "./shared/trinkets/trinket-acquisition";
@@ -161,7 +163,8 @@ export type {
   HeroHealthResolution,
   DeathDoorFace,
 } from "./core/heroes/hero-health";
-export { canLeaveDungeon } from "./shared/dungeon/dungeon-exit";
+export { canLeaveDungeon, dungeonExitRewards } from "./shared/dungeon/dungeon-exit";
+export { readCurioRoomAlwaysGuarded } from "./shared/dungeon/dungeon-curio-room";
 export { canRestDungeon } from "./shared/dungeon/dungeon-rest";
 export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-forward-camp";
 export { canBaitSwineSkiver, baitThemOutActive } from "./warrens/quests/p008-bait-them-out";
@@ -228,6 +231,7 @@ export {
 export { blacksmithOptions } from "./shared/hamlet/hamlet-blacksmith";
 export { offerNextQuest } from "./shared/hamlet/hamlet-embark";
 export { advanceCampaignLevel, readCampaignLevel } from "./shared/hamlet/hamlet-campaign";
+export { REGULAR_QUESTS_PER_ACT_BEFORE_FACE_THE_THREAT } from "./core/bosses/face-the-threat-embark-runtime";
 export {
   buildRuinsActTransitionPlan,
   buildWealdActTransitionPlan,
@@ -249,7 +253,12 @@ export {
   readDarkestDungeonEntryReadiness,
 } from "./core/quests/darkest-entry";
 export type { DarkestDungeonEntryReadiness, DarkestQuestId } from "./core/quests/darkest-entry";
-export { canVisitGuild, visitGuild } from "./shared/hamlet/hamlet-guild";
+export {
+  canVisitGuild,
+  guildChoiceSummary,
+  guildVisitPreview,
+  visitGuild,
+} from "./shared/hamlet/hamlet-guild";
 export {
   canSetEquippedSkills,
   setEquippedSkills,

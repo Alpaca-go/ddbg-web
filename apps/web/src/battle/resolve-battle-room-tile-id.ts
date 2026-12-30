@@ -27,6 +27,7 @@ export function roomLayoutPreview(id: string | undefined) {
         ? tile.printedSpecialAreas
         : undefined;
   return {
+    location: tile.location,
     starts: [...new Set(Object.values(tile.deployment.heroes))],
     count: tile.areas.length,
     special: [...new Set(regions?.map((r) => r.areaId))],

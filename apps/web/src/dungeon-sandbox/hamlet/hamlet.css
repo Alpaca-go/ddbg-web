@@ -91,7 +91,7 @@
   margin: 0 0 12px;
   gap: 8px;
 }
-.tt-root--formal .town-week .town-services[data-selected="true"] [aria-label="村庄行动"] button {
+.tt-root--formal .town-week .town-services [aria-label="村庄行动"] button {
   flex-wrap: wrap;
   align-content: start;
   gap: 5px;
@@ -107,6 +107,36 @@
 .service-estimate strong {
   flex-basis: 100%;
 }
+.tt-root--formal .town-week .service-caution,
+.town-map button[data-status="暂无可升级项"] span {
+  color: #ffad86;
+}
+.tt-root--formal .town-week button[data-action="passHamletDay"] {
+  border: 1px dashed #987b53;
+  background: #19140f;
+  color: #ebd5ac;
+}
+.tt-root--formal .quest-report .town-upgrades button:enabled {
+  color: #f0d6a8;
+  border-color: #8c6b41;
+  background: #2b2118;
+  margin: 0;
+}
+.tt-root--formal .quest-report .town-upgrades button:enabled:hover {
+  background: #44301b;
+}
+.town-upgrades small {
+  grid-column: 1/-1;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #dbc29e;
+}
+.town-upgrades .campaign-icon {
+  grid-row: 1;
+}
+.town-upgrades button {
+  grid-column: 1/-1;
+}
 .forge-options,
 .guild-owned {
   display: flex;
@@ -115,7 +145,7 @@
   margin: 6px 0;
 }
 .forge-options button,
-.guild-owned > span,
+.guild-owned > button,
 .training-options button[aria-pressed] {
   display: grid;
   justify-items: center;
@@ -143,6 +173,7 @@
   line-height: 1.5;
 }
 .forge-panel .skill-comparison .card-face__print,
+.guild-overview .skill-comparison .card-face__print,
 .guild-choice .skill-comparison .card-face__print {
   max-height: 20vh;
 }
@@ -153,15 +184,19 @@
   object-fit: contain;
 }
 .forge-options button[aria-pressed="true"],
+.guild-owned button[aria-pressed="true"],
 .training-options button[aria-pressed="true"] {
   border-color: #ffd481;
   box-shadow: inset 0 0 0 1px #dda442;
   color: #fff2c7;
 }
-.guild-owned > span {
+.tt-root--formal .guild-owned > button {
   padding: 5px;
-  flex: 0 1 66px;
+  flex: 0 1 72px;
   font-size: 12px;
+  margin: 0;
+  border: 1px solid #73502e;
+  background: #130e0b;
 }
 .coach-roster ol,
 .embark-check ol {

@@ -48,9 +48,28 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
   await page.getByTestId("offer-next-quest").click();
   const choice = page.getByTestId("dungeon-pending-choice");
   await expect(choice).toContainText("选择下一任务");
-  const questButton = choice.getByRole("button").first();
-  const questLabel = (await questButton.innerText()).trim();
-  await questButton.click();
+  const cards = choice.locator("button[data-quest]");
+  await expect(cards).toHaveCount(2);
+  const questLabel = (await cards.nth(1).innerText()).trim();
+  const other = (await cards.first().innerText()).trim();
+  const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  const drawnStep = save.commands.length + 1;
+  await expect(status).toContainText("第 " + drawnStep + " 步");
+  await cards.first().click();
+  await choice
+    .getByRole("button", { name: /放大查看任务卡/ })
+    .nth(1)
+    .click();
+  await expect(page.getByTestId("card-inspect-modal")).toContainText(questLabel);
+  await page.keyboard.press("Escape");
+  await expect(cards.first()).toHaveAttribute("aria-pressed", "true");
+  await cards.nth(1).click();
+  await expect(choice.locator(".quest-kept")).toContainText("保留 " + questLabel);
+  await expect(choice.locator(".quest-kept")).toContainText("永久弃置 " + other);
+  await expect(status).toContainText("第 " + drawnStep + " 步");
+  await expect(status).not.toContainText("未保存");
+  await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-phase", "hamlet");
+  await choice.getByRole("button", { name: "确认出征" }).click();
 
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-phase", "expeditionPrep");
   await expect(page.getByTestId("expedition-prep-center")).toBeVisible();
@@ -60,4 +79,18 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
     "step",
   );
   await expect(page.getByTestId("quest-card-readonly-name")).toHaveText(questLabel);
+  const committed = "第 " + (drawnStep + 1) + " 步";
+  await expect(status).toContainText(committed);
+  await page.reload();
+  await page.getByRole("button", { name: new RegExp("继续上次.*" + committed) }).click();
+  await expect(page.getByTestId("quest-card-readonly-name")).toHaveText(questLabel, {
+    timeout: 30000,
+  });
+  await page.getByRole("button", { name: "日志", exact: true }).click();
+  const record = page
+    .getByRole("region", { name: "日志抽屉" })
+    .getByRole("listitem")
+    .filter({ hasText: "出征 " + questLabel });
+  await expect(record).toContainText("永久弃置");
+  await expect(record).toContainText(other);
 });

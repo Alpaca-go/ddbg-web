@@ -2079,7 +2079,7 @@
 }
 .tt-battle-actions fieldset[data-action-group="skills"] > .skill-hand {
   grid-column: 1;
-  grid-row: 1 / span 10;
+  grid-row: 1;
   align-items: start;
 }
 .tt-battle-actions .skill-hand .card-face__print,

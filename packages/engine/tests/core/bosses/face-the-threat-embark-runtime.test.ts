@@ -194,7 +194,8 @@ describe("Face the Threat 出征 applyCommand 最小运行时", () => {
     expect(offered.events.some((e) => e.type === "commandRefused")).toBe(false);
     expect(offered.state.dungeon!.nextQuestOffers).toEqual([FACE_THE_THREAT_QUEST_ID]);
     expect(offered.state.dungeon!.cursor).toBe(cursorBefore);
-    expect(offered.events.at(-1)?.message).toMatch(/不消耗 RNG/);
+    expect(offered.events.at(-1)).toMatchObject({ detail: expect.stringContaining("不消耗 RNG") });
+    expect(offered.events.at(-1)?.message).not.toContain("RNG");
   });
 
   it("offerNextQuest：仅完成一趟普通任务时仍抽卡", () => {
@@ -247,7 +248,10 @@ describe("Face the Threat 出征 applyCommand 最小运行时", () => {
     expect(plan?.layoutWiringHold).toContain("边缘房代币已布置");
     expect(result.state.dungeon!.phase).toBe("awaitingProvisions");
     expect(result.state.dungeon!.cursor).toBeGreaterThan(cursorBefore);
-    expect(result.events.at(-1)?.message).toMatch(/Face the Threat→/);
+    expect(result.events.at(-1)).toMatchObject({
+      detail: expect.stringContaining("Face the Threat→"),
+    });
+    expect(result.events.at(-1)?.message).not.toContain(NECROMANCER_I_SCRIPT_ID);
   });
 
   it("chooseNextQuest：II 级错误威胁拒绝且 cursor 不变；实际 p002 显式场景保留威胁与计划", () => {

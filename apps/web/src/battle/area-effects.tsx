@@ -10,7 +10,7 @@ export function AreaEffects({
   preview?: boolean;
   compact?: boolean;
   area: BattleState["areas"][number];
-  battle: BattleState;
+  battle: BattleState | undefined;
   collectorLootPending: boolean;
 }) {
   return (
@@ -96,7 +96,7 @@ export function AreaEffects({
       )}
       {area.evilGaze && (
         <p>
-          {battle.evilEyeDestroyed
+          {battle?.evilEyeDestroyed
             ? "Evil Gaze：眼睛已摧毁，本场不再触发。"
             : compact
               ? "花 2 行动摧毁眼睛，获得正面怪癖并让全体英雄压力 −5。"
@@ -129,14 +129,14 @@ export function AreaEffects({
       {!compact && area.teleporter && (
         <p>Teleporters：英雄移动经过本区，压力 +{area.teleporterStress ?? 1}。</p>
       )}
-      {!preview && battle.loot?.placed.some((token) => token.areaId === area.id) && (
+      {!preview && battle?.loot?.placed.some((token) => token.areaId === area.id) && (
         <p>
           宝箱 ×{battle.loot.placed.filter((token) => token.areaId === area.id).length}
           {collectorLootPending ? "（拾取待确认）" : "：可在同区花一个行动拾取一枚"}
         </p>
       )}
-      {battle.vvulfBarrelAreaId === area.id && <span>炸药桶</span>}
-      {battle.woodenPews?.some((pew) => pew.areaId === area.id) && (
+      {battle?.vvulfBarrelAreaId === area.id && <span>炸药桶</span>}
+      {battle?.woodenPews?.some((pew) => pew.areaId === area.id) && (
         <p>
           木长椅 ×{battle.woodenPews.filter((pew) => pew.areaId === area.id).length}
           （Wooden Pew）

@@ -2,9 +2,9 @@ import type { GameState } from "@ddbg/engine";
 import { lazy, Suspense } from "react";
 import { AppErrorBoundary } from "../shared/error-boundary";
 import { CampaignRecovery } from "./save/campaign-recovery";
-import { playerText } from "../shared/hero-name";
 import { useFormalTools } from "../tabletop/formal-frame";
 import { TabletopFormalShell } from "../tabletop/tabletop-formal-shell";
+import { playerEvent } from "./player-event";
 import { saveQuest } from "./save/quest-save-runtime";
 import { downloadQuestFile, gzipQuestText } from "./save/quest-save-storage";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
@@ -50,7 +50,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
       <Panel
         overview={questStart && <CampaignOverview />}
         game={game}
-        recent={eventLog.slice(-5).map((e) => playerText(game, e.message))}
+        recent={eventLog.slice(-5).map((e) => playerEvent(game, e))}
         archive={
           questStart
             ? {
@@ -99,7 +99,14 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
           {game.battle.infectedOakDisinfected && (
             <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
           )}
-          {playerText(game, last?.message ?? "")}
+          {formal && last?.battleLog
+            ? [
+                game.battle.roomName ?? "房间战斗",
+                last.battleLog.round && "第 " + last.battleLog.round + " 轮",
+              ]
+                .filter(Boolean)
+                .join(" · ")
+            : last && playerEvent(game, last)}
           {questStart && last?.type === "commandRefused" && last.blockedDisplacement && (
             <span> 可在「存档文件」另存本战开局。</span>
           )}

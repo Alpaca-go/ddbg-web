@@ -1,4 +1,12 @@
-import { isDeepHorrors, baitThemOutActive, type GameState } from "@ddbg/engine";
+import {
+  isDeepHorrors,
+  baitThemOutActive,
+  type GameState,
+  type CampaignJournal,
+  isBossQuestId,
+  dungeonExitRewards,
+  REGULAR_QUESTS_PER_ACT_BEFORE_FACE_THE_THREAT as regularLimit,
+} from "@ddbg/engine";
 import {
   questPrintedXpCap,
   readBasicQuest,
@@ -13,6 +21,7 @@ export function questObjectiveProgressLine(game: GameState): string {
   // 特殊任务的计数器来自当前战役，不以已清理的目标房代替样本、击杀或捐款。
   if (quest.xpKind === "gold") {
     const lairs = d.rooms.filter((r) => r.cleared && r.kind === "lair").length;
+    if (!lairs) return `${quest.name} · 任务 XP 0 · 尚未清理巢穴，现在离开不捐献`;
     return `${quest.name} · 任务 XP 待捐献 · 已清理 ${lairs} 间巢穴 · 每捐 20 金得 1 XP`;
   }
   const counter = (label: string, count = 0, perXp = 1) =>
@@ -75,7 +84,7 @@ export function questObjectiveProgressLine(game: GameState): string {
     quest.xpKind === "lair"
       ? "巢穴"
       : quest.xpKind === "curio"
-        ? "Curio 房"
+        ? "奇物房"
         : quest.xpKind === "dark"
           ? "暗房"
           : quest.xpKind === "objective"
@@ -95,4 +104,32 @@ export function questXpProgressShort(game: GameState): string {
   const line = questObjectiveProgressLine(game);
   const xpPart = line.split(" · ").find((part) => part.startsWith("任务 XP"));
   return xpPart ?? "—";
+}
+
+export function exitConsequences(game: GameState, history?: CampaignJournal["quests"]) {
+  const d = game.dungeon;
+  const quest = d && readBasicQuest(d.questDistribution);
+  if (!d || !quest) return;
+  const regular = history && !d.darkest && !d.faceTheThreatEmbarkPlan && !isBossQuestId(quest.id);
+  const count = regular
+    ? history.filter((q) => q.act === (d.campaignLevel ?? 1) && !q.bossVictory).length
+    : undefined;
+  const reward = dungeonExitRewards(game);
+  const stock = d.explorationSetup?.provisions.length;
+  return {
+    progress: questObjectiveProgressLine(game),
+    reward: reward ? `回村发放 · 每人 ${reward.xp} XP · 驿站 ${reward.stagecoach} XP` : undefined,
+    supplies: stock ? `现有 ${stock} 份补给，回村前可先使用，每剩 1 份兑换 1 金。` : undefined,
+    slot:
+      count !== undefined && count < regularLimit
+        ? `本幕普通任务 ${count}/${regularLimit} → ${count + 1}/${regularLimit}，提前离开也占用一次。`
+        : undefined,
+    pending: reward
+      ? undefined
+      : quest.xpKind === "gold"
+        ? "经验待离开后选择捐献金额再结算。"
+        : quest.xpKind === "returnedTrinkets"
+          ? "经验待交还饰品后结算。"
+          : undefined,
+  };
 }

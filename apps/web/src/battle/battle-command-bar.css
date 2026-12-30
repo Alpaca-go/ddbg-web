@@ -110,6 +110,12 @@
   padding: 6px 10px;
   scrollbar-gutter: stable;
 }
+@media (max-height: 700px) and (min-width: 941px) {
+  .tt-root--formal .tt-battle-actions[data-active-tab="skills"] .tt-battle-actions__body {
+    padding-block: 3px;
+    gap: 2px;
+  }
+}
 .tt-root--formal .tt-battle-actions[data-active-tab="skills"] fieldset[data-action-group="skills"] {
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   gap: 8px;
@@ -213,11 +219,13 @@
   color: #fad08c;
 }
 .skill-print-preview {
-  position: fixed;
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
   pointer-events: none;
-  z-index: 2000;
+  z-index: 3;
   background: #110b07;
-  width: min(390px, calc(100vw - 24px));
+  width: min(390px, calc(46cqw - 16px), calc(130cqh - 28px));
   padding: 6px;
   border: 1px solid #ae834c;
   box-shadow: 0 8px 40px #000e;
@@ -545,4 +553,26 @@
     padding: 4px 2px;
     gap: 3px;
   }
+}
+.monster-skill-reference {
+  min-width: 0;
+}
+.tt-battle-actions .inspect-battle-stock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  color: #ead5af;
+  font-size: 13px;
+}
+.monster-skill-reference summary {
+  color: var(--gold);
+  cursor: pointer;
+  padding: 4px 0;
+}
+.tt-battle-actions .monster-skill-reference > div {
+  display: grid;
+  grid-template-columns: minmax(90px, 145px) minmax(0, 1fr);
+  align-items: start;
+  gap: 6px 12px;
 }

@@ -6,6 +6,7 @@ import { roomDistributionSchema } from "../../../../data/src/shared/quests/dunge
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
+import { dungeonExitRewards } from "../../../src/shared/dungeon/dungeon-exit";
 const distribution = questDistributionById("quest:p001");
 
 const initial = () => createDungeonSandbox(31, layout, distribution, "radiant", "G");
@@ -36,10 +37,15 @@ function cleared(count: number): GameState {
 
 describe("Scout Ahead I 退出摘要", () => {
   it.each([0, 1, 2, 3, 4, 5, 6])("清理 %i 间：每两间1 XP，上限3，资源与输入不变", (count) => {
-    const state = exit(cleared(count));
+    const preview = applyCommand(cleared(count), { type: "leaveDungeon" }).state;
+    const prior = structuredClone(preview);
+    const reward = dungeonExitRewards(preview);
+    expect(preview).toEqual(prior);
+    const state = choose(preview, "agree");
     const before = structuredClone(state);
     const result = summarize(state);
     const summary = result.state.dungeon!.questSummary!;
+    expect(reward).toEqual({ xp: summary.xpPerHero, stagecoach: summary.stagecoachXp });
     expect(summary).toMatchObject({
       questId: "quest:p001",
       xpPerHero: Math.floor(count / 2),

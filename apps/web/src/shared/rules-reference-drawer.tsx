@@ -145,8 +145,10 @@ export function RulesReferenceDrawer({
   open,
   onClose,
   phase,
+  guideFirst = false,
 }: {
   readonly open: boolean;
+  readonly guideFirst?: boolean;
   readonly phase?: FlowPhaseId;
   readonly onClose: () => void;
 }) {
@@ -155,11 +157,12 @@ export function RulesReferenceDrawer({
 
   const drawer = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const [guide, setGuide] = useState<FlowPhaseId | null>(null);
+  const [selected, setGuide] = useState<FlowPhaseId | null | undefined>();
+  const guide = selected === undefined && guideFirst ? phase : selected;
   const close = () => {
     // 在 React 卸载元素前关闭原生对话框，让焦点回到打开速查的按钮。
     drawer.current?.close();
-    setGuide(null);
+    setGuide(undefined);
     onClose();
   };
   useLayoutEffect(() => {

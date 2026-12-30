@@ -19,9 +19,15 @@ export function saveStatus(
   backup: number | null = null,
   draft: number | null = null,
 ) {
-  const latest = draft ?? backup;
-  if (latest !== null && (!mark || (mark.target === "auto" && draft !== null))) {
-    const label = draft !== null ? "恢复草稿" : "自动备份";
+  // 同一局的草稿与节点相同时只保留节点。旧读档来源不能盖住更新的恢复点。
+  const latest = Math.max(draft ?? -1, backup ?? -1);
+  const isDraft = draft === latest && backup !== latest;
+  const source = isDraft ? "draft" : "auto";
+  const fromRecovery = mark?.target === "auto" || mark?.target === "draft";
+  const refreshed =
+    fromRecovery && mark.step === latest && (mark.target !== source || step > latest);
+  if (latest >= 0 && (!mark || latest > mark.step || refreshed)) {
+    const label = isDraft ? "恢复草稿" : "自动备份";
     return label + " · 第 " + latest + " 步" + (step > latest ? " · 当前 " + step + " 步" : "");
   }
   if (!mark) return step ? "尚未保存 · 第 " + step + " 步" : "";

@@ -1,7 +1,8 @@
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { ExplorationRolls, rollLabel } from "./exploration-dice";
 import { AreaEffects } from "../../battle/area-effects";
-import { campaignCommand } from "../campaign-command";
+import { areaTerrain, terrainNotes } from "../../battle/terrain";
+import { focusNewDecision } from "./focus-new-decision";
 import { roomLayoutPreview } from "../../battle/resolve-battle-room-tile-id";
 import { playerText, partyName } from "../../shared/hero-name";
 import {
@@ -12,9 +13,9 @@ import {
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
 import { CoreTrinketActions } from "../../shared/core-trinket-actions";
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
-  applyCommand,
+  revealedRoomAreas,
   canSetDungeonStances,
   dungeonProvisionWindow,
   hasUnfinishedObjectiveHere,
@@ -73,7 +74,10 @@ function CurioBlock({
   readonly variant: "active" | "settled";
   readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
-  if (!curio) return null;
+  const header = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if (variant === "active" && !pendingChoice) focusNewDecision(header.current);
+  }, [variant, card.id, pendingChoice]);
   const testId = variant === "active" ? "dungeon-curio" : "dungeon-curio-settled";
   const curioArt = lookupPrintCurioFace(card.id, "front");
   const curioArtUrl = curioArt ? cachedPrintCurioUrl(curioArt.faceEntry) : undefined;
@@ -101,17 +105,11 @@ function CurioBlock({
           </span>
         </button>
         <div>
-          <h3>
+          <h3 ref={header} tabIndex={-1}>
             {variant === "settled" ? "已结算 · " : ""}
             奇物 · {card.name}
             {variant === "active" ? "" : ` · p${card.source.page}`}
           </h3>
-          {variant === "active" && <p className="tt-curio-teaser">{card.text}</p>}
-          {variant === "active" && (
-            <p className="muted tt-curio-rules-hint">
-              抽牌前使用火把可忽略负面效果。抽牌后不能补用，死亡会取消剩余效果。
-            </p>
-          )}
           <p>
             {heroLabel} · <ProvisionIcon face="torch" />
             {curio.protected ? "已用火把防护" : "未用火把防护"}
@@ -122,22 +120,28 @@ function CurioBlock({
               </>
             )}
           </p>
+          {variant === "active" && phase === "awaitingCurio" && (
+            <button
+              disabled={!!pendingChoice}
+              onClick={() => dispatch({ type: "resolveDungeonCurio" })}
+            >
+              结算当前奇物
+            </button>
+          )}
         </div>
       </div>
       {variant === "active" && (
-        <ul className="curio-row-list">
-          {card.rows.map((r, i) => (
-            <CurioRowItem key={i} row={r} protectedByTorch={curio.protected} />
-          ))}
-        </ul>
-      )}
-      {variant === "active" && phase === "awaitingCurio" && (
-        <button
-          disabled={!!pendingChoice}
-          onClick={() => dispatch({ type: "resolveDungeonCurio" })}
-        >
-          结算当前奇物
-        </button>
+        <>
+          <ul className="curio-row-list">
+            {card.rows.map((r, i) => (
+              <CurioRowItem key={i} row={r} protectedByTorch={curio.protected} />
+            ))}
+          </ul>
+          <p className="muted tt-curio-rules-hint">
+            {curio.protected ? "已忽略负面效果。" : "抽牌后不能补用火把。"}英雄死亡会取消剩余效果。
+          </p>
+          <p className="tt-curio-teaser">{card.text}</p>
+        </>
       )}
       {variant === "active" && curio.blockedReason && <p role="status">{curio.blockedReason}</p>}
       {variant === "settled" && (
@@ -167,11 +171,7 @@ export function FormalTabletopScoutingPanel({
   const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
   const d = game.dungeon!;
 
-  // 仅在敌人已公开时试部署。沿用战斗中相同的区域提示，不展示牌堆或任何试算结果。
-  const deployed = useMemo(() => {
-    if (pendingChoice || !(d.monsterPool?.active || d.darkest?.ordinaryDeployment)) return;
-    return applyCommand(game, campaignCommand(game, { type: "startDungeonBattle" })).state.battle;
-  }, [game, d, pendingChoice]);
+  const areas = useMemo(() => revealedRoomAreas(d), [d]);
   const quest = readBasicQuest(d.questDistribution);
 
   const camp = readCampPlan(d);
@@ -258,6 +258,7 @@ export function FormalTabletopScoutingPanel({
             const stygianCard = readActiveStygianRoom(d);
             const label = stygianCard ? `${stygianCard.name} · Stygian` : roomCard.name;
             const layout = roomLayoutPreview(active.tileId);
+            const expansion = layout && !["ruins", "darkest"].includes(layout.location);
             return (
               <div className="panel" data-testid="dungeon-room-card">
                 <div className="dungeon-room-card-row">
@@ -284,8 +285,8 @@ export function FormalTabletopScoutingPanel({
                       {layout && layout.special.length > 0 && (
                         <strong>特殊区域 · {layout.special.join("、")}</strong>
                       )}
-                      <details open={!d.monsterPool?.active}>
-                        <summary>房间效果与危险</summary>
+                      <details key={active.cardId}>
+                        <summary>查看房间原文与图标</summary>
                         <SemanticTextLines lines={(stygianCard ?? roomCard).printedLines} />
                       </details>
                     </div>
@@ -293,18 +294,26 @@ export function FormalTabletopScoutingPanel({
                     <DarkestBossRoomActions dungeon={d} dispatch={dispatch} />
                   </div>
                 </div>
-                {deployed &&
-                  deployed.areas.map((area) => (
+                {areas.map((area) => {
+                  const terrain = expansion ? areaTerrain(game, area) : undefined;
+                  return (
                     <div className="room-danger" key={area.id}>
-                      <strong>{area.id}</strong>
-                      <AreaEffects
-                        area={area}
-                        battle={deployed}
-                        collectorLootPending={false}
-                        preview
-                      />
+                      <strong>{area.id} 区</strong>
+                      {terrain ? (
+                        [...terrainNotes(terrain), terrain.benefit].map(
+                          (note) => note && <p key={note}>{note}</p>,
+                        )
+                      ) : (
+                        <AreaEffects
+                          area={area}
+                          battle={undefined}
+                          collectorLootPending={false}
+                          preview
+                        />
+                      )}
                     </div>
-                  ))}
+                  );
+                })}
                 {!roomCard.boss &&
                   active.tileId &&
                   !(d.darkest ? d.darkest.ordinaryDeployment : d.monsterPool?.active) && (
@@ -336,7 +345,11 @@ export function FormalTabletopScoutingPanel({
                     <p>
                       {d.questDistribution?.questId === "quest:p009" &&
                       d.monsterPool.active.monsters.length === 2
-                        ? d.monsterPool.active.blockedReason
+                        ? d.monsterPool.active.monsters.reduce(
+                            (message, m) =>
+                              message.replaceAll(m.cardId, deployedMonsterName(d, m.cardId)),
+                            d.monsterPool.active.blockedReason,
+                          )
                         : "进入后按当前站位部署，战斗结束后再结算房间。"}
                     </p>
                     <button

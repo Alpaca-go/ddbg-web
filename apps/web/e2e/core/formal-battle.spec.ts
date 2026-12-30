@@ -33,7 +33,8 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await expect(page.getByRole("region", { name: "怪物站位" })).toBeVisible();
   await expect(page.locator(".unit-health").first()).toBeVisible();
   const saveStatus = page.getByRole("region", { name: "任务存档" }).getByRole("status");
-  await expect(saveStatus).toContainText("步后有未保存操作");
+  // 自由选关不写正式战役的自动备份，进入战斗后仍须提示快捷档落后。
+  await expect(saveStatus).toContainText(/本机快捷档 · 第 \d+ 步后有未保存操作/);
   const boardBox = await page.getByRole("region", { name: "区域板" }).boundingBox();
   const statusBox = await saveStatus.boundingBox();
   expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(boardBox!.y);
@@ -292,7 +293,8 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
         }
       }
       const stance = dock.getByRole("tab", { name: "换姿态", exact: true });
-      if ((await stance.isVisible()) && (await stance.isEnabled())) await stance.click();
+      const canChangeStance = (await stance.isVisible()) && (await stance.isEnabled());
+      if (canChangeStance) await stance.click();
       // Phase 6：怪物回合优先走「一键自动回合」（含选招/定位/目标）；需要落点选择时下一轮回合先点待选。
       const autoTurn = page
         .getByRole("button", { name: /^(怪物自动回合|自动完成怪物回合)$/ })
@@ -304,7 +306,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
       const stanceActions = dock
         .getByRole("button", { name: /^(向前换姿态|向后换姿态)$/ })
         .and(page.locator(":enabled"));
-      if ((await stance.isEnabled()) && (await stanceActions.count()) === 0) {
+      if (canChangeStance && (await stanceActions.count()) === 0) {
         await dock.getByRole("tab", { name: "移动", exact: true }).click();
         await dock
           .getByRole("button", { name: /^前往 / })
@@ -336,7 +338,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await capture("battle-exit");
   await page.keyboard.press("Escape");
   page.once("dialog", (dialog) => dialog.accept());
-  await click("读取本机存档");
+  await click("读取快捷档");
   await expect(saveStatus).toContainText("已读取本机快捷档");
   await page.getByTestId("tabletop-current-room-card").click();
   await expect(page.getByTestId("tabletop-detail-room")).toBeVisible();
@@ -368,7 +370,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   expect(await page.locator("body").innerText()).not.toMatch(/(?:hero|replacement)-\d+/);
   await expect.soft(page.getByTestId("tabletop-detail")).toHaveCount(0);
   await click("核对本次任务收益");
-  await click("返回村庄");
+  await click("开始回村结算");
   await click("兑换剩余补给并完成回村");
   await overview.click();
   await expect(page.locator(".act-path li div")).toHaveCount(1);
@@ -379,7 +381,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   expect(pickedPawn).toBe(true);
   await expect(page.getByTestId("tabletop-detail")).toHaveCount(0);
   page.once("dialog", (dialog) => dialog.accept());
-  await click("读取本机存档");
+  await click("读取快捷档");
   await expect(saveStatus).toContainText("已读取本机快捷档");
   await expect(page.getByTestId("tabletop-detail")).toHaveCount(0);
   await page.getByTestId("tabletop-hero-row-hero-0").click();

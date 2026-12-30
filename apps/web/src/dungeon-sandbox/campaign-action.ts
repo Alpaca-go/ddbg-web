@@ -1,5 +1,6 @@
 import {
   applyCommand,
+  campaignEvents,
   QUEST_EVENT_LOG_LIMIT,
   readRevealedInitiative,
   updateCampaignJournal,
@@ -37,6 +38,7 @@ export function campaignAction(initial: Progress, input: Command, quick: boolean
     try {
       const recorded: Command = campaignCommand(game, command);
       const result = applyCommand(game, recorded);
+      const events = campaignEvents(game, result);
       const refused = result.events.some((event) => event.type === "commandRefused");
       progress = {
         game: result.state,
@@ -48,8 +50,8 @@ export function campaignAction(initial: Progress, input: Command, quick: boolean
           result.events,
           commands.length + 1,
         ),
-        events: result.events,
-        eventLog: [...eventLog, ...result.events].slice(-QUEST_EVENT_LOG_LIMIT),
+        events,
+        eventLog: [...eventLog, ...events].slice(-QUEST_EVENT_LOG_LIMIT),
         revealedInitiative: result.state.battle?.encounter
           ? readRevealedInitiative(revealedInitiative, result.events)
           : [],

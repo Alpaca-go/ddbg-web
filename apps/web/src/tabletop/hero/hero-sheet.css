@@ -195,7 +195,7 @@
   width: 140px;
 }
 .tt-root--formal.tt-root--phase-battle .tt-detail[data-hero-open="true"] {
-  bottom: calc(clamp(224px, 27vh, 275px) + 2 * var(--gutter));
+  bottom: calc(var(--battle-dock) + 2 * var(--gutter));
 }
 .tt-root--formal.tt-root--phase-battle .hero-sheet__banner {
   min-height: 100px;

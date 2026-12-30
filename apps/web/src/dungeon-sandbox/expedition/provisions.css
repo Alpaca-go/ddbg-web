@@ -701,3 +701,13 @@
     border: 0;
   }
 }
+.exit-preview {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 12px;
+  color: #eed9ba;
+  font-size: 14px;
+}
+.exit-preview strong {
+  color: #ffcd83;
+}

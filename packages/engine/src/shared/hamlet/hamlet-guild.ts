@@ -82,11 +82,9 @@ function problem(state: GameState) {
     ? "公会缺已核实英雄/技能、有效个人XP或永久移除记录"
     : null;
 }
-function skillUpgrades(state: GameState) {
+function nextSkills(state: GameState) {
   const d = state.dungeon!,
-    hero = currentHamletHero(state)!,
-    cost = guildPrices(d).skill;
-  if (d.gold < cost.gold || (hero.xp ?? 0) < cost.xp) return [];
+    hero = currentHamletHero(state)!;
   const owned = ownedHeroSkills(hero, d.battleCatalog!)!;
   return owned.flatMap((old) => {
     const next = d.battleCatalog!.skills.filter(
@@ -103,12 +101,11 @@ function skillUpgrades(state: GameState) {
     return old.level < 3 && next.length === 1 ? [{ old, next: next[0]! }] : [];
   });
 }
-function heroUpgrade(state: GameState) {
+function nextHeroStat(state: GameState) {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
-    stat = d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)!,
-    cost = guildPrices(d).hero;
-  if (d.gold < cost.gold || (hero.xp ?? 0) < cost.xp || hero.level! >= 3) return null;
+    stat = d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)!;
+  if (hero.level! >= 3) return null;
   const next = d.battleCatalog!.heroStats.filter(
     (s) =>
       s.name === stat.name &&
@@ -119,10 +116,49 @@ function heroUpgrade(state: GameState) {
   );
   return next.length === 1 ? next[0]! : null;
 }
+function shortfall(state: GameState, kind: "skill" | "hero") {
+  const d = state.dungeon!,
+    cost = guildPrices(d)[kind];
+  const xp = Math.max(0, cost.xp - (currentHamletHero(state)!.xp ?? 0));
+  const gold = Math.max(0, cost.gold - d.gold);
+  return xp || gold ? { xp, gold } : null;
+}
+function skillUpgrades(state: GameState) {
+  return shortfall(state, "skill") ? [] : nextSkills(state);
+}
+function heroUpgrade(state: GameState) {
+  return shortfall(state, "hero") ? null : nextHeroStat(state);
+}
+
+const guildLimit = 2;
+/** 访问前只读当前能选的项目，不提前触发进门效果，也不占用公会。 */
+export function guildVisitPreview(state: GameState, actorId: string) {
+  if (!canVisitGuild(state, actorId)) return;
+  const skills = nextSkills(state).length;
+  const stat = nextHeroStat(state);
+  const skillCost = shortfall(state, "skill");
+  const heroCost = shortfall(state, "hero");
+  const available = (skillCost ? 0 : skills) + Number(!!stat && !heroCost);
+  return {
+    available,
+    limit: guildLimit,
+    missing: available ? null : skills ? skillCost : stat ? heroCost : null,
+    exposure: state.dungeon!.hamlet!.buildingWounds?.guild ?? 0,
+  };
+}
+
+/** 读取已生成的选择，不改动写入历史存档的 prompt。 */
+export function guildChoiceSummary(options: readonly { id: string }[], used = 0) {
+  const count = options.filter((o) => o.id !== "leave").length;
+  return count
+    ? `公会 · 当前可选 ${count} 项，本次最多还能升级 ${guildLimit - used} 项`
+    : "公会 · 暂无可升级项目，可结束访问";
+}
+
 function pending(state: GameState): ApplyResult {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
-    remaining = 2 - d.hamlet!.guildUpgrades!,
+    remaining = guildLimit - d.hamlet!.guildUpgrades!,
     nextHero = heroUpgrade(state),
     prices = guildPrices(d),
     heroCost = prices.hero.gold,
@@ -150,7 +186,12 @@ function pending(state: GameState): ApplyResult {
   return {
     state: { ...state, dungeon: { ...d, decision: d.decision + 1, pending: choice } },
     pendingChoice: choice,
-    events: [{ type: "dungeonUpdated", message: choice.prompt }],
+    events: [
+      {
+        type: "dungeonUpdated",
+        message: guildChoiceSummary(choice.options, d.hamlet?.guildUpgrades),
+      },
+    ],
   };
 }
 /** 只读可用性查询：避免 UI 在渲染期试跑 `visitGuild`。 */
@@ -281,7 +322,7 @@ function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
       hamlet: { ...d.hamlet!, guildUpgrades: count },
     },
   };
-  const result = count === 2 ? finish(next) : pending(next);
+  const result = count === guildLimit ? finish(next) : pending(next);
   return {
     ...result,
     events: [
@@ -338,7 +379,7 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
       hamlet: { ...d.hamlet!, guildUpgrades: count },
     },
   };
-  const result = count === 2 ? finish(next) : pending(next);
+  const result = count === guildLimit ? finish(next) : pending(next);
   return {
     ...result,
     events: [

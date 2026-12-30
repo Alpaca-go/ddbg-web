@@ -198,8 +198,9 @@ export function QuestSlots({
           title={latest.title}
           onClick={() => resume(latest.save!, slotTarget(latest, 1, true), origin(latest))}
         >
-          继续上次
-          <small>{latest.progress ?? latest.summary?.phase}</small>
+          <span>继续上次</span>
+          {latest.summary && <span className="resume-stage">{latest.summary.phase}</span>}
+          {latest.progress && <small>{latest.progress}</small>}
         </button>
       )}
       {home && latest && (

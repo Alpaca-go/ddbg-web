@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { GameState } from "@ddbg/engine";
-import { dungeonFlowStep } from "./dungeon-flow-step";
-import { resolveFlowPhase } from "./flow-phase";
+import { dungeonFlowStep } from "../../../src/tabletop/phase/dungeon-flow-step";
+import { resolveFlowPhase } from "../../../src/tabletop/phase/flow-phase";
 
 function gameWithDungeon(
   dungeon: Record<string, unknown>,
@@ -70,7 +70,7 @@ describe("dungeonFlowStep", () => {
       visited: ["S"],
       exploration: { from: "S", to: "D", dicePerHero: 2, rolls: [] },
     });
-    expect(dungeonFlowStep(game)).toContain("等待危险结算");
+    expect(dungeonFlowStep(game)).toContain("结算探索骰，队伍尚未移动");
   });
 
   it("awaitingRoom 与 trap 房间", () => {
@@ -79,6 +79,36 @@ describe("dungeonFlowStep", () => {
       position: "D",
       rooms: [{ id: "D", kind: "trap", revealed: true, cleared: false }],
     });
-    expect(dungeonFlowStep(game)).toContain("Trap 分配");
+    expect(dungeonFlowStep(game)).toContain("结算陷阱房");
+  });
+
+  it("奇物房根据守卫骰、已翻板块和已部署的实际进度提示下一步", () => {
+    const at = { phase: "awaitingRoom", position: "G", rooms: [{ id: "G", kind: "curio" }] };
+    const guarded = { ...at, curioRoom: { roomId: "G", stage: "guarded" } };
+    const revealed = { ...guarded, roomCards: { active: { tileId: "visible" }, cards: [] } };
+    expect(dungeonFlowStep(gameWithDungeon(at))).toContain("投掷奇物房守卫骰");
+    expect(dungeonFlowStep(gameWithDungeon(guarded))).toContain("抽房间牌");
+    expect(dungeonFlowStep(gameWithDungeon(revealed))).toContain("抽取怪物");
+    expect(
+      dungeonFlowStep(gameWithDungeon({ ...revealed, monsterPool: { active: {} } })),
+    ).toContain("进入房间战斗");
+  });
+
+  it("单张任务不预告并不存在的弃置", () => {
+    const line = dungeonFlowStep(
+      gameWithDungeon({ pending: { id: "hamlet-next-quest:1", options: [{}] } }),
+    );
+    expect(line).toContain("确认后出征");
+    expect(line).not.toContain("弃置");
+  });
+  it("回村标记保留时提示当天实际行动", () => {
+    expect(
+      dungeonFlowStep(
+        gameWithDungeon({
+          hamletReturn: { phase: "complete" },
+          hamlet: { day: 2, phase: "awaitingCaretaker" },
+        }),
+      ),
+    ).toContain("村庄第 2 天 · 开始看守人");
   });
 });

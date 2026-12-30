@@ -27,7 +27,7 @@ test("自动备份与快捷档分开，刷新后可从最新一步的草稿继�
   await expect(page.getByRole("status")).toContainText("已读取恢复草稿 · 第 1 步");
   await expect(page.getByRole("button", { name: "掷开局补给骰" })).toBeEnabled();
   await page.reload();
-  await click("读取本机存档");
+  await click("读取快捷档");
   await expect(page.getByRole("status")).toContainText("已读取本机快捷档 · 第 0 步");
 });
 
@@ -158,7 +158,7 @@ test("两名玩家按席位接手开局补给，读档后还能修改或关闭�
   await click("保存进度");
   await expect(page.getByRole("status")).toContainText("已保存到本机快捷档");
   await page.reload();
-  await click("读取本机存档");
+  await click("读取快捷档");
   await expect(cue).toHaveText("甲 · 强盗");
   await page.getByRole("button", { name: /战役概览/ }).click();
   await click("分配同屏玩家");
@@ -167,4 +167,127 @@ test("两名玩家按席位接手开局补给，读档后还能修改或关闭�
   await page.keyboard.press("Escape");
   await expect(cue).toHaveCount(0);
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
+});
+
+test("四人补给双击和长按不能替下一位选择，修女仍可连续自选两颗", async ({ page }) => {
+  await page.goto("/?seed=15");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  for (const name of [
+    "分配同屏玩家",
+    "4 人",
+    "确认分配",
+    "Radiant",
+    "前往出征准备",
+    "抽取首趟任务",
+    "进入地牢",
+    "抽取迫近威胁",
+    "掷开局补给骰",
+    "火把",
+  ])
+    await button(name).click();
+  const tray = page.getByRole("region", { name: "开局补给" });
+  const cue = page.getByTestId("player-handoff");
+  await expect(cue).toHaveText("玩家 2 · 恶女");
+  await button("药水").dblclick();
+  await expect(cue).toHaveText("玩家 3 · 强盗");
+  await expect(tray.getByRole("heading")).toBeFocused();
+  await expect(tray).toContainText("已加入药水 ×1");
+  await expect(tray).toContainText("公共补给 5/16");
+  await button("药水").focus();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(cue).toHaveText("玩家 4 · 修女");
+  await expect(tray).toContainText("公共补给 6/16");
+  await button("食物").dblclick();
+  await expect(page.getByTestId("tabletop-provision-count")).toContainText("8/16");
+});
+
+test("读回入口后提前离开，村庄无收益消费可取消，跨日与自动备份跟随新进度", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/?seed=15");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const click = (name: string) => button(name).click();
+  const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  const cue = page.getByTestId("player-handoff");
+  const confirmService = async (label: string, reason: string, accept = false) => {
+    let prompt = "";
+    page.once("dialog", async (dialog) => {
+      prompt = dialog.message();
+      if (accept) await dialog.accept();
+      else await dialog.dismiss();
+    });
+    await click(label);
+    expect(prompt).toContain(reason);
+  };
+  for (const name of [
+    "分配同屏玩家",
+    "4 人",
+    "确认分配",
+    "Radiant",
+    "前往出征准备",
+    "抽取首趟任务",
+    "进入地牢",
+  ])
+    await click(name);
+  await expect(status).toContainText("自动备份 · 第 0 步");
+  await page.reload();
+  await page.getByRole("button", { name: /继续上次.*进入地牢.*第 0 步/ }).click();
+  await expect(status).toContainText("已读取自动备份 · 第 0 步");
+  for (const name of [
+    "抽取迫近威胁",
+    "掷开局补给骰",
+    "火把",
+    "药水",
+    "药水",
+    "工具（铲子）",
+    "食物",
+    "离开地牢",
+  ])
+    await click(name);
+  const preview = page.getByRole("complementary", { name: "离开前核对" });
+  await expect(preview).toContainText("本幕普通任务 0/2 → 1/2");
+  await expect(preview).toContainText("任务 XP 0/3");
+  await expect(preview).toContainText("每人 0 XP · 驿站 0 XP");
+  await expect(preview).toContainText("现有 8 份补给");
+  for (const name of ["全员同意离开", "核对本次任务收益", "开始回村结算"]) await click(name);
+  await expect(page.getByText("先使用补给", { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(button("兑换剩余补给并完成回村")).toBeInViewport({ ratio: 1 });
+  await page.getByText("先使用补给", { exact: true }).click();
+  await expect(page.getByRole("group", { name: "回村前补给" })).toBeVisible();
+  await page.getByText("先使用补给", { exact: true }).click();
+  for (const name of ["兑换剩余补给并完成回村", "抽村庄事件", "开始首日看守人", "疗养院 I 可访问"])
+    await click(name);
+  const care = "疗养院 I：治疗 5（1 金）";
+  await expect(button(care)).toContainText("生命已满");
+  await confirmService(care, "生命已满");
+  await expect(cue).toContainText("十字军");
+  await expect(page.getByTestId("dungeon-gold")).toContainText("28");
+  await confirmService(care, "生命已满", true);
+  const inn = "酒馆 I：压力 −3（1 金）";
+  await confirmService(inn, "压力已为零");
+  await expect(cue).toContainText("恶女");
+  await expect(page.getByTestId("dungeon-gold")).toContainText("27");
+  await confirmService(inn, "压力已为零", true);
+  await click("跳过强盗今天的行动");
+  await click("跳过修女今天的行动");
+  const nextDay = button("开始第 2 天看守人");
+  await expect(nextDay).toBeInViewport({ ratio: 1 });
+  await expect(nextDay).toBeFocused();
+  await expect(status).toHaveText("自动备份 · 第 18 步");
+  await page.reload();
+  await page.getByRole("button", { name: /继续上次.*村庄第 1 天结束.*第 18 步/ }).click();
+  await expect(status).toHaveText("已读取自动备份 · 第 18 步");
+  await nextDay.click();
+  await click("公会 暂无可升级项");
+  const guild = "访问公会：永久升级英雄/技能";
+  await expect(button(guild)).toContainText("还差 2 XP");
+  await click("预览升级 Smite");
+  await expect(page.getByRole("button", { name: "放大 Smite II", exact: true })).toBeVisible();
+  await confirmService(guild, "没有可升级项目");
+  await expect(cue).toContainText("十字军");
+  await confirmService(guild, "没有可升级项目", true);
+  await expect(page.getByTestId("dungeon-pending-choice")).toContainText("暂无可升级项目");
+  await click("结束公会访问");
+  await expect(cue).toContainText("恶女");
 });

@@ -5,6 +5,7 @@ import {
 } from "../../shared/provision-feedback";
 import { ExplorationRolls, HazardChoice, hazardAction } from "./exploration-dice";
 import { focusNewDecision } from "./focus-new-decision";
+import { curioGuardAction } from "../../tabletop/phase/dungeon-flow-step";
 import { CampChoice } from "./camp-choice";
 import { DiscardSupplies, isFaceChoice, SupplyTray } from "./opening-provisions";
 import { lostShipment, supplyExchange } from "./special-provisions";
@@ -14,10 +15,13 @@ import { RouteOptions } from "./exploration-overview";
 import { useEffect, useRef } from "react";
 import { GuildChoice, NomadChoice } from "../hamlet/hamlet-choice";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
-import { QuestPair } from "../quest-setup/quest-card-field";
+import { NextQuestChoice } from "../quest-setup/quest-card-field";
 import { partyName, playerText, heroName } from "../../shared/hero-name";
+import { exitConsequences } from "../../shared/quest-objective-line";
+import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
 import {
   hasUnfinishedObjectiveHere,
+  guildChoiceSummary,
   missingObjectivePotion,
   readObjectiveRecoveryStepLabel,
   canResumeDrawnCurio,
@@ -88,6 +92,7 @@ export function ScoutingPendingChoice({
   readonly dispatch: DungeonViewProps["dispatch"];
 }) {
   const choiceRef = useRef<HTMLDivElement>(null);
+  const history = useTabletopFormalUi()?.quests;
   const choiceId = pendingChoice?.id;
   useEffect(() => {
     if (choiceId) focusNewDecision(choiceRef.current);
@@ -137,18 +142,28 @@ export function ScoutingPendingChoice({
   const quests = pendingChoice.id.startsWith("hamlet-next-quest:")
     ? pendingChoice.options.flatMap((o) => basicQuests.filter((q) => q.id === o.id))
     : [];
+  const leaving = pendingChoice.id.startsWith("dungeon-exit:") && exitConsequences(game, history);
   return (
     <div ref={choiceRef} tabIndex={-1} data-testid="dungeon-pending-choice">
       <p>
         {playerText(
           game,
           pendingChoice.id.startsWith("hamlet-guild:")
-            ? pendingChoice.prompt.split("（")[0]!
+            ? guildChoiceSummary(pendingChoice.options, game.dungeon?.hamlet?.guildUpgrades)
             : pendingChoice.id.startsWith("cove-provision-flip:")
               ? "净化异界印记 · 可把任意补给改为药水"
               : pendingChoice.prompt,
         )}
       </p>
+      {leaving && (
+        <aside className="exit-preview" aria-label="离开前核对">
+          <span>{leaving.progress}</span>
+          {leaving.reward && <span>{leaving.reward}</span>}
+          {leaving.pending && <span>{leaving.pending}</span>}
+          {leaving.supplies && <span>{leaving.supplies}</span>}
+          {leaving.slot && <strong>{leaving.slot}</strong>}
+        </aside>
+      )}
       {shipment || exchange ? (
         (shipment ?? exchange)
       ) : discard && supplies ? (
@@ -161,12 +176,11 @@ export function ScoutingPendingChoice({
         <GuildChoice key={pendingChoice.id} choice={pendingChoice} game={game} choose={choose} />
       ) : pendingChoice.id.startsWith("hamlet-nomad:") && game.dungeon?.trinkets ? (
         <NomadChoice choice={pendingChoice} game={game} choose={choose} />
-      ) : quests.length === 2 && pendingChoice.options.length === 2 ? (
-        <QuestPair
+      ) : quests.length > 0 && quests.length === pendingChoice.options.length ? (
+        <NextQuestChoice
+          key={pendingChoice.id + quests.map((q) => q.id).join("/")}
           quests={quests}
-          choose={(optionId) =>
-            dispatch({ type: "resolveChoice", choiceId: pendingChoice.id, optionId })
-          }
+          confirm={choose}
         />
       ) : pendingChoice.id.startsWith("dungeon-fundraiser:") ? (
         <FundraiserChoice
@@ -307,7 +321,7 @@ export function ScoutingRoomEntryActions({
           {currentRoom?.kind === "dark"
             ? "结算暗房"
             : currentRoom?.kind === "curio"
-              ? "投掷奇物房守卫骰"
+              ? curioGuardAction(d)
               : "结算陷阱房"}
         </button>
       )}
@@ -453,7 +467,7 @@ export function ScoutingProvisionFieldset({
   };
   return (
     <fieldset className="supply-use">
-      <legend>探索间补给</legend>
+      <legend>{d.hamletReturn?.phase === "provisions" ? "回村前补给" : "探索间补给"}</legend>
       {reserved > 0 && (
         <p className="reserved-potions">
           <ProvisionIcon face="potion" />
@@ -508,6 +522,11 @@ export function ScoutingProvisionFieldset({
               <small>光照已满，可在抽奇物前使用</small>
             ) : (
               PROVISION_EFFECTS[face].map((effect) => {
+                const label = torch
+                  ? torchAction
+                  : "为" +
+                    actor +
+                    (effect === "reduceStress" ? "减压 1" : provisionEffectLabels[effect]);
                 const warning = torch
                   ? undefined
                   : provisionWarning(info, effect, d.explorationSetup!.light);
@@ -520,9 +539,7 @@ export function ScoutingProvisionFieldset({
                     key={effect}
                     disabled={!enabled || !targetId}
                     aria-label={
-                      torch
-                        ? "使用火把：" + torchAction
-                        : formatProvisionUseButton(face, provisionEffectLabels[effect])
+                      torch ? "使用火把：" + torchAction : formatProvisionUseButton(face, label)
                     }
                     onClick={() =>
                       targetId &&
@@ -530,7 +547,7 @@ export function ScoutingProvisionFieldset({
                       dispatch({ type: "useProvision", provisionId: item.id, targetId, effect })
                     }
                   >
-                    {torch ? torchAction : provisionEffectLabels[effect]}
+                    {label}
                   </button>
                 );
               })

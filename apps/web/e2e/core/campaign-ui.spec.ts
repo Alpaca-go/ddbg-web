@@ -15,6 +15,12 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   const embark = page.getByRole("button", { name: "前往出征准备" });
   await expect(embark).toBeInViewport({ ratio: 1, timeout: 20000 });
   await waitForArt(page);
+  await expect(page.getByText("当前姿态 9/12 · 治疗 0 项")).toBeVisible();
+  const guide = page.getByRole("button", { name: "新手指引", exact: true });
+  await guide.click();
+  await expect(page.getByTestId("phase-guide")).toContainText("当前阶段 · 开局建队");
+  await page.keyboard.press("Escape");
+  await expect(guide).toBeFocused();
   await page.screenshot({ path: testInfo.outputPath("party.png") });
   const lock = page.getByTestId("embark-skill-activity-btn-0");
   await lock.click();
@@ -30,7 +36,7 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await page.screenshot({ path: testInfo.outputPath("tactics.png") });
   await tactics.getByRole("button", { name: "采用建议阵型" }).click();
   await expect(page.getByTestId("embark-hero-next-0")).toBeDisabled();
-  await expect(page.getByText("当前姿态可用 10/12 项技能")).toBeVisible();
+  await expect(page.getByText(/当前姿态 10\/12 · 治疗/)).toBeVisible();
   await page.getByRole("button", { name: "防御 · 十字军" }).click();
   await page.getByRole("button", { name: "进攻 · 恶女" }).click();
   await lock.click();

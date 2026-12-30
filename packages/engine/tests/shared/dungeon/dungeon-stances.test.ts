@@ -34,6 +34,8 @@ it("完整排列免费调整四姿态；不改英雄持牌/资源、位置、地
     result = applyCommand(game, reverse),
     d = result.state.dungeon!;
   expect(canSetDungeonStances(game)).toBe(true);
+  expect(result.events[0]?.message).not.toContain("RNG");
+  expect(result.events[0]?.detail).toContain("RNG");
   expect(result.events.some((e) => e.type === "commandRefused")).toBe(false);
   expect(d.heroes.map((h) => h.id)).toEqual(["hero-3", "hero-2", "hero-1", "hero-0"]);
   expect(d.heroes.map((h) => h.stance)).toEqual(["aggressive", "defensive", "ranged", "support"]);

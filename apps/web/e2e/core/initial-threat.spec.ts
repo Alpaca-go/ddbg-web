@@ -27,7 +27,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   expect(saved.snapshot.dungeon.imminentThreatDescriptionCardId).toMatch(/^boss_ability:p/);
   await page.reload();
   const loadStarted = Date.now();
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  await page.getByRole("button", { name: "读取快捷档", exact: true }).click();
   await expect(page.getByTestId("initial-threat-result")).toHaveText(shown, { useInnerText: true });
   console.info(`初始威胁网页加载（点击到结果显示）：${Date.now() - loadStarted} ms`);
   await expect(page.getByRole("button", { name: "抽取迫近威胁", exact: true })).toHaveCount(0);
@@ -44,7 +44,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   expect(expectedLines.length).toBeGreaterThan(1);
   await log.click();
   const confirm = page.waitForEvent("dialog");
-  const clickLoad = page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  const clickLoad = page.getByRole("button", { name: "读取快捷档", exact: true }).click();
   const warning = await confirm;
   await warning.dismiss();
   await clickLoad;
@@ -75,7 +75,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
     saved.snapshot.dungeon.imminentThreatDescriptionCardId,
   );
   await page.reload();
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  await page.getByRole("button", { name: "读取快捷档", exact: true }).click();
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
   await expect(page.getByRole("status")).toContainText("已读取本机快捷档 · 第 2 步");
   await log.click();

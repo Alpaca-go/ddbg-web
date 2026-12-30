@@ -80,7 +80,9 @@ export function TabletopTopBar({
 }) {
   const headline = stepText.split(/[；。]/)[0] ?? stepText;
   const contextLine = formalResources
-    ? `${flowPhaseLabel(phase)} · ${phase === "battle" ? headline.split(" · ")[0] : headline}`
+    ? headline.startsWith(flowPhaseLabel(phase))
+      ? headline
+      : `${flowPhaseLabel(phase)} · ${phase === "battle" ? headline.split(" · ")[0] : headline}`
     : phaseContextLine(phase, quest, stepText);
   const light = formalResources ? formalResources.light : battle.light;
 
@@ -94,27 +96,6 @@ export function TabletopTopBar({
           </div>
         </div>
       )}
-      {formalResources ? (
-        <details key={phase} className="tt-top__goal">
-          <summary data-testid="tabletop-flow-step" title={stepText}>
-            {handoff && (
-              <span className="handoff" aria-live="polite" data-testid="player-handoff">
-                {handoff}
-              </span>
-            )}
-            {contextLine}
-          </summary>
-          <p>
-            {stepText}
-            <span className="phase-tip">操作提示 {tips[phase]}</span>
-          </p>
-        </details>
-      ) : (
-        <p className="tt-top__context" data-testid="tabletop-flow-step" title={contextLine}>
-          {contextLine}
-        </p>
-      )}
-
       <nav className="tt-phase-nav" aria-label="战役阶段" data-testid="phase-breadcrumb">
         <ol>
           {FLOW_PHASE_BREADCRUMB.map((item, index) => {
@@ -140,74 +121,100 @@ export function TabletopTopBar({
         </ol>
       </nav>
 
-      <div className="tt-top__resources">
-        <div className="tt-resource" data-asset-type="punchboard_token">
-          {formalResources && <CampaignIcon name="gold" />}
-          <span className="tt-resource__label">金币</span>
-          <strong data-testid="tabletop-gold">
-            {formalResources ? (formalResources.gold ?? "—") : battle.gold}
-          </strong>
-        </div>
-        {(phase === "dungeonExploration" || phase === "battle") && (
-          <div className="tt-light" aria-label="光照 0–5">
-            <span className="tt-resource__label">光照</span>
-            <ol className="tt-light__track">
-              {[5, 4, 3, 2, 1, 0].map((n) => (
-                <li
-                  key={n}
-                  className={n === light ? "tt-light__pip tt-light__pip--on" : "tt-light__pip"}
-                >
-                  {n}
-                </li>
-              ))}
-            </ol>
-          </div>
+      <div className="tt-top__status">
+        {formalResources ? (
+          <details key={phase} className="tt-top__goal">
+            <summary data-testid="tabletop-flow-step" title={stepText}>
+              {handoff && (
+                <span className="handoff" aria-live="polite" data-testid="player-handoff">
+                  {handoff}{" "}
+                </span>
+              )}
+              {contextLine}
+            </summary>
+            <p>
+              {stepText}
+              <span className="phase-tip">操作提示 {tips[phase]}</span>
+            </p>
+          </details>
+        ) : (
+          <p className="tt-top__context" data-testid="tabletop-flow-step" title={contextLine}>
+            {contextLine}
+          </p>
         )}
-        {phase === "hamlet" && (
+
+        <div className="tt-top__resources">
           <div className="tt-resource" data-asset-type="punchboard_token">
-            <span className="tt-resource__label">驿站 XP</span>
-            <strong>{formalResources?.stagecoachXp ?? "—"}</strong>
-          </div>
-        )}
-        {!formalResources && phase === "expeditionPrep" && (
-          <div className="tt-resource muted tt-top__resource-note">补给骰 8/16 · 柴火 2</div>
-        )}
-        {!formalResources && phase === "battle" && (
-          <div className="tt-resource">
-            <span className="tt-resource__label">回合</span>
-            <strong>{battle.round}/4</strong>
-          </div>
-        )}
-        {phase === "dungeonExploration" && explorationObjective && (
-          <div className="tt-resource tt-top__quest-progress" data-testid="tabletop-quest-progress">
-            <span className="tt-resource__label">任务进度</span>
-            <strong title={explorationObjective}>
-              {quest.xpProgress && quest.xpProgress !== "—"
-                ? quest.xpProgress
-                : explorationObjective}
+            {formalResources && <CampaignIcon name="gold" />}
+            <span className="tt-resource__label">金币</span>
+            <strong data-testid="tabletop-gold">
+              {formalResources ? (formalResources.gold ?? "—") : battle.gold}
             </strong>
           </div>
-        )}
-        {phase === "dungeonExploration" && formalResources?.provisionCount !== undefined && (
-          <div className="tt-resource" data-testid="tabletop-provision-count">
-            <CampaignIcon name="supplies" />
-            <span className="tt-resource__label">补给</span>
-            <strong>{formalResources.provisionCount}/16</strong>
-          </div>
-        )}
-        {phase === "dungeonExploration" && formalResources?.firewoodLabel && (
-          <div className="tt-resource" data-testid="tabletop-firewood">
-            <span className="tt-resource__label">柴火</span>
-            <strong>{formalResources.firewoodLabel}</strong>
-          </div>
-        )}
-        {Thumb && (phase === "dungeonExploration" || phase === "battle") && (
-          <Thumb
-            cardId={quest.questCardId}
-            caption={quest.questLabel}
-            {...(onSelectQuest ? { onSelect: onSelectQuest, selected: questDetailSelected } : {})}
-          />
-        )}
+          {(phase === "dungeonExploration" || phase === "battle") && (
+            <div className="tt-light" aria-label="光照 0–5">
+              <span className="tt-resource__label">光照</span>
+              <ol className="tt-light__track">
+                {[5, 4, 3, 2, 1, 0].map((n) => (
+                  <li
+                    key={n}
+                    className={n === light ? "tt-light__pip tt-light__pip--on" : "tt-light__pip"}
+                  >
+                    {n}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          {phase === "hamlet" && (
+            <div className="tt-resource" data-asset-type="punchboard_token">
+              <span className="tt-resource__label">驿站 XP</span>
+              <strong>{formalResources?.stagecoachXp ?? "—"}</strong>
+            </div>
+          )}
+          {!formalResources && phase === "expeditionPrep" && (
+            <div className="tt-resource muted tt-top__resource-note">补给骰 8/16 · 柴火 2</div>
+          )}
+          {!formalResources && phase === "battle" && (
+            <div className="tt-resource">
+              <span className="tt-resource__label">回合</span>
+              <strong>{battle.round}/4</strong>
+            </div>
+          )}
+          {phase === "dungeonExploration" && explorationObjective && (
+            <div
+              className="tt-resource tt-top__quest-progress"
+              data-testid="tabletop-quest-progress"
+            >
+              <span className="tt-resource__label">任务进度</span>
+              <strong title={explorationObjective}>
+                {quest.xpProgress && quest.xpProgress !== "—"
+                  ? quest.xpProgress
+                  : explorationObjective}
+              </strong>
+            </div>
+          )}
+          {phase === "dungeonExploration" && formalResources?.provisionCount !== undefined && (
+            <div className="tt-resource" data-testid="tabletop-provision-count">
+              <CampaignIcon name="supplies" />
+              <span className="tt-resource__label">补给</span>
+              <strong>{formalResources.provisionCount}/16</strong>
+            </div>
+          )}
+          {phase === "dungeonExploration" && formalResources?.firewoodLabel && (
+            <div className="tt-resource" data-testid="tabletop-firewood">
+              <span className="tt-resource__label">柴火</span>
+              <strong>{formalResources.firewoodLabel}</strong>
+            </div>
+          )}
+          {Thumb && (phase === "dungeonExploration" || phase === "battle") && (
+            <Thumb
+              cardId={quest.questCardId}
+              caption={quest.questLabel}
+              {...(onSelectQuest ? { onSelect: onSelectQuest, selected: questDetailSelected } : {})}
+            />
+          )}
+        </div>
       </div>
       <div className="campaign-tools">
         {overview}

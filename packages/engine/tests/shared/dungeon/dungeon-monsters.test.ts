@@ -11,6 +11,7 @@ import {
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import type { GameState } from "../../../src/shared/core/command";
 import { applyCommand } from "../../../src/shared/core/command";
+import { FLESH_II_SCRIPT_ID } from "../../../src/warrens/bosses/flesh/flesh-higher";
 const distribution = questDistributionById("quest:p001");
 
 const cards = monsterPoolFileSchema.parse(poolData).cards;
@@ -39,6 +40,24 @@ function setup(seed = 11): GameState {
 }
 const room = (s: GameState) => applyCommand(s, { type: "prepareDungeonBattle" }).state;
 const draw = (s: GameState) => applyCommand(s, { type: "prepareDungeonMonsters" });
+
+it("Bigger Troubles 显示首位部署名称，原卡编号只在详情出现", () => {
+  const fixture = room(setup());
+  const result = draw({
+    ...fixture,
+    dungeon: {
+      ...fixture.dungeon!,
+      contentPacks: ["core", "warrens"],
+      activeBossThreatScriptId: FLESH_II_SCRIPT_ID,
+    },
+  });
+  const monster = result.state.dungeon?.monsterPool?.active?.monsters[0];
+  expect(monster?.stanceSlots).toBe(2);
+  const card = cards.find((c) => c.combatCardId === monster?.cardId)!;
+  expect(result.events[0]?.message).toContain(card.name);
+  expect(result.events[0]?.message).not.toContain(monster!.cardId);
+  expect(result.events[0]?.detail).toContain(monster!.cardId);
+});
 
 it("错配板块与不在真实房间抽牌记录的Torture都不能抽怪物，保留原房间牌和游标", () => {
   const original = room(setup()),
@@ -69,6 +88,9 @@ it("真实种子+命令可回放，完整42张只洗一次；部署+弃牌+余�
   expect(result).toEqual(draw(room(setup())));
   expect(s).toEqual(before);
   expect(d.cursor).toBe(s.dungeon!.cursor + 41);
+  expect(result.events[0]!.message).toContain(
+    `抽取 ${42 - p.remaining!.length} 张，部署 ${p.active!.monsters.length} 只守卫`,
+  );
   expect(p.active!.monsters.reduce((n, m) => n + m.stanceSlots, 0)).toBe(4);
   const ids = [...p.remaining!, ...p.discarded, ...p.active!.monsters.map((m) => m.instanceId)];
   expect(ids.sort()).toEqual(

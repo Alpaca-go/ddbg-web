@@ -35,6 +35,25 @@ function memory() {
 }
 const slot = (n: number) => JSON.stringify({ title: "步骤 " + n, save: { commands: [n] } });
 
+it("旧来源与新恢复点分开，草稿追平后优先显示实际保留的节点", () => {
+  const original = { step: 0, target: "auto", action: "load" } as const;
+  expect(saveStatus(original, 0, 0)).toBe("已读取自动备份 · 第 0 步");
+  expect(saveStatus(original, 1, 0)).toBe("自动备份 · 第 0 步 · 当前 1 步");
+  expect(saveStatus({ ...original, target: "draft" }, 1, null, 0)).toBe(
+    "恢复草稿 · 第 0 步 · 当前 1 步",
+  );
+  expect(saveStatus(original, 18, 18)).toBe("自动备份 · 第 18 步");
+  expect(saveStatus(original, 18, 18, 18)).toBe("自动备份 · 第 18 步");
+  expect(saveStatus(original, 20, 18, 19)).toBe("恢复草稿 · 第 19 步 · 当前 20 步");
+  expect(saveStatus(original, 20, 20, 19)).toBe("自动备份 · 第 20 步");
+  expect(saveStatus({ ...original, target: "draft" }, 18, 18)).toBe("自动备份 · 第 18 步");
+  const manual = { step: 18, target: 2, action: "save" } as const;
+  expect(saveStatus(manual, 18, 18)).toBe("已保存到存档位 2 · 第 18 步");
+  expect(saveStatus(manual, 19, 18)).toContain("未保存操作");
+  expect(saveStatus(manual, 19, 19)).toBe("自动备份 · 第 19 步");
+  expect(saveStatus({ ...manual, target: "file" }, 18, 18)).toContain("已发起存档文件下载");
+});
+
 it("活跃页面与共享节点使用同一份压缩记录，轮换后只显示原时间的草稿", async () => {
   const storage = memory();
   const key = newDraftKey();

@@ -267,7 +267,8 @@ export function recordMonsterSkill(
           type: "passiveTriggered",
           entityId: hero.id,
           trigger: "diseaseImmunity",
-          message: "免疫本次疾病；保留已有疾病，不抽牌或推进RNG",
+          message: "免疫本次疾病，保留已有疾病，无需抽牌",
+          detail: "本次免疫未推进 RNG",
         });
         continue;
       }

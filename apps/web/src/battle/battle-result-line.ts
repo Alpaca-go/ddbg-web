@@ -1,12 +1,23 @@
 import type { GameEvent, HeroSkillResolution } from "@ddbg/engine";
 
 const outcome = { crit: "暴击", hit: "命中", miss: "落空" };
-function resultLine(r: HeroSkillResolution, name: (id: string) => string) {
+function resultLine(
+  r: HeroSkillResolution,
+  name: (id: string) => string,
+  log: GameEvent["battleLog"],
+) {
   if (r.status === "refused") return name(r.targetId) + " · " + r.reason;
+  const target = log?.units.find((u) => u.id === r.targetId);
   return [
     name(r.targetId),
     r.outcome ? outcome[r.outcome] : "生效",
     r.damageDealt !== null && "伤害 " + r.damageDealt,
+    target &&
+      !target.shared &&
+      target.from !== undefined &&
+      target.to !== undefined &&
+      target.from !== target.to &&
+      `生命 ${target.from} → ${target.to}`,
     r.effect === "heal" && r.printedAmount !== null && "卡面治疗 " + r.printedAmount,
     r.targetProtectionIgnored && "无视防护",
     r.riposteDamage !== null && "反击 " + r.riposteDamage,
@@ -42,7 +53,7 @@ export function battleResultLine(
             skill(rows[0]!.skillId) +
             roll +
             " → " +
-            rows.map((r) => resultLine(r, name)).join(" ｜ "),
+            rows.map((r) => resultLine(r, name, e.battleLog)).join(" ｜ "),
         );
         break;
       }

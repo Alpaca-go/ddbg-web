@@ -287,8 +287,11 @@ export function prepareQuestMonsterDeployment(
       {
         type: "dungeonUpdated",
         message: large
-          ? blockedReason
-          : `任务指定生成${level} ${plan.monsterName}（QUEST p${plan.source.page}）：${blockedReason}`,
+          ? `Bigger Troubles · 首位部署 ${pool.cards.find((c) => c.combatCardId === large.first.cardId)?.name ?? "大型守卫"} · ${plan.monsterName}${spawnedIds.has(spawnCard.instanceId) ? " 已入场" : " 无空位"}`
+          : captain
+            ? blockedReason
+            : `任务指定部署${level} ${plan.monsterName}${plan.lifeBonus ? " · 生命 +" + plan.lifeBonus : ""}${plan.dodgeBonus ? " · 闪避 +" + plan.dodgeBonus : ""}${missing ? " · 部分卡牌仍需核对" : ""}`,
+        detail: `QUEST p${plan.source.page} · ${blockedReason}`,
       },
     ],
   };

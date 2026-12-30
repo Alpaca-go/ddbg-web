@@ -80,8 +80,7 @@ import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monste
 import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/ordinary-monster-headers";
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
 import type { BattleEntity, BattleSetup } from "../battle/battle";
-import { roomTileBattleAreas } from "../battle/room-tile-areas";
-import { stygianRoomBattleAreas } from "../core/stygian-room-effects";
+import { coreRoomAreas } from "./revealed-room-areas";
 import { createLootState } from "../trinkets/loot";
 import { createRng } from "../core/rng";
 import type { ApplyResult, GameState } from "../core/command";
@@ -95,7 +94,6 @@ import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
 import { statusProjection } from "../core/status";
 import {
   allRuinsRoomCardIds,
-  objectiveRoomBattleAreas,
   objectiveRoomClearsOnVictory,
   objectiveRoomResolutionAfterVictory,
   readSetAsideRoomCardIds,
@@ -441,15 +439,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
         const bonus = readQuestMonsterStatBonuses(d, card.id);
         return bonus?.lifeBonus ? { ...card, life: card.life + bonus.lifeBonus } : card;
       }),
-      areas: matchedPackId
-        ? []
-        : objectiveRoomBattleAreas(
-            stygianRoomBattleAreas(
-              roomTileBattleAreas(tile as Parameters<typeof roomTileBattleAreas>[0]),
-              d,
-            ),
-            d,
-          ),
+      areas: matchedPackId ? [] : coreRoomAreas(d, tile as Parameters<typeof coreRoomAreas>[1]),
       light: d.explorationSetup.light,
       provisions: d.explorationSetup.provisions,
       resolveCards: d.resolveCards,
@@ -501,7 +491,8 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       events: [
         {
           type: "dungeonUpdated",
-          message: `进入 ${tile.name}；保留英雄装备与状态，沿用地牢 RNG / 补给 / 有限宝箱池`,
+          message: `进入 ${tile.name} · 保留英雄装备、状态与队伍补给`,
+          detail: "沿用地牢 RNG 与有限宝箱池",
         },
       ],
     };

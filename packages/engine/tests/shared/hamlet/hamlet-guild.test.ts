@@ -1,6 +1,7 @@
 import { beforeAll, expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
+import { guildVisitPreview } from "../../../src/shared/hamlet/hamlet-guild";
 import { guildQuest } from "../../helpers/guild-quest";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
@@ -37,6 +38,20 @@ function fixture(xp = 6): GameState {
     },
   };
 }
+it.each([0, 2, 4])("公会预览与 %i XP 的实际选项一致，排除结束访问", (xp) => {
+  const g = fixture(xp);
+  const preview = guildVisitPreview(g, "hero-0")!;
+  expect(preview.limit).toBe(2);
+  expect(preview.missing).toEqual(xp ? null : { xp: 2, gold: 0 });
+  const after = ok(g, visit);
+  expect(preview.available).toBe(
+    after.dungeon!.pending!.options.filter((o) => o.id !== "leave").length,
+  );
+  expect(guildVisitPreview(after, "hero-0")).toBeUndefined();
+  const broke = { ...g, dungeon: { ...g.dungeon!, gold: 0 } };
+  expect(guildVisitPreview(broke, "hero-0")?.missing?.gold).toBe(1);
+});
+
 it("真实四房间获得2XP，公会访问/永久升级/离开节点存档一致；无重复扣费、原卡永久移除", () => {
   let game = baseline.game;
   const commands = [...baseline.commands],

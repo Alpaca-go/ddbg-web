@@ -1,4 +1,5 @@
 import { isDeepHorrors } from "../../cove/quests/quest-xp";
+import { campaignEvents } from "../battle/battle-log";
 import { updateCampaignJournal, type CampaignJournal } from "./campaign-journal";
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { compareCodeUnits } from "../core/stable-json";
@@ -299,6 +300,7 @@ function replayCommandsFromStart(
     )
       entryResolveTest = true;
     journal = updateCampaignJournal(journal, game, result.state, command, result.events, index + 1);
+    events = campaignEvents(game, result);
     game = result.state;
     if (oldPotion) {
       const { legacyQuestPotionUse: _oldPotion, ...current } = game;
@@ -319,7 +321,6 @@ function replayCommandsFromStart(
     if (history.coreMonsterHeaders) game = withCoreMonsterHeaderRules(game, true);
     if (legacyFacePlan && command.type === "establishImminentThreat" && oldPlan && game.dungeon)
       game = { ...game, dungeon: { ...game.dungeon, faceTheThreatEmbarkPlan: oldPlan } };
-    events = result.events;
     eventLog.push(...events);
     if (eventLog.length > QUEST_EVENT_LOG_LIMIT)
       eventLog.splice(0, eventLog.length - QUEST_EVENT_LOG_LIMIT);

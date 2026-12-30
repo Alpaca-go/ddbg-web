@@ -1,3 +1,4 @@
+import { revealedRoomAreas } from "../../../src/shared/dungeon/revealed-room-areas";
 import { questDistributionById } from "../../../../data/src/shared/quests/basic-quests";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
@@ -380,6 +381,22 @@ it("完整牌池seed1自然抽Beacon可正式入场，压力增减钩子与出�
   expect(
     entered.state.battle!.entities.filter((e) => e.side === "hero").map((e) => e.areaId),
   ).toEqual(["L6", "L7", "L6", "L7"]);
+});
+
+it("未抽怪时就能读取当前已匹配板块的公开效果，离开或匹配失败时不透露", () => {
+  const start = setup(10);
+  expect(revealedRoomAreas(start.dungeon!)).toEqual([]);
+  const { dungeon: d } = applyCommand(start, { type: "prepareDungeonBattle" }).state;
+  const room = d!.roomCards!;
+  const visible = revealedRoomAreas(d!);
+  expect(d?.monsterPool?.active).toBeFalsy();
+  expect(visible.find((a) => a.id === "G")?.endTurnHeal).toBe(3);
+  expect(revealedRoomAreas({ ...d!, position: "elsewhere" })).toEqual([]);
+  expect(
+    revealedRoomAreas({ ...d!, roomCards: { ...room, active: { ...room.active!, tileId: "" } } }),
+  ).toEqual([]);
+  const battle = applyCommand(deploy(10), { type: "startDungeonBattle" }).state.battle;
+  expect(visible).toEqual(battle?.areas);
 });
 
 it("完整九房间池自然抽到Fountain后可正式部署入场；独立高地/泉水/出生不借Ritual", () => {

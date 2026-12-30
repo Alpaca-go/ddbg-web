@@ -4,7 +4,7 @@ import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
-import { canLeaveDungeon } from "../../../src/shared/dungeon/dungeon-exit";
+import { canLeaveDungeon, dungeonExitRewards } from "../../../src/shared/dungeon/dungeon-exit";
 import { dungeonQuestSummarySchema } from "../../../../data/src/shared/quest-summary";
 const distribution = questDistributionById("quest:p003");
 
@@ -29,6 +29,14 @@ function pending(gold = 80) {
   return applyCommand(s, { type: "summarizeDungeonQuest" }).state;
 }
 describe("Fundraiser捐献（QUEST p3）", () => {
+  it("离开前仅显示确定的收益。完成巢穴后保留玩家的捐献选择", () => {
+    const noLair = applyCommand(setup(80, false), { type: "leaveDungeon" }).state;
+    expect(dungeonExitRewards(noLair)).toEqual({ xp: 0, stagecoach: 0 });
+    const met = applyCommand(setup(80, true), { type: "leaveDungeon" }).state;
+    expect(dungeonExitRewards(met)).toBeUndefined();
+    expect(met.dungeon?.gold).toBe(80);
+    expect(met.dungeon?.pending?.id).toMatch(/^dungeon-exit:/);
+  });
   it.each([0, 1, 19, 20, 39, 40, 59, 60, 61, 80])(
     "明确捐献%i金币才扣除，整20得XP，英雄 / 驿站同额待发",
     (gold) => {

@@ -270,6 +270,8 @@ describe("Cove 行动结算包隔离", () => {
       "h0",
     );
     expect(ok.state.dungeon!.coveCleansedTrinketCount).toBe(1);
+    expect(ok.events[0]?.message).not.toContain("trinket:");
+    expect(ok.events[0]?.detail).toBe(trinkets.held[0]!.cardId);
     expect(ok.state.dungeon!.coveCleansedTrinketRoomIds).toContain("R1");
     expect(readCoveCleanseTaintedTrinketAction(ok.state)).toBeNull();
   });

@@ -52,7 +52,7 @@ export function advanceExploration(
               .map((r) => ({ id: r.id, label: `${r.id} · ${faceLabels[r.face]}` })),
           },
         },
-        "按 Aggressive → Defensive → Ranged → Support 结算",
+        `轮到${first.heroId}结算探索骰`,
       );
     } else {
       const to = d.exploration.to;

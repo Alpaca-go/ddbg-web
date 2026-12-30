@@ -40,7 +40,7 @@ test("回放期间继续操作，旧结果不能覆盖快捷档或当前战役",
   await expect(status).toContainText("保存期间进度已变化");
   expect(await count()).toBe(before);
   await hold();
-  await click("读取本机存档");
+  await click("读取快捷档");
   await expect(page.locator("body")).not.toHaveAttribute("data-hold-replay", "");
   await click("抽取先攻");
   await release();
@@ -112,7 +112,7 @@ test("战役加载中断可带编队重载，地牢加载中断仍可保存和�
   await expect(page.getByRole("status")).toContainText("已保存到本机快捷档 · 第 0 步");
   dungeon.reconnect();
   await page.reload();
-  await click("读取本机存档");
+  await click("读取快捷档");
   await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeEnabled();
   await expect(page.getByTestId("campaign-active-packs")).toContainText("Weald");
   expect(dungeon.recovered()).toBeGreaterThan(0);

@@ -2,6 +2,49 @@
 .tt-root--formal .panel.expedition-plan[data-draw="ready"] {
   max-width: 860px;
   gap: 1.1rem;
+  grid-template-columns: minmax(240px, 1fr) minmax(260px, 1.1fr);
+}
+.expedition-summary {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: stretch;
+  padding: 10px 0 10px clamp(12px, 1.8vw, 26px);
+  border-left: 1px solid #705535;
+}
+.expedition-summary h2 {
+  color: #efcd8a;
+  font: bold 21px var(--display);
+}
+.expedition-plan .expedition-summary p {
+  margin: 10px 0;
+  line-height: 1.55;
+}
+.expedition-summary ol {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  list-style: none;
+  gap: 7px 12px;
+  padding: 10px 0 0;
+  border-top: 1px solid #604a32;
+  color: #f4dfbd;
+  font-size: 15px;
+}
+.expedition-summary li span {
+  margin-right: 8px;
+  color: #ccad7c;
+  font-size: 13px;
+}
+@media (max-width: 1020px) {
+  .tt-root--formal .panel.expedition-plan[data-draw="ready"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .expedition-summary {
+    grid-column: 1;
+    grid-row: auto;
+    padding: 10px 0;
+    border-top: 1px solid #705535;
+    border-left: none;
+  }
 }
 .expedition-plan[data-draw="ready"] .expedition-plan__settings > fieldset {
   display: flex;
@@ -114,7 +157,7 @@
   grid-row: auto;
   gap: clamp(10px, 1.3vw, 24px);
 }
-.tt-root--formal .expedition-plan .quest-pair article {
+.tt-root--formal .quest-pair article {
   padding: clamp(10px, 1.15vw, 21px);
   position: relative;
   display: grid;
@@ -124,40 +167,40 @@
   gap: 8px;
   min-width: 0;
 }
-.tt-root--formal .expedition-plan .quest-pair article:hover {
+.tt-root--formal .quest-pair article:hover {
   border-color: #c49555;
 }
-.tt-root--formal .expedition-plan .quest-pair article[data-kept="true"] {
+.tt-root--formal .quest-pair article[data-kept="true"] {
   border-color: #eab665;
   background: linear-gradient(#422d16, #23190e);
   box-shadow:
     inset 0 0 0 3px #161009,
     inset 0 0 22px #ba6a2038;
 }
-.tt-root--formal .expedition-plan .quest-pair article > strong {
+.tt-root--formal .quest-pair article > strong {
   padding: 4px 6px;
   font-size: 13px;
   text-wrap: balance;
 }
-.tt-root--formal .expedition-plan .quest-pair article[data-kept="true"] > strong {
+.tt-root--formal .quest-pair article[data-kept="true"] > strong {
   border-block: 1px solid #dbad57;
 }
-.tt-root--formal .expedition-plan .quest-pair button[data-quest] {
+.tt-root--formal .quest-pair button[data-quest] {
   margin: 0;
   background: #1c1510;
   font: bold clamp(16px, 1.33vw, 22px)/1.25 var(--display);
   text-align: left;
   padding: 7px 10px;
 }
-.tt-root--formal .expedition-plan .quest-pair button[data-quest]::after {
+.tt-root--formal .quest-pair button[data-quest]::after {
   content: "";
   position: absolute;
   inset: 0;
 }
-.tt-root--formal .expedition-plan .quest-pair button[data-quest][aria-pressed="true"] {
+.tt-root--formal .quest-pair button[data-quest][aria-pressed="true"] {
   background: #623c17;
 }
-.tt-root--formal .expedition-plan .quest-pair .quest-start-card {
+.tt-root--formal .quest-pair .quest-start-card {
   grid-column: 1/-1;
   grid-row: auto;
   display: grid;
@@ -165,14 +208,14 @@
   min-width: 0;
   background: radial-gradient(ellipse at center, #433120, transparent 68%);
 }
-.tt-root--formal .expedition-plan .quest-pair .quest-start-card img {
+.tt-root--formal .quest-pair .quest-start-card img {
   display: block;
   width: auto;
   margin-inline: auto;
   max-width: 100%;
   max-height: clamp(156px, 26vh, 308px);
 }
-.tt-root--formal .expedition-plan .quest-pair .quest-art-inspect {
+.tt-root--formal .quest-pair .quest-art-inspect {
   position: relative;
   z-index: 1;
   padding: 4px 10px;
@@ -211,7 +254,7 @@
   font-size: clamp(14px, 1.08vw, 18px);
   line-height: 1.55;
 }
-.tt-root--formal .expedition-plan .expedition-prep-actions {
+.tt-root--formal :is(.expedition-plan, .next-quest) .expedition-prep-actions {
   gap: 8px 16px;
   align-items: center;
 }
@@ -226,22 +269,37 @@
   display: block;
   color: #ffde8a;
 }
-.tt-root--formal .expedition-plan .expedition-prep-actions button {
+.tt-root--formal :is(.expedition-plan, .next-quest) .expedition-prep-actions button {
   margin: 0;
+}
+.next-quest .expedition-prep-actions {
+  display: flex;
+  margin-top: 10px;
+}
+.tt-root--formal .next-quest .quest-pair:has(article:only-of-type) {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 580px;
+  margin-inline: auto;
+}
+.tt-root--formal .next-quest .expedition-prep-actions button.campaign-primary {
+  flex: none;
+  width: auto;
+  min-width: 9em;
+  background: linear-gradient(#842b1a, #52130d);
 }
 @media (max-height: 800px) {
   .tt-root--formal .panel.expedition-plan[data-draw="choosing"] {
     padding: 15px 18px;
     gap: 8px 12px;
   }
-  .tt-root--formal .expedition-plan .quest-pair article {
+  .tt-root--formal .quest-pair article {
     padding: 10px;
     gap: 5px;
   }
-  .tt-root--formal .expedition-plan .quest-pair .quest-start-card img {
+  .tt-root--formal .quest-pair .quest-start-card img {
     max-height: 22vh;
   }
-  .tt-root--formal .expedition-plan .quest-pair .quest-brief p {
+  .tt-root--formal .quest-pair .quest-brief p {
     font-size: 14px;
     line-height: 1.45;
   }

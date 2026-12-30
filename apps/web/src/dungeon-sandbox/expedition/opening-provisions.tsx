@@ -7,6 +7,7 @@ import { partyName } from "../../shared/hero-name";
 import { isSupplyFace, provisionGroups, supplyUses } from "../../shared/provision-groups";
 import { provisionLabels } from "../../shared/provision-labels";
 import { HeroPortrait } from "../../card-art/hero-portrait";
+import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
 import "./provisions.css";
 
 export function isFaceChoice(choice: PendingChoice | null | undefined) {
@@ -47,15 +48,26 @@ export function SupplyTray({
   selection?: { game: GameState; choice: PendingChoice; choose: (face: string) => void };
 }) {
   const tray = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const owner = useTabletopFormalUi()?.currentOwner;
+  const previousOwner = useRef(owner);
   const selecting = selection?.choice.id;
   useEffect(() => {
-    if (selecting) focusNewDecision(tray.current);
-  }, [selecting]);
+    const handedOver = previousOwner.current && previousOwner.current !== owner;
+    previousOwner.current = owner;
+    if (!selecting) return;
+    if (handedOver && tray.current?.contains(document.activeElement)) {
+      title.current?.focus({ preventScroll: true });
+      tray.current.scrollIntoView({ block: "nearest" });
+    } else focusNewDecision(tray.current);
+  }, [selecting, owner]);
   const pool = d.explorationSetup?.provisions ?? [];
   const waiting = !selection && !d.pending && pool.length === 0;
   const { groups, reserved } = provisionGroups(pool);
   const pending = d.startingProvisionChoices ?? [];
   const [hover, setHover] = useState<SupplyFace>();
+  const [lastId, setLastId] = useState<string>();
+  const added = pool.find((item) => item.id === lastId);
   const id = selection?.choice.actorId;
   const hero = d.heroes.find((h) => h.id === id);
   const name = d.battleCatalog?.heroStats.find((s) => s.id === hero?.heroStatId)?.name;
@@ -84,7 +96,7 @@ export function SupplyTray({
             <CampaignIcon name="supplies" />
           )}
           <div>
-            <h3>
+            <h3 ref={title} tabIndex={-1}>
               {selection
                 ? id
                   ? actorName(id) + " · 自选 1 颗"
@@ -133,7 +145,10 @@ export function SupplyTray({
               onBlur={() => setHover(undefined)}
               onMouseEnter={() => setHover(face)}
               onMouseLeave={() => setHover(undefined)}
-              onClick={() => selection.choose(face)}
+              onClick={() => {
+                setLastId(pending[0]?.id);
+                selection.choose(face);
+              }}
             >
               {body}
               <span aria-hidden="true">选取 ＋1</span>
@@ -145,13 +160,14 @@ export function SupplyTray({
       </div>
       {selection && (
         <div className="supply-tip">
+          {added && <b aria-live="polite">已加入{provisionLabels[added.face]} ×1</b>}
           {hover ? (
             <div>
-              <b>{provisionLabels[hover]}</b> {count} → {count + 1} 颗
+              若选{provisionLabels[hover]} · {count} → {count + 1} 颗
             </div>
-          ) : (
+          ) : !added ? (
             "选择 1 种补给加入公共池"
-          )}
+          ) : null}
           <span>点选即生效</span>
         </div>
       )}

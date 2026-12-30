@@ -103,11 +103,6 @@ function readMonsterDodge(card: MonsterCardView & { readonly dodge?: number }): 
   return Number.isSafeInteger(printed) && printed! >= 0 ? printed! : undefined;
 }
 
-function readPoolStanceSlots(cardId: string): 1 | 2 {
-  const entry = DARKEST_SUMMON_POOL.find((card) => card.combatCardId === cardId);
-  return entry?.stanceSlots ?? 1;
-}
-
 function summonablePoolCardIds(state: GameState, battle: BattleState): readonly string[] {
   return DARKEST_SUMMON_POOL_CARD_IDS.filter((cardId) => {
     const card = readMonsterCard(state, battle, cardId);
@@ -152,7 +147,8 @@ export function applyGestatingHeartSummon(state: GameState, actorId: string): Ap
   const picked = pickRandomDarkestMonsterCardId(state, battle);
   if ("error" in picked) return rejectBattleCommand(state, picked.error);
 
-  const stanceSlots = readPoolStanceSlots(picked.cardId);
+  const poolCard = DARKEST_SUMMON_POOL.find((entry) => entry.combatCardId === picked.cardId);
+  const stanceSlots = poolCard?.stanceSlots ?? 1;
   const stance = pickOpenMonsterStance(occupied, stanceSlots);
   if (!stance) return rejectBattleCommand(state, "Summon：无可用怪物姿态占位");
 
@@ -208,7 +204,8 @@ export function applyGestatingHeartSummon(state: GameState, actorId: string): Ap
   return finishTurn(insertMonsterInitiative({ ...state, battle: nextBattle }), actorId, [
     {
       type: "dungeonUpdated",
-      message: `Gestating Heart · Summon：随机召唤 ${picked.cardId} → ${stance}，洗入 1 张怪物先攻`,
+      message: `Gestating Heart · Summon：随机召唤 ${poolCard?.name ?? "怪物"} 至 ${entity.areaId} 区，洗入 1 张怪物先攻`,
+      detail: `${picked.cardId} · ${stance}`,
     },
   ]);
 }

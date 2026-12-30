@@ -172,9 +172,26 @@ button:enabled:active {
 .tt-top__btn[aria-pressed="false"] .campaign-icon {
   filter: grayscale(1);
 }
+.tt-top__status {
+  display: contents;
+}
+@media (min-width: 941px) {
+  .tt-root--formal:not([data-planning="true"]) .tt-top__status {
+    grid-area: 2/1/3/-1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+  .tt-root--formal .tt-top__status .tt-top__goal {
+    flex: 1 1 auto;
+  }
+  .tt-root--formal .tt-top__status .tt-top__resources {
+    flex: 0 0 auto;
+  }
+}
 .tt-root--formal .tt-top__goal {
-  grid-area: 2/1/3/3;
-  max-width: 32vw;
   color: #d3bd96;
 }
 .tt-root--formal .tt-top__goal p {
@@ -261,7 +278,7 @@ button:enabled:active {
   right: var(--gutter);
 }
 .tt-root--formal.tt-root--phase-battle .tt-detail {
-  bottom: calc(max(15rem, 30vh) + 2 * var(--gutter));
+  bottom: calc(var(--battle-dock) + 2 * var(--gutter));
 }
 .tt-root--formal .tt-detail__header {
   position: sticky;
@@ -294,6 +311,16 @@ button:enabled:active {
   flex: 1;
   min-width: 0;
   padding: 4px 8px;
+}
+.tt-log__panel details {
+  margin-top: 4px;
+  color: #cfb99d;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.tt-log__panel details summary {
+  color: #eaca8d;
+  cursor: pointer;
 }
 .tt-log__panel [data-refused="true"] {
   color: #ffa780;
@@ -1032,6 +1059,34 @@ button:enabled:active {
 .tt-root--formal .dungeon-room-card-row {
   gap: 10px;
 }
+.tt-root--formal [data-curio-variant] .dungeon-room-card-row {
+  display: grid;
+  grid-template-columns: min(34%, 126px) minmax(0, 1fr);
+  margin-bottom: 6px;
+}
+.tt-root--formal [data-curio-variant] .dungeon-room-card-row :is(.tt-detail__zoom-btn, .card-face) {
+  min-width: 0;
+  width: 100%;
+}
+.tt-root--formal [data-curio-variant] .curio-row-list {
+  margin: 4px 0;
+  padding-inline-start: 1.2em;
+}
+.tt-root--formal [data-curio-variant] .tt-curio-rules-hint {
+  font-size: 13px;
+}
+.tt-root--formal [data-curio-variant] .card-face__caption {
+  display: none;
+}
+.tt-root--formal .curio-row-item__summary .sem-badge[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+.tt-root--formal .curio-row-item__printed .sem-badge[data-tooltip]::after {
+  left: 0;
+  transform: none;
+}
 .tt-root--formal .tt-scouting-tabletop [data-testid="dungeon-monsters"] > button {
   width: 100%;
   background: #681b12;
@@ -1717,9 +1772,6 @@ button:enabled:active {
   overflow: auto;
   max-height: 3em;
 }
-.tt-root--formal.tt-root--phase-dungeonExploration .tt-top__goal {
-  max-width: 24vw;
-}
 .tt-root--formal.tt-root--phase-dungeonExploration .tt-top__resources {
   max-width: 70vw;
 }
@@ -1783,6 +1835,41 @@ button:enabled:active {
 }
 .return-inventory h3 {
   font: 22px var(--display);
+}
+.return-inventory > div:not(:has(article)) {
+  display: none;
+}
+.quest-report .return-exchange {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  padding-top: 10px;
+  margin-top: 10px;
+  border-top: 1px solid #725532;
+}
+.quest-report .return-exchange > p {
+  flex: 1 1 220px;
+  font-size: 14px;
+  margin: 0;
+}
+.quest-report .return-use {
+  margin: 0;
+  color: #ffda95;
+}
+.quest-report .return-use[open] {
+  flex-basis: 100%;
+}
+.tt-root--formal .quest-report .return-exchange > button:enabled {
+  background: linear-gradient(#782417, #43130d);
+  border-color: #aa7942;
+  color: #ffdea4;
+  margin-left: auto;
+}
+.quest-report .return-use summary {
+  cursor: pointer;
+  padding: 8px 0;
+  margin: 0;
 }
 .return-inventory > div,
 .care-list {

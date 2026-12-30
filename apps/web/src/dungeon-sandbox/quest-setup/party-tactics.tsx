@@ -42,12 +42,11 @@ type Props = {
 };
 function FormationReview({ party, names, onApply }: Props) {
   const { current, best, rows } = evaluateFormation(party, names);
-  const skills = current.skills.flat();
   const categories = [
-    ["直接伤害", skills.filter((s) => s.attack)],
-    ["治疗", skills.filter((s) => s.heal)],
-    ["控制", skills.filter((s) => s.control)],
-    ["距离 2 及以上", skills.filter((s) => s.longRange)],
+    ["直接伤害", "attack"],
+    ["治疗", "heal"],
+    ["控制", "control"],
+    ["距离 2 及以上", "longRange"],
   ] as const;
   return (
     <>
@@ -88,21 +87,44 @@ function FormationReview({ party, names, onApply }: Props) {
         </tbody>
       </table>
       <ul>
-        {categories.map(([label, list]) => (
-          <li key={label} title={list.map((s) => s.name).join("、")}>
-            {label} <b>{list.length} 项</b>
-          </li>
-        ))}
+        {categories.map(([label, key]) => {
+          const from = current.skills.flat().filter((s) => s[key]);
+          const to = best.skills.flat().filter((s) => s[key]);
+          return (
+            <li key={key} title={from.map((s) => s.name).join("、") || "当前姿态无此类技能"}>
+              {label}{" "}
+              <b>
+                {from.length}
+                {best.changes ? " → " + to.length : ""} 项
+              </b>
+            </li>
+          );
+        })}
       </ul>
       {best.changes ? (
         <section>
-          <h3>建议阵型 · 可用 {best.ready} 项</h3>
-          <p>
-            {order
-              .map((s) => stanceLabels[s] + " · " + heroTitles[names[best.placement.indexOf(s)]!])
-              .join("　→　")}
-          </p>
-          <p>先让更多人有技能可用，再比较可用总数和换位人数。只调整站位，保留技能和锁定状态。</p>
+          <h3>
+            当前 → 建议阵型 · 可用 {current.ready} → {best.ready} 项
+          </h3>
+          {party.map((hero, i) => {
+            const next = best.placement[i]!;
+            if (next === hero.stance) return null;
+            const before = current.skills[i]!;
+            const after = best.skills[i]!;
+            const gain = after.filter((s) => !before.includes(s)).map((s) => s.name);
+            const loss = before.filter((s) => !after.includes(s)).map((s) => s.name);
+            return (
+              <p key={hero.heroStatId} className="formation-change">
+                <b>
+                  {heroTitles[names[i]!]} · {stanceLabels[hero.stance]} → {stanceLabels[next]}
+                </b>
+                {!!gain.length && <span>新增可用 {gain.join("、")}</span>}
+                {!!loss.length && <span className="stance-loss">不再可用 {loss.join("、")}</span>}
+                {!gain.length && !loss.length && <span>可用技能不变</span>}
+              </p>
+            );
+          })}
+          <p>优先让更多人能行动，再比较可用技能总数和换位人数。已选技能与锁定状态保持不变。</p>
           <button
             type="button"
             onClick={() => onApply(party.map((h, i) => ({ ...h, stance: best.placement[i]! })))}
@@ -123,6 +145,8 @@ export function PartyTactics(props: Props) {
     <>
       <button
         type="button"
+        className="tactics-trigger"
+        aria-haspopup="dialog"
         onClick={() => {
           setOpen(true);
           ref.current?.showModal();

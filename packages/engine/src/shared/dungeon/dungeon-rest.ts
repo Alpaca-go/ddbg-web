@@ -135,9 +135,10 @@ export function restDungeon(
     rest: ScoutRest,
     pending: PendingChoice | null,
     message: string,
+    detail?: string,
   ): ApplyResult => ({
     state: { ...state, dungeon: { ...d, rest, pending, decision: d.decision + 1 } },
-    events: [{ type: "dungeonUpdated", message }],
+    events: [{ type: "dungeonUpdated", message, ...(detail ? { detail } : {}) }],
     ...(pending ? { pendingChoice: pending } : {}),
   });
   if (command.type === "restDungeon") {
@@ -230,7 +231,8 @@ export function restDungeon(
   const result = finish(
     { ...rest, used: true },
     null,
-    "休息完成：按分配恢复Life / 压力，弃置柴火；金币、光照、补给与RNG不变",
+    "休息完成，按分配恢复生命与压力，弃置柴火。金币、光照和补给不变。",
+    "休息分配未推进 RNG",
   );
   const camping = campingTrinketReaction({ ...result.state.dungeon!, heroes }, state.seed);
   return finishExcavationRest({

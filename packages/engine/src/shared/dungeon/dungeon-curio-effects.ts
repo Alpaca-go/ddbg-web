@@ -68,7 +68,8 @@ function complete(
       ...events,
       {
         type: "dungeonUpdated",
-        message: `${active.cardId} 已结算${dead ? "；英雄死亡，取消剩余效果及未发奖励" : ""}；弃牌一次，${fromRoom ? "房间清理完成" : "续接剩余探索骰"}`,
+        message: `奇物 ${d.curio!.cards.find((c) => c.id === active.cardId)?.name ?? ""} 已结算${dead ? "，英雄死亡，取消剩余效果及未发奖励" : fromRoom ? "，房间已清理" : "，继续探索"}`,
+        detail: active.cardId + " · 弃牌一次",
       },
     ],
   });

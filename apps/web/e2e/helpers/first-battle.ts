@@ -25,6 +25,7 @@ export async function reachFirstBattle(page: Page) {
       "抽取怪物并记录部署",
       "结算当前奇物",
       "投掷奇物房守卫骰",
+      "确认奇物房守卫（无需掷骰）",
       "结算暗房",
       "结算陷阱房",
     ]) {
