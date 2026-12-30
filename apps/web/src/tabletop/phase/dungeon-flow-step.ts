@@ -48,7 +48,7 @@ export function dungeonFlowStep(game: GameState): string {
     return `已到达 ${d.position}；${currentRoom?.cleared ? (currentRoom.kind === "empty" ? "Empty 已清理，移除房间代币" : "已清理，移除房间代币") : currentRoom?.kind === "trap" ? "Trap 已结算，保留代币" : currentRoom?.kind === "dark" ? "Dark 已结算，保留代币" : currentRoom?.kind === "objective" ? "目标房未清理" : "灰点必须停留"}`;
   }
   if (d.exploration) {
-    return `${d.exploration.from} → ${d.exploration.to} · 每人 ${d.exploration.dicePerHero} 骰 · 等待危险结算，队伍尚未移动`;
+    return `${d.exploration.from} → ${d.exploration.to} · ${d.exploration.rolls ? "处理探索骰" : "准备掷骰"}；每人 ${d.exploration.dicePerHero} 骰，等待危险结算，队伍尚未移动`;
   }
   if (d.phase === "awaitingProvisions" || (d.startingProvisionChoices?.length ?? 0) > 0) {
     if (needsInitialThreat(d)) return "入口：先确定迫近威胁，再领取开局补给";

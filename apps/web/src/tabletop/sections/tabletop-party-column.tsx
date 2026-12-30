@@ -219,6 +219,7 @@ export function TabletopPartyColumn({
                   {hero.form && (
                     <span className="muted">{hero.form === "beast" ? "兽形" : "人形"}</span>
                   )}
+                  {compact && hero.dead && <span className="tt-hero-row__dead-tag">阵亡</span>}
                   <span className="tt-hero-row__level">
                     {hero.heroLevel > 0
                       ? (["I", "II", "III"][hero.heroLevel - 1] ?? hero.heroLevel)
@@ -242,7 +243,7 @@ export function TabletopPartyColumn({
                       {compact
                         ? `生命 ${Math.max(0, hero.life - hero.wounds)}/${hero.life}`
                         : woundsLabel}
-                      {hero.dead && <span className="tt-hero-row__dead-tag">阵亡</span>}
+                      {!compact && hero.dead && <span className="tt-hero-row__dead-tag">阵亡</span>}
                     </div>
                     {compact && (
                       <span className="tt-hero-row__stress">

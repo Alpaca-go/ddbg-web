@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { CurioRowItem } from "./curio-row-item";
+import { CurioRowItem } from "../../src/dungeon-sandbox/expedition/curio-row-item";
 
 describe("CurioRowItem", () => {
   it("renders semantic printed icons alongside Chinese summary and Torch protection badge", () => {
@@ -19,7 +19,7 @@ describe("CurioRowItem", () => {
 
     expect(html).toContain("腐蚀");
     expect(html).toContain("sem-badge--blight");
-    expect(html).toContain("Torch 保护");
+    expect(html).toContain("火把保护");
     expect(html).toContain("火把");
   });
 
@@ -38,6 +38,6 @@ describe("CurioRowItem", () => {
     );
 
     expect(html).toContain("金币");
-    expect(html).not.toContain("Torch 保护");
+    expect(html).not.toContain("火把保护");
   });
 });

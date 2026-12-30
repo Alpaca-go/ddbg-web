@@ -1,3 +1,4 @@
+import { finishQuestProvisionFlow } from "../../shared/dungeon/dungeon-starting-provisions";
 import type { ApplyResult, Command, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import { gatherCoveWaterSample } from "./p001-test-the-waters-sample";
@@ -43,13 +44,17 @@ export function applyCoveQuestAction(
 }
 
 export function resolveCoveQuestPending(
-  finishProvisions: Parameters<typeof chooseCovePurifyProvisionFlip>[0],
   state: GameState,
   command: Command,
 ): ApplyResult | undefined {
   if (state.dungeon?.pending?.id.startsWith("cove-provision-flip:"))
     return command.type === "resolveChoice"
-      ? chooseCovePurifyProvisionFlip(finishProvisions, state, command.choiceId, command.optionId)
+      ? chooseCovePurifyProvisionFlip(
+          state,
+          command.choiceId,
+          command.optionId,
+          finishQuestProvisionFlow,
+        )
       : rejectBattleCommand(state, "请先完成 Cove 补给翻 Potion");
   if (state.dungeon?.pending?.id.startsWith("cove-shipwreck-provision:"))
     return command.type === "resolveChoice"

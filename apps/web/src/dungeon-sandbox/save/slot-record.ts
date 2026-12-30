@@ -1,13 +1,14 @@
 import type { SlotSummary } from "./save-summary";
 import { heroTitles } from "../../shared/hero-name";
 import { questSaveKey, decodeLocalQuestSave } from "./quest-save-storage";
-import { automaticRecord, recoveries, type IndexedSaves } from "./automatic-storage";
+import { isDraft, recoveries } from "./automatic-storage";
 
 export type Row = {
   key: string;
   raw: string | null;
   title?: string;
   name?: string;
+  progress?: string;
   summary?: SlotSummary;
   save?: string;
   corrupt?: boolean;
@@ -49,6 +50,11 @@ async function parseSlot(
       raw,
       title: slot.title.slice(0, 160),
       ...(typeof slot.name === "string" ? { name: slot.name.trim().slice(0, 24) } : {}),
+      ...(Number.isSafeInteger(slot.save.start?.seed) && Array.isArray(slot.save.commands)
+        ? {
+            progress: "种子 " + slot.save.start.seed + " · 第 " + slot.save.commands.length + " 步",
+          }
+        : {}),
       summary: validSummary(slot.summary) ? slot.summary : undefined,
       save: JSON.stringify(slot.save),
     };
@@ -57,7 +63,12 @@ async function parseSlot(
   }
 }
 
-export function readRows(automatic: boolean, storage: IndexedSaves) {
+export async function latestRecovery(storage: Parameters<typeof recoveries>[0]) {
+  const latest = recoveries(storage)[0];
+  return latest && parseSlot(latest.key, latest.raw, latest.json);
+}
+
+export function readRows(automatic: boolean, storage: Parameters<typeof recoveries>[0]) {
   if (automatic)
     return Promise.all(recoveries(storage).map(({ key, raw, json }) => parseSlot(key, raw, json)));
   return Promise.all(
@@ -70,6 +81,5 @@ export function readRows(automatic: boolean, storage: IndexedSaves) {
 }
 
 export function slotTarget(row: Row, n: number, automatic: boolean) {
-  if (!automatic) return n;
-  return automaticRecord(row.key) ? "auto" : "draft";
+  return automatic ? (isDraft(row.key) ? "draft" : "auto") : n;
 }

@@ -76,7 +76,7 @@
 .tt-root--phase-battle .battle-messages .save-strip:has(.backup-warning) {
   max-width: 74%;
 }
-.tt-root--phase-battle .save-strip > [role="status"]:has(.backup-warning) {
+.tt-root--phase-battle .save-strip > [role="status"]:has(.backup-warning, .save-notice) {
   display: flex;
   flex-direction: column;
   max-height: none;

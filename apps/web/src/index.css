@@ -926,6 +926,21 @@ button.card-face:hover:enabled {
   color: #c8c1b1;
   font-size: 0.78rem;
 }
+dialog.card-lightbox-backdrop:not([open]) {
+  display: none;
+}
+dialog.card-lightbox-backdrop {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+}
+dialog.card-lightbox-backdrop::backdrop {
+  background: transparent;
+}
 .card-lightbox-backdrop,
 .rules-drawer-backdrop {
   position: fixed;

@@ -2,7 +2,7 @@ import { questDistributionById } from "../../../../data/src/shared/quests/basic-
 import { it, expect } from "vitest";
 import { trinketBattle } from "../../helpers/trinket-battle";
 import { coreQuestSources } from "../../helpers/core-quest";
-import { applyCommand } from "../../../src/shared/core/command";
+import { applyCommandWithHistory, applyCommand } from "../../../src/shared/core/command";
 import type { ApplyResult, GameState, Command } from "../../../src/shared/core/command";
 import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
@@ -410,7 +410,7 @@ it("旧档已打开的冠饰窗口沿用历史门槛完成本次选择", () => {
     },
   };
   const command = { type: "useCoreTrinket", actorId: "h0", cardId: "trinket:p027" } as const;
-  const pending = ok(applyCommand(state, command, true));
+  const pending = ok(applyCommandWithHistory(state, command, { cardReview: true }));
   expect(pending.pendingChoice?.options.some((option) => option.id === id)).toBe(true);
   expect(
     choose(pending, id).events.some((event) => event.type === "trinketUsed" && event.cardId === id),

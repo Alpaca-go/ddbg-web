@@ -315,7 +315,8 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   const forward = page.getByRole("button", { name: "VESTAL 前移", exact: true });
-  await expect(forward).toBeDisabled();
+  await expect(page.getByRole("region", { name: "开局补给" })).toBeVisible();
+  await expect(forward).toHaveCount(0);
   await establishInitialThreatIfShown(page);
   await page.getByRole("button", { name: "掷开局补给骰", exact: true }).click();
   while (await page.getByRole("button", { name: "火把", exact: true }).count())

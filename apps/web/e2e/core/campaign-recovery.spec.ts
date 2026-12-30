@@ -23,7 +23,7 @@ test("自动备份与快捷档分开，刷新后可从最新一步的草稿继�
   await expect(dialog.locator('[data-source="auto"]')).toContainText("进入地牢");
   await expect(dialog.locator('[data-source="draft"] li')).toHaveCount(4);
   await page.screenshot({ path: testInfo.outputPath("recovery.png") });
-  await dialog.locator('[data-source="draft"] button').click();
+  await dialog.locator('[data-source="draft"]').getByRole("button", { name: /^读取/ }).click();
   await expect(page.getByRole("status")).toContainText("已读取恢复草稿 · 第 1 步");
   await expect(page.getByRole("button", { name: "掷开局补给骰" })).toBeEnabled();
   await page.reload();
@@ -37,8 +37,8 @@ test("草稿被破坏时拒绝读档，原有节点仍可恢复", async ({ page 
   await click("抽取迫近威胁");
   await page.reload();
   await page.evaluate(() => {
-    const key = Object.keys(localStorage).find((k) =>
-      k.startsWith("ddbg.core-quest.save.v1.draft."),
+    const key = Object.keys(localStorage).find((key) =>
+      key.startsWith("ddbg.core-quest.save.v1.draft."),
     )!;
     const raw = localStorage.getItem(key)!;
     const prefix = raw.slice(0, raw.indexOf("|") + 1);
@@ -49,11 +49,49 @@ test("草稿被破坏时拒绝读档，原有节点仍可恢复", async ({ page 
   });
   await click("恢复进度");
   const dialog = page.getByRole("dialog", { name: "本机存档位" });
-  await dialog.locator('[data-source="draft"] button').click();
+  await dialog.locator('[data-source="draft"]').getByRole("button", { name: /^读取/ }).click();
   await expect(dialog.getByRole("status")).toContainText("未替换当前进度");
   await dialog.locator('[data-source="auto"] button').click();
   await expect(page.getByRole("status")).toContainText("已读取自动备份 · 第 0 步");
   await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeEnabled();
+});
+
+test("两页分别恢复各自的草稿，同任务才提示共用快捷档", async ({ page, context }) => {
+  const click = await enter(page);
+  const other = await context.newPage();
+  await click("抽取迫近威胁");
+  // 第 0 步节点已有同键保护副本，必须等到两个页面都真正写完第 1 步。
+  await expect(page.getByRole("status")).toContainText("恢复草稿 · 第 1 步");
+  const otherClick = await enter(other, 16);
+  await otherClick("抽取迫近威胁");
+  await expect(other.getByRole("status")).toContainText("恢复草稿 · 第 1 步");
+  await expect(page.getByText(/同种子任务另有页面/)).toHaveCount(0);
+  await page.reload();
+  await click("恢复进度");
+  const dialog = page.getByRole("dialog", { name: "本机存档位" });
+  const drafts = dialog.locator('[data-source="draft"]');
+  await expect(drafts).toHaveCount(2);
+  await drafts.filter({ hasText: "种子 15" }).getByRole("button", { name: /^读取/ }).click();
+  await expect(page.getByRole("status")).toContainText("已读取恢复草稿 · 第 1 步");
+  const home = await context.newPage();
+  await home.goto("/");
+  await home.getByRole("button", { name: /继续上次.*种子 16.*第 1 步/ }).click();
+  await expect(home.getByRole("status")).toContainText("已读取恢复草稿 · 第 1 步");
+  await expect(other.getByText(/同种子任务另有页面/)).toBeVisible();
+  await expect(home.getByText(/同种子任务另有页面/)).toBeVisible();
+  await expect(page.getByText(/同种子任务另有页面/)).toHaveCount(0);
+  await home.close();
+  await expect(other.getByText(/同种子任务另有页面/)).toHaveCount(0);
+  await page.reload();
+  await click("恢复进度");
+  const remove = drafts.filter({ hasText: "种子 15" });
+  await remove.getByRole("button", { name: "移除草稿" }).click();
+  await dialog.getByRole("button", { name: "取消" }).click();
+  await expect(drafts).toHaveCount(2);
+  await remove.getByRole("button", { name: "移除草稿" }).click();
+  await remove.getByRole("button", { name: "确认移除" }).click();
+  await expect(drafts).toHaveCount(1);
+  await expect(drafts).toContainText("种子 16");
 });
 
 test("共享节点全部轮换后，原页仍能从独立草稿继续并写入具名存档", async ({ page, context }) => {
@@ -81,6 +119,7 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   await dialog.getByRole("button", { name: "关闭", exact: true }).click();
   await expect(status).toContainText("恢复草稿 · 第 6 步");
   await page.reload();
+  await expect(page.getByRole("button", { name: /继续上次.*种子 18/ })).toBeVisible();
   await click("恢复进度");
   await expect(dialog.locator('[data-source="auto"]')).toHaveCount(3);
   await dialog.getByRole("checkbox", { name: /只看草稿/ }).check();
@@ -121,7 +160,7 @@ test("两名玩家按席位接手开局补给，读档后还能修改或关闭�
   await page.reload();
   await click("读取本机存档");
   await expect(cue).toHaveText("甲 · 强盗");
-  await click("战役设置");
+  await page.getByRole("button", { name: /战役概览/ }).click();
   await click("分配同屏玩家");
   await click("单人");
   await click("确认分配");

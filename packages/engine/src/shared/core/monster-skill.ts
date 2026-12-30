@@ -17,6 +17,7 @@ import {
 } from "../../core/heroes/hero-skill";
 import type { MonsterStanceGroup } from "./monster-stance";
 import { sameJsonValue } from "./stable-json";
+import { replayLookup } from "./card-validation";
 import {
   monsterEffectPlanSchema,
   type MonsterEffectPlan,
@@ -219,7 +220,8 @@ export function readCoreMonsterNoAcc(card: MonsterCardView, slot: number) {
 }
 
 /** 排除效果框后复用同一份攻击 / 目标图标视图，移动不另猜版面。 */
-export function readMonsterAttackView(
+export const readMonsterAttackView = replayLookup(buildMonsterAttackView);
+function buildMonsterAttackView(
   monster: MonsterCardView,
   skillSlot: number,
 ):

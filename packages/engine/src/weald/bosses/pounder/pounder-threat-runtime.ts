@@ -19,7 +19,7 @@ import {
 } from "../../../core/bosses/threat-campaign";
 import { POUNDER_I_SCRIPT_ID } from "./pounder-i";
 import { WEALD_POUNDER_I_CONTENT as content } from "./pounder-i-content";
-import { pounderContextForLevel } from "./pounder-shared";
+import { pounderContextForLevel, pounderScriptId } from "./pounder-shared";
 
 /** 命令接线层负责威胁权限及原子回滚；这里不读注册表、不隐式消耗 RNG。 */
 export function resolvePounderIRangedEntry(
@@ -105,10 +105,9 @@ export function readPounderThreatContext(state: GameState) {
     !["standard", "radiant", "stygian"].includes(d.mode)
   )
     return null;
+  if (active !== pounderScriptId(level)) return null;
   const context = pounderContextForLevel(level);
-  return active === context.scriptId && d.imminentThreatDescriptionCardId === context.description
-    ? context
-    : null;
+  return d.imminentThreatDescriptionCardId === context.description ? context : null;
 }
 
 export function pounderDungeonThreatActive(state: GameState): boolean {

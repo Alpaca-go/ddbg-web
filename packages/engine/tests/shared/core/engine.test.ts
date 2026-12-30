@@ -7,6 +7,18 @@ function uints(seed: number, count: number): number[] {
 }
 
 describe("createRng", () => {
+  it("按游标续接与顺序取值完全一致，包括多次 32 位进位", () => {
+    for (const seed of [0, 1, -7, 27, 3279, 0xffffffff]) {
+      for (const cursor of [0, 1, 33, 987, 5034, 100000]) {
+        const sequential = createRng(seed),
+          resumed = createRng(seed, cursor);
+        for (let i = 0; i < cursor; i++) sequential.next();
+        for (let i = 0; i < 12; i++) expect(resumed.next()).toBe(sequential.next());
+      }
+    }
+    expect(() => createRng(1, -1)).toThrow();
+    expect(() => createRng(1, 1.5)).toThrow();
+  });
   it("同一种子得到同一序列", () => {
     expect(uints(1, 8)).toEqual(uints(1, 8));
     expect(uints(0, 8)).toEqual(uints(0, 8));

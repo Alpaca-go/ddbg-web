@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   nomadWagonBuyPrice,
   readHeroProfile,
@@ -38,36 +38,85 @@ export function GuildChoice({ game, choice, choose }: Props) {
   const [focus, setFocus] = useState("");
   const [inspect, show] = useState<CardInspectPayload | null>(null);
   const p = choice.actorId && readHeroProfile(game, choice.actorId);
-  const preview = p && p.skills?.find((s) => "upgrade:" + s.base.id === focus);
+  const selected = choice.options.find((o) => o.id === focus);
+  const preview = selected && p && p.skills?.find((s) => "upgrade:" + s.base.id === selected.id);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const previous = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (focus) {
+      closeButton.current?.focus();
+    } else if (previous.current) {
+      previous.current.focus();
+      previous.current = null;
+    }
+  }, [focus]);
+  const toLevel = (n: number) => ["I", "II", "III"][n - 1] ?? n;
   return (
     <div className="guild-choice">
-      {p && <GrowthSummary profile={p} />}
-      <div className="training-options">
+      {p && <GrowthSummary profile={p} compact />}
+      <div className="training-options" hidden={!!(preview && preview.next)}>
         {choice.options.map((option) => {
           const skill = p && p.skills?.find((s) => "upgrade:" + s.base.id === option.id);
           return (
             <div key={option.id}>
-              {skill && (
+              {skill && skill.next && (
                 <button
                   type="button"
                   aria-pressed={focus === option.id}
                   aria-label={"比较 " + skill.base.name}
-                  onClick={() => setFocus(focus === option.id ? "" : option.id)}
+                  onClick={(event) => {
+                    previous.current = event.currentTarget;
+                    setFocus(option.id);
+                  }}
                 >
                   <SkillEmblem id={skill.base.id} />
                   <small>比较</small>
                 </button>
               )}
-              <OptionButton game={game} option={option} choose={choose} />
+              {skill && skill.next ? (
+                <button
+                  type="button"
+                  className="training-upgrade"
+                  aria-label={option.label}
+                  onClick={() => choose(option.id)}
+                >
+                  <strong>{skill.base.name}</strong>
+                  <span>
+                    {toLevel(skill.base.level)} → {toLevel(skill.next.level)} ·{" "}
+                    {skill.equipped ? "已装备" : "备用"}
+                  </span>
+                  <small>升级</small>
+                </button>
+              ) : (
+                <OptionButton game={game} option={option} choose={choose} />
+              )}
             </div>
           );
         })}
       </div>
-      {preview && preview.next && (
-        <div className="skill-split">
-          <SkillComparison label="当前" skill={preview.base} inspect={show} />
-          <SkillComparison label="永久升级后" skill={preview.next} inspect={show} />
-        </div>
+      {selected && preview && preview.next && (
+        <section
+          className="training-detail"
+          aria-label="技能升级对比"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape" || inspect || event.defaultPrevented) return;
+            event.preventDefault();
+            setFocus("");
+          }}
+        >
+          <div className="skill-split">
+            <SkillComparison label="当前" skill={preview.base} inspect={show} />
+            <SkillComparison label="永久升级后" skill={preview.next} inspect={show} />
+          </div>
+          <div>
+            <button type="button" ref={closeButton} onClick={() => setFocus("")}>
+              返回技能列表 <kbd>Esc</kbd>
+            </button>
+            <button type="button" className="training-upgrade" onClick={() => choose(selected.id)}>
+              {selected.label}
+            </button>
+          </div>
+        </section>
       )}
       <CardInspectModal payload={inspect} onClose={() => show(null)} />
     </div>

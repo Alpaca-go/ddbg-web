@@ -1,9 +1,13 @@
 import { expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { currentSkillTargets } from "../../src/battle/battle-intent";
+import { heroSkillOptions, startBattleCommand } from "../../src/battle/battle-command-options";
 import "./web-catalogs";
 import {
   applyCommand,
   createCampaignQuest,
+  createQuestReplaySession,
+  prepareCompactQuestSave,
   createCompactQuestSave,
   loadQuestSave,
   type Command,
@@ -154,4 +158,48 @@ it("Stygian 种子 27 奇物守卫能在存取前后显示四张战斗面并进�
   game = restored.game;
   step({ type: "startDungeonBattle" });
   expect(game.battle!.entities.filter((e) => e.side === "monster")).toHaveLength(4);
+  const session = createQuestReplaySession(taskSources);
+  session.load(save);
+  step(startBattleCommand);
+  const beginTurn = () => {
+    step({ type: "drawInitiative" });
+    expect(currentSkillTargets(game)).toBeUndefined();
+    const decision = game.battle!.pending!.choice;
+    expect(decision.id).toMatch(/^turn-start:/);
+    step({ type: "resolveChoice", choiceId: decision.id, optionId: "continue" });
+  };
+  beginTurn();
+  const before = structuredClone(game);
+  const firstSkill = party[0].skillIds[0];
+  expect(currentSkillTargets(game)?.get(firstSkill)).toBe("角色");
+  expect(game).toEqual(before);
+  const heroTurn = session.verify(prepareCompactQuestSave(save.start, commands, game));
+  expect(currentSkillTargets(session.load(heroTurn).game)).toEqual(currentSkillTargets(game));
+  step({
+    type: "playHeroSkill",
+    ...heroSkillOptions,
+    actorId: "hero-0",
+    targetId: "monster-deck:weald:p013",
+    skillId: firstSkill,
+  });
+  expect(currentSkillTargets(game)?.has(firstSkill)).toBe(false);
+  step({ type: "moveHero", actorId: "hero-0", path: ["E", "D"] });
+  beginTurn();
+  const secondSkill = party[1].skillIds[2];
+  expect(["自身", "角色"]).toContain(currentSkillTargets(game)?.get(secondSkill));
+  step({
+    type: "playHeroSkill",
+    ...heroSkillOptions,
+    actorId: "hero-1",
+    targetId: "hero-1",
+    skillId: secondSkill,
+  });
+  const continued = session.verify(prepareCompactQuestSave(save.start, commands, game));
+  const cold = loadQuestSave(continued, taskSources);
+  const hot = session.load(continued);
+  expect(continued.commands).toHaveLength(33);
+  expect(hot.eventLog).toEqual(cold.eventLog);
+  expect(hot.journal).toEqual(cold.journal);
+  expect(hot.game.battle?.rngCursor).toEqual(game.battle?.rngCursor);
+  expect(hot.game.battle?.encounter).toEqual(game.battle?.encounter);
 });

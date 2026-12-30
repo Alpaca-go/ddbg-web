@@ -1,4 +1,6 @@
+import { AidIcon } from "../card-art/player-aid-icon";
 import { StatusTray } from "../shared/status-tray";
+import { ChangeNote, type UnitChanges } from "./unit-changes";
 import {
   BossWatch,
   monsterNumbers,
@@ -21,6 +23,8 @@ type Area = BattleState["areas"][number];
 type Entity = BattleState["entities"][number];
 export type Pick = {
   reason?: string | undefined;
+  distance?: number | null;
+  preview?: () => ReturnType<typeof heroSkillForecast>;
   selected?: boolean;
   through?: boolean;
   mustLeave?: boolean;
@@ -28,6 +32,8 @@ export type Pick = {
 };
 export type BoardInput = {
   hint: string;
+  changes?: UnitChanges | undefined;
+  moving?: boolean;
   result?: string;
   enemyTarget?: string;
   plan?: ReturnType<typeof readPreparedMonsterPlan>;
@@ -88,12 +94,13 @@ export function TacticalBoard({
       ? input.area(active.id)
       : {};
   const terrain = input.terrain?.(active) ?? {};
+  const preview = hovered && pick.preview?.().find((row) => row.targetId === hovered.id);
+  const map = tacticalMap(battle.areas, roomTileId, input.path);
   const plan = input.plan;
   const plannedRoute =
     plan?.routes.length === 1
       ? plan.routes[0]
       : plan?.routes.find((path) => path.at(-1) === focus?.area);
-  const map = tacticalMap(battle.areas, roomTileId, input.path);
   const withFocus = (area: string, entity?: string) => {
     const enter = () => setFocus(entity ? { area, entity } : { area });
     return {
@@ -155,6 +162,7 @@ export function TacticalBoard({
               aria-pressed={option.selected}
               title={[a.id, ...notes, option.reason].filter(Boolean).join(" · ")}
               aria-label={`区域 ${a.id}，相邻 ${a.adjacent.join("、") || "无"}${token && "，" + token + count}${a.teleporter ? "，传送区" : ""}${notes.length ? "，" + notes.join("，") : ""}`}
+              aria-description={option.reason ?? (option.choose ? input.hint : undefined)}
               {...withFocus(a.id)}
               onClick={() => {
                 option.choose?.();
@@ -191,6 +199,10 @@ export function TacticalBoard({
                     data-pick={tone(input.entity(e.id))}
                     aria-label={`${name(e)} · 区域 ${a.id}`}
                     aria-pressed={input.entity(e.id).selected}
+                    aria-description={
+                      input.entity(e.id).reason ??
+                      (input.entity(e.id).choose ? input.hint : undefined)
+                    }
                     title={[
                       name(e),
                       "生命 " + vitality(e, battle).text,
@@ -232,6 +244,7 @@ export function TacticalBoard({
               {active.id}
             </b>
             {input.path.join(" → ")}
+            {pick.distance != null && " · 距离 " + pick.distance + " · "}
             {pick.through
               ? "仅可经过，继续选下一步"
               : pick.mustLeave
@@ -251,7 +264,13 @@ export function TacticalBoard({
             )}
           </span>
         </header>
-        <BossWatch room={map.room} battle={battle} phase={input.phase} name={name} />
+        <BossWatch
+          room={map.room}
+          battle={battle}
+          phase={input.phase}
+          name={name}
+          changes={input.changes}
+        />
         {input.result && !input.forecast?.length && (
           <p className="battle-outcome" aria-label="上一步结算" aria-live="polite">
             {input.result}
@@ -294,7 +313,11 @@ export function TacticalBoard({
                       : target.selected
                         ? "已选中"
                         : target.choose
-                          ? "可选"
+                          ? input.moving
+                            ? target.through
+                              ? "经过"
+                              : "前往"
+                            : "可选"
                           : "";
                   return (
                     <div
@@ -322,12 +345,20 @@ export function TacticalBoard({
                         <span className="unit-summary">
                           <strong>{name(e)}</strong>
                           {note && <span className="unit-target">{note}</span>}
+                          <ChangeNote change={input.changes?.individual.get(e.id)} />
                           <small>
                             {e.stance ? stanceLabelZh(e.stance) : "—"} ·{" "}
                             <span className="unit-area">区域 {e.areaId}</span>
-                            <span className="unit-life"> · 生命 {life.text}</span>
+                            {target.distance != null && side === "monster" && (
+                              <span className="target-distance"> · 距离 {target.distance}</span>
+                            )}
+                            {e.oneBodyPoolId ? (
+                              <span className="unit-life"> · 共用生命</span>
+                            ) : (
+                              <span className="unit-life"> · 生命 {life.text}</span>
+                            )}
                           </small>
-                          {side === "monster" && life.percent !== undefined && (
+                          {side === "monster" && !e.oneBodyPoolId && life.percent !== undefined && (
                             <span className="unit-health" aria-hidden="true">
                               <span style={{ width: life.percent + "%" }} />
                             </span>
@@ -335,6 +366,7 @@ export function TacticalBoard({
                           {e.side === "monster" && unitConditions(e) && (
                             <small className="foe-status" title={unitConditions(e)}>
                               <StatusTray stacks={e.statusStacks ?? []} id={e.id} />
+                              {e.innateProtection && <AidIcon kind="protection" />}
                               {[
                                 e.guard && "守护",
                                 e.innateProtection && "防护",
@@ -364,9 +396,22 @@ export function TacticalBoard({
           <strong className="zone-name">
             {hovered ? name(hovered) + " · " : ""}
             {active.id}
+            {pick.distance != null && " · 距离 " + pick.distance}
             {active.teleporter && " · 传送区"}
             {active.zeroCapacity && " · 容量为零"}
           </strong>
+          {preview && (
+            <span className="hover-forecast" title="未计可选饰品与后续结算">
+              {preview.rolled &&
+                " 命中 " + preview.hits * 10 + "%（含暴击 " + preview.criticals * 10 + "%）"}
+              {preview.effect === "damage" &&
+                preview.hit.length > 0 &&
+                " 伤害 " + preview.hit.join("/")}
+              {preview.effect === "damage" &&
+                preview.critical.length > 0 &&
+                " 暴击 " + preview.critical.join("/")}
+            </span>
+          )}
           · {active.elevation === "high" ? "高地" : active.elevation === "low" ? "低地" : "平地"} ·
           占用{" "}
           {living

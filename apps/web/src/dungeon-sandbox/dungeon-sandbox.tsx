@@ -8,6 +8,7 @@ import { TabletopFormalShell } from "../tabletop/tabletop-formal-shell";
 import { saveQuest } from "./save/quest-save-runtime";
 import { downloadQuestFile, gzipQuestText } from "./save/quest-save-storage";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
+import { CampaignOverview } from "./campaign-overview";
 import { useDungeonStore } from "./store";
 import { DungeonHeader } from "./expedition/dungeon-header";
 import { QuestMapPanel } from "./dungeon-map/quest-map-panel";
@@ -47,6 +48,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     const Panel = d.campaignVictory ? CampaignVictoryPanel : CampaignDefeatPanel;
     return (
       <Panel
+        overview={questStart && <CampaignOverview />}
         game={game}
         recent={eventLog.slice(-5).map((e) => playerText(game, e.message))}
         archive={

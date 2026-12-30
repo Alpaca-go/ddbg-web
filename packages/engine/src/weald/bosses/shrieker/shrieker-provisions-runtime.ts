@@ -2,15 +2,13 @@ import {
   settleInventoryOverflow,
   type InventoryOverflowResume,
 } from "../../../shared/core/inventory-overflow";
-import type { finishTurn as finishActorTurn } from "../../../shared/dungeon/encounter";
-import { readShriekerRuntimeContext } from "./shrieker-shared";
-import type { DungeonState } from "../../../shared/dungeon/dungeon";
+import { finishTurn } from "../../../shared/dungeon/encounter";
 import type { ApplyResult, GameState, PendingChoice } from "../../../shared/core/command";
 import type { BattleState } from "../../../shared/battle/battle";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { isQuestProvisionId } from "../../../shared/quest/quest-provisions";
 import { PROVISION_LABELS, type ProvisionFace } from "../../../shared/trinkets/loot";
-import { activeBossThreatMatchesDungeonLocation } from "../../../core/bosses/threat-campaign";
+import { shriekerIThreatActive, shriekerHigherThreatLevel } from "./shrieker-provision-rules";
 
 type Provision = { readonly id: string; readonly face: ProvisionFace };
 export type ShriekerTheft = {
@@ -23,27 +21,6 @@ export type ShriekerTheft = {
   readonly battlePending: BattleState["pending"];
 };
 
-export function shriekerIThreatActive(state: GameState): boolean {
-  const d = state.dungeon;
-  return (
-    !!d &&
-    activeBossThreatMatchesDungeonLocation(d) &&
-    d.shriekerBossBattles === true &&
-    (d.campaignLevel ?? 1) === 1 &&
-    d.contentPacks?.includes("weald") === true &&
-    d.activeBossThreatScriptId === "boss:weald:shrieker:1" &&
-    d.imminentThreatDescriptionCardId === "boss_ability:weald:p001" &&
-    d.bossCombatThreatCeased !== "boss:weald:shrieker:1"
-  );
-}
-
-/** 仅显式高等级版本读取新威胁；战斗面翻开后立即停用。：跨地点任务不生效。 */
-export function shriekerHigherThreatLevel(state: GameState): 2 | 3 | null {
-  const d = state.dungeon;
-  if (!d || !activeBossThreatMatchesDungeonLocation(d)) return null;
-  const c = readShriekerRuntimeContext(state);
-  return c && c.level !== 1 && d.bossCombatThreatCeased !== c.scriptId ? c.level : null;
-}
 /** 获取与容量先后顺序在同一入口控制；旧 I 级仍走原钩子。 */
 export function beginHigherShriekerGain(
   before: GameState,
@@ -205,7 +182,6 @@ export function beginShriekerDungeonTheft(before: GameState, result: ApplyResult
 }
 
 export function chooseShriekerTheft(
-  finishTurn: typeof finishActorTurn,
   state: GameState,
   choiceId: string,
   optionId: string,
@@ -256,22 +232,4 @@ export function chooseShriekerTheft(
   if (theft.finishTurnActorId) return finishTurn(next, theft.finishTurnActorId, events);
   const pending = theft.battlePending?.choice ?? theft.dungeonPending;
   return { state: next, events, ...(pending ? { pendingChoice: pending } : {}) };
-}
-
-/** 显式新版本只作用于地牢中的II级描述面，不回改已掷骰／开局村庄补给。：跨地点任务不生效。 */
-export function shriekerSkipsProvisionRolls(d: DungeonState | undefined): boolean {
-  return (
-    !!d &&
-    activeBossThreatMatchesDungeonLocation(d) &&
-    d.shriekerProvisionSkipRolls === true &&
-    d.wealdHigherBosses === true &&
-    d.shriekerBossBattles === true &&
-    d.campaignLevel === 2 &&
-    d.contentPacks?.includes("weald") === true &&
-    !d.darkest &&
-    !["awaitingProvisions", "inHamlet"].includes(d.phase) &&
-    d.activeBossThreatScriptId === "boss:weald:shrieker:2" &&
-    d.imminentThreatDescriptionCardId === "boss_ability:weald:p002" &&
-    d.bossCombatThreatCeased !== "boss:weald:shrieker:2"
-  );
 }

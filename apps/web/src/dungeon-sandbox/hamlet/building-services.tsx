@@ -73,7 +73,13 @@ export function ServiceEstimate({ game, option }: { game: GameState; option: Act
   );
 }
 
-export function GrowthSummary({ profile: p }: { profile: Profile }) {
+export function GrowthSummary({
+  profile: p,
+  compact = false,
+}: {
+  profile: Profile;
+  compact?: boolean;
+}) {
   const next = p.nextStat;
   return (
     <div className="guild-overview">
@@ -100,16 +106,18 @@ export function GrowthSummary({ profile: p }: { profile: Profile }) {
         升级技能 · {p.prices.skill.xp} XP + {p.prices.skill.gold} 金 · 可选已装备或备用技能
       </p>
       {p.prices.surcharge > 0 && <p>每次升级已含首领威胁加价 {p.prices.surcharge} 金</p>}
-      <div className="guild-owned">
-        {p.skills?.map((s) => (
-          <span key={s.base.id} title={s.base.name + " " + level(s.base.level)}>
-            <SkillEmblem id={s.base.id} />
-            <small>
-              {level(s.base.level)} {s.equipped ? "已装" : "备用"}
-            </small>
-          </span>
-        ))}
-      </div>
+      {!compact && (
+        <div className="guild-owned">
+          {p.skills?.map((s) => (
+            <span key={s.base.id} title={s.base.name + " " + level(s.base.level)}>
+              <SkillEmblem id={s.base.id} />
+              <small>
+                {level(s.base.level)} {s.equipped ? "已装" : "备用"}
+              </small>
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

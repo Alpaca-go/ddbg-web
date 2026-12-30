@@ -1,8 +1,6 @@
-import { TablePlayersButton } from "../shared/table-players-button";
-import { usePlayers } from "../shared/table-players";
-import { partyName } from "../shared/hero-name";
-import { handoff, partySeats } from "../dungeon-sandbox/handoff";
+import { dungeonChoiceActor } from "../shared/dungeon-choice-actor";
 import { QuestThumb } from "./quest-thumb";
+import { CampaignOverview } from "../dungeon-sandbox/campaign-overview";
 import { FormalFrame, FormalCenter, type FormalTools } from "./formal-frame";
 import { readBasicQuest } from "../../../../packages/data/src/shared/quests/basic-quests";
 import {
@@ -31,6 +29,8 @@ import { planForPhase } from "./phase/phase-zone-plan";
 import type { FlowPhaseId } from "./phase/flow-phase";
 import { TabletopDetailPanel } from "./sections/tabletop-detail-panel";
 import { FormalBattleInitiative } from "./sections/formal-battle-initiative";
+import { usePlayers } from "../shared/table-players";
+import { handoff } from "../dungeon-sandbox/handoff";
 import { TabletopPartyColumn } from "./sections/tabletop-party-column";
 import { TabletopTopBar } from "./sections/tabletop-top-bar";
 import { createFormalDisplayState, formalDetailIsValid } from "./phase/formal-display-state";
@@ -90,48 +90,6 @@ function heroDisplayNameFromCatalog(hero: {
   return stat?.name ?? "—";
 }
 
-function changeQuickBattle(enabled: boolean) {
-  useDungeonStore.setState({ quickBattle: enabled, quickSummary: "" });
-}
-
-function SessionSettings() {
-  const game = useDungeonStore((s) => s.game);
-  const journal = useDungeonStore((s) => s.journal);
-  const party = partySeats(game, journal);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const quickBattle = useDungeonStore((s) => s.quickBattle);
-  return (
-    <>
-      <button
-        type="button"
-        className="tt-top__btn"
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      >
-        战役设置
-      </button>
-      <dialog className="quest-slots" ref={dialog} aria-label="战役设置">
-        <header>
-          <h2>战役设置</h2>
-          <button type="button" onClick={() => dialog.current?.close()}>
-            关闭
-          </button>
-        </header>
-        <TablePlayersButton heroes={party.map((id) => partyName(game, id))} />
-        <label className="slot-label">
-          <input
-            type="checkbox"
-            checked={quickBattle}
-            onChange={(e) => changeQuickBattle(e.currentTarget.checked)}
-          />
-          快速战斗
-        </label>
-        <p>仅本页 · 自动衔接本回合步骤，遇补给、饰品或待选决定暂停。下一张先攻仍由你抽取。</p>
-      </dialog>
-    </>
-  );
-}
-
 export function TabletopFormalShell({
   tools,
   preEmbarkPhase = null,
@@ -145,17 +103,17 @@ export function TabletopFormalShell({
   readonly setupQuest?: Partial<TabletopQuestMeta>;
   readonly children: ReactNode;
 }) {
+  const storeGame = useDungeonStore((s) => s.game);
+  const send = useDungeonStore((s) => s.dispatch);
   const quickBattle = useDungeonStore((s) => s.quickBattle);
   const quickSummary = useDungeonStore((s) => s.quickSummary);
   const table = usePlayers((s) => s.table);
   const journal = useDungeonStore((s) => s.journal);
-  const storeGame = useDungeonStore((s) => s.game);
-  const send = useDungeonStore((s) => s.dispatch);
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
   const beforeEmbark = Boolean(preEmbarkPhase);
   const engineGame: GameState | null = beforeEmbark ? null : storeGame;
-
   const currentPlayer = engineGame ? handoff(engineGame, journal, table) : undefined;
+
   const [uiBase, dispatchUi] = useReducer(formalUiReducer, undefined, () =>
     createFormalDisplayState(),
   );
@@ -350,7 +308,12 @@ export function TabletopFormalShell({
     };
   }, [engineGame, flowPhase]);
 
-  const step = engineGame?.battle && battleStep(engineGame.battle);
+  const lastEvent = storeEvents.at(-1);
+  const step =
+    engineGame?.battle &&
+    (lastEvent?.type === "commandRefused" && lastEvent.blockedDisplacement
+      ? { label: "挤出受阻", hint: "可保留进度并重试本战" }
+      : battleStep(engineGame.battle));
   const dungeon = engineGame?.dungeon;
   const region =
     dungeon?.bossExpeditionRegion ??
@@ -379,7 +342,7 @@ export function TabletopFormalShell({
       >
         <TabletopTopBar
           handoff={currentPlayer?.text}
-          settings={engineGame && <SessionSettings />}
+          overview={engineGame && !beforeEmbark && <CampaignOverview />}
           formalResources={formalResources}
           phase={flowPhase}
           stepText={step ? `${step.label} · ${step.hint}` : flowStepText}
@@ -398,13 +361,17 @@ export function TabletopFormalShell({
 
         {flowPhase !== "questSetup" && (
           <TabletopPartyColumn
+            handoff={currentPlayer}
             phase={flowPhase}
             phaseCaption={plan.party}
             heroes={state.heroes}
-            activeHeroId={state.ui.activeHeroId}
+            activeHeroId={
+              detailOpen || flowPhase === "battle"
+                ? state.ui.activeHeroId
+                : (dungeonChoiceActor(engineGame?.dungeon) ?? state.ui.activeHeroId)
+            }
             compact
             dataSource={beforeEmbark ? "setup" : "engine"}
-            handoff={currentPlayer}
             onSelectHero={selectHero}
           />
         )}
@@ -434,7 +401,12 @@ export function TabletopFormalShell({
 
         {flowPhase === "battle" && engineGame?.battle && (
           <FormalBattleInitiative
-            quick={{ enabled: quickBattle, summary: quickSummary, change: changeQuickBattle }}
+            quick={{
+              enabled: quickBattle,
+              summary: quickSummary,
+              change: (enabled) =>
+                useDungeonStore.setState({ quickBattle: enabled, quickSummary: "" }),
+            }}
             fourRoundLimit={encounterForcesRetreatAfterRound(engineGame, 4)}
             encounter={engineGame.battle.encounter}
             revealed={revealedInitiative}

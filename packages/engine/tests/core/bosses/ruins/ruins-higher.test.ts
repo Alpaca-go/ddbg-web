@@ -1,4 +1,3 @@
-import * as encounter from "../../../../src/shared/dungeon/encounter";
 import { readActiveBossThreatScript } from "../../../../src/core/bosses/threat-passive-runtime";
 import { clearedBossThreatScriptIdAfterVictory } from "../../../../src/core/bosses/threat-campaign";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "../../../../src/core/bosses/face-the-threat-embark-runtime";
@@ -27,7 +26,7 @@ import { PROPHET_ROOM_D10_MARKERS } from "../../../../src/core/bosses/prophet/pr
 import { selectMonsterSkill } from "../../../../src/shared/core/monster-stance";
 import { applyNecromancerIIIReanimation } from "../../../../src/core/bosses/necromancer/necromancer-iii-reanimation";
 import { removeCasualties, endAfterCasualties } from "../../../../src/shared/dungeon/encounter";
-import { applyHigherRuinsBattleSpawn } from "../../../../src/core/bosses/ruins/higher-ruins-threat";
+import { applyHigherRuinsBattleSpawn } from "../../../../src/core/bosses/ruins/higher-ruins-battle-spawn";
 
 function cards<T>(file: string): T[] {
   return JSON.parse(
@@ -423,7 +422,7 @@ it("先知 III：每只新生成的 Unholy 分别触发；心脏病死亡走共�
     },
     events: [],
   };
-  const spawned = applyHigherRuinsBattleSpawn(encounter, started.state, after);
+  const spawned = applyHigherRuinsBattleSpawn(started.state, after);
   expect(spawned.state.battle!.entities.find((e) => e.id === "h0")?.stress).toBe(2);
   const dying = {
     ...after,
@@ -439,7 +438,7 @@ it("先知 III：每只新生成的 Unholy 分别触发；心脏病死亡走共�
       },
     },
   };
-  const dead = applyHigherRuinsBattleSpawn(encounter, started.state, dying);
+  const dead = applyHigherRuinsBattleSpawn(started.state, dying);
   expect(dead.state.battle!.entities.find((e) => e.id === "h0")?.dead).toBe(true);
   expect(dead.state.battle!.entities.find((e) => e.id === "h1")?.stance).toBe("aggressive");
 });

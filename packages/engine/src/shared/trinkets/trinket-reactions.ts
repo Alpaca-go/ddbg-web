@@ -331,7 +331,7 @@ export function runTrinketCommand(
       };
     const patch = <T extends Scope>(s: T): T => ({
       ...s,
-      ...(s.trinkets
+      ...(s.trinkets && runtime.faces.size
         ? {
             trinkets: {
               ...s.trinkets,
@@ -364,7 +364,9 @@ export function runTrinketCommand(
     next = {
       ...next,
       ...(next.battle ? { battle: patch(next.battle) } : {}),
-      ...(next.dungeon ? { dungeon: patch(next.dungeon) } : {}),
+      ...(next.dungeon && (decisions.length || runtime.faces.size)
+        ? { dungeon: patch(next.dungeon) }
+        : {}),
     };
     return { ...result, state: next, events: [...runtime.events, ...result.events] };
   } catch (error) {

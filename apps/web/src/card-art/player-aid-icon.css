@@ -1,0 +1,33 @@
+.aid-icon {
+  display: inline-block;
+  position: relative;
+  flex: none;
+  width: 1.25em;
+  aspect-ratio: 1;
+  overflow: hidden;
+  vertical-align: -0.25em;
+  border-radius: 18%;
+  pointer-events: none;
+}
+.aid-icon[data-symbol="protection"],
+.aid-icon[data-symbol="damage"] {
+  border-radius: 50%;
+}
+.aid-icon[data-symbol="wound"] {
+  filter: brightness(1.4);
+}
+.aid-icon[data-symbol="stress"] {
+  filter: brightness(1.6);
+}
+.tt-root--formal .aid-icon img,
+.aid-icon img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: initial;
+  padding: 0;
+  border: 0;
+}

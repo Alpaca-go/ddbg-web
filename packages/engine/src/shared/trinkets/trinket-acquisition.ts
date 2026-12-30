@@ -1,3 +1,4 @@
+import { completeCardPartition } from "../core/card-partition";
 import { normalizedTrinketCardSchema } from "../../../../data/src/shared/schema";
 import type { NormalizedTrinketCard } from "../../../../data/src/shared/schema";
 import { createRng } from "../core/rng";
@@ -39,6 +40,7 @@ const levelIds = [1, 2, 3].map((level) =>
     (_, i) => `trinket:p${String(i + (level === 1 ? 1 : level === 2 ? 15 : 27)).padStart(3, "0")}`,
   ),
 );
+const levelSets = levelIds.map((ids) => new Set(ids));
 const idsFor = (level: number): readonly string[] => levelIds[level - 1] ?? [];
 
 export function createTrinketPool(
@@ -146,49 +148,26 @@ export function trinketPoolProblem(pool: TrinketPool, heroes: readonly Hero[]): 
         ![...canonical, ...archivedIds].includes(pool.incoming.cardId)))
   )
     return "饰品持有者、英雄等级、装备复核或容量无效";
-  const dungeonHeld = pool.held.map((h) => h.cardId).filter((id) => canonical.includes(id));
-  const parts = [
-    ...(pool.deck ??
-      canonical.filter(
-        (id) =>
-          !dungeonHeld.includes(id) && !pool.discard.includes(id) && !pool.display?.includes(id),
-      )),
-    ...(pool.display ?? []).filter((id) => canonical.includes(id)),
-    ...pool.discard,
-    ...dungeonHeld,
-    ...(pool.incoming && canonical.includes(pool.incoming.cardId) ? [pool.incoming.cardId] : []),
-  ];
+  const display = pool.display ?? [];
+  const held = pool.held.map((h) => h.cardId);
+  const accounted = (p: Pick<TrinketPool, "level" | "deck" | "discard">) => {
+    const ids = levelSets[p.level - 1]!;
+    const incoming = pool.incoming?.cardId;
+    return completeCardPartition(
+      ids,
+      p.deck,
+      [display.filter((id) => ids.has(id)), p.discard, held.filter((id) => ids.has(id))],
+      incoming !== undefined && ids.has(incoming) ? incoming : undefined,
+    );
+  };
   if (
-    parts.length !== canonical.length ||
-    new Set(parts).size !== canonical.length ||
-    parts.some((id) => !canonical.includes(id)) ||
-    pool.discard.some((id) => !canonical.includes(id)) ||
-    (pool.display ?? []).some((id) => ![...canonical, ...archivedIds].includes(id)) ||
-    new Set(pool.display ?? []).size !== (pool.display ?? []).length
+    !accounted(pool) ||
+    display.some((id) => !levelSets[pool.level - 1]!.has(id) && !archivedIds.includes(id)) ||
+    new Set(display).size !== display.length
   )
     return "饰品牌堆、弃牌、持牌与待选入牌不守恒";
-  if (new Set(pool.held.map((h) => h.cardId)).size !== pool.held.length) return "饰品持牌重复";
-  for (const previous of inactive) {
-    const ids = idsFor(previous.level);
-    const held = pool.held.map((h) => h.cardId).filter((id) => ids.includes(id));
-    const parts = [
-      ...(previous.deck ??
-        ids.filter(
-          (id) =>
-            !held.includes(id) && !previous.discard.includes(id) && !pool.display?.includes(id),
-        )),
-      ...previous.discard,
-      ...held,
-      ...(pool.display ?? []).filter((id) => ids.includes(id)),
-      ...(pool.incoming && ids.includes(pool.incoming.cardId) ? [pool.incoming.cardId] : []),
-    ];
-    if (
-      parts.length !== ids.length ||
-      new Set(parts).size !== ids.length ||
-      parts.some((id) => !ids.includes(id))
-    )
-      return "旧等级饰品牌堆、弃牌与持牌不守恒";
-  }
+  if (new Set(held).size !== held.length) return "饰品持牌重复";
+  if (inactive.some((p) => !accounted(p))) return "旧等级饰品牌堆、弃牌与持牌不守恒";
   return null;
 }
 

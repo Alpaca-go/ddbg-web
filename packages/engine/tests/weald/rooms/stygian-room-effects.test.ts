@@ -31,6 +31,14 @@ function stygianWealdDungeon(roomCardId: string) {
 }
 
 describe("Weald Stygian 出征替换（包隔离、保留普通卡 id）", () => {
+  it("同一房间再次读取时不受上次结果变更的影响", () => {
+    const d = stygianWealdDungeon("room:weald:01");
+    const room = readActiveWealdStygianRoom(d)!;
+    const original = structuredClone(room);
+    Object.assign(room.reviewedEffect!, { kind: "test" });
+    expect(readActiveWealdStygianRoom(d)).toEqual(original);
+  });
+
   it("核心 17 张目录不被 Weald 扩展污染", () => {
     const d = stygianWealdDungeon("room:weald:01");
     expect(readActiveWealdStygianRoom(d)?.id).toBe("stygian_room:weald:01");

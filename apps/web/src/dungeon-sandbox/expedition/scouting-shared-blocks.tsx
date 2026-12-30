@@ -1,10 +1,21 @@
-import { CampChoice, CurioSupplies } from "./camp-choice";
+import {
+  confirmProvision,
+  provisionWarning,
+  provisionStress,
+} from "../../shared/provision-feedback";
+import { ExplorationRolls, HazardChoice, hazardAction } from "./exploration-dice";
+import { focusNewDecision } from "./focus-new-decision";
+import { CampChoice } from "./camp-choice";
+import { DiscardSupplies, isFaceChoice, SupplyTray } from "./opening-provisions";
+import { lostShipment, supplyExchange } from "./special-provisions";
+import { ProvisionIcon } from "../../card-art/provision-icon";
+import { provisionGroups } from "../../shared/provision-groups";
 import { RouteOptions } from "./exploration-overview";
 import { useEffect, useRef } from "react";
 import { GuildChoice, NomadChoice } from "../hamlet/hamlet-choice";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { QuestPair } from "../quest-setup/quest-card-field";
-import { playerText, heroName } from "../../shared/hero-name";
+import { partyName, playerText, heroName } from "../../shared/hero-name";
 import {
   hasUnfinishedObjectiveHere,
   missingObjectivePotion,
@@ -79,10 +90,7 @@ export function ScoutingPendingChoice({
   const choiceRef = useRef<HTMLDivElement>(null);
   const choiceId = pendingChoice?.id;
   useEffect(() => {
-    if (choiceId?.startsWith("hamlet-")) {
-      choiceRef.current?.focus({ preventScroll: true });
-      choiceRef.current?.scrollIntoView({ block: "start" });
-    }
+    if (choiceId) focusNewDecision(choiceRef.current);
   }, [choiceId]);
   if (!pendingChoice) return null;
   if (game.dungeon && canResumeDrawnCurio(game.dungeon))
@@ -96,14 +104,56 @@ export function ScoutingPendingChoice({
     );
   const choose = (optionId: string) =>
     dispatch({ type: "resolveChoice", choiceId: pendingChoice.id, optionId });
+  if (game.dungeon && isFaceChoice(pendingChoice)) {
+    return <SupplyTray d={game.dungeon} selection={{ game, choice: pendingChoice, choose }} />;
+  }
+  const die = choiceId?.startsWith("dungeon-die:") && game.dungeon?.exploration?.rolls?.length;
+  const hazard = hazardAction(game, pendingChoice);
+  if (die || hazard)
+    return (
+      <div
+        ref={choiceRef}
+        tabIndex={-1}
+        data-testid="dungeon-pending-choice"
+        role="group"
+        aria-label={die ? "选择探索骰" : "选择处理方式"}
+      >
+        {die ? (
+          <ExplorationRolls game={game} selection={{ choice: pendingChoice, choose }} />
+        ) : (
+          <HazardChoice game={game} choice={pendingChoice} choose={choose} plan={hazard!} />
+        )}
+      </div>
+    );
+  const supplies = game.dungeon?.explorationSetup?.provisions;
+  const exchange = supplies && supplyExchange(pendingChoice, supplies, choose);
+  const shipment = lostShipment(game, pendingChoice, choose);
+  const discard =
+    /^(inventory-overflow|dungeon-provision-discard|shrieker-theft):/.test(pendingChoice.id) &&
+    supplies &&
+    pendingChoice.options.every((o) =>
+      supplies.some((p) => p.id === o.id && !isQuestProvisionId(p.id)),
+    );
   const quests = pendingChoice.id.startsWith("hamlet-next-quest:")
     ? pendingChoice.options.flatMap((o) => basicQuests.filter((q) => q.id === o.id))
     : [];
   return (
     <div ref={choiceRef} tabIndex={-1} data-testid="dungeon-pending-choice">
-      <p>{playerText(game, pendingChoice.prompt)}</p>
-      <CurioSupplies game={game} choice={pendingChoice} />
-      {pendingChoice.id.startsWith("dungeon-rest:") ? (
+      <p>
+        {playerText(
+          game,
+          pendingChoice.id.startsWith("hamlet-guild:")
+            ? pendingChoice.prompt.split("（")[0]!
+            : pendingChoice.id.startsWith("cove-provision-flip:")
+              ? "净化异界印记 · 可把任意补给改为药水"
+              : pendingChoice.prompt,
+        )}
+      </p>
+      {shipment || exchange ? (
+        (shipment ?? exchange)
+      ) : discard && supplies ? (
+        <DiscardSupplies choice={pendingChoice} items={supplies} choose={choose} />
+      ) : pendingChoice.id.startsWith("dungeon-rest:") ? (
         <CampChoice game={game} choice={pendingChoice} choose={choose} />
       ) : /^(dungeon-route|dungeon-backtrack):/.test(pendingChoice.id) && game.dungeon ? (
         <RouteOptions d={game.dungeon} choice={pendingChoice} choose={choose} />
@@ -160,7 +210,7 @@ export const roomLocationLabels = {
   ruins: "遗迹",
   weald: "荒野",
   cove: "海湾",
-  warrens: "Warrens",
+  warrens: "兽窟",
   darkestDungeon: "最暗地牢",
 } as const;
 export function roomDeckSummary(
@@ -197,12 +247,14 @@ export function ScoutingRoomResolutionNotice({
       ) : (
         <>
           {d.roomResolution.kind === "dark"
-            ? "Dark 光照降低已支付"
-            : `Trap 已分配：${d.roomResolution.resolvedHeroIds.join("、") || "无"}`}
+            ? "暗房已扣除光照"
+            : d.roomResolution.resolvedHeroIds.length
+              ? `陷阱已结算 · ${d.roomResolution.resolvedHeroIds.map((id) => partyName({ dungeon: d }, id)).join("、")}`
+              : "陷阱待分配"}
           {d.roomResolution.completed ? "；全员完成，保留代币" : "；仍需完成房间结算"}
           {d.roomResolution.kind !== "dark" && "；先压力，再对存活英雄结算分配伤口"}
           {d.roomResolution.pendingAllocation &&
-            `；${d.roomResolution.pendingAllocation.heroId} 尚待 ${d.roomResolution.pendingAllocation.wounds} 伤口`}
+            `；${partyName({ dungeon: d }, d.roomResolution.pendingAllocation.heroId)} 尚待 ${d.roomResolution.pendingAllocation.wounds} 伤口`}
         </>
       )}
     </p>
@@ -252,13 +304,11 @@ export function ScoutingRoomEntryActions({
       {(["trap", "dark"].includes(currentRoom?.kind ?? "") ||
         (currentRoom?.kind === "curio" && d.curioRoom?.roomId !== d.position)) && (
         <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
-          结算{" "}
           {currentRoom?.kind === "dark"
-            ? "Dark"
+            ? "结算暗房"
             : currentRoom?.kind === "curio"
-              ? "Curio 守卫骰"
-              : "Trap"}{" "}
-          房间
+              ? "投掷奇物房守卫骰"
+              : "结算陷阱房"}
         </button>
       )}
     </>
@@ -337,24 +387,30 @@ export function ScoutingNavigationButtons({
         柴火休息
       </button>
       {canSetupForwardCamp(game) &&
-        d
-          .explorationSetup!.provisions.filter((p) => p.face === "torch" || p.face === "tool")
-          .map((p) => (
+        provisionGroups(d.explorationSetup!.provisions).groups.map(({ face, items }) => {
+          const item = items[0];
+          if (!item || (face !== "torch" && face !== "tool")) return null;
+          return (
             <button
-              key={`forward-camp:${p.id}`}
+              key={face}
               type="button"
-              onClick={() => dispatch({ type: "setupForwardCamp", provisionId: p.id })}
+              onClick={() => dispatch({ type: "setupForwardCamp", provisionId: item.id })}
             >
-              设 forward camp（{p.face === "torch" ? "Torch" : "Shovel"}）
+              <ProvisionIcon face={face} />用 1 份{face === "torch" ? "火把" : "工具"}设营 · 余{" "}
+              {items.length - 1} 份
             </button>
-          ))}
+          );
+        })}
       {canBaitSwineSkiver(game) && (
         <button type="button" onClick={() => dispatch({ type: "baitSwineSkiver" })}>
+          <ProvisionIcon face="food" />
           消耗 1 份食物诱敌
         </button>
       )}
       {questId === "quest:p012" && (
-        <p data-testid="forward-camp-count">设营次数：{d.forwardCampSetups ?? 0}</p>
+        <p data-testid="forward-camp-count">
+          已设营 {d.forwardCampSetups ?? 0} 次 · 可在已清理的空房重复设营
+        </p>
       )}
     </>
   );
@@ -377,14 +433,36 @@ export function ScoutingProvisionFieldset({
     : (livingHeroes[0]?.id ?? "");
   const torchHeroId = livingHeroes[0]?.id ?? "";
   const supplies = d.explorationSetup!.provisions;
-  const questPotions = supplies.filter((p) => isQuestProvisionId(p.id)).length;
+  const { groups, reserved } = provisionGroups(supplies);
+  const enabled = dungeonProvisionWindow(d);
+  const clearDark = warmUpDarkRoomNeedsTorch(d);
+  const torchAllowed = d.explorationSetup!.light < 5 || clearDark;
+  const torchAction = clearDark
+    ? d.explorationSetup!.light < 5
+      ? "点亮暗房 · 光照 +1"
+      : "点亮暗房 · 光照已满"
+    : provisionEffectLabels.raiseLight;
+  const target = livingHeroes.find((hero) => hero.id === activeProvisionTarget);
+  const actor = heroName(
+    d.battleCatalog?.heroStats.find((stat) => stat.id === target?.heroStatId)?.name ?? "该英雄",
+  );
+  const info = target && {
+    wounds: target.wounds,
+    stress: target.stress,
+    statusStacks: target.statusStacks ?? target.combat?.statusStacks,
+  };
   return (
-    <>
-      <fieldset>
-        <legend>探索间补给</legend>
-        {questPotions > 0 && <p>净化喷泉 · 任务药水 × {questPotions}</p>}
+    <fieldset className="supply-use">
+      <legend>探索间补给</legend>
+      {reserved > 0 && (
+        <p className="reserved-potions">
+          <ProvisionIcon face="potion" />
+          净化喷泉 · 任务药水 × {reserved}
+        </p>
+      )}
+      {groups.some((g) => g.items.length && g.face !== "torch" && g.face !== "tool") && (
         <label>
-          补给接收英雄
+          接收英雄
           <select
             aria-label="探索补给接收英雄"
             value={activeProvisionTarget}
@@ -399,49 +477,69 @@ export function ScoutingProvisionFieldset({
               </option>
             ))}
           </select>
-        </label>
-        {supplies
-          .filter((p) => p.face !== "torch" && !isQuestProvisionId(p.id))
-          .flatMap((p) =>
-            PROVISION_EFFECTS[p.face].map((effect) => (
-              <button
-                key={`${p.id}:${effect}`}
-                disabled={!dungeonProvisionWindow(d) || !activeProvisionTarget}
-                onClick={() =>
-                  activeProvisionTarget &&
-                  dispatch({
-                    type: "useProvision",
-                    provisionId: p.id,
-                    targetId: activeProvisionTarget,
-                    effect,
-                  })
-                }
-              >
-                {formatProvisionUseButton(p.face, provisionEffectLabels[effect])}
-              </button>
-            )),
+          {target && (
+            <span>
+              {target.life !== undefined &&
+                "生命 " +
+                  Math.max(0, target.life - (target.wounds ?? 0)) +
+                  "/" +
+                  target.life +
+                  " · "}
+              压力 {target.stress}/10
+            </span>
           )}
-      </fieldset>
-      {(d.explorationSetup!.light < 5 || warmUpDarkRoomNeedsTorch(d)) &&
-        d
-          .explorationSetup!.provisions.filter((p) => p.face === "torch")
-          .map((p) => (
-            <button
-              key={p.id}
-              disabled={!dungeonProvisionWindow(d) || !torchHeroId}
-              onClick={() =>
-                torchHeroId &&
-                dispatch({
-                  type: "useProvision",
-                  provisionId: p.id,
-                  targetId: torchHeroId,
-                  effect: "raiseLight",
-                })
-              }
-            >
-              使用火把：光照 +1
-            </button>
-          ))}
-    </>
+        </label>
+      )}
+      {groups.map(({ face, label, items }) => {
+        const item = items[0];
+        if (!item) return null;
+        const torch = face === "torch";
+        const targetId = torch ? torchHeroId : activeProvisionTarget;
+        const price = torch || face === "tool" ? undefined : provisionStress(d, face);
+        return (
+          <div key={face} className="supply-use-row">
+            <b>
+              <ProvisionIcon face={face} />
+              {face === "tool" ? "工具" : label} × {items.length}
+            </b>
+            {face === "tool" ? (
+              <small>遇到陷阱或碎石时选择使用</small>
+            ) : torch && !torchAllowed ? (
+              <small>光照已满，可在抽奇物前使用</small>
+            ) : (
+              PROVISION_EFFECTS[face].map((effect) => {
+                const warning = torch
+                  ? undefined
+                  : provisionWarning(info, effect, d.explorationSetup!.light);
+                return (
+                  <button
+                    data-limited={!!warning}
+                    aria-description={warning}
+                    title={warning ? warning + "，使用前会再次确认" : undefined}
+                    type="button"
+                    key={effect}
+                    disabled={!enabled || !targetId}
+                    aria-label={
+                      torch
+                        ? "使用火把：" + torchAction
+                        : formatProvisionUseButton(face, provisionEffectLabels[effect])
+                    }
+                    onClick={() =>
+                      targetId &&
+                      confirmProvision(warning, face, actor) &&
+                      dispatch({ type: "useProvision", provisionId: item.id, targetId, effect })
+                    }
+                  >
+                    {torch ? torchAction : provisionEffectLabels[effect]}
+                  </button>
+                );
+              })
+            )}
+            {price && <small className="supply-price">{price}</small>}
+          </div>
+        );
+      })}
+      {!supplies.length && <small>公共补给已用完</small>}
+    </fieldset>
   );
 }

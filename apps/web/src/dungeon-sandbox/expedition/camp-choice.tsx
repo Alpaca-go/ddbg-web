@@ -75,26 +75,3 @@ export function CampChoice({
     </section>
   );
 }
-
-export function CurioSupplies({ game, choice }: { game: GameState; choice: PendingChoice }) {
-  const d = game.dungeon!;
-  const draw =
-    choice.id.startsWith("dungeon-room-curio-draw:") ||
-    (choice.id.startsWith("dungeon-hazard:") &&
-      d.exploration?.rolls?.some(
-        (r) => r.face === "curio" && !r.resolved && choice.id.endsWith(":" + r.id),
-      ));
-  if (!draw) return null;
-  const usable = choice.options.filter((o) => o.id.startsWith("use:"));
-  return (
-    <aside className="curio-choice" aria-label="奇物抽牌前补给">
-      <b>火把 {usable.length} 份</b>
-      <p>
-        {usable.length
-          ? "抽牌前消耗 1 份可忽略这张奇物的负面效果。正面效果照常结算，不增加光照。"
-          : "本次没有可用火把。"}
-        抽牌后不能补用。
-      </p>
-    </aside>
-  );
-}

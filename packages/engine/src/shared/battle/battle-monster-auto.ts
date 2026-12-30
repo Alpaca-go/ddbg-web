@@ -1,5 +1,5 @@
 import { resolvePreparedMonsterAction } from "./battle-monster-prepared";
-import { prepareMonsterAction } from "./battle-monster-action";
+import { prepareMonsterAction, type MonsterActionOptions } from "./battle-monster-action";
 import { rejectBattleCommand } from "./reject-battle-command";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 
@@ -16,11 +16,9 @@ export type AutoMonsterTurnCommand = {
 export function autoMonsterTurn(
   state: GameState,
   command: AutoMonsterTurnCommand,
-  historicalCollectorPlacement = false,
-  historicalFanaticRules = false,
-  historicalShufflingHorror = false,
-  ancestorReplicationSlot?: number,
+  options: MonsterActionOptions = {},
 ): ApplyResult {
+  const { ancestorReplicationSlot } = options;
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
   if (!battle || turn?.type !== "monster" || turn.actorId !== command.actorId)
@@ -42,10 +40,7 @@ export function autoMonsterTurn(
         type: "prepareMonsterAction",
         actorId: command.actorId,
       },
-      historicalCollectorPlacement,
-      historicalFanaticRules,
-      historicalShufflingHorror,
-      ancestorReplicationSlot,
+      options,
     );
     if (prepared.events.some((event) => event.type === "commandRefused")) return prepared;
     events.push(...prepared.events);

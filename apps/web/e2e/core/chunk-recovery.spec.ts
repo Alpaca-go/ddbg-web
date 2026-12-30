@@ -62,39 +62,32 @@ test("回放期间继续操作，旧结果不能覆盖快捷档或当前战役",
   await other.close();
 });
 
-// 同一页面可能预加载或重试。每个模块在首次请求它的页面中一直中断，重载后验证成功响应。
-async function interruptFirstVisit(page: Page, name: string) {
-  const asset = new RegExp("/assets/" + name + "-[A-Za-z0-9_-]+[.]js$");
-  let visits = 0;
-  let blockedPage: number | undefined;
-  let loaded = false;
-  page.on("framenavigated", (frame) => {
-    if (frame === page.mainFrame()) visits++;
+// 同一页面可能先 modulepreload，失败后再动态 import。按玩家重载时机恢复网络。
+async function interruptUntilReload(page: Page, name: string) {
+  let offline = true;
+  let failed = 0;
+  let recovered = 0;
+  await page.route(new RegExp(`/assets/${name}-[\\w-]+\\.js$`), (route) => {
+    if (offline) {
+      failed++;
+      return route.abort("failed");
+    }
+    recovered++;
+    return route.continue();
   });
-  page.on("response", (response) => {
-    if (
-      blockedPage !== undefined &&
-      visits > blockedPage &&
-      asset.test(response.url()) &&
-      response.ok()
-    )
-      loaded = true;
-  });
-  await page.route(asset, (route) => {
-    blockedPage ??= visits;
-    if (visits !== blockedPage) return route.continue();
-    return route.abort("failed");
-  });
-  return () => {
-    expect(blockedPage).toBeDefined();
-    expect(loaded).toBe(true);
+  return {
+    reconnect() {
+      expect(failed).toBeGreaterThan(0);
+      offline = false;
+    },
+    recovered: () => recovered,
   };
 }
 
 test("战役加载中断可带编队重载，地牢加载中断仍可保存和读取", async ({ page }) => {
-  const campaign = await interruptFirstVisit(page, "campaign");
+  const campaign = await interruptUntilReload(page, "campaign");
   page.setDefaultTimeout(15_000);
-  const dungeon = await interruptFirstVisit(page, "dungeon-sandbox");
+  const dungeon = await interruptUntilReload(page, "dungeon-sandbox");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await page.goto("/");
   await page.getByTestId("embark-mode-radiant").click();
@@ -104,26 +97,29 @@ test("战役加载中断可带编队重载，地牢加载中断仍可保存和�
   const party = page.getByTestId("embark-party-grid");
   const roster = await party.innerText();
   await click("前往出征准备");
+  await expect(page.getByRole("button", { name: "保留编队并重新加载" })).toBeVisible();
+  campaign.reconnect();
   await click("保留编队并重新加载");
   await expect(page.getByTestId("embark-mode-radiant")).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("content-pack-weald")).toBeChecked();
   await expect(party).toHaveText(roster, { useInnerText: true });
   await click("前往出征准备");
   await click("抽取首趟任务");
-  campaign();
+  expect(campaign.recovered()).toBeGreaterThan(0);
   await click("进入地牢");
   await expect(page.getByRole("alert")).toContainText("地牢版图暂时无法显示");
   await click("保存进度");
   await expect(page.getByRole("status")).toContainText("已保存到本机快捷档 · 第 0 步");
+  dungeon.reconnect();
   await page.reload();
   await click("读取本机存档");
   await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeEnabled();
   await expect(page.getByTestId("campaign-active-packs")).toContainText("Weald");
-  dungeon();
+  expect(dungeon.recovered()).toBeGreaterThan(0);
 });
 
 test("首战脚本失败时可离线导出，重新导入后战斗和命令完整", async ({ page }) => {
-  const battle = await interruptFirstVisit(page, "battle-view");
+  const battle = await interruptUntilReload(page, "battle-view");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await reachFirstBattle(page);
   await click("进入房间战斗");
@@ -140,6 +136,7 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
     "已发起存档文件下载",
   );
   await page.context().setOffline(false);
+  battle.reconnect();
   await page.reload();
   await page.getByLabel("导入存档文件", { exact: true }).setInputFiles({
     name: "battle.json",
@@ -147,7 +144,7 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
     buffer,
   });
   await expect(page.getByRole("button", { name: "开始战斗", exact: true })).toBeVisible();
-  battle();
+  expect(battle.recovered()).toBeGreaterThan(0);
   await click("保存进度");
   await expect(page.getByRole("region", { name: "任务存档" }).getByRole("status")).toContainText(
     "已保存到本机快捷档",

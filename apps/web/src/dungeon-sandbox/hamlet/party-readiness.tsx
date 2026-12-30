@@ -1,5 +1,7 @@
+import { AidIcon } from "../../card-art/player-aid-icon";
 import {
   stagecoachRoster,
+  readHeroProfile,
   canUpgradeHamletBuilding,
   hamletUpgradeCost,
   type Command,
@@ -46,6 +48,7 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
   const d = game.dungeon!;
   const pool = stagecoachRoster(game);
   const party = campaignParty(game);
+  const eligible: string[] = [];
   const door = party.filter((h) => !h.dead && h.life !== undefined && h.wounds >= h.life);
   return (
     <section className="embark-check" aria-label="出征前队伍检查">
@@ -62,7 +65,18 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
         {party.map((h, i) => {
           const raw = d.heroes[i]!;
           const danger = door.includes(h);
+          const profile = readHeroProfile(game, raw.id);
+          const next = profile?.skills?.filter((s) => s.next && s.equipped).length;
           const disease = raw.diseaseId && lookupDiseaseRule(raw.diseaseId);
+          if (
+            !d.hamlet?.finalPreparation &&
+            !h.dead &&
+            next &&
+            profile &&
+            profile.xp >= profile.prices.skill.xp &&
+            d.gold >= profile.prices.skill.gold
+          )
+            eligible.push(partyName(game, h.id));
           return (
             <li key={h.id} data-danger={danger}>
               {h.name && <HeroPortrait name={h.name as FormalHeroName} />}
@@ -73,15 +87,26 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
                 </b>
                 <p>
                   生命 {h.life === undefined ? "—" : Math.max(0, h.life - h.wounds) + "/" + h.life}{" "}
-                  · 压力 {h.stress}/10
+                  · <AidIcon kind="stress" /> 压力 {h.stress}/10
                 </p>
                 {disease && <p>{disease.name}</p>}
                 {raw.resolveCardId && <p>已有意志卡，留意心脏病</p>}
+                {profile && (
+                  <p>
+                    经验 {profile.xp} XP · 技能 {raw.skillIds?.length ?? 0}/{profile.slots}
+                  </p>
+                )}
+                {!!raw.nextQuestSkillUpgrades?.length && (
+                  <p>下趟临时强化 × {raw.nextQuestSkillUpgrades.length}</p>
+                )}
               </div>
             </li>
           );
         })}
       </ol>
+      {eligible.length > 0 && (
+        <p>按当前经验和金币，{eligible.join("、")}下次访问公会时可考虑升级技能。</p>
+      )}
       {door.length > 0 && (
         <p className="watch-party">
           {door.map((h) => partyName(game, h.id)).join("、")}正处于死门。再受伤可能阵亡。

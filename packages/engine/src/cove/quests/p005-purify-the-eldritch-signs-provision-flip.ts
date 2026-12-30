@@ -1,7 +1,6 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
-import type { ApplyResult, GameState } from "../../shared/core/command";
+import type { ApplyResult, GameState, GameEvent } from "../../shared/core/command";
 import { PROVISION_LABELS } from "../../shared/trinkets/loot";
-import type { finishQuestProvisionFlow as resumeAfterFlip } from "../../shared/dungeon/dungeon-starting-provisions";
 import { covePackSelected } from "../mechanics";
 import { coveQuestActive } from "./quest-active";
 
@@ -44,10 +43,10 @@ export function beginCovePurifyProvisionFlip(state: GameState): ApplyResult {
 }
 
 export function chooseCovePurifyProvisionFlip(
-  finishQuestProvisionFlow: typeof resumeAfterFlip,
   state: GameState,
   choiceId: string,
   optionId: string,
+  resume: (state: GameState, events: GameEvent[]) => ApplyResult,
 ): ApplyResult {
   const d = state.dungeon;
   if (
@@ -65,7 +64,7 @@ export function chooseCovePurifyProvisionFlip(
       ...state,
       dungeon: { ...dungeon, pending: null },
     };
-    return finishQuestProvisionFlow(cleared, [
+    return resume(cleared, [
       {
         type: "dungeonUpdated",
         message: "Purify：补给翻转结束，进入探索",

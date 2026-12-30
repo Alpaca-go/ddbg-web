@@ -1,6 +1,6 @@
 import type { SavedRecord } from "./automatic-storage";
 
-export type SaveTarget = "quick" | "file" | "auto" | "draft" | number;
+export type SaveTarget = "quick" | "file" | "auto" | "draft" | "battle" | number;
 export type SaveMark = {
   target: SaveTarget;
   action: "load" | "save";
@@ -8,8 +8,8 @@ export type SaveMark = {
   origin?: SavedRecord | undefined;
 };
 export type LoadOptions = {
-  progress?: (value: import("./quest-replay").ReplayProgress) => void;
   origin?: SavedRecord | undefined;
+  progress?: (value: import("./quest-replay").ReplayProgress) => void;
 };
 export type Restore = (json: string, source: SaveTarget, options: LoadOptions) => Promise<boolean>;
 
@@ -34,7 +34,9 @@ export function saveStatus(
           ? "自动备份"
           : mark.target === "draft"
             ? "恢复草稿"
-            : "存档位 " + mark.target;
+            : mark.target === "battle"
+              ? "本战开局"
+              : "存档位 " + mark.target;
   if (step !== mark.step) return `${name} · 第 ${mark.step} 步后有未保存操作`;
   if (mark.action === "load") return `已读取${name} · 第 ${step} 步`;
   if (mark.target === "file") return `已发起存档文件下载 · 第 ${step} 步`;

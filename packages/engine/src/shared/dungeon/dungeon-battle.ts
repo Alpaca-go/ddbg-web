@@ -671,8 +671,7 @@ export function finishDungeonBattle(state: GameState): ApplyResult {
   pool = threatPool.pool;
   const shuffledIds = [...threatPool.instanceIds];
   const clearedThreatId = clearedBossThreatScriptIdAfterVictory(state);
-  const rng = createRng(state.seed);
-  for (let i = 0; i < b.rngCursor; i++) rng.next();
+  const rng = createRng(state.seed, b.rngCursor);
   for (let i = shuffledIds.length - 1; i > 0; i--) {
     const j = Math.floor(rng.next() * (i + 1));
     [shuffledIds[i], shuffledIds[j]] = [shuffledIds[j]!, shuffledIds[i]!];

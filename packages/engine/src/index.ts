@@ -1,4 +1,5 @@
 export { applyCommand, createInitialState } from "./shared/core/command";
+export { updateCampaignJournal, type CampaignJournal } from "./shared/quest/campaign-journal";
 export { readWealdOakAction } from "./weald/quests/p011-no-other-way-burning-oak";
 export { readInfectedOakAction } from "./weald/rooms/weald-05-infected-oak-battle";
 export { buildWealdMonsterCatalog } from "./weald/monsters/monster-catalog";
@@ -32,6 +33,7 @@ export type {
 } from "./shared/dungeon/dungeon";
 export {
   heroSkillForecast,
+  heroSkillsAfterMove,
   heroTargetsAfterMove,
   checkHeroAction,
   type HeroAction,
@@ -41,7 +43,7 @@ export { BARRICADES } from "../../data/src/warrens/bosses/vvulf/vvulf-room";
 export { POISONOUS_WATERS } from "../../data/src/warrens/bosses/swine-prince/swine-prince-room";
 export { wealdStygianEffect } from "./weald/rooms/stygian-room-effects";
 export { readPutridSewerageEntryRule } from "./warrens/rooms/warrens-05-dumped-shinies-battle";
-export { createBattleState } from "./shared/battle/battle";
+export { createBattleState, distance as battleAreaDistance } from "./shared/battle/battle";
 export { createConditionPool, gainNegativeQuirk } from "./shared/core/conditions";
 export type { ConditionPool } from "./shared/core/conditions";
 export type { PlayHeroSkillTargetsCommand } from "./shared/battle/battle-hero-targets";
@@ -165,7 +167,6 @@ export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-
 export { canBaitSwineSkiver, baitThemOutActive } from "./warrens/quests/p008-bait-them-out";
 export { dungeonProvisionWindow } from "./shared/dungeon/dungeon-provision-window";
 
-export { updateCampaignJournal, type CampaignJournal } from "./shared/quest/quest-save";
 export { readPreparedMonsterPlan } from "./shared/battle/battle-monster-movement";
 export { isInvokingMonster } from "./core/rooms/ruins-08-invocation-chamber-battle";
 
@@ -198,6 +199,7 @@ export {
 } from "./shared/core/formal-roster-catalog";
 export {
   createCompactQuestSave,
+  createQuestReplaySession,
   captureQuestRecoveryDraft,
   prepareCompactQuestSave,
   verifyCompactQuestSave,
@@ -472,3 +474,11 @@ export { canResumeDrawnCurio, protectingCurioRoll } from "./shared/dungeon/dunge
 export { explorationCost, forwardDestinations } from "./shared/dungeon/dungeon";
 export { backtrackDestinations } from "./shared/dungeon/dungeon-backtracking";
 export { readCampPlan } from "./shared/dungeon/dungeon-rest";
+
+export { explorationHazardBase, explorationTrapBase } from "./shared/dungeon/hazard-cost";
+
+export { healingForbidden } from "./shared/battle/battle-healing";
+export {
+  readDungeonBossThreatScript,
+  readActiveBossThreatScript,
+} from "./core/bosses/threat-script";

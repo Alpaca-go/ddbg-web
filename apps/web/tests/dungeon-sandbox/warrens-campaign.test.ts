@@ -323,6 +323,12 @@ function playCampaign() {
     const loaded = loadQuestSave(JSON.parse(JSON.stringify(save)), taskSources);
     expect(loaded.commands).toEqual(log);
     expect(loaded.eventLog).toHaveLength(200);
+    expect(save).not.toHaveProperty("journal");
+    if (game.dungeon?.campaignVictory) {
+      expect(loaded.journal.quests.map((q) => q.act)).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 4]);
+      expect(loaded.journal.quests.filter((q) => q.bossVictory)).toHaveLength(4);
+      expect(loaded.journal.last).toMatchObject({ outcome: "victory", room: "Ancestor Room" });
+    }
     expect(loaded.eventLog.slice(-loaded.events.length)).toEqual(loaded.events);
     game = loaded.game;
   };

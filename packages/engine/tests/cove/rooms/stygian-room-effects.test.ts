@@ -44,6 +44,14 @@ function stygianCoveDungeon(roomCardId: string) {
 }
 
 describe("Cove Stygian 出征替换（包隔离、保留普通卡 id）", () => {
+  it("同一房间再次读取时不受上次结果变更的影响", () => {
+    const d = stygianCoveDungeon("room:cove:01");
+    const room = readActiveCoveStygianRoom(d)!;
+    const original = structuredClone(room);
+    Object.assign(room.reviewedEffect, { kind: "test" });
+    expect(readActiveCoveStygianRoom(d)).toEqual(original);
+  });
+
   const built = coveStygianRoomsSchema.parse(coveStygian);
 
   it("目录九张均为 expeditionRoomPoolEligible: false 且无裁定编号残留", () => {

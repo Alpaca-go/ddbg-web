@@ -28,7 +28,15 @@ export async function saveQuest(
 export async function restoreQuest(
   json: string,
   source: SaveTarget,
-  { expectedGame, origin, progress }: LoadOptions & { expectedGame?: GameState } = {},
+  {
+    expectedGame,
+    beforeRestore,
+    origin,
+    progress,
+  }: LoadOptions & {
+    expectedGame?: GameState;
+    beforeRestore?: () => void;
+  } = {},
 ) {
   const { game, commands, questStart, restoreTask } = useDungeonStore.getState();
   const changed = "读取期间进度已变化，请再次读取存档";
@@ -47,6 +55,7 @@ export async function restoreQuest(
   // Worker 的脚本注册表与页面隔离。只按验证后的战役恢复本线程的 Boss 逻辑和展示名。
   const dungeon = reply.loaded.game.dungeon;
   ensureCampaignBossScriptsRegistered(dungeon?.contentPacks, dungeon);
+  beforeRestore?.();
   restoreTask(reply.loaded, source, origin);
   return true;
 }

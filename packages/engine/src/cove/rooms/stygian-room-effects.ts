@@ -1,8 +1,5 @@
 import rawCoveStygianRooms from "../../../../data/normalized/extension/cove/stygian_rooms.json";
-import {
-  coveStygianRoomsSchema,
-  readCoveStygianRoomReplacement,
-} from "../../../../data/src/cove/rooms/stygian-rooms";
+import { coveStygianRoomsSchema } from "../../../../data/src/cove/rooms/stygian-rooms";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { covePackSelected } from "../mechanics";
@@ -17,7 +14,9 @@ export function readActiveCoveStygianRoom(d: DungeonState): ActiveCoveStygianRoo
     return undefined;
   const cardId = d.roomCards?.active?.cardId;
   if (!cardId?.startsWith("room:cove:")) return undefined;
-  return readCoveStygianRoomReplacement(coveStygianRooms, cardId);
+  // 只读印刷目录已在模块入口校验。仅复制命中的一张，避免每次查询重复解析整组。
+  const room = coveStygianRooms.cards.find((card) => card.replacesCardId === cardId);
+  return room && structuredClone(room);
 }
 
 export function coveStygianEffect<K extends CoveRoomReviewedEffect["kind"]>(

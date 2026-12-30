@@ -329,3 +329,272 @@
   padding: 10px;
   background: #1d1510;
 }
+
+/* 同步查看今日队列、照料需求、建筑状态，不重复当前英雄的成长页。 */
+.tt-root--formal .town-week .day-plan {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+}
+.day-plan ol {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.day-plan li {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-inline-start: 2px solid #665239;
+  padding: 4px;
+  line-height: 1.25;
+  color: #e5ceaa;
+}
+.day-plan li > img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+}
+.day-plan li[aria-current="step"] {
+  color: #fff0c2;
+  background: #64331c;
+  border-color: #edc578;
+}
+.day-plan li[data-acted="true"] {
+  color: #bdaf9d;
+  background: #161411;
+}
+.day-plan li[data-acted="true"] img {
+  filter: grayscale(1);
+}
+.day-plan li b,
+.day-plan li small {
+  display: block;
+}
+.day-plan li b {
+  font-size: 14px;
+}
+.day-plan li small {
+  font-size: 12px;
+  margin-top: 3px;
+}
+.tt-root--formal .town-week .care-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 4px 12px;
+  color: #e5d7bf;
+  margin: 7px 0;
+}
+.tt-root--formal .town-week .care-list p,
+.tt-root--formal .town-week .care-list p > span,
+.return-supplies,
+.return-supplies > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.tt-root--formal .town-week .care-list p {
+  padding: 4px 7px;
+  border: 0;
+  gap: 7px;
+  font-size: 13px;
+}
+.tt-root--formal .town-week .care-list .campaign-icon {
+  width: 18px;
+  height: 18px;
+}
+.care-list .aid-icon + .care-label {
+  clip-path: inset(50%);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.return-supplies {
+  gap: 4px 16px;
+  color: #f9dca7;
+}
+.return-supplies .campaign-icon {
+  width: 20px;
+  height: 20px;
+}
+.tt-root--formal .tt-scouting-tabletop .return-heading nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+.tt-root--formal .tt-scouting-tabletop .return-heading nav button {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 9px;
+  gap: 3px;
+  margin: 0;
+}
+.return-heading nav .campaign-icon {
+  width: 20px;
+  height: 20px;
+}
+.tt-root--formal .tt-scouting-tabletop .trinkets-unavailable summary {
+  color: #cfbd9e;
+  font-size: 13px;
+  padding-block: 0;
+}
+.trinkets-unavailable small {
+  display: block;
+}
+.tt-root--formal .quest-return-center .tt-scouting-tabletop__decisions > .trinkets-unavailable {
+  margin-block: 3px;
+}
+.tt-root--formal .return-inventory > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tt-root--formal .return-inventory > div article {
+  padding: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.tt-root--formal .return-inventory > div p {
+  margin: 3px 0;
+}
+.tt-root--formal .tt-scouting-tabletop .guild-choice .training-options button {
+  margin: 0;
+  align-self: stretch;
+  padding: 6px 8px;
+  min-height: 56px;
+}
+.tt-root--formal .tt-scouting-tabletop .guild-choice .training-options .training-upgrade {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 8px;
+  text-align: left;
+}
+.training-upgrade > strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.training-upgrade > span {
+  grid-row: 2;
+  font-size: 13px;
+  color: #e6cca7;
+}
+.training-upgrade > small {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-size: 14px;
+  color: #ffcf78;
+}
+.tt-root--formal .tt-scouting-tabletop .guild-choice .training-options button[aria-pressed] {
+  padding: 4px;
+  background: #110d09;
+  line-height: 1.1;
+  color: #ecc989;
+}
+.tt-root--formal .guild-choice .training-options button .skill-emblem {
+  width: 34px;
+  height: 34px;
+}
+.training-options button small {
+  font-size: 13px;
+}
+.training-options[hidden] {
+  display: none;
+}
+.training-detail > div:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 12px;
+}
+.tt-root--formal .tt-scouting-tabletop .training-detail > div:last-child button {
+  margin: 0;
+  padding: 8px 12px;
+}
+.training-detail .training-upgrade {
+  flex: 1;
+  min-width: 17em;
+  background: linear-gradient(#73301d, #401405);
+  border-color: #dfa353;
+  color: #ffe7b5;
+  white-space: normal;
+}
+.next-expedition {
+  padding: 10px 12px;
+  margin-top: 10px;
+  border-inline-start: 3px solid #e0ac5e;
+  background: linear-gradient(100deg, #352116, #1a110c);
+}
+.next-expedition:focus-visible {
+  outline: 1px solid #eabe71;
+}
+.tt-root--formal .tt-scouting-tabletop .next-expedition button:enabled {
+  color: #ffedc1;
+  background: linear-gradient(#8d301b, #49150f);
+  border-color: #cd9b57;
+  padding: 9px 16px;
+  font-weight: bold;
+}
+@container (max-width:715px) {
+  .tt-root--formal .town-map button[data-building] {
+    grid-template-columns: 28px 1fr;
+    gap: 1px 4px;
+    line-height: 1.3;
+    padding: 4px;
+    font-size: 13px;
+    text-align: left;
+  }
+  .tt-root--formal .town-map button[data-building] .campaign-icon {
+    display: block;
+    grid-row: 1 / span 2;
+    height: 28px;
+  }
+}
+@media (max-width: 1200px) {
+  .tt-root--formal .town-week .day-plan {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .day-plan li > img {
+    width: 28px;
+    height: 28px;
+  }
+  .day-plan li b {
+    font-size: 13px;
+  }
+  .day-plan ol {
+    gap: 4px;
+  }
+  .tt-root--formal .return-inventory > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tt-root--formal .return-inventory article p {
+    display: inline;
+    margin-inline-end: 8px;
+  }
+  .tt-root--formal .return-inventory article strong {
+    display: block;
+  }
+}
+@media (max-width: 900px) {
+  .tt-root--formal .town-week .day-plan {
+    flex-wrap: wrap;
+  }
+  .day-plan ol {
+    flex-basis: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

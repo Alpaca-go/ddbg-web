@@ -210,7 +210,7 @@ export function QuestExpedition({
           sandbox ? (
             <p>自由选关 · 跳过首趟抽选，可直接测试首领任务。</p>
           ) : hasLocationOptions ? (
-            <fieldset>
+            <fieldset className="draw-mode-options">
               <legend>首趟任务抽选</legend>
               <label>
                 首趟任务抽法
@@ -229,28 +229,26 @@ export function QuestExpedition({
               </label>
               <button
                 type="button"
+                className="quest-draw-action"
                 disabled={activeDrawnMode !== null || seed === null}
                 onClick={() => setDrawnMode(effectiveDrawMode)}
               >
                 抽取首趟任务
               </button>
-              <p>
-                {initialDraw
-                  ? "从抽出的两张任务中选择一张，另一张永久弃置。"
-                  : "按地点选择抽法，再抽取两张任务。"}
-              </p>
+              {!initialDraw && <p>抽取后，本次抽法将锁定。</p>}
             </fieldset>
           ) : (
             <fieldset>
               <legend>首趟任务抽选（规则书 2 选 1）</legend>
               <button
                 type="button"
+                className="quest-draw-action"
                 disabled={activeDrawnMode !== null || seed === null}
                 onClick={() => setDrawnMode("hamlet-quest-draw:ruins-two")}
               >
                 抽取首趟任务
               </button>
-              {initialDraw && <p>从抽出的两张任务中选择一张，另一张永久弃置。</p>}
+              {!initialDraw && <p>从遗迹任务堆抽取。进入地牢后，未选中的任务将永久弃置。</p>}
             </fieldset>
           )
         }

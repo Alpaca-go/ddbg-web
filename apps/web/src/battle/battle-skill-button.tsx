@@ -1,3 +1,4 @@
+import type { SkillOpportunity } from "./battle-intent";
 import type { HeroSkillCardView, SkillStance } from "@ddbg/engine";
 import { readHeroSkillStanceMarks, HERO_SKILL_STANCE_DISPLAY_ORDER } from "@ddbg/engine";
 import { stanceLabelZh } from "../tabletop/tabletop-stance-label";
@@ -8,6 +9,7 @@ export function BattleSkillButton({
   stance,
   back,
   selected,
+  opportunity,
   used,
   index,
   pick,
@@ -21,6 +23,7 @@ export function BattleSkillButton({
   back: boolean;
   selected: boolean;
   used: boolean;
+  opportunity: SkillOpportunity | undefined;
   index: number;
   pick: () => void;
 }) {
@@ -32,6 +35,18 @@ export function BattleSkillButton({
     : [];
   const shortcut = index < 9 ? String(index + 1) : undefined;
   const outOfPosition = stance && positions.length > 0 && !positions.includes(stance);
+  const state =
+    opportunity === "角色"
+      ? "有目标"
+      : opportunity === "自身"
+        ? "自身"
+        : opportunity === "空区"
+          ? "可选空区"
+          : opportunity === "未找到"
+            ? outOfPosition
+              ? "需换位"
+              : "暂无目标"
+            : undefined;
   const hint = used
     ? "本回合已用"
     : positions.length
@@ -46,7 +61,8 @@ export function BattleSkillButton({
         aria-label={label}
         aria-pressed={selected}
         aria-keyshortcuts={used ? undefined : shortcut}
-        aria-description={hint}
+        aria-description={[state, hint].filter(Boolean).join(" · ") || undefined}
+        data-available={opportunity && opportunity !== "未找到"}
         data-off-stance={outOfPosition}
         disabled={used}
         onClick={pick}
@@ -65,6 +81,7 @@ export function BattleSkillButton({
             </span>
           )
         )}
+        {!used && state && <small className="ability-ready">{state}</small>}
       </button>
     </SkillPrintPreview>
   );

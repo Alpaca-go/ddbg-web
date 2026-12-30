@@ -18,7 +18,7 @@ import {
   moveInvokingMonster,
 } from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import { distance, rejectBattleCommand } from "./battle";
-import type { ApplyResult, GameState } from "../core/command";
+import type { ApplyResult, GameState, CommandHistory } from "../core/command";
 import { applyEncounterCommand } from "../dungeon/encounter";
 import { nextBattleRoll } from "./battle-roll";
 import {
@@ -110,14 +110,23 @@ export type MonsterActionPreparedEvent = PreparedMonsterAction & {
   readonly targetPriority: string;
 };
 
+export type MonsterActionOptions = Pick<
+  CommandHistory,
+  "collectorPlacement" | "fanaticRules" | "shufflingHorror"
+> & {
+  readonly ancestorReplicationSlot?: number;
+};
+
 /** 说明书 §6.10：先选招，再选目标，不移动。 */
 export function prepareMonsterAction(
   state: GameState,
   command: PrepareMonsterActionCommand,
-  historicalCollectorPlacement = false,
-  historicalFanaticRules = false,
-  historicalShufflingHorror = false,
-  ancestorReplicationSlot?: number,
+  {
+    collectorPlacement: historicalCollectorPlacement = false,
+    fanaticRules: historicalFanaticRules = false,
+    shufflingHorror: historicalShufflingHorror = false,
+    ancestorReplicationSlot,
+  }: MonsterActionOptions = {},
 ): ApplyResult {
   const initial = state.battle;
   if (!initial) return rejectBattleCommand(state, "尚未创建战斗沙盒");

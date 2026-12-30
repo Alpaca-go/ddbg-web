@@ -4,13 +4,14 @@ import type { FormalHeroName } from "@ddbg/engine";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import { heroTitles } from "../../shared/hero-name";
 import {
-  hasRecovery,
   localSaveUsage,
+  removeDraft,
+  isDraft,
   automaticRecord,
   type SavedRecord,
 } from "./automatic-storage";
 import type { SaveTarget } from "./save-mark";
-import { readRows, slotTarget, type Row } from "./slot-record";
+import { latestRecovery, readRows, slotTarget, type Row } from "./slot-record";
 import "./quest-slots.css";
 
 function origin(row: Row): SavedRecord | undefined {
@@ -69,16 +70,18 @@ function SlotDetail({ row }: { row: Row }) {
 }
 
 export function QuestSlots({
-  working,
   writeSlot,
+  working,
   restore,
   disabled,
+  resume,
 }: {
+  working: React.ReactNode;
   writeSlot:
     ((n: number, key: string, check: () => void, name: string) => Promise<void>) | undefined;
   restore: (json: string, target: SaveTarget, origin?: SavedRecord) => Promise<void>;
-  working: React.ReactNode;
   disabled: boolean;
+  resume: (json: string, target: SaveTarget, origin?: SavedRecord) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [usage, setUsage] = useState(0);
@@ -95,8 +98,29 @@ export function QuestSlots({
   }, []);
   const [rows, setRows] = useState<Row[]>([]);
   const [automatic, setAutomatic] = useState(false);
-  const [recoverable] = useState(() => !writeSlot && hasRecovery());
-  const [confirm, setConfirm] = useState<{ op: "load" | "write"; n: number }>();
+  const [latest, setLatest] = useState<Row>();
+  const [revision, setRevision] = useState(0);
+  const home = !writeSlot;
+  useEffect(() => {
+    if (!home) return;
+    let sequence = 0;
+    const refresh = async () => {
+      const current = ++sequence;
+      try {
+        const row = await latestRecovery(localStorage);
+        if (current === sequence) setLatest(row);
+      } catch {
+        if (current === sequence) setLatest(undefined);
+      }
+    };
+    void refresh();
+    window.addEventListener("storage", refresh);
+    return () => {
+      sequence++;
+      window.removeEventListener("storage", refresh);
+    };
+  }, [home, revision]);
+  const [confirm, setConfirm] = useState<{ op: "load" | "write" | "remove"; n: number }>();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<void>) => {
@@ -139,6 +163,17 @@ export function QuestSlots({
       setName("");
       setNotice("已保存至存档位 " + n);
     });
+  const remove = (row: Row, n: number) =>
+    run(async () => {
+      if (confirm?.op !== "remove" || confirm.n !== n) {
+        setConfirm({ op: "remove", n });
+        return;
+      }
+      removeDraft(localStorage, row.key, row.raw);
+      await refreshRows(true);
+      setRevision((v) => v + 1);
+      setNotice("已移除此草稿。");
+    });
   const load = (row: Row, n: number) =>
     run(async () => {
       if (writeSlot && !(confirm?.op === "load" && confirm.n === n)) {
@@ -155,7 +190,19 @@ export function QuestSlots({
       <button type="button" disabled={disabled} onClick={() => show(false)}>
         存档位
       </button>
-      {recoverable && (
+      {home && latest?.save && (
+        <button
+          className="resume-campaign"
+          type="button"
+          disabled={disabled}
+          title={latest.title}
+          onClick={() => resume(latest.save!, slotTarget(latest, 1, true), origin(latest))}
+        >
+          继续上次
+          <small>{latest.progress ?? latest.summary?.phase}</small>
+        </button>
+      )}
+      {home && latest && (
         <button
           className="restore-latest"
           type="button"
@@ -234,18 +281,18 @@ export function QuestSlots({
                 setDraftsOnly(e.target.checked);
               }}
             />
-            只看草稿（{rows.filter((r) => !automaticRecord(r.key)).length}）
+            只看草稿（{rows.filter((r) => isDraft(r.key)).length}）
           </label>
         )}
         <p>
           {automatic
-            ? "保留最近三份自动备份。其他页面轮换了备份时，仍可从本页草稿恢复。"
+            ? "保留最近三份已校验的节点备份。各标签页的草稿独立保存，读取时完整校验。"
             : "手动存档、快捷档和自动备份分别保存，互不覆盖。"}
         </p>
         {automatic &&
           !busy &&
           !notice &&
-          (draftsOnly ? !rows.some((r) => !automaticRecord(r.key)) : !rows.length) && (
+          (draftsOnly ? !rows.some((r) => isDraft(r.key)) : !rows.length) && (
             <p>{draftsOnly ? "本机还没有独立草稿。" : "本机还没有可恢复的进度。"}</p>
           )}
         {rows.map((row, i) => {
@@ -269,6 +316,16 @@ export function QuestSlots({
                 >
                   {confirm?.n === n && confirm.op === "load" ? "确认读取" : "读取"} {n}
                 </button>
+                {target === "draft" && (
+                  <button
+                    type="button"
+                    className="remove-draft"
+                    disabled={busy}
+                    onClick={() => void remove(row, n)}
+                  >
+                    {confirm?.n === n && confirm.op === "remove" ? "确认移除" : "移除草稿"}
+                  </button>
+                )}
               </div>
             </article>
           );
@@ -280,7 +337,9 @@ export function QuestSlots({
               : confirm
                 ? confirm.op === "load"
                   ? "读取将替换当前未保存的进度。"
-                  : "再次确认将覆盖存档位 " + confirm.n + "。"
+                  : confirm.op === "remove"
+                    ? "将移除这份草稿，其他进度保留。"
+                    : "再次确认将覆盖存档位 " + confirm.n + "。"
                 : notice}
           </p>
           {confirm && (

@@ -1,3 +1,5 @@
+import { ProvisionIcon } from "../../card-art/provision-icon";
+import { ExplorationRolls, rollLabel } from "./exploration-dice";
 import { AreaEffects } from "../../battle/area-effects";
 import { campaignCommand } from "../campaign-command";
 import { roomLayoutPreview } from "../../battle/resolve-battle-room-tile-id";
@@ -84,8 +86,8 @@ function CurioBlock({
           aria-label={`放大查看奇物卡 ${card.name}`}
           onClick={() =>
             onInspect({
-              title: `Curio · ${card.name}`,
-              subtitle: `p${card.source.page} · ${curio.protected ? "抽卡前已使用 Torch" : "未使用 Torch"}`,
+              title: `奇物 · ${card.name}`,
+              subtitle: `p${card.source.page} · ${curio.protected ? "抽卡前已使用火把" : "未使用火把"}`,
               imageUrl: curioArtUrl,
               imageAlt: card.name,
               summaryZh: card.text,
@@ -101,7 +103,7 @@ function CurioBlock({
         <div>
           <h3>
             {variant === "settled" ? "已结算 · " : ""}
-            Curio · {card.name}
+            奇物 · {card.name}
             {variant === "active" ? "" : ` · p${card.source.page}`}
           </h3>
           {variant === "active" && <p className="tt-curio-teaser">{card.text}</p>}
@@ -111,7 +113,8 @@ function CurioBlock({
             </p>
           )}
           <p>
-            {heroLabel} · 抽卡前 {curio.protected ? "已使用 Torch" : "未使用 Torch"}
+            {heroLabel} · <ProvisionIcon face="torch" />
+            {curio.protected ? "已用火把防护" : "未用火把防护"}
             {variant === "settled" && (
               <>
                 {" "}
@@ -133,13 +136,13 @@ function CurioBlock({
           disabled={!!pendingChoice}
           onClick={() => dispatch({ type: "resolveDungeonCurio" })}
         >
-          结算当前 Curio
+          结算当前奇物
         </button>
       )}
       {variant === "active" && curio.blockedReason && <p role="status">{curio.blockedReason}</p>}
       {variant === "settled" && (
         <details>
-          <summary>查看 Curio 卡面全文与行效果</summary>
+          <summary>查看奇物卡面全文与行效果</summary>
           <p>{card.text}</p>
           <ul className="curio-row-list">
             {card.rows.map((r, i) => (
@@ -181,11 +184,8 @@ export function FormalTabletopScoutingPanel({
     ? d.curio!.cards.find((c) => c.id === lastCurio.cardId)
     : undefined;
 
-  const pendingRolls =
-    d.exploration?.rolls?.filter((r) => !r.resolved).map((r) => `${r.id} ${r.face}（待结算）`) ??
-    [];
   const settledRolls =
-    d.exploration?.rolls?.filter((r) => r.resolved).map((r) => `${r.id} ${r.face}（已结算）`) ?? [];
+    d.exploration?.rolls?.filter((r) => r.resolved).map((r) => rollLabel(game, r)) ?? [];
 
   const pendingBlock = (
     <ScoutingPendingChoice
@@ -201,7 +201,15 @@ export function FormalTabletopScoutingPanel({
   return (
     <div className="tt-scouting-tabletop panel">
       <div className="tt-scouting-tabletop__decisions" data-testid="dungeon-exploration-decisions">
-        <h2>{pendingChoice ? "待选决策" : "探索行动"}</h2>
+        <h2>
+          {pendingChoice?.id.startsWith("dungeon-die:")
+            ? "探索骰"
+            : pendingChoice?.id.startsWith("dungeon-hazard:")
+              ? "处理危险"
+              : pendingChoice
+                ? "待选决策"
+                : "探索行动"}
+        </h2>
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
             战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
@@ -218,7 +226,7 @@ export function FormalTabletopScoutingPanel({
             下段探索通常每人 {explorationCost(d).dicePerHero} 骰。
           </p>
         )}
-        {d.phase === "awaitingHazards" && d.exploration && (
+        {d.phase === "awaitingHazards" && d.exploration && !d.exploration.rolls && (
           <p>
             {d.position} → {d.exploration.to} · 每人 {d.exploration.dicePerHero}{" "}
             骰，结算危险后抵达。
@@ -356,11 +364,8 @@ export function FormalTabletopScoutingPanel({
             onInspect={setInspectPayload}
           />
         )}
-        {pendingRolls.length > 0 && (
-          <p data-testid="dungeon-rolls" className="tt-alert" role="status">
-            {playerText(game, pendingRolls.join(" · "))}
-          </p>
-        )}
+        {d.exploration?.rolls?.some((r) => !r.resolved) &&
+          !pendingChoice?.id.startsWith("dungeon-die:") && <ExplorationRolls game={game} />}
         <ReplacementHeroActions game={game} dispatch={dispatch} />
       </div>
 

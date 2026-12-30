@@ -2,6 +2,7 @@ import * as battleRoll from "../../../src/shared/battle/battle-roll";
 import {
   checkHeroAction,
   heroSkillForecast,
+  heroSkillsAfterMove,
   heroTargetsAfterMove,
 } from "../../../src/shared/battle/skill-forecast";
 import {
@@ -150,23 +151,65 @@ const choose = (window: ApplyResult, optionId: string) =>
 const outcome = (result: ApplyResult) => result.events.find((e) => e.type === "heroSkillResolved");
 
 const armlet = "trinket:p025" as const;
-it("移动试算只列出落点可选择的角色，不改变当前回合", () => {
+it("预估落点技能只看未用手牌和存活角色，不能改变或提前执行移动", () => {
   const { state, command } = fixture([]);
-  const before = {
-    ...state,
-    battle: {
-      ...state.battle,
-      entities: state.battle.entities.map((e) =>
-        e.side === "monster" ? { ...e, areaId: "b" } : e,
-      ),
-    },
-  };
-  const original = structuredClone(before);
-  const rows = heroTargetsAfterMove(before, { type: "moveHero", actorId: "h0", path: ["b"] });
-  expect(rows?.find((row) => row.skillId === command.skillId)?.targetIds).toEqual(["m", "m2"]);
-  expect(before).toEqual(original);
+  const original = structuredClone(state);
+  const move = { type: "moveHero", actorId: "h0", path: ["b"], allTrinkets: true } as const;
+  const expected = ok(applyCommand(state, move)).state;
+  const roll = vi.spyOn(battleRoll, "nextBattleRoll");
+  try {
+    const options = heroSkillsAfterMove(state, move);
+    expect(options).toBeDefined();
+    expect(options).not.toContain(command.skillId);
+    expect(heroSkillsAfterMove(state, { ...move, path: ["a"] })).toBeUndefined();
+    const close = {
+      ...state,
+      battle: {
+        ...state.battle,
+        entities: state.battle.entities.map((e) =>
+          e.side === "monster" ? { ...e, areaId: "b" } : e,
+        ),
+      },
+    };
+    expect(heroSkillsAfterMove(close, move)).toContain(command.skillId);
+    expect(
+      heroTargetsAfterMove(close, move)?.find((item) => item.skillId === command.skillId)
+        ?.targetIds,
+    ).toContain("m");
+    const after = {
+      ...state,
+      battle: {
+        ...state.battle,
+        encounter: {
+          ...state.battle.encounter,
+          turn: { ...state.battle.encounter.turn, actions: 1 },
+        },
+      },
+    };
+    expect(heroSkillsAfterMove(after, move)).toBeUndefined();
+    const full = {
+      ...state,
+      battle: { ...state.battle, areas: state.battle.areas.map((a) => ({ ...a, capacity: 0 })) },
+    };
+    expect(heroSkillsAfterMove(full, move)).toBeUndefined();
+    const used = {
+      ...close,
+      battle: {
+        ...close.battle,
+        encounter: {
+          ...close.battle.encounter,
+          turn: { ...close.battle.encounter.turn, usedSkillIds: [command.skillId] },
+        },
+      },
+    };
+    expect(heroSkillsAfterMove(used, move)).not.toContain(command.skillId);
+    expect(roll).not.toHaveBeenCalled();
+    expect(state).toEqual(original);
+    expect(applyCommand(state, move).state).toEqual(expected);
+  } finally {
+    roll.mockRestore();
+  }
 });
-
 it("单目标试算枚举十面，排除待选饰品加成，不消费下一次掷骰", () => {
   const { state, command } = fixture([armlet]);
   const original = structuredClone(state);

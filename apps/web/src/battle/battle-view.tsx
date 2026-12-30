@@ -1,13 +1,17 @@
+import { confirmProvision, provisionWarning, provisionStress } from "../shared/provision-feedback";
 import { battleResultLine } from "./battle-result-line";
+import { useBattleShortcuts } from "../shared/battle-shortcuts";
+import { unitChanges, type UnitChanges } from "./unit-changes";
+import { SkillEmblem } from "../card-art/skill-emblem";
 import { BattleSkillButton } from "./battle-skill-button";
 import "./battle-command-bar.css";
 import { heroSkillOptions, startBattleCommand } from "./battle-command-options";
 import { CoreTrinketActions } from "../shared/core-trinket-actions";
 import { RoomActions } from "./room-actions";
-import { battleIntent, type Aim } from "./battle-intent";
+import { battleIntent, currentSkillTargets, type Aim } from "./battle-intent";
 import { heroName, playerText } from "../shared/hero-name";
 import type { BattleTab } from "../tabletop/sections/battle-actions-surface";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
   encounterForcesRetreatAfterRound,
@@ -15,10 +19,11 @@ import {
   heroMovePathLimit,
   isBossQuestId,
   isQuestProvisionId,
-  readFinalFormSequence,
-  readPrintedTargets,
+  healingForbidden,
   battleProvisionEffects,
   coreTrinketFreeActions,
+  readFinalFormSequence,
+  readPrintedTargets,
 } from "@ddbg/engine";
 import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
@@ -30,6 +35,9 @@ import { SkillCardText } from "./skill-card-text";
 import { monsterNumbers } from "./battle-insight";
 import { SkillRequirements, skillPreview } from "./skill-requirements";
 import { humanizeChoiceOptionLabel } from "../shared/choice-display-label";
+import { ProvisionIcon } from "../card-art/provision-icon";
+import { provisionGroups } from "../shared/provision-groups";
+import { DiscardSupplies } from "../dungeon-sandbox/expedition/opening-provisions";
 import { provisionLabels, provisionEffectLabels } from "../shared/provision-labels";
 import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
 import { BattleActionsSurface } from "../tabletop/sections/battle-actions-surface";
@@ -53,8 +61,8 @@ export function BattleView({
   events,
   commands,
   notice,
-  quickBattle = false,
   formal = false,
+  quickBattle = false,
 }: {
   game: GameState;
   dispatch: (command: Command) => void;
@@ -63,10 +71,11 @@ export function BattleView({
   events: readonly GameEvent[];
   commands: readonly Command[];
   notice?: string;
-  quickBattle?: boolean;
   formal?: boolean;
+  quickBattle?: boolean;
 }) {
   const [seed, setSeed] = useState("1");
+  const shortcuts = useBattleShortcuts((s) => s.enabled);
   const [selectedLayout, setSelectedLayout] = useState<SandboxLayout>("basic");
   const [skillId, setSkillId] = useState<string | null>("");
   const [targetId, setTargetId] = useState("soldier");
@@ -81,8 +90,10 @@ export function BattleView({
   const [provisionTargetId, setProvisionTargetId] = useState("hero-0");
   const [provisionEffect, setProvisionEffect] = useState<ProvisionEffect>("heal");
   const [previousGame, setPreviousGame] = useState(game);
+  const [changes, setChanges] = useState<UnitChanges>();
   // 读档和引擎命令都会替换不可变状态，旧的选择不能跨越这条边界。
   if (formal && game !== previousGame) {
+    setChanges(unitChanges(previousGame.battle, game.battle));
     setPreviousGame(game);
     setAim({ ids: [] });
     setPath([]);
@@ -154,6 +165,10 @@ export function BattleView({
     battle.pending?.type === "shuffleArea" || battle.pending?.type === "monsterMove";
   const shuffled = battle.shuffleIntents[0];
   const frozen = !!pending || battle.shuffleIntents.length > 0;
+  const opportunities = useMemo(
+    () => (formal && !frozen ? currentSkillTargets(game) : undefined),
+    [formal, frozen, game],
+  );
   const actorSkills = displayData.skills
     .filter((s) => actor?.skillIds.includes(s.id) && battle.skills.some((c) => c.id === s.id))
     .map((s) => ({ ...s, ...battle.skills.find((c) => c.id === s.id)! }));
@@ -162,7 +177,9 @@ export function BattleView({
       ? undefined
       : (actorSkills.find((s) => s.id === skillId) ??
         (formal && turn?.type === "hero"
-          ? actorSkills.find((s) => !turn.usedSkillIds.includes(s.id))
+          ? (actorSkills.find(
+              (s) => opportunities?.has(s.id) && opportunities.get(s.id) !== "未找到",
+            ) ?? actorSkills.find((s) => !turn.usedSkillIds.includes(s.id)))
           : actorSkills[0]));
   const skillBack =
     actor?.form === "beast" &&
@@ -261,9 +278,9 @@ export function BattleView({
   const adjacent = battle.areas.find((a) => a.id === endpoint)?.adjacent ?? [];
   const stat = displayData.heroStats.find((s) => s.id === actor?.heroStatId);
   const supplies = battle.provisions?.filter((item) => !isQuestProvisionId(item.id)) ?? [];
-  const reserved = (battle.provisions?.length ?? 0) - supplies.length;
+  const { reserved, groups } = provisionGroups(battle.provisions ?? []);
   const provision =
-    supplies.find((item) => item.id === provisionId) ??
+    supplies.find((item) => (formal ? item.face : item.id) === provisionId) ??
     supplies.find((item) => battleProvisionEffects(item).length > 0) ??
     supplies[0];
   const provisionEffects: readonly ProvisionEffect[] = provision
@@ -285,6 +302,10 @@ export function BattleView({
     (provision &&
       provisionEffects.length > 0 &&
       (canUseProvision || (tabChoice?.game === game && tabChoice.tab === "provisions")));
+  const recipient = livingHeroes.find((h) => h.id === activeProvisionTargetId);
+  const unhealable = effect === "heal" && healingForbidden(battle, activeProvisionTargetId);
+  const warning = provisionWarning(recipient, effect, battle.light);
+  const price = provision && provisionStress(game.dungeon, provision.face);
   const provisionHint = !provision
     ? reserved
       ? null
@@ -308,28 +329,12 @@ export function BattleView({
     ? battleIntent(game, tab, skill, aim, setAim, path, setPath, pending, send)
     : undefined;
   const targeting = intent?.skill;
-  const hasChoice = (target: typeof targeting) =>
-    target && [...target.options.values(), ...target.areas.values()].some((item) => item.choose);
   const alternative =
-    targeting && !targeting.chosen && !hasChoice(targeting)
-      ? actorSkills.find(
-          (candidate) =>
-            candidate.id !== skill?.id &&
-            hasChoice(
-              battleIntent(
-                game,
-                "skills",
-                candidate,
-                { ids: [] },
-                setAim,
-                [],
-                setPath,
-                pending,
-                send,
-              ).skill,
-            ),
-        )
-      : undefined;
+    targeting?.problem &&
+    !targeting.chosen &&
+    actorSkills.find(
+      (s) => s.id !== skill?.id && opportunities?.has(s.id) && opportunities.get(s.id) !== "未找到",
+    );
   const move = intent?.move;
   const hasAim = !!aim.ids.length || !!aim.empty;
   const cancel = useCallback(() => {
@@ -342,6 +347,11 @@ export function BattleView({
     setAim({ ids: [] });
     setSelection({ context: "", ids: [] });
   }, []);
+  const changeTab = (tab: BattleTab) => {
+    setAim({ ids: [] });
+    setPath([]);
+    setTab({ game, tab });
+  };
   useEffect(() => {
     if (!formal || frozen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -355,6 +365,31 @@ export function BattleView({
       if (event.key === "Escape") {
         cancel();
         return;
+      }
+      if (
+        shortcuts &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest("input,select,textarea,[contenteditable],.save-strip")
+        )
+      ) {
+        if (turn?.type === "awaitingInitiative" && event.key.toLowerCase() === "d") {
+          event.preventDefault();
+          send({ type: "drawInitiative" });
+          return;
+        }
+        const key = event.key.toLowerCase();
+        const next =
+          key === "m" ? "move" : key === "s" ? "skills" : key === "p" ? "provisions" : undefined;
+        if (next && (turn?.type === "hero" || next === "provisions") && tab !== next) {
+          event.preventDefault();
+          changeTab(next);
+          return;
+        }
       }
       if (
         tab !== "skills" ||
@@ -377,7 +412,7 @@ export function BattleView({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [formal, frozen, cancel, tab, turn, actorSkills, pickSkill]);
+  }, [formal, frozen, cancel, tab, turn, actorSkills, pickSkill, shortcuts, changeTab, send]);
   return (
     <main className={`shell ${formal ? "shell--formal-battle" : ""}`}>
       <header className="topbar" hidden={formal}>
@@ -529,7 +564,11 @@ export function BattleView({
           actorAreaId={actor?.areaId}
           pending={pending}
           input={
-            intent && { ...intent.board, result: battleResultLine(events, actorName, skillName) }
+            intent && {
+              ...intent.board,
+              changes,
+              result: battleResultLine(events, actorName, skillName),
+            }
           }
           pendingArea={!!pendingArea}
           collectorLootPending={collectorLootPending}
@@ -539,11 +578,7 @@ export function BattleView({
         <BattleActionsSurface
           formal={formal}
           tab={tab}
-          onTab={(tab) => {
-            setAim({ ids: [] });
-            setPath([]);
-            setTab({ game, tab });
-          }}
+          onTab={changeTab}
           heroTurn={turn?.type === "hero"}
           actor={actor}
           actions={turn?.type === "hero" ? turn.actions : undefined}
@@ -556,28 +591,55 @@ export function BattleView({
             {formal && provisionHint && <p className="supply-hint">{provisionHint}</p>}
             {reserved > 0 && (
               <p className="supply-hint" role="note">
+                <ProvisionIcon face="potion" />
                 任务药水 × {reserved} · 仅用于净化喷泉，战斗中不可使用。
               </p>
             )}
             {showSupplyInputs && provision && (
               <>
-                <label>
-                  补给
-                  <select
-                    aria-label="补给"
-                    value={provision?.id ?? ""}
-                    onChange={(event) => setProvisionId(event.target.value)}
-                  >
-                    {battle.provisions?.map((item, index) => (
-                      <option key={item.id} value={item.id} disabled={isQuestProvisionId(item.id)}>
-                        {isQuestProvisionId(item.id)
-                          ? "任务药水 · 净化喷泉"
-                          : provisionLabels[item.face]}{" "}
-                        #{index + 1}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                {formal && (
+                  <div className="battle-supply-picker" role="group" aria-label="选择补给">
+                    {groups.map(
+                      ({ face, items, label }) =>
+                        items.length > 0 && (
+                          <button
+                            key={face}
+                            type="button"
+                            aria-pressed={face === provision.face}
+                            disabled={face === "tool"}
+                            title={face === "tool" ? "工具须在对应房间或探索时使用" : label}
+                            onClick={() => setProvisionId(face)}
+                          >
+                            <ProvisionIcon face={face} />
+                            {face === "tool" ? "工具" : label} × {items.length}
+                          </button>
+                        ),
+                    )}
+                  </div>
+                )}
+                {!formal && (
+                  <label>
+                    补给
+                    <select
+                      aria-label="补给"
+                      value={provision?.id ?? ""}
+                      onChange={(event) => setProvisionId(event.target.value)}
+                    >
+                      {battle.provisions?.map((item, index) => (
+                        <option
+                          key={item.id}
+                          value={item.id}
+                          disabled={isQuestProvisionId(item.id)}
+                        >
+                          {isQuestProvisionId(item.id)
+                            ? "任务药水 · 净化喷泉"
+                            : provisionLabels[item.face]}{" "}
+                          #{index + 1}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
                 <label>
                   接收英雄
                   <select
@@ -607,11 +669,21 @@ export function BattleView({
                   </select>
                 </label>
                 <button
-                  disabled={!provision || !effect || !activeProvisionTargetId}
+                  disabled={
+                    !provision || !effect || !activeProvisionTargetId || (formal && unhealable)
+                  }
+                  data-limited={formal && !!warning}
+                  aria-description={formal ? warning : undefined}
                   onClick={() =>
                     provision &&
                     effect &&
                     activeProvisionTargetId &&
+                    (!formal ||
+                      confirmProvision(
+                        warning,
+                        provision.face,
+                        actorName(activeProvisionTargetId),
+                      )) &&
                     send({
                       type: "useProvision",
                       provisionId: provision.id,
@@ -622,6 +694,26 @@ export function BattleView({
                 >
                   免费使用补给
                 </button>
+                {formal && canUseProvision && recipient && effect && (
+                  <p className="supply-hint supply-recipient" aria-live="polite">
+                    <span>
+                      {actorName(recipient.id)} ·{" "}
+                      {recipient.life !== undefined &&
+                        "生命 " +
+                          Math.max(0, recipient.life - recipient.wounds) +
+                          "/" +
+                          recipient.life +
+                          " · "}
+                      压力 {recipient.stress}/10
+                    </span>
+                    {unhealable ? (
+                      <strong>当前禁止治疗，可换英雄或换效果</strong>
+                    ) : (
+                      warning && <strong>{warning}，仍会消耗补给</strong>
+                    )}
+                    {price && <strong>{price}</strong>}
+                  </p>
+                )}
               </>
             )}
           </fieldset>
@@ -662,7 +754,13 @@ export function BattleView({
           )}
           {!!game.dungeon?.preparedReplacements?.length && <p>替补已准备，等待战斗结束后入队。</p>}
           {turn?.type === "awaitingInitiative" && !frozen && (
-            <button onClick={() => send({ type: "drawInitiative" })}>抽取先攻</button>
+            <button
+              aria-keyshortcuts={shortcuts ? "D" : undefined}
+              title={shortcuts ? "D · 抽取先攻" : undefined}
+              onClick={() => send({ type: "drawInitiative" })}
+            >
+              抽取先攻
+            </button>
           )}
           {pending && (
             <fieldset className="choice" key={pending.id}>
@@ -684,16 +782,26 @@ export function BattleView({
                 </p>
               )}
               <p className="muted">{step.hint}</p>
-              {pending.options.map((option) => (
-                <button
-                  key={option.id}
-                  onClick={() =>
-                    send({ type: "resolveChoice", choiceId: pending.id, optionId: option.id })
+              {formal && battle.pending?.type === "inventoryOverflow" && battle.provisions ? (
+                <DiscardSupplies
+                  choice={pending}
+                  items={battle.provisions}
+                  choose={(optionId) =>
+                    send({ type: "resolveChoice", choiceId: pending.id, optionId })
                   }
-                >
-                  {playerText(game, humanizeChoiceOptionLabel(option.label, option.id))}
-                </button>
-              ))}
+                />
+              ) : (
+                pending.options.map((option) => (
+                  <button
+                    key={option.id}
+                    onClick={() =>
+                      send({ type: "resolveChoice", choiceId: pending.id, optionId: option.id })
+                    }
+                  >
+                    {playerText(game, humanizeChoiceOptionLabel(option.label, option.id))}
+                  </button>
+                ))
+              )}
             </fieldset>
           )}
           {!pending && battle.shuffleIntents.length > 0 && (
@@ -759,20 +867,34 @@ export function BattleView({
                     </p>
                     {intent?.projected && (
                       <div className="move-skill-preview">
-                        落点 {endpoint} · 剩余 {turn.actions - 1} 行动
-                        {intent.projected.length === 0 && " · 未找到可选角色"}
-                        {intent.projected.map(({ skillId, targetIds }) => (
-                          <span key={skillId}>
-                            {skillName(skillId)}{" "}
-                            <b>
-                              →{" "}
-                              {targetIds
-                                .map((id) => (id === actor?.id ? "自身" : actorName(id)))
-                                .join("、")}
-                            </b>
-                          </span>
-                        ))}
-                        <small>入场、挤出与饰品效果按实际结算</small>
+                        {intent.projected.length ? (
+                          <>
+                            落点 {endpoint} · 剩余 {turn.actions - 1} 行动
+                            {intent.projected.map(({ skillId, targetIds }) => {
+                              const s = actorSkills.find((skill) => skill.id === skillId);
+                              if (!s) return null;
+                              const back =
+                                actor?.form === "beast" &&
+                                Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(s.id);
+                              const name = back ? (s.back_face_skill?.name ?? s.name) : s.name;
+                              return (
+                                <span key={s.id}>
+                                  <SkillEmblem id={s.id} back={back} />
+                                  {name}
+                                  <b>
+                                    →{" "}
+                                    {targetIds
+                                      .map((id) => (id === actor?.id ? "自身" : actorName(id)))
+                                      .join("、")}
+                                  </b>
+                                </span>
+                              );
+                            })}
+                          </>
+                        ) : (
+                          "落点暂无技能可选中角色"
+                        )}
+                        <small>按当前姿态预估，未计入场效果与挤出</small>
                       </div>
                     )}
                   </div>
@@ -827,7 +949,7 @@ export function BattleView({
               </fieldset>
               <fieldset data-action-group="skills" disabled={!heroTurn || turn.mustMove}>
                 <legend>使用技能</legend>
-                <div className="skill-hand" role="listbox" aria-label="手牌技能">
+                <div className="skill-hand" role="group" aria-label="手牌技能">
                   {actorSkills.map((s, index) => (
                     <div
                       key={s.id}
@@ -842,6 +964,7 @@ export function BattleView({
                             actor?.form === "beast" &&
                             Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(s.id)
                           }
+                          opportunity={opportunities?.get(s.id)}
                           selected={skill?.id === s.id}
                           used={turn.usedSkillIds.includes(s.id)}
                           index={index}
@@ -966,14 +1089,18 @@ export function BattleView({
                                 ? "点选高亮角色，或选择合法空区"
                                 : [...targeting.areas.values()].some((o) => o.choose)
                                   ? "没有可选角色，可对空区使用"
-                                  : "无合法目标，检查姿态与射程，或先移动")}{" "}
-                    </p>
-                    <div className="aim-controls">
+                                  : targeting.problem)}{" "}
                       {alternative && (
-                        <button type="button" onClick={() => pickSkill(alternative.id)}>
-                          改选 {alternative.name}
+                        <button
+                          className="try-another-skill"
+                          type="button"
+                          onClick={() => pickSkill(alternative.id)}
+                        >
+                          试选 {alternative.name}
                         </button>
                       )}
+                    </p>
+                    <div className="aim-controls">
                       <button
                         disabled={!targeting.chosen || !!targeting.chosen.reason}
                         onClick={() => targeting.chosen && send(targeting.chosen.command)}

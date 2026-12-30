@@ -1,6 +1,5 @@
 import rawWealdStygianRooms from "../../../../data/normalized/extension/weald/stygian_rooms.json";
 import {
-  readWealdStygianRoomReplacement,
   wealdStygianRoomsSchema,
   type WealdStygianReviewedEffect,
 } from "../../../../data/src/weald/rooms/stygian-rooms";
@@ -18,7 +17,9 @@ export function readActiveWealdStygianRoom(d: DungeonState): ActiveWealdStygianR
     return undefined;
   const cardId = d.roomCards?.active?.cardId;
   if (!cardId?.startsWith("room:weald:")) return undefined;
-  return readWealdStygianRoomReplacement(wealdStygianRooms, cardId);
+  // 只读印刷目录已在模块入口校验。仅复制命中的一张，避免每次查询重复解析整组。
+  const room = wealdStygianRooms.cards.find((card) => card.replacesCardId === cardId);
+  return room && structuredClone(room);
 }
 
 export function wealdStygianEffect<K extends WealdStygianReviewedEffect["kind"]>(

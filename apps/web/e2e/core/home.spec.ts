@@ -100,7 +100,12 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
   await establishInitialThreatIfShown(page);
   await page.getByRole("button", { name: "掷开局补给骰", exact: true }).click();
   const pending = page.getByTestId("dungeon-pending-choice");
-  const prompt = await pending.locator("p").first().innerText();
+  const heroChoice = pending.getByRole("heading", { name: /自选 1 颗|选择补给骰面/ });
+  await expect(heroChoice).toBeVisible();
+  const prompt = await heroChoice.innerText();
+  const meter = pending.getByTestId("dungeon-provision-count");
+  const count = await meter.innerText();
+  await expect(pending.getByRole("button")).toHaveCount(5);
   const options = await pending.getByRole("button").allTextContents();
   await page.getByTestId("tabletop-hero-row-hero-0").click();
   for (const [width, height] of [
@@ -125,7 +130,8 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
     ).toBe(0);
   }
   await page.getByRole("button", { name: "关闭详情", exact: true }).click();
-  await expect(pending.locator("p").first()).toHaveText(prompt);
+  await expect(heroChoice).toHaveText(prompt);
+  await expect(meter).toHaveText(count);
   expect(await pending.getByRole("button").allTextContents()).toEqual(options);
   await page.goto("/?view=tabletop");
   await expect(page.getByTestId("tabletop-view")).toBeVisible();

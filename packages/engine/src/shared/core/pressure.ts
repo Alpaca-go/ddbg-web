@@ -47,8 +47,7 @@ export function resolveBattlePressure(result: ApplyResult): ApplyResult {
       catalog.some((card) => card.verification.unverified)
     )
       return rejectBattleCommand(result.state, "意志检定需要完整获批的五美德 / 五苦难牌堆");
-    const rng = createRng(result.state.seed);
-    for (let index = 0; index < battle.rngCursor; index++) rng.next();
+    const rng = createRng(result.state.seed, battle.rngCursor);
     const roll = rollD10(rng);
     const rollCursor: number = battle.rngCursor + 1;
     battle = { ...battle, rngCursor: rollCursor };

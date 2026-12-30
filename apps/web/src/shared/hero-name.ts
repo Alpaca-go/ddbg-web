@@ -23,7 +23,7 @@ export const heroTitles: Record<FormalHeroName, string> = {
 export function heroName(name: string) {
   return heroTitles[name.toUpperCase() as FormalHeroName] ?? name;
 }
-export function partyName(game: GameState, id: string) {
+export function partyName(game: Pick<GameState, "dungeon" | "battle">, id: string) {
   const d = game.dungeon;
   const hero = d?.heroes.find((h) => h.id === id);
   const name =

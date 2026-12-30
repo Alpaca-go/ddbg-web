@@ -1,15 +1,16 @@
 import { heroSkillOptions } from "./battle-command-options";
 import { areaTerrain, routeWarnings } from "./terrain";
 import {
+  battleAreaDistance,
   checkHeroAction,
-  readPreparedMonsterPlan,
-  heroTargetsAfterMove,
   type HeroAction,
+  heroTargetsAfterMove,
   heroMovePathLimit,
   heroSkillForecast,
   heroSkillUsesSelfTarget,
   readPrintedTargets,
   readFinalFormSequence,
+  readPreparedMonsterPlan,
   type GameState,
   type Command,
   type HeroSkillCardView,
@@ -30,6 +31,63 @@ export function previewAction(game: GameState, command: HeroAction) {
     return { command, reason: "无法预览这次行动，请重新选择", mustMove: false };
   }
 }
+function skillCommand(
+  actorId: string,
+  skillId: string,
+  max: number,
+  ids: string[],
+  empty?: string,
+): HeroAction {
+  if (empty) return { type: "playHeroSkillEmptyArea", actorId, skillId, areaId: empty };
+  const common = {
+    actorId,
+    skillId,
+    ...heroSkillOptions,
+  } as const;
+  return max > 1
+    ? { ...common, type: "playHeroSkillTargets", targetIds: ids }
+    : { ...common, type: "playHeroSkill", targetId: ids[0]! };
+}
+
+export type SkillOpportunity = "角色" | "自身" | "空区" | "未找到";
+
+/** 只做前置校验。目标仍由玩家点选，不把提示作为施放许可。 */
+export function currentSkillTargets(game: GameState) {
+  const battle = game.battle,
+    turn = battle?.encounter?.turn;
+  if (
+    !battle ||
+    turn?.type !== "hero" ||
+    turn.mustMove ||
+    battle.pending ||
+    battle.shuffleIntents.length
+  )
+    return;
+  const actor = battle.entities.find((e) => e.id === turn.actorId);
+  if (!actor || actor.dead) return;
+  const available = new Map<string, SkillOpportunity>();
+  const living = battle.entities.filter((e) => !e.dead);
+  const empty = battle.areas.filter((a) => !living.some((e) => e.areaId === a.id));
+  for (const id of actor.skillIds) {
+    const card = battle.skills.find((s) => s.id === id);
+    if (!card || turn.usedSkillIds.includes(id)) continue;
+    const self = heroSkillUsesSelfTarget(card);
+    const targets = readPrintedTargets(card);
+    const max = targets.kind === "exact" ? targets.max : 1;
+    const canAim = (target: string) =>
+      !previewAction(game, skillCommand(actor.id, id, max, [target])).reason;
+    if (self && canAim(actor.id)) available.set(id, "自身");
+    else if (!self && living.some((e) => canAim(e.id))) available.set(id, "角色");
+    else if (
+      !self &&
+      empty.some((a) => !previewAction(game, skillCommand(actor.id, id, max, [], a.id)).reason)
+    )
+      available.set(id, "空区");
+    else available.set(id, "未找到");
+  }
+  return available;
+}
+
 export function battleIntent(
   game: GameState,
   tab: BattleTab,
@@ -145,21 +203,21 @@ export function battleIntent(
       ...idle,
       confirmAfterZoom: true,
       hint: "点亮框逐步移动 · 金线为已选路线",
+      moving: true,
       path: [actor.areaId, ...path],
       area,
       entity: (id) => area(b.entities.find((e) => e.id === id)!.areaId),
     };
-    const projected = path.length
-      ? heroTargetsAfterMove(
-          game,
-          campaignCommand(game, { type: "moveHero" as const, actorId, path }),
-        )
-      : undefined;
+    const planned = move(path);
+    const projected =
+      !planned.reason && path.length && turn.actions > 1 && !planned.mustMove
+        ? heroTargetsAfterMove(game, campaignCommand(game, { type: "moveHero", actorId, path }))
+        : undefined;
     return {
       board,
-      projected,
-      move: move(path),
+      move: planned,
       limit,
+      projected,
       warnings: routeWarnings(game, path, actor.areaId),
     };
   }
@@ -169,17 +227,7 @@ export function battleIntent(
   const targets = readPrintedTargets(skill);
   const max = targets.kind === "exact" ? targets.max : 1;
   const self = heroSkillUsesSelfTarget(skill);
-  const build = (ids: string[], empty?: string): HeroAction => {
-    if (empty) return { type: "playHeroSkillEmptyArea", actorId, skillId, areaId: empty };
-    const common = {
-      actorId,
-      skillId,
-      ...heroSkillOptions,
-    } as const;
-    return max > 1
-      ? { ...common, type: "playHeroSkillTargets", targetIds: ids }
-      : { ...common, type: "playHeroSkill", targetId: ids[0]! };
-  };
+  const build = (ids: string[], empty?: string) => skillCommand(actorId, skillId, max, ids, empty);
   const ids = self ? [actorId] : aim.ids;
   const chosen = ids.length || aim.empty ? previewAction(game, build(ids, aim.empty)) : undefined;
   const occupants = b.entities.filter((e) => !e.dead);
@@ -200,9 +248,21 @@ export function battleIntent(
         : next.length > max
           ? "已达到目标上限，先取消一名目标"
           : previewAction(game, build(self ? [actorId] : next)).reason;
+    const distance = battleAreaDistance(b.areas, actor.areaId, e.areaId);
     options.set(e.id, {
       reason,
+      distance,
       selected,
+      ...(!chosen &&
+        !reason &&
+        !self && {
+          preview: () => {
+            const command = build(next);
+            return command.type === "playHeroSkill" || command.type === "playHeroSkillTargets"
+              ? heroSkillForecast(game, command)
+              : [];
+          },
+        }),
       choose: reason || self ? undefined : () => setAim({ ids: next }),
     });
   }
@@ -242,5 +302,27 @@ export function battleIntent(
     area: (id) => areas.get(id) ?? {},
     entity: (id) => options.get(id) ?? {},
   };
-  return { board, skill: { chosen, options, areas, max, self } };
+  return {
+    board,
+    skill: { chosen, options, areas, max, self, problem: blockedTargetHint(options, areas) },
+  };
+}
+
+/** 汇总已校验的拒绝理由。只有真有合法落点时才引导玩家选空区。 */
+export function blockedTargetHint(options: Map<string, Pick>, areas: Map<string, Pick>) {
+  if ([...options.values(), ...areas.values()].some((o) => o.choose)) return;
+  const reasons = [
+    ...new Set([...options.values()].map((o) => o.reason).filter((r): r is string => !!r)),
+  ];
+  if (reasons.some((r) => r.includes("当前姿态没有点亮")))
+    return "当前姿态不可用，换到卡面亮点所示姿态";
+  if (
+    reasons.some(
+      (r) => (r.includes("Guard") && r.includes("优先")) || r.includes("有 Guard 的敌人"),
+    )
+  )
+    return "需选中守护中的敌人，请检查它与行动者的距离";
+  if (reasons.some((r) => r.includes("距离不是卡面印的射程")))
+    return "没有符合射程的目标，指向角色查看距离和限制";
+  return reasons[0] ?? "无合法目标，指向棋子查看限制";
 }

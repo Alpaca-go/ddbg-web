@@ -1,4 +1,5 @@
 import { rejectDungeonCommand as refuse, dungeonUpdated as finish } from "./dungeon-result";
+import { explorationHazardBase } from "./hazard-cost";
 import { explorationTrinketReaction } from "../trinkets/trinket-exploration-reactions";
 import die from "../../../../data/normalized/corebox/exploration_die.json";
 import { explorationDieSchema } from "../../../../data/src/shared/exploration";
@@ -238,14 +239,12 @@ export function applyDungeonExploration(
   }
   const hero = d.heroes.find((h) => h.id === roll.heroId)!;
   let changed = d;
-  const wounds =
-    roll.face === "hunger"
-      ? 2 * hero.level!
-      : roll.face === "rubble"
-        ? d.explorationSetup!.dungeonLevel
-        : 0;
+  const { wounds, stress } = explorationHazardBase(
+    roll.face,
+    hero.level!,
+    d.explorationSetup!.dungeonLevel,
+  );
   let message = `${hero.id} 承受 ${wounds} 伤口`;
-  const stress = roll.face === "rubble" ? 1 : roll.face === "darkness" ? 2 : 0;
   const passiveEvents: import("../core/command").GameEvent[] = [];
   if ((stress || wounds) && !changed.heroes.find((h) => h.id === hero.id)!.dead) {
     const passive = triggerDungeonPassive(changed, state.seed, [hero.id], {

@@ -12,7 +12,7 @@ import {
   darkestActEntryPending,
   readDarkestDungeonEntryReadiness,
 } from "../../../src/core/quests/darkest-entry";
-import { shriekerSkipsProvisionRolls } from "../../../src/weald/bosses/shrieker/shrieker-provisions-runtime";
+import { shriekerSkipsProvisionRolls } from "../../../src/weald/bosses/shrieker/shrieker-provision-rules";
 import { wealdSuppliesLootFixture } from "../../helpers/weald-task-battle";
 import { wealdActReadyFixture, wealdMixedActReadyFixture } from "../../helpers/weald-act";
 import { wealdActThreeCompleteFixture } from "../../helpers/weald-act-three-complete";

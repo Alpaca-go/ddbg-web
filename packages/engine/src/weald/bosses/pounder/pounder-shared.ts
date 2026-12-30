@@ -9,6 +9,10 @@ import { projectPounderCombatFaces } from "./pounder-i-projection";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
 import { isCampaignExpeditionMode } from "../../../shared/hamlet/campaign-expedition-mode";
 
+export function pounderScriptId(level: 1 | 2 | 3) {
+  return `boss:weald:brigandPounder:${level}` as const;
+}
+
 export function pounderContextForLevel(level: 1 | 2 | 3) {
   const card = level === 1 ? ordinary : higher.cards.find((c) => c.level === level)!;
   const reinforcement = card.abilities.reinforcements;
@@ -30,7 +34,7 @@ export function pounderContextForLevel(level: 1 | 2 | 3) {
     throw new Error("Pounder 缺少真实核心增援来源");
   return {
     level,
-    scriptId: `boss:weald:brigandPounder:${level}` as const,
+    scriptId: pounderScriptId(level),
     pounderCardId: card.faces[0].rawId,
     matchmanCardId: card.faces[1].rawId,
     description: card.abilities.descriptionCardId,
@@ -54,19 +58,21 @@ export function readPounderRuntimeContext(state: GameState) {
     !isCampaignExpeditionMode(d.mode)
   )
     return null;
-  const context = pounderContextForLevel(level);
-  if (level === 1) return resolveEncounterBossScriptId(state) === context.scriptId ? context : null;
+  const scriptId = pounderScriptId(level);
+  if (level === 1)
+    return resolveEncounterBossScriptId(state) === scriptId ? pounderContextForLevel(level) : null;
   if (
     !d.wealdHigherBosses ||
     !d.pounderBossBattles ||
     !d.pounderDungeonThreats ||
     !d.pounderHamletThreats ||
     !d.contentPacks?.includes("weald") ||
-    !bossEnabledForPacks(d.contentPacks, context.scriptId) ||
-    d.activeBossThreatScriptId !== context.scriptId ||
-    d.imminentThreatDescriptionCardId !== context.description
+    d.activeBossThreatScriptId !== scriptId ||
+    !bossEnabledForPacks(d.contentPacks, scriptId)
   )
     return null;
+  const context = pounderContextForLevel(level);
+  if (d.imminentThreatDescriptionCardId !== context.description) return null;
   return context.catalog.every((expected) =>
     state.battle?.monsters?.some((c) => JSON.stringify(c) === JSON.stringify(expected)),
   )

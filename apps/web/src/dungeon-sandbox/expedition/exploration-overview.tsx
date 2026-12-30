@@ -10,6 +10,8 @@ import { questObjectiveProgressLine } from "../../shared/quest-objective-line";
 import { roomKindLabels } from "../labels";
 import { CampaignIcon } from "../../card-art/campaign-art";
 import { provisionLabels } from "../../shared/provision-labels";
+import { ProvisionIcon } from "../../card-art/provision-icon";
+import { supplyFaces, supplyUses } from "../../shared/provision-groups";
 
 const knownRisk: Record<keyof typeof roomKindLabels, string> = {
   empty: "通常可直接清理",
@@ -120,17 +122,19 @@ export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQue
         <b>任务卡 ›</b>
       </button>
       <div aria-label="探索补给">
-        {Object.entries(provisionLabels).map(([id, label]) => {
+        {supplyFaces.map((id) => {
+          const label = provisionLabels[id];
           const count = supply.filter((p) => p.face === id && !isQuestProvisionId(p.id)).length;
           return (
-            <span key={id} data-empty={count === 0}>
-              {id === "torch" && <CampaignIcon name="torch" />}
+            <span key={id} data-empty={count === 0} title={supplyUses[id]}>
+              <ProvisionIcon face={id} />
               {id === "tool" ? "工具" : label} <b>{count}</b>
             </span>
           );
         })}
         {questItems > 0 && (
           <span>
+            <ProvisionIcon face="potion" />
             任务药水 <b>{questItems}</b>
           </span>
         )}

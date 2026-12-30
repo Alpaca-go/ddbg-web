@@ -5,7 +5,9 @@ export {
   beginShriekerReserveTheft,
   chooseShriekerTheft,
   resumeShriekerAfterOverflow,
-  shriekerHigherThreatLevel,
-  shriekerSkipsProvisionRolls,
   type ShriekerTheft,
 } from "./shrieker/shrieker-provisions-runtime";
+export {
+  shriekerHigherThreatLevel,
+  shriekerSkipsProvisionRolls,
+} from "./shrieker/shrieker-provision-rules";

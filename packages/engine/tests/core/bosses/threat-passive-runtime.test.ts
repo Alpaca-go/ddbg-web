@@ -2,7 +2,7 @@ import { questDistributionById } from "../../../../data/src/shared/quests/basic-
 import { describe, expect, it, beforeEach } from "vitest";
 import { questMapP001 as layout } from "../../../../data/tests/helpers/quest-map-p001";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
-import { applyCommand } from "../../../src/shared/core/command";
+import { applyCommandWithHistory, applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createBattleState } from "../../../src/shared/battle/battle";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
@@ -317,7 +317,7 @@ describe("威胁被动运行时接线", () => {
       },
     };
 
-    const drawn = applyCommand(game, { type: "drawHamletEvent" }, true);
+    const drawn = applyCommandWithHistory(game, { type: "drawHamletEvent" }, { cardReview: true });
     expect(drawn.events.some((e) => e.type === "commandRefused")).toBe(false);
     expect(drawn.state.dungeon!.phase).toBe("inHamlet");
     expect(drawn.state.dungeon!.hamlet?.active ?? drawn.state.dungeon!.hamlet?.last).toBeTruthy();

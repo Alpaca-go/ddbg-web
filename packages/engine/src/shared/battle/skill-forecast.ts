@@ -1,8 +1,8 @@
 import { heroSkillUsesSelfTarget, readPrintedTargets } from "../../core/heroes/hero-skill";
 import type { GameState, Command } from "../core/command";
 import { playHeroSkill, playHeroSkillTargets } from "./battle-skill-flow";
-import type { PlayHeroSkillCommand } from "./battle";
-import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
+import { type PlayHeroSkillCommand } from "./battle";
+import { type PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 
 import { playHeroSkillEmptyArea } from "./battle-empty-area";
 import { moveHero } from "./battle-hero-movement";
@@ -47,40 +47,52 @@ export function checkHeroAction(state: GameState, command: HeroAction) {
   };
 }
 
-// 根据已校验的路径试算位置和剩余行动，入场效果、挤出与可选饰品等实际移动后再结算。
+/** 仅改变假设位置与剩余行动。沿用技能前置校验，不结算入场、被动、挤出或骰面。 */
+export function heroSkillsAfterMove(
+  state: GameState,
+  command: Extract<HeroAction, { type: "moveHero" }>,
+) {
+  return heroTargetsAfterMove(state, command)?.map((row) => row.skillId);
+}
+
 export function heroTargetsAfterMove(
   state: GameState,
   command: Extract<HeroAction, { type: "moveHero" }>,
 ) {
-  const board = state.battle;
-  const round = board?.encounter;
-  const turn = round?.turn;
-  const areaId = command.path.at(-1);
-  if (!board || !round || turn?.type !== "hero" || turn.actions <= 1 || !areaId) return;
-  const valid = checkHeroAction(state, command);
-  if (valid.mustMove || valid.reason) return;
-  const entities = board.entities.map((unit) =>
-    unit.id === turn.actorId ? { ...unit, areaId } : unit,
-  );
-  const actor = entities.find((unit) => unit.id === turn.actorId);
-  if (!actor) return;
+  const b = state.battle,
+    encounter = b?.encounter;
+  const actor = b?.entities.find((e) => e.id === command.actorId);
+  const destination = command.path.at(-1);
+  if (
+    !actor ||
+    !destination ||
+    !b ||
+    !encounter ||
+    encounter.turn.type !== "hero" ||
+    encounter.turn.actions < 2
+  )
+    return;
+  const check = checkHeroAction(state, command);
+  if (check.reason || check.mustMove) return;
+  const { turn } = encounter;
+  const entities = b.entities.map((e) => (e === actor ? { ...actor, areaId: destination } : e));
   const projected: GameState = {
     ...state,
     battle: {
-      ...board,
+      ...b,
       entities,
-      encounter: { ...round, turn: { ...turn, actions: turn.actions - 1, mustMove: false } },
+      encounter: { ...encounter, turn: { ...turn, actions: turn.actions - 1, mustMove: false } },
     },
   };
   return actor.skillIds.flatMap((skillId) => {
-    const card = board.skills.find((s) => s.id === skillId);
+    const card = b.skills.find((s) => s.id === skillId);
     if (!card || turn.usedSkillIds.includes(skillId)) return [];
-    const targets = readPrintedTargets(card),
-      self = heroSkillUsesSelfTarget(card);
+    const self = heroSkillUsesSelfTarget(card);
+    const targets = readPrintedTargets(card);
     const base = {
       actorId: actor.id,
       skillId,
-      ...(command.allTrinkets && { allTrinkets: true as const }),
+      ...(command.allTrinkets ? { allTrinkets: true as const } : {}),
     };
     const targetIds = entities
       .filter(

@@ -1,9 +1,14 @@
+import { useState } from "react";
+import { CampaignIcon } from "../../card-art/campaign-art";
+import { CardInspectModal, type CardInspectPayload } from "../../shared/card-inspect-modal";
+import { lookupPrintQuestFace, cachedPrintQuestUrl } from "../../card-art/resolve-print-quest-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
 
 export type QuestCardOption = {
   readonly id: BasicQuestId;
   readonly name: string;
+  readonly expeditionRegion?: string;
   readonly restPoints: number | null;
   readonly xpKind:
     | "all"
@@ -27,6 +32,12 @@ const deepHorrorsGoal =
 
 // 选择任务时的中文速览。规则与发放数量仍以引擎结算为准。
 const questGoals: Partial<Record<BasicQuestId, string>> = {
+  "quest:weald:p006": "每击杀 1 只 Hateful Virago 得 1 XP，最多 3 XP。",
+  "quest:weald:p010":
+    "不掷常规开局补给骰，额外补给照常获得。每带回 2 颗得 1 XP，最多 3 XP，每颗照常换 1 金币。",
+  "quest:weald:p011": "每烧毁 1 棵目标橡树得 1 XP，最多 3 XP。烧毁目标和结束战斗分别结算。",
+  "quest:warrens:p004":
+    "目标房先部署一只 II 级 Large Carrion Eater，再用 I 级怪物补满姿态。每击杀一只得 1 XP，最多 3 XP。",
   "quest:p004": "目标房为 7 号房。英雄在指定区域用 2 行动取回骨骸，每份 1 XP。取回后才能清理。",
   "quest:p005": "每清理一间奇物房得 1 XP。奇物房必有战斗，部署包含一只 II 级怪物。",
   "quest:p009":
@@ -51,71 +62,71 @@ const questGoals: Partial<Record<BasicQuestId, string>> = {
   "quest:warrens:p005": "每清理一间目标房得 1 XP。目标房为 6 号房，只部署怪物。",
 };
 
-export function QuestGoalNotes({ quest }: { readonly quest: QuestCardOption }) {
+export function questReward(quest: QuestCardOption): string {
   const goal = questGoals[quest.id];
-  if (goal)
-    return (
-      <>
-        <p>{goal}</p>
-        <p>{quest.restPoints !== null ? "休息 " + quest.restPoints + " 点 · " : ""}回村发放经验</p>
-      </>
-    );
+  if (goal) return goal;
+  switch (quest.xpKind) {
+    case "flat":
+      return "击败首领并回村后，每名英雄与驿站各得 " + (quest.flatXp ?? 3) + " XP。";
+    case "broughtBack":
+      return "每带回 1 个坏死真菌得 1 XP，最多 3 XP。任务目标与带回数量分别结算。";
+    case "returnedTrinkets":
+      return "每个巢穴的首个宝箱含一件 II 级饰品。每交还一件本次地牢获得的 II 级饰品得 1 XP，最多 3 XP。";
+    case "gold":
+      return "每清理一间巢穴奖励 10 金币。至少清理一间后可捐款，每 20 金币得 1 XP，最多 3 XP。";
+    case "camp":
+      return "在已清理的空房消耗 1 份火把或工具设营，每次得 1 XP，最多 3 XP。";
+  }
+  const units = {
+    all: "间房",
+    treasure: "间宝藏房",
+    lair: "间巢穴",
+    curio: "间奇物房",
+    dark: "间已点亮暗房",
+    objective: "个目标",
+  };
+  const per = quest.roomsPerXp ?? 1;
+  const max = quest.maxRooms ? "，最多 " + Math.floor(quest.maxRooms / per) + " XP" : "";
+  return "每清理 " + per + " " + units[quest.xpKind] + "得 1 XP" + max + "。";
+}
+
+export function QuestGoalNotes({ quest }: { readonly quest: QuestCardOption }) {
   return (
     <>
+      <p>{questReward(quest)}</p>
       <p>
-        从起点 S 开始，房间代币按任务随机分布。
-        {quest.id === "quest:weald:p010"
-          ? "Lost Supplies 不掷常规开局补给骰；技能等额外补给照常。"
-          : "先领取八颗开局补给。"}
-        {quest.id.startsWith("quest:weald:")
-          ? "本趟使用 Weald 房间、板块和地点牌堆。"
-          : quest.id.startsWith("quest:cove:")
-            ? "本趟使用 Cove 房间、奇物与地点牌堆。"
-            : quest.id.startsWith("quest:warrens:")
-              ? "本趟使用 Warrens 房间、板块和奇物牌堆。"
-              : "本趟探索遗迹。"}
+        {quest.restPoints !== null ? "柴火休息 " + quest.restPoints + " 点" : "卡面未标注休息点数"}{" "}
+        · 回村发放经验
       </p>
-      <p>
-        {quest.restPoints !== null ? (
-          <>柴火休息 {quest.restPoints} 点。</>
-        ) : (
-          <>卡面无印刷休息点数。</>
-        )}
-        {quest.id === "quest:weald:p006"
-          ? "每击杀1只 Hateful Virago 获得1XP，最多3XP。"
-          : quest.id === "quest:weald:p010"
-            ? "每带回2颗补给获得1XP，最多3XP；每颗补给照常返还1金币。"
-            : quest.id === "quest:weald:p011"
-              ? "每烧毁1棵目标橡树获得1XP，最多3XP；目标烧毁与战斗结束分别交接。"
-              : quest.id === "quest:warrens:p004"
-                ? "目标房先部署一只 II 级 Large Carrion Eater，再用 I 级怪物补满姿态。每击杀一只获得 1 XP，最多 3 XP。"
-                : quest.xpKind === "flat"
-                  ? `击败 Boss 并回村后每名英雄与驿站各固定 ${quest.flatXp ?? 3} XP；回村完成时发放。`
-                  : quest.xpKind === "broughtBack"
-                    ? "每带回 1 个坏死真菌获得 1 XP，最多 3 XP。任务目标与带回数量分别结算。"
-                    : quest.xpKind === "returnedTrinkets"
-                      ? "每个巢穴的首个宝箱含一件 II 级饰品。每交还一件本次地牢获得的 II 级饰品得 1 XP，最多 3 XP。"
-                      : quest.xpKind === "gold"
-                        ? "清理巢穴奖励10金币。至少清理一间后可捐献任意不超过余额的金币，每20金币获得1XP，最多3XP。"
-                        : quest.xpKind === "camp"
-                          ? "在已清理 Empty 房每次消耗 1 Torch 或 1 Shovel 设营获得 1XP，最多 3XP。"
-                          : `每清理${quest.roomsPerXp ?? 1}${
-                              quest.xpKind === "treasure"
-                                ? "间宝藏房"
-                                : quest.xpKind === "lair"
-                                  ? "间巢穴"
-                                  : quest.xpKind === "curio"
-                                    ? "间 Curio 房"
-                                    : quest.xpKind === "dark"
-                                      ? "间已点亮暗房"
-                                      : quest.xpKind === "objective"
-                                        ? "个目标"
-                                        : "个房间"
-                            }获得1XP，最多${(quest.maxRooms ?? 0) / (quest.roomsPerXp ?? 1)}XP。`}
-        回村发放经验。
-      </p>
+      {!questGoals[quest.id] && (
+        <p>从起点 S 出发。先领取开局补给。本趟探索{questLocation(quest)}。</p>
+      )}
     </>
   );
+}
+
+function questLocation(quest: QuestCardOption) {
+  if (quest.expeditionRegion === "weald") return "荒野";
+  if (quest.expeditionRegion === "cove") return "海湾";
+  if (quest.expeditionRegion === "warrens") return "兽窟";
+  if (quest.expeditionRegion === "darkestDungeon") return "最暗地牢";
+  return "遗迹";
+}
+
+function inspectQuest(quest: QuestCardOption): CardInspectPayload {
+  const art = lookupPrintQuestFace(quest.id);
+  return {
+    title: quest.name,
+    subtitle: [
+      questLocation(quest),
+      quest.restPoints != null ? "柴火休息 " + quest.restPoints + " 点" : "",
+      "回村发放经验",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    imageUrl: art && cachedPrintQuestUrl(art.faceEntry),
+    summaryZh: questReward(quest),
+  };
 }
 
 export function QuestPair({
@@ -127,19 +138,28 @@ export function QuestPair({
   selected?: string;
   choose: (id: BasicQuestId) => void;
 }) {
+  const [inspect, setInspect] = useState<CardInspectPayload | null>(null);
   return (
-    <div className="quest-pair" aria-label="比较任务" data-testid="quest-pair">
+    <div
+      className="quest-pair"
+      tabIndex={-1}
+      role="group"
+      aria-label="比较任务"
+      data-testid="quest-pair"
+    >
       {quests.map((quest) => (
         <article key={quest.id} data-kept={selected === quest.id}>
           <button
             type="button"
             data-quest={quest.id}
             aria-pressed={selected === quest.id}
+            aria-label={quest.name}
+            aria-describedby={"brief-" + quest.id}
             onClick={() => choose(quest.id)}
           >
             {quest.name}
           </button>
-          {selected && <strong>{selected === quest.id ? "保留" : "出征时永久弃置"}</strong>}
+          {selected && <strong>{selected === quest.id ? "已选 · 保留" : "出征时永久弃置"}</strong>}
           <div className="quest-start-card">
             <CoreboxPrintCardFace
               deck="quest"
@@ -147,10 +167,30 @@ export function QuestPair({
               label={quest.name}
               testId={"quest-card-face-" + quest.id}
             />
+            {selected && (
+              <button
+                type="button"
+                className="quest-art-inspect"
+                aria-label={"放大查看任务卡 " + quest.name}
+                onClick={() => setInspect(inspectQuest(quest))}
+              >
+                查看原卡
+              </button>
+            )}
           </div>
-          <QuestGoalNotes quest={quest} />
+          <div className="quest-brief" id={"brief-" + quest.id}>
+            <div>
+              <span>
+                <CampaignIcon name="map" />
+                {questLocation(quest)}
+              </span>
+              {quest.restPoints !== null && <span>休息 {quest.restPoints} 点</span>}
+            </div>
+            <p>{questReward(quest)}</p>
+          </div>
         </article>
       ))}
+      <CardInspectModal payload={inspect} onClose={() => setInspect(null)} />
     </div>
   );
 }

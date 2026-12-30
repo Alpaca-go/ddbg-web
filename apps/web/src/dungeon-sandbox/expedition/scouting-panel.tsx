@@ -1,3 +1,4 @@
+import { ExplorationRolls } from "./exploration-dice";
 import { partyName } from "../../shared/hero-name";
 import {
   RuinsBossRoomActions,
@@ -6,6 +7,8 @@ import {
 } from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
+import { isFaceChoice, SupplyTray } from "./opening-provisions";
+import { canSetDungeonStances } from "@ddbg/engine";
 import { CoreTrinketActions } from "../../shared/core-trinket-actions";
 import { useState, type ReactNode } from "react";
 import { readRoomTile, readActiveStygianRoom } from "@ddbg/engine";
@@ -125,8 +128,8 @@ export function ScoutingPanel({
         extraClass="quest-return-center"
         layout={layout}
       >
-        <CoreTrinketActions game={game} send={dispatch} />
         {pendingBlock}
+        <CoreTrinketActions game={game} send={dispatch} />
         <QuestSummaryPanel
           game={game}
           dispatch={dispatch}
@@ -176,8 +179,8 @@ export function ScoutingPanel({
         extraClass="hamlet-phase-center"
         layout={layout}
       >
-        <CoreTrinketActions game={game} send={dispatch} />
         {pendingBlock}
+        <CoreTrinketActions game={game} send={dispatch} />
         <HamletEventSection
           game={game}
           dispatch={dispatch}
@@ -196,7 +199,7 @@ export function ScoutingPanel({
     );
   }
 
-  if (formal && d.phase === "awaitingProvisions" && activeQuest) {
+  if (formal && d.phase === "awaitingProvisions") {
     return (
       <FormalPhaseSection
         testId="expedition-prep-center"
@@ -209,9 +212,12 @@ export function ScoutingPanel({
           data-testid="expedition-prep-inline"
         >
           <h2>出征准备</h2>
-          <QuestCardField quests={[activeQuest]} questId={activeQuest.id} readOnly />
+          {activeQuest ? (
+            <QuestCardField quests={[activeQuest]} questId={activeQuest.id} readOnly />
+          ) : (
+            <p>{d.darkest ? "最暗地牢" : "当前任务"}</p>
+          )}
         </div>
-        <DungeonStanceOrder game={game} dispatch={dispatch} />
         <ExpeditionStartActions
           dungeon={d}
           formal={formal}
@@ -219,10 +225,9 @@ export function ScoutingPanel({
           dispatch={dispatch}
         />
         {pendingBlock}
-        <p data-testid="dungeon-provision-count">
-          公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
-        </p>
-        <p data-testid="dungeon-gold">共享金币：{d.gold}</p>
+        {!isFaceChoice(pendingChoice) &&
+          !pendingChoice?.id.startsWith("dungeon-lost-shipment:") && <SupplyTray d={d} />}
+        {canSetDungeonStances(game) && <DungeonStanceOrder game={game} dispatch={dispatch} />}
       </FormalPhaseSection>
     );
   }
@@ -475,8 +480,8 @@ export function ScoutingPanel({
               onClick={() => {
                 const art = lookupPrintCurioFace(card.id, "front");
                 setInspectPayload({
-                  title: `Curio · ${card.name}`,
-                  subtitle: `p${card.source.page} · ${shownCurio.protected ? "抽卡前已使用 Torch" : "未使用 Torch"}`,
+                  title: `奇物 · ${card.name}`,
+                  subtitle: `p${card.source.page} · ${shownCurio.protected ? "抽卡前已使用火把" : "未使用火把"}`,
                   imageUrl: art ? cachedPrintCurioUrl(art.faceEntry) : undefined,
                   imageAlt: card.name,
                   summaryZh: card.text,
@@ -491,16 +496,16 @@ export function ScoutingPanel({
             </button>
             <div>
               <h3>
-                Curio · {card.name} · p{card.source.page}
+                奇物 · {card.name} · p{card.source.page}
               </h3>
               <p>{card.text}</p>
               <p>
-                按卡面行序结算，新疾病／怪癖影响后续行；死亡取消剩余效果和未发奖励。行间使用 Torch
-                只改变光照。
+                按卡面行序结算，新疾病／怪癖影响后续行；死亡取消剩余效果和未发奖励。行间使用火把只改变光照。
               </p>
               <p>
-                {shownCurio.heroId || "等待选择处理英雄"} · 抽卡前{" "}
-                {shownCurio.protected ? "已使用 Torch" : "未使用 Torch"} · 牌池剩余{" "}
+                {shownCurio.heroId ? partyName(game, shownCurio.heroId) : "等待选择处理英雄"} ·
+                抽卡前
+                {shownCurio.protected ? "已使用火把" : "未使用火把"} · 牌池剩余{" "}
                 {d.curio!.deck?.length ?? 24} · 弃牌 {d.curio!.discard.length}
               </p>
             </div>
@@ -515,20 +520,14 @@ export function ScoutingPanel({
               disabled={!!pendingChoice}
               onClick={() => dispatch({ type: "resolveDungeonCurio" })}
             >
-              结算当前 Curio
+              结算当前奇物
             </button>
           )}
           {d.curio!.active?.blockedReason && <p role="status">{d.curio!.active.blockedReason}</p>}
         </div>
       )}
       <CardInspectModal payload={inspectPayload} onClose={() => setInspectPayload(null)} />
-      {d.exploration?.rolls && (
-        <p data-testid="dungeon-rolls">
-          {d.exploration.rolls
-            .map((r) => `${r.id} ${r.face}${r.resolved ? "（已结算）" : "（待结算）"}`)
-            .join(" · ")}
-        </p>
-      )}
+      {!pendingChoice?.id.startsWith("dungeon-die:") && <ExplorationRolls game={game} />}
       <ReplacementHeroActions game={game} dispatch={dispatch} />
       {pendingBlock}
       <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>

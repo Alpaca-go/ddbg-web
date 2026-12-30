@@ -1,3 +1,5 @@
+import { HeroPortrait } from "../../card-art/hero-portrait";
+import type { FormalHeroName } from "@ddbg/engine";
 import { partyName } from "../../shared/hero-name";
 import { canSetDungeonStances, canSetHamletStances, DUNGEON_HERO_STANCES } from "@ddbg/engine";
 import type { Command, GameState } from "@ddbg/engine";
@@ -34,12 +36,11 @@ export function DungeonStanceOrder({
   return (
     <fieldset
       className="stance-order"
+      data-compact={!village}
       disabled={!(village ? canSetHamletStances(game) : canSetDungeonStances(game))}
     >
       <legend>{village ? "村庄姿态" : "探索姿态"}</legend>
-      <p>
-        {village ? "可免费换位；日中队列处理由玩家协商。" : "导航就绪或掷探索骰前可免费调整顺序。"}
-      </p>
+      <p>{village ? "可免费换位；日中队列处理由玩家协商。" : "掷骰前可免费换位。"}</p>
       <ol data-testid={`${prefix}-stance-order`}>
         {heroes.map((hero, i) => {
           const name =
@@ -47,12 +48,16 @@ export function DungeonStanceOrder({
           return (
             <li key={hero.id} data-testid={`${prefix}-stance-${DUNGEON_HERO_STANCES[i]}`}>
               <span className="dungeon-stance-order__card">
-                <HeroStatCardFace
-                  {...(hero.heroStatId ? { heroStatId: hero.heroStatId } : {})}
-                  label={name}
-                  size="sm"
-                  testId={`${prefix}-stance-stat-${hero.id}`}
-                />
+                {!village && hero.heroStatId && name !== hero.id ? (
+                  <HeroPortrait name={name as FormalHeroName} />
+                ) : (
+                  <HeroStatCardFace
+                    {...(hero.heroStatId ? { heroStatId: hero.heroStatId } : {})}
+                    label={name}
+                    size="sm"
+                    testId={`${prefix}-stance-stat-${hero.id}`}
+                  />
+                )}
               </span>
               <span>
                 {labels[i]} · {partyName(game, hero.id)}{" "}

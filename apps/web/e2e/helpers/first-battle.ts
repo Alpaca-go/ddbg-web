@@ -23,10 +23,10 @@ export async function reachFirstBattle(page: Page) {
       "掷探索骰并开始结算",
       "抽房间牌并匹配战斗板块",
       "抽取怪物并记录部署",
-      "结算当前 Curio",
-      "结算 Curio 守卫骰 房间",
-      "结算 Dark 房间",
-      "结算 Trap 房间",
+      "结算当前奇物",
+      "投掷奇物房守卫骰",
+      "结算暗房",
+      "结算陷阱房",
     ]) {
       const button = page.getByRole("button", { name, exact: true });
       if ((await button.count()) && (await button.isEnabled())) {

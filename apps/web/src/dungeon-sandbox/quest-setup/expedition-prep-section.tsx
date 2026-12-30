@@ -1,3 +1,6 @@
+import { useEffect, useRef } from "react";
+import { focusNewDecision } from "../expedition/focus-new-decision";
+import "./expedition-prep.css";
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import type { QuestCardOption } from "./quest-card-field";
 import { QuestCardField } from "./quest-card-field";
@@ -26,8 +29,16 @@ export function ExpeditionPrepSection({
   readonly seedControls?: ReactNode;
   readonly awaitingDraw?: boolean;
 }) {
+  const choosing = !awaitingDraw && quests.length === 2;
+  const current = choosing ? quests.find((q) => q.id === questId) : undefined;
+  const plan = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (choosing) focusNewDecision(plan.current?.querySelector<HTMLElement>(".quest-pair") ?? null);
+  }, [choosing]);
   return (
     <section
+      ref={plan}
+      data-draw={awaitingDraw ? "ready" : choosing ? "choosing" : "sandbox"}
       className="panel expedition-plan"
       aria-label="出征准备"
       data-testid="expedition-prep-section"
@@ -36,7 +47,13 @@ export function ExpeditionPrepSection({
         <div>
           <p className="eyebrow">EXPEDITION</p>
           <h1>出征准备</h1>
-          <p>选择任务，进入地牢后领取开局补给。</p>
+          <p>
+            {awaitingDraw
+              ? "抽取 2 张任务卡，选择一张出征。"
+              : choosing
+                ? "点任务名选择保留的卡。进入地牢后，另一张将永久弃置。"
+                : "选择任务，进入地牢后领取开局补给。"}
+          </p>
         </div>
       </header>
       <div className="expedition-plan__settings">
@@ -55,6 +72,11 @@ export function ExpeditionPrepSection({
         <button type="button" onClick={onBack}>
           返回建队
         </button>
+        {current && (
+          <span className="quest-kept" aria-live="polite">
+            本次出征 <strong>{current.name}</strong>
+          </span>
+        )}
         <button
           type="button"
           onClick={onEmbark}

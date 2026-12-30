@@ -1,4 +1,3 @@
-import type { SavedRecord } from "./save/automatic-storage";
 import { create } from "zustand";
 import type { CampaignJournal, readRevealedInitiative } from "@ddbg/engine";
 import type { QuestStart, Command, GameEvent, GameState, DungeonState } from "@ddbg/engine";
@@ -13,9 +12,9 @@ import { campaignAction } from "./campaign-action";
 export const useDungeonStore = create<{
   session: number;
   fileMenuOpen: boolean;
-  journal: CampaignJournal;
   quickBattle: boolean;
   quickSummary: string;
+  journal: CampaignJournal;
   saveMark: SaveMark | null;
   backupStep: number | null;
   draftStep: number | null;
@@ -34,7 +33,7 @@ export const useDungeonStore = create<{
   restoreTask: (
     loaded: ReturnType<typeof loadQuestSave>,
     source: SaveTarget,
-    origin?: SavedRecord,
+    origin?: SaveMark["origin"],
   ) => void;
   reset: (mode: DungeonState["mode"]) => void;
   select: (page: number, fixture: Fixture) => void;
@@ -43,9 +42,9 @@ export const useDungeonStore = create<{
   ...setup("standard"),
   session: 0,
   fileMenuOpen: false,
-  journal: {},
   quickBattle: false,
   quickSummary: "",
+  journal: { quests: [] },
   backupStep: null,
   draftStep: null,
   backupWarning: "",
@@ -56,10 +55,10 @@ export const useDungeonStore = create<{
   dispatch: (command) => set((s) => campaignAction(s, command, !!s.questStart && s.quickBattle)),
   beginTask: (game, questStart) =>
     set((s) => ({
+      journal: { quests: [] },
       session: s.session + 1,
       fileMenuOpen: false,
       quickSummary: "",
-      journal: {},
       backupStep: null,
       draftStep: null,
       backupWarning: "",
@@ -79,12 +78,12 @@ export const useDungeonStore = create<{
       session: s.session + 1,
       fileMenuOpen: false,
       quickSummary: "",
-      journal: loaded.journal,
       backupStep: null,
       draftStep: null,
       backupWarning: "",
-      saveMark: { origin, target: source, action: "load", step: loaded.commands.length },
+      saveMark: { target: source, action: "load", step: loaded.commands.length, origin },
       game: loaded.game,
+      journal: loaded.journal,
       questStart: loaded.start,
       commands: loaded.commands,
       events: loaded.events,
@@ -97,9 +96,9 @@ export const useDungeonStore = create<{
   reset: (mode) =>
     set((s) => ({
       ...setup(mode, s.page, s.fixture),
+      journal: { quests: [] },
       fileMenuOpen: false,
       quickSummary: "",
-      journal: {},
       backupStep: null,
       draftStep: null,
       backupWarning: "",
@@ -111,9 +110,9 @@ export const useDungeonStore = create<{
   select: (page, fixture) =>
     set((s) => ({
       ...setup(s.game.dungeon!.mode, page, fixture),
+      journal: { quests: [] },
       fileMenuOpen: false,
       quickSummary: "",
-      journal: {},
       backupStep: null,
       draftStep: null,
       backupWarning: "",

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { savedCommandSchema } from "../../../../../data/src/shared/quest-save";
-import { applyCommand } from "../../../../src/shared/core/command";
+import { applyCommandWithHistory, applyCommand } from "../../../../src/shared/core/command";
 import type { Command, GameState } from "../../../../src/shared/core/command";
 import { nextBattleRoll } from "../../../../src/shared/battle/battle-roll";
 import { createCoreDungeonQuest } from "../../../../src/shared/dungeon/dungeon-quest-entry";
@@ -113,15 +113,10 @@ it("生产几何：Undulations 按房间姿态区重排英雄，Echoing 召唤�
     shufflingHorrorEffect: "summonMissingSupports",
   });
   expect(modern.state.battle!.rngCursor).toBe(cursor);
-  const prepared = applyCommand(
+  const prepared = applyCommandWithHistory(
     withMonsterTurn(started, boss.id, cursor),
     { type: "prepareMonsterAction", actorId: boss.id },
-    false,
-    false,
-    false,
-    false,
-    false,
-    true,
+    { shufflingHorror: true },
   );
   expect(prepared.events.filter((event) => event.type === "commandRefused")).toEqual([]);
   expect(prepared.events.some((event) => event.type === "dungeonUpdated")).toBe(true);

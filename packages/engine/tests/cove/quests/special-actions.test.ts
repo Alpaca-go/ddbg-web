@@ -276,7 +276,6 @@ describe("Cove 行动结算包隔离", () => {
 
   it("p005 开局补给翻 Potion", () => {
     const flip = chooseCovePurifyProvisionFlip(
-      finishQuestProvisionFlow,
       {
         seed: 1,
         notes: [],
@@ -297,6 +296,7 @@ describe("Cove 行动结算包隔离", () => {
       },
       "cove-provision-flip:0",
       "flip:dungeon-starting-provision:aggressive:0",
+      finishQuestProvisionFlow,
     );
     expect(flip.state.dungeon!.explorationSetup!.provisions[0]!.face).toBe("potion");
   });

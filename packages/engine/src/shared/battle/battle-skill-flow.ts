@@ -1,6 +1,7 @@
 import type { ApplyResult, GameState } from "../core/command";
 import type { SkillPrefix } from "./battle-own-effects";
-import { resolveHeroSkillAction, resolveHeroSkillTargets } from "./battle-hero-targets";
+import { resolveHeroSkillAction } from "./battle-hero-skill";
+import { resolveHeroSkillTargets } from "./battle-hero-targets";
 import { resolveMonsterSkillAction } from "./battle-monster";
 import { resolveBattleShuffles, resolveBalancedShuffle } from "./battle-shuffle";
 import { resolveDamageStone } from "./battle-damage-stone";

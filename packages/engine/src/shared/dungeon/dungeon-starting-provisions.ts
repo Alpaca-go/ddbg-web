@@ -21,6 +21,7 @@ import { scoutAheadPlanProblem } from "../hamlet/hamlet-scout-ahead";
 import { readFinalBattlePlanAfterDarkestVictory } from "../../core/bosses/darkest/darkest-content";
 import { rejectBattleCommand } from "../battle/battle";
 import { beginCovePurifyProvisionFlip } from "../../cove/quests/p005-purify-the-eldritch-signs-provision-flip";
+import { coveQuestActive } from "../../cove/quests/quest-active";
 import { baitThemOutQuest } from "../../../../data/src/warrens/quests/p008-bait-them-out";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
@@ -158,6 +159,10 @@ export function setupDungeonProvisions(
       ],
     };
   const final = d?.finalBattleProvisions === "awaiting";
+  // 从村庄出发时已在出征准备登记。首趟由新掷骰命令启用，保留旧日志的原有时序。
+  const flip = command.type === "rollDungeonProvisions" && command.covePurifyProvisionFlip === true;
+  if (flip && (!d || final || !coveQuestActive(d, "quest:cove:p005")))
+    return rejectBattleCommand(state, "只有海湾净化异界印记任务的开局补给可以翻为药水");
   const refuse = (): ApplyResult => ({
     state,
     events: [{ type: "commandRefused", message: "地牢开局补给上下文或选择无效" }],
@@ -512,6 +517,7 @@ export function setupDungeonProvisions(
     return finish(
       {
         ...consumed,
+        ...(flip ? { covePurifyProvisionFlip: true as const } : {}),
         cursor,
         heroes,
         startingProvisionChoices: choices,

@@ -1,0 +1,225 @@
+import { provisionStress } from "../../shared/provision-feedback";
+import { activeExplorationRoll } from "../../shared/dungeon-choice-actor";
+import {
+  explorationHazardBase,
+  explorationTrapBase,
+  isQuestProvisionId,
+  type DungeonState,
+  type GameState,
+  type PendingChoice,
+} from "@ddbg/engine";
+import { ExplorationIcon, ProvisionIcon } from "../../card-art/provision-icon";
+import { partyName } from "../../shared/hero-name";
+import { provisionLabels } from "../../shared/provision-labels";
+import { humanizeChoiceOptionLabel } from "../../shared/choice-display-label";
+import "./exploration-dice.css";
+
+type Roll = NonNullable<NonNullable<DungeonState["exploration"]>["rolls"]>[number];
+const faceNames: Record<Roll["face"], string> = {
+  blank: "空白",
+  curio: "奇物",
+  darkness: "黑暗",
+  hunger: "饥饿",
+  trap: "陷阱",
+  rubble: "碎石",
+};
+export const rollLabel = (game: GameState, roll: Roll) =>
+  partyName(game, roll.heroId) + " · " + faceNames[roll.face];
+
+type Props = { game: GameState; choice: PendingChoice; choose: (optionId: string) => void };
+
+/** 所有骰面都来自已掷出的公开结果，按钮只来自当前可提交的选项。 */
+export function ExplorationRolls({
+  game,
+  selection,
+}: {
+  game: GameState;
+  selection?: Pick<Props, "choice" | "choose">;
+}) {
+  const d = game.dungeon!;
+  const rolls = d.exploration?.rolls;
+  if (!rolls?.length) return null;
+  const active = activeExplorationRoll(d, selection?.choice ?? d.pending);
+  const available = new Set(selection?.choice.options.map((o) => o.id));
+  const heroes = [...new Set(rolls.map((r) => r.heroId))];
+  const left = rolls.filter((r) => !r.resolved).length;
+  return (
+    <section className="exploration-dice" data-testid="dungeon-rolls" aria-label="本段探索骰">
+      <header aria-live="polite">
+        <b>
+          {selection && active
+            ? partyName(game, active.heroId) +
+              (available.size > 1 ? " · 先结算哪一颗？" : " · 结算探索骰")
+            : "本段探索骰"}
+        </b>
+        <small>
+          待处理 {left}/{rolls.length}
+        </small>
+      </header>
+      <ol>
+        {heroes.map((id) => {
+          const own = rolls.filter((r) => r.heroId === id);
+          const name = partyName(game, id);
+          const isActive = active?.heroId === id;
+          return (
+            <li key={id} data-active={isActive} data-done={own.every((r) => r.resolved)}>
+              <strong>{name}</strong>
+              <div>
+                {own.map((r, index) => {
+                  const label = faceNames[r.face];
+                  const body = (
+                    <>
+                      <ExplorationIcon face={r.face} />
+                      {label}
+                    </>
+                  );
+                  return selection && available.has(r.id) && !r.resolved ? (
+                    <button
+                      type="button"
+                      key={r.id}
+                      data-roll={r.id}
+                      onClick={() => selection.choose(r.id)}
+                      aria-label={name + "第 " + (index + 1) + " 颗 · " + label}
+                    >
+                      {body}
+                    </button>
+                  ) : (
+                    <span
+                      key={r.id}
+                      data-resolved={r.resolved}
+                      data-current={!selection && active?.id === r.id}
+                    >
+                      {body}
+                      <small>
+                        {r.resolved ? "已处理" : active?.id === r.id ? "当前" : "待处理"}
+                      </small>
+                    </span>
+                  );
+                })}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+export function hazardAction(game: GameState, choice: PendingChoice) {
+  const d = game.dungeon;
+  if (!d?.explorationSetup || !/^(dungeon-hazard|dungeon-room-curio-draw):/.test(choice.id)) return;
+  const roll = activeExplorationRoll(d, choice);
+  const draw = choice.id.startsWith("dungeon-room-curio-draw:") || roll?.face === "curio";
+  if (!roll && !draw) return;
+  const hero = d.heroes.find((h) => h.id === roll?.heroId);
+  const pool = d.explorationSetup.provisions;
+  const uses = choice.options.filter((o) => o.id.startsWith("use:"));
+  const face = pool.find((item) => "use:" + item.id === uses[0]?.id)?.face;
+  if (
+    uses.length &&
+    (!face ||
+      uses.some(
+        (o) =>
+          !pool.some(
+            (item) =>
+              item.face === face && !isQuestProvisionId(item.id) && "use:" + item.id === o.id,
+          ),
+      ))
+  )
+    return;
+  const level = d.explorationSetup.dungeonLevel;
+  const base = roll && hero?.level ? explorationHazardBase(roll.face, hero.level, level) : null;
+  const trap = explorationTrapBase(level);
+  const actions = choice.options
+    .filter((o) => !o.id.startsWith("use:"))
+    .map((o) => {
+      if (o.id === "suffer" && base) {
+        const cost = [base.wounds && "伤口 +" + base.wounds, base.stress && "压力 +" + base.stress]
+          .filter(Boolean)
+          .join(" · ");
+        if (cost) return { id: o.id, title: "承受危险", detail: "基础" + cost };
+      }
+      if (o.id === "attack")
+        return {
+          id: o.id,
+          title: "接受陷阱攻击",
+          detail: "基础伤害 " + trap.hit + " · 暴击 " + trap.critical,
+        };
+      if (o.id === "light")
+        return {
+          id: o.id,
+          title: "降低光照",
+          detail: "光照 " + d.explorationSetup!.light + " → " + (d.explorationSetup!.light - 1),
+        };
+      if (o.id === "draw") return { id: o.id, title: "直接抽奇物", detail: "不使用火把" };
+      return { id: o.id, title: humanizeChoiceOptionLabel(o.label, o.id), detail: "" };
+    });
+  return { roll, hero, uses, face, actions, draw };
+}
+
+export function HazardChoice({
+  game,
+  choice,
+  choose,
+  plan,
+}: { plan: NonNullable<ReturnType<typeof hazardAction>> } & Props) {
+  const { roll, hero, uses, face, actions, draw } = plan;
+  const use = uses[0];
+  const pressure = face && provisionStress(game.dungeon, face);
+  return (
+    <section className="hazard-plan" aria-label="处理危险" key={choice.id}>
+      <header>
+        <strong>
+          {roll ? (
+            <>
+              <ExplorationIcon face={roll.face} />
+              {rollLabel(game, roll)}
+            </>
+          ) : (
+            "抽取房间奇物"
+          )}
+        </strong>
+        {hero && (
+          <small>
+            {hero.life !== undefined &&
+              hero.wounds !== undefined &&
+              "生命 " + Math.max(0, hero.life - hero.wounds) + "/" + hero.life + " · "}
+            压力 {hero.stress}/10
+          </small>
+        )}
+      </header>
+      {draw && (
+        <p>
+          {uses.length
+            ? "抽牌前用火把可忽略负面效果，保留正面效果，不增加光照。"
+            : "没有可用火把。"}
+        </p>
+      )}
+      <div>
+        {use && face && (
+          <button type="button" className="hazard-pay" onClick={() => choose(use.id)}>
+            <ProvisionIcon face={face} />
+            <span>
+              用 1 份{face === "tool" ? "工具" : provisionLabels[face]}
+              <small>
+                {draw ? "保护后抽牌" : "抵消危险"} · 余 {uses.length - 1} 份
+              </small>
+            </span>
+          </button>
+        )}
+        {actions.map(({ id, title, detail }) => (
+          <button type="button" key={id} onClick={() => choose(id)} data-hazard-action={id}>
+            <span>
+              {title}
+              {detail && <small>{detail}</small>}
+            </span>
+          </button>
+        ))}
+      </div>
+      {pressure && <footer className="supply-price">{pressure}</footer>}
+      {actions.some((a) => a.id === "suffer" || a.id === "attack") && (
+        <footer>基础值未计入被动、光照和饰品。</footer>
+      )}
+    </section>
+  );
+}

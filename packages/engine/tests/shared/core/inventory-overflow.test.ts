@@ -10,6 +10,29 @@ import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
+import { withInventoryOverflow } from "../../../src/shared/core/inventory-overflow";
+
+it("补齐本局和饰品原始状态的容量标记，已经完整时复用原状态", () => {
+  const game = createCoreDungeonQuest(0, "quest:p001", "radiant", coreParty, coreQuestSources);
+  const enabled = withInventoryOverflow(game);
+  expect(withInventoryOverflow(enabled)).toBe(enabled);
+  const original: GameState = { ...game, inventoryOverflow: true };
+  const current: GameState = {
+    ...enabled,
+    trinketChoice: {
+      generation: 0,
+      original,
+      command: { type: "rollDungeonProvisions" },
+      decisions: [],
+      choice: { id: "test", prompt: "", options: [] },
+    },
+  };
+  const updated = withInventoryOverflow(current);
+  expect(updated.trinketChoice?.original.dungeon?.inventoryOverflow).toBe(true);
+  expect(original.dungeon?.inventoryOverflow).not.toBe(true);
+  expect(withInventoryOverflow(updated)).toBe(updated);
+});
+
 const ok = (state: GameState, command: Command) => {
   const r = applyCommand(state, command);
   expect(r.events.filter((e) => e.type === "commandRefused")).toEqual([]);

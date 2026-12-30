@@ -45,8 +45,7 @@ export function startRound(
       for (let i = 0; i < additional; i++) deck.push("monster");
     }
   }
-  const rng = createRng(seed);
-  for (let index = 0; index < battle.rngCursor; index += 1) rng.next();
+  const rng = createRng(seed, battle.rngCursor);
   let cursor = battle.rngCursor;
   const roundOnePreShuffle =
     gameState && round === 1

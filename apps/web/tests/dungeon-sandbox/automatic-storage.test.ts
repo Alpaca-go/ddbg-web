@@ -1,7 +1,10 @@
 import { expect, it } from "vitest";
 import {
-  draftKey,
+  compactDraft,
   localSaveUsage,
+  newDraftKey,
+  removeDraft,
+  draftKey,
   recoveries,
   rotateAutomatic,
   writeDraft,
@@ -11,8 +14,8 @@ import {
   writeLocalQuestSave,
   questSaveKey,
 } from "../../src/dungeon-sandbox/save/quest-save-storage";
+import { latestRecovery, readRows, slotTarget } from "../../src/dungeon-sandbox/save/slot-record";
 import { saveStatus } from "../../src/dungeon-sandbox/save/save-mark";
-import { readRows, slotTarget } from "../../src/dungeon-sandbox/save/slot-record";
 
 function memory() {
   const map = new Map<string, string>();
@@ -21,7 +24,9 @@ function memory() {
     get length() {
       return map.size;
     },
-    key: (n: number) => Array.from(map.keys())[n] ?? null,
+    key: (index: number) => [...map.keys()][index] ?? null,
+    clear: () => map.clear(),
+    removeItem: (key: string) => map.delete(key),
     getItem: (key: string) => map.get(key) ?? null,
     setItem: (key: string, raw: string) => {
       map.set(key, raw);
@@ -32,12 +37,13 @@ const slot = (n: number) => JSON.stringify({ title: "步骤 " + n, save: { comma
 
 it("活跃页面与共享节点使用同一份压缩记录，轮换后只显示原时间的草稿", async () => {
   const storage = memory();
-  const key = draftKey + ".local";
+  const key = newDraftKey();
   await rotateAutomatic(
     storage,
     slot(6),
     () => {},
     10,
+    undefined,
     (record) => storage.setItem(key, record.raw),
   );
   expect(recoveries(storage)).toHaveLength(1);
@@ -67,13 +73,33 @@ it("四次同一毫秒的备份保留最近三份，读回顺序与手动、快�
   store.setItem(questSaveKey, "原快捷");
   store.setItem(questSaveKey + ".slot.1", slot(0));
   for (let n = 1; n <= 4; n++) await rotateAutomatic(store, slot(n), () => {}, 10);
-  writeDraft(store, slot(5), 14);
+  writeDraft(store, draftKey, slot(5), 14);
   const rows = await readRows(true, store);
   expect(rows.map((r) => r.title)).toEqual(["步骤 5", "步骤 4", "步骤 3", "步骤 2"]);
   expect(rows.map((r, i) => slotTarget(r, i + 1, true))).toEqual(["draft", "auto", "auto", "auto"]);
   expect(store.getItem(questSaveKey)).toBe("原快捷");
   expect((await readRows(false, store))[0]?.title).toBe("步骤 0");
   expect(store.map.size).toBe(6);
+});
+
+it("另一页更早的节点最后完成校验，只保留为该页的草稿，不挤掉最近三份备份", async () => {
+  const store = memory();
+  for (const n of [21, 22, 23]) await rotateAutomatic(store, slot(n), () => {}, n);
+  const own = newDraftKey();
+  const rotated = await rotateAutomatic(
+    store,
+    slot(15),
+    () => {},
+    15,
+    (raw) => {
+      writeDraft(store, own, raw, 15);
+    },
+  );
+  expect(rotated).toBe(false);
+  const rows = await readRows(true, store);
+  expect(rows.map((row) => row.title)).toEqual(["步骤 23", "步骤 22", "步骤 21", "步骤 15"]);
+  expect(rows[3]?.key).toBe(own);
+  expect((await latestRecovery(store))?.title).toBe("步骤 23");
 });
 
 it("压缩后战役已切换或空间不足，原三份备份均可读", async () => {
@@ -135,4 +161,54 @@ it("其他标签页在压缩完成前保存或清除进度，原先的异步写�
     "快捷档已变化",
   );
   expect(store.getItem(questSaveKey)).toBeNull();
+});
+
+it("复制同一局、不同战役及旧版草稿可并存，迟到的备份不抢占继续入口", async () => {
+  const store = memory();
+  const a = newDraftKey(),
+    b = newDraftKey();
+  expect(a).not.toBe(b);
+  writeDraft(store, draftKey, slot(2), 1);
+  writeDraft(store, a, slot(14), 10);
+  writeDraft(store, b, slot(15), 11);
+  await rotateAutomatic(store, slot(10), () => {}, 5);
+  expect((await latestRecovery(store))?.title).toBe("步骤 15");
+  const rows = await readRows(true, store);
+  expect(rows.map((r) => r.title)).toEqual(["步骤 15", "步骤 14", "步骤 10", "步骤 2"]);
+  expect(rows.map((r) => slotTarget(r, 1, true))).toEqual(["draft", "draft", "auto", "draft"]);
+  writeDraft(store, b, slot(16), 12);
+  expect(() => removeDraft(store, b, rows[0]!.raw)).toThrow("草稿已变化");
+  expect(() => removeDraft(store, rows[2]!.key, rows[2]!.raw)).toThrow();
+  removeDraft(store, a, rows[1]!.raw);
+  expect((await readRows(true, store)).map((r) => r.title)).toEqual([
+    "步骤 16",
+    "步骤 10",
+    "步骤 2",
+  ]);
+});
+
+it("压缩不会复活已收起的草稿、覆盖后续进度或改变时间与读回内容", async () => {
+  const store = memory();
+  const key = newDraftKey();
+  const long = JSON.stringify({
+    title: "夜行",
+    save: { start: { seed: 23 }, commands: Array(2000).fill("继续") },
+  });
+  const write = () => writeDraft(store, key, long, 14);
+  const raw = write();
+  const stale = compactDraft(store, key, raw);
+  writeDraft(store, key, slot(20), 20);
+  await stale;
+  expect((await latestRecovery(store))?.title).toBe("步骤 20");
+  const pending = compactDraft(store, key, write());
+  store.removeItem(key);
+  await pending;
+  expect(await latestRecovery(store)).toBeUndefined();
+  await compactDraft(store, key, write());
+  expect(store.getItem(key)).toMatch(/^14\|ddbg-gzip-v1:/);
+  expect(await latestRecovery(store)).toMatchObject({
+    title: "夜行",
+    progress: "种子 23 · 第 2000 步",
+    save: JSON.stringify(JSON.parse(long).save),
+  });
 });

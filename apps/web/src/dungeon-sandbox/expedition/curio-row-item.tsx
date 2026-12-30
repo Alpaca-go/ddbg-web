@@ -19,7 +19,7 @@ export function CurioRowItem({
   const effect = row.effect as CurioEffect | null;
   const torchProtected = Boolean(effect && protectedByTorch && isNegativeCurioEffect(effect));
   const summary = effect
-    ? `${curioEffectLabel(effect)}${torchProtected ? " · Torch 保护" : ""}`
+    ? `${curioEffectLabel(effect)}${torchProtected ? " · 火把保护" : ""}`
     : `待确认（${row.reason}）`;
 
   return (

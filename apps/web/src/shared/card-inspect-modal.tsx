@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { SkillSegment } from "@ddbg/engine";
 import { SemanticSegmentsLines, SemanticTextLines } from "./semantic-icon-badge";
 
@@ -25,14 +25,19 @@ export function CardInspectModal({
 }) {
   const [failedUrl, setFailedUrl] = useState<string>();
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  const open = !!payload;
   useEffect(() => {
-    if (!payload) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+    const el = dialog.current;
+    if (!open || !el) return;
+    const previous = document.activeElement;
+    el.showModal();
+    return () => {
+      el.close();
+      if (previous instanceof HTMLElement && previous.isConnected)
+        previous.focus({ preventScroll: true });
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [payload, onClose]);
+  }, [open]);
 
   if (!payload) return null;
 
@@ -45,9 +50,13 @@ export function CardInspectModal({
   );
 
   return (
-    <div
+    <dialog
+      ref={dialog}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
       className="card-lightbox-backdrop"
-      role="dialog"
       aria-modal="true"
       aria-label={`卡面详情：${payload.title}`}
       data-testid="card-inspect-modal"
@@ -121,6 +130,6 @@ export function CardInspectModal({
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

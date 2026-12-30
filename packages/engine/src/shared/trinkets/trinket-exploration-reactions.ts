@@ -1,4 +1,4 @@
-import { shriekerSkipsProvisionRolls } from "../../weald/bosses/hamlet";
+import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provision-rules";
 import type { DungeonState } from "../dungeon/dungeon";
 import type { GameEvent } from "../core/command";
 import { availableTrinket, spendTrinket, trinketChoice } from "./trinket-reactions";

@@ -3,6 +3,7 @@ import { slotInfo } from "./save-summary";
 import { useDungeonStore } from "../store";
 import { QuestSaveControls } from "./quest-save-controls";
 import { restoreQuest, saveQuest } from "./quest-save-runtime";
+import { preserveBeforeRetry } from "./automatic-save";
 
 export function CampaignSaveControls() {
   const {
@@ -13,6 +14,7 @@ export function CampaignSaveControls() {
     backupStep,
     draftStep,
     backupWarning,
+    events,
     fileMenuOpen,
   } = useDungeonStore();
   const last = commands.at(-1)?.type;
@@ -60,6 +62,24 @@ export function CampaignSaveControls() {
             });
           },
           save: () => saveQuest(questStart, commands, game),
+          retry:
+            copy === "battle" &&
+            events.some((e) => e.type === "commandRefused" && e.blockedDisplacement)
+              ? async () => {
+                  if (
+                    !window.confirm(
+                      "将当前进度保留在「存档位 → 自动备份」的重试前草稿，再从本战第一次抽先攻前继续。确定重试吗？",
+                    )
+                  )
+                    return;
+                  const opening = await saveQuest(questStart, commands, game, "battle");
+                  assertCurrent();
+                  await restoreQuest(JSON.stringify(opening), "battle", {
+                    expectedGame: game,
+                    beforeRestore: preserveBeforeRetry,
+                  });
+                }
+              : null,
           recovery: copy && {
             label: copy === "battle" ? "另存本战开局" : "另存抽牌前进度",
             create: () => saveQuest(questStart, commands, game, copy),

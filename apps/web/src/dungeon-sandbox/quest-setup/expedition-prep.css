@@ -1,0 +1,248 @@
+/* 正式首抽。选关沙盒沿用单卡界面。 */
+.tt-root--formal .panel.expedition-plan[data-draw="ready"] {
+  max-width: 860px;
+  gap: 1.1rem;
+}
+.expedition-plan[data-draw="ready"] .expedition-plan__settings > fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px;
+  margin-block: 12px 0;
+}
+.expedition-plan[data-draw="ready"] .expedition-plan__settings > fieldset label {
+  flex: 1 1 250px;
+  min-width: 0;
+}
+.expedition-plan[data-draw="ready"] select {
+  width: 100%;
+  margin: 4px 0 0;
+}
+.expedition-plan[data-draw="ready"] .expedition-plan__settings > fieldset p {
+  margin: 0;
+  flex: 1 1 260px;
+  line-height: 1.5;
+}
+.tt-root--formal .expedition-plan[data-draw="ready"] button.quest-draw-action {
+  order: 1;
+  min-height: 46px;
+  margin: 0;
+  padding: 9px 20px;
+  font: bold 19px var(--display);
+  border: 1px solid #ca9347;
+  color: #ffe6b0;
+  background: linear-gradient(#842b1a, #52130d);
+  box-shadow: inset 0 0 0 3px #27110a;
+}
+.tt-root--formal .expedition-plan[data-draw="ready"] button.quest-draw-action:hover {
+  border-color: #ffdc89;
+  background: #922e18;
+}
+.tt-root--formal .expedition-plan[data-draw="ready"] .campaign-primary:disabled {
+  font: 15px var(--body, sans-serif);
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 7px 14px;
+  box-shadow: none;
+  color: #bcae97;
+  border: 1px solid #644f35;
+  background: #29231d;
+  opacity: 0.8;
+}
+.tt-root--formal .panel.expedition-plan[data-draw="choosing"] {
+  grid-template-columns: minmax(0, 1.3fr) minmax(220px, 1fr);
+  gap: 10px 16px;
+  max-height: none;
+  align-items: center;
+}
+.expedition-plan[data-draw="choosing"] .eyebrow,
+.expedition-plan[data-draw="choosing"]
+  .expedition-plan__settings
+  > fieldset:not(.draw-mode-options)
+  legend,
+.expedition-plan[data-draw="choosing"] .draw-mode-options legend {
+  display: none;
+}
+.expedition-plan[data-draw="choosing"] .expedition-prep-header p:last-child {
+  margin: 3px 0 0;
+  line-height: 1.5;
+}
+.expedition-plan[data-draw="choosing"] .expedition-plan__settings {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: end;
+  justify-content: end;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.expedition-plan[data-draw="choosing"] .expedition-plan__settings > fieldset {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.expedition-plan[data-draw="choosing"] .draw-mode-options label {
+  display: flex;
+  min-width: 0;
+  font-size: 0;
+  margin: 0;
+}
+.expedition-plan[data-draw="choosing"] .draw-mode-options select,
+.expedition-plan[data-draw="choosing"] button.quest-draw-action {
+  margin: 0;
+  padding: 5px;
+  font-size: 12px;
+  max-width: 100%;
+  min-width: 0;
+  color: #cfbfaa;
+  opacity: 0.82;
+}
+.expedition-plan[data-draw="choosing"] button.quest-draw-action {
+  flex: none;
+}
+.tt-root--formal .expedition-plan[data-draw="choosing"] .quest-pair {
+  grid-column: 1/-1;
+  grid-row: auto;
+  gap: clamp(10px, 1.3vw, 24px);
+}
+.tt-root--formal .expedition-plan .quest-pair article {
+  padding: clamp(10px, 1.15vw, 21px);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.tt-root--formal .expedition-plan .quest-pair article:hover {
+  border-color: #c49555;
+}
+.tt-root--formal .expedition-plan .quest-pair article[data-kept="true"] {
+  border-color: #eab665;
+  background: linear-gradient(#422d16, #23190e);
+  box-shadow:
+    inset 0 0 0 3px #161009,
+    inset 0 0 22px #ba6a2038;
+}
+.tt-root--formal .expedition-plan .quest-pair article > strong {
+  padding: 4px 6px;
+  font-size: 13px;
+  text-wrap: balance;
+}
+.tt-root--formal .expedition-plan .quest-pair article[data-kept="true"] > strong {
+  border-block: 1px solid #dbad57;
+}
+.tt-root--formal .expedition-plan .quest-pair button[data-quest] {
+  margin: 0;
+  background: #1c1510;
+  font: bold clamp(16px, 1.33vw, 22px)/1.25 var(--display);
+  text-align: left;
+  padding: 7px 10px;
+}
+.tt-root--formal .expedition-plan .quest-pair button[data-quest]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.tt-root--formal .expedition-plan .quest-pair button[data-quest][aria-pressed="true"] {
+  background: #623c17;
+}
+.tt-root--formal .expedition-plan .quest-pair .quest-start-card {
+  grid-column: 1/-1;
+  grid-row: auto;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: radial-gradient(ellipse at center, #433120, transparent 68%);
+}
+.tt-root--formal .expedition-plan .quest-pair .quest-start-card img {
+  display: block;
+  width: auto;
+  margin-inline: auto;
+  max-width: 100%;
+  max-height: clamp(156px, 26vh, 308px);
+}
+.tt-root--formal .expedition-plan .quest-pair .quest-art-inspect {
+  position: relative;
+  z-index: 1;
+  padding: 4px 10px;
+  margin: 3px auto 0;
+  font-size: 13px;
+  background: #17110e;
+  border-color: #816035;
+  min-height: 30px;
+}
+.quest-brief {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.quest-brief > div,
+.quest-brief > div > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #eed299;
+}
+.quest-brief > div {
+  justify-content: space-between;
+  border-bottom: 1px solid #6f5634;
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+.quest-brief .campaign-icon {
+  height: 20px;
+  width: 20px;
+}
+.tt-root--formal :is(.quest-pair, .expedition-plan) .quest-brief p {
+  color: #f1dfc4;
+  margin: 0;
+  font-size: clamp(14px, 1.08vw, 18px);
+  line-height: 1.55;
+}
+.tt-root--formal .expedition-plan .expedition-prep-actions {
+  gap: 8px 16px;
+  align-items: center;
+}
+.quest-kept {
+  margin-left: auto;
+  line-height: 1.5;
+  text-align: right;
+  color: #d6ba93;
+  font-size: 14px;
+}
+.quest-kept strong {
+  display: block;
+  color: #ffde8a;
+}
+.tt-root--formal .expedition-plan .expedition-prep-actions button {
+  margin: 0;
+}
+@media (max-height: 800px) {
+  .tt-root--formal .panel.expedition-plan[data-draw="choosing"] {
+    padding: 15px 18px;
+    gap: 8px 12px;
+  }
+  .tt-root--formal .expedition-plan .quest-pair article {
+    padding: 10px;
+    gap: 5px;
+  }
+  .tt-root--formal .expedition-plan .quest-pair .quest-start-card img {
+    max-height: 22vh;
+  }
+  .tt-root--formal .expedition-plan .quest-pair .quest-brief p {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+}

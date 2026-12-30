@@ -1,3 +1,4 @@
+import { explorationTrapBase } from "./hazard-cost";
 import { lightHeroDodgeBonus, trapReflexModifiers } from "../core/hero-dodge";
 import {
   defenceTrinketReaction,
@@ -112,7 +113,7 @@ export function resolveDungeonTrap(
     ).protection;
     damage = resolveAttackDamage(
       hero,
-      (critical ? 4 : 2) * config.dungeonLevel,
+      explorationTrapBase(config.dungeonLevel)[critical ? "critical" : "hit"],
       critical,
       protection,
       defence.halve,

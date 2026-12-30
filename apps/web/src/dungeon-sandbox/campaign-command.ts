@@ -11,6 +11,13 @@ export function campaignCommand<T extends Command>(game: GameState, command: T):
     ...command,
     allTrinkets: true,
     inventoryOverflow: true,
+    ...(command.type === "rollDungeonProvisions" &&
+    game.dungeon?.phase === "awaitingProvisions" &&
+    game.dungeon.contentPacks?.includes("cove") &&
+    game.dungeon.questDistribution?.questId === "quest:cove:p005" &&
+    !game.dungeon.covePurifyProvisionFlip
+      ? { covePurifyProvisionFlip: true as const }
+      : {}),
     ...(command.type === "resolveChoice" &&
     protectingCurioRoll(game.dungeon, command.choiceId, command.optionId)
       ? { keepDrawnCurio: true as const }

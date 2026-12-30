@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 import {
   copyBattleCards,
   replayCatalog,
+  replayLookup,
+  replayRule,
   validCard,
   withReplayCardValidation,
 } from "../../../src/shared/core/card-validation";
@@ -77,4 +79,21 @@ it("静态目录索引只在本次同步回放成功验证后复用，不记忆�
   expect(withReplayCardValidation(() => index(catalog))).toBeNull();
   expect(index(catalog)).toBeNull();
   expect(calls).toBe(4);
+});
+
+it("技能位、目录版本和临时卡面分开索引，未经过的查询仍须校验", () => {
+  const read = replayLookup((card: { name: string }, slot: number) => ({ id: card.name + slot }));
+  const base = { name: "A" };
+  const parse = replayRule({ safeParse: (input: unknown) => ({ input }) });
+  withReplayCardValidation(() => {
+    const r = read(base, 1);
+    expect(read(base, 1)).toBe(r);
+    expect(read(base, 2)).toEqual({ id: "A2" });
+    expect(read({ ...base }, 1)).not.toBe(r);
+    expect(withReplayCardValidation(() => read(base, 1))).not.toBe(r);
+    expect(parse(base)).toBe(parse(base));
+    expect(parse(null)).toEqual({ input: null });
+  });
+  expect(parse(base)).not.toBe(parse(base));
+  expect(read(base, 1)).not.toBe(read(base, 1));
 });

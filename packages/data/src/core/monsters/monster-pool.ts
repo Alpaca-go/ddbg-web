@@ -90,8 +90,11 @@ export type MonsterPoolCard = z.infer<typeof cardSchema>;
 /** 一张印刷卡 = 一个实例；大型战斗卡不是牌堆的额外一份。 */
 export function ruinsMonsterPool(catalog: readonly MonsterPoolCard[], level: number) {
   if (![1, 2, 3].includes(level)) throw new Error("怪物牌堆等级无效");
-  return monsterPoolCatalogSchema
-    .parse(catalog)
+  return instancesAtLevel(monsterPoolCatalogSchema.parse(catalog), level);
+}
+
+function instancesAtLevel(catalog: readonly MonsterPoolCard[], level: number) {
+  return catalog
     .filter((c) => c.level === level)
     .flatMap((card) =>
       card.pages.map((page) => ({
@@ -107,7 +110,8 @@ export function ruinsMonsterPool(catalog: readonly MonsterPoolCard[], level: num
 /** 地牢怪物牌堆 = 1..当前战役等级累加。 */
 export function ruinsMonsterPoolThrough(catalog: readonly MonsterPoolCard[], maxLevel: number) {
   if (![1, 2, 3].includes(maxLevel)) throw new Error("怪物牌堆等级无效");
+  const checked = monsterPoolCatalogSchema.parse(catalog);
   return [1, 2, 3]
     .filter((level) => level <= maxLevel)
-    .flatMap((level) => ruinsMonsterPool(catalog, level));
+    .flatMap((level) => instancesAtLevel(checked, level));
 }

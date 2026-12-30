@@ -125,8 +125,8 @@
   padding: 3px;
 }
 .tt-root--formal .tt-battle-actions .skill-hand .battle-skill-wrap {
-  flex: 0 1 clamp(78px, 8vw, 122px);
-  max-width: none;
+  flex: 1 1 clamp(78px, 8vw, 122px);
+  max-width: 122px;
   min-width: 58px;
 }
 .skill-hover {
@@ -301,6 +301,71 @@
   border-color: #f2c57c;
   box-shadow: inset 2px 0 #efc47a;
 }
+.tactical-unit .unit-change,
+.unit-change > span,
+.move-skill-preview,
+.move-skill-preview > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.tactical-unit .unit-change {
+  display: flex;
+  font: bold 12px/1.4 var(--body, sans-serif);
+  color: #ffdd96;
+}
+.unit-change [data-harm="true"] {
+  color: #ff9982;
+}
+.unit-change [data-harm="false"],
+.hover-forecast {
+  color: #99e6c8;
+}
+.unit-change .effect-symbol {
+  width: 15px;
+  height: 15px;
+}
+.target-distance {
+  white-space: nowrap;
+  color: #dbc39a;
+}
+.hover-forecast {
+  margin-right: 6px;
+}
+.move-skill-preview {
+  gap: 4px 9px;
+  color: #f4dfb8;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.move-skill-preview > span {
+  color: #a6e8d0;
+  border-left: 1px solid #806238;
+  padding-left: 8px;
+}
+.move-skill-preview b {
+  color: #ffdfaa;
+  font-weight: 400;
+}
+.boss-watch .boss-vitals .unit-change,
+.boss-watch .boss-vitals .unit-change > span {
+  margin: 0;
+  font-weight: bold;
+}
+.move-skill-preview small {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: #c5b498;
+}
+.tt-root--formal .tt-battle-actions .move-skill-preview .skill-emblem {
+  width: 24px;
+  height: 24px;
+  line-height: 24px;
+  object-fit: cover;
+  border: 1px solid #94703c;
+}
 .boss-vitals {
   display: flex;
   gap: 12px;
@@ -374,6 +439,15 @@
   list-style: none;
   color: #b79f80;
 }
+.optional-actions {
+  color: #ffe097;
+}
+.tt-battle-actions__body
+  > [data-action-group="provisions"]:not(:has(button)):has(
+    + [data-testid="core-trinket-actions"] button:enabled
+  ) {
+  order: 1;
+}
 .monster-plan li {
   padding: 4px 12px;
   background: #261c16;
@@ -404,22 +478,71 @@
   color: #ff9377;
 }
 
-.optional-actions {
-  color: #ffe097;
+.tt-root--formal
+  .tt-battle-actions
+  .skill-hand
+  .battle-ability[data-available="true"]:not([aria-pressed="true"]) {
+  border-color: #668775;
 }
-
-.move-skill-preview {
-  display: flex;
+.tt-root--formal .tt-battle-actions .skill-hand .battle-ability .ability-ready {
+  display: block;
+  font-size: 12px;
+  margin: 0;
+  line-height: 1.25;
+  color: #cfbc9e;
+}
+.tt-root--formal
+  .tt-battle-actions
+  .skill-hand
+  .battle-ability[data-available="true"]
+  .ability-ready {
+  color: #a5edcc;
+}
+.tt-root--formal
+  .tt-battle-actions
+  .skill-hand
+  .battle-ability[data-available="false"]
+  .skill-emblem {
+  opacity: 0.74;
+}
+.tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
+  gap: 4px;
+}
+.chance-summary,
+.chance-track,
+.forecast-effect {
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  vertical-align: middle;
   flex-wrap: wrap;
-  font-size: 13px;
+  gap: 4px;
 }
-.move-skill-preview span {
-  border-left: 1px solid #806238;
-  padding-left: 8px;
+.chance-track {
+  display: inline-grid;
+  width: 84px;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+  margin-right: 6px;
 }
-.move-skill-preview b {
-  color: #ffdfaa;
-  font-weight: 400;
+.chance-track i {
+  background: #161210;
+  height: 10px;
+  border: 1px solid #786146;
+}
+.chance-track [data-result="critical"] {
+  background: linear-gradient(135deg, #fff2a8, #eb9d2b);
+  border-color: #fbd785;
+}
+.chance-track [data-result="hit"] {
+  background: #74caae;
+  border-color: #8acebc;
+}
+.target-forecast .forecast-effect {
+  font-weight: 700;
+}
+@media (max-width: 1280px) and (max-height: 810px) {
+  .tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
+    padding: 4px 2px;
+    gap: 3px;
+  }
 }

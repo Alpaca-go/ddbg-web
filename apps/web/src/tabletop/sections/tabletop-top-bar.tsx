@@ -1,4 +1,5 @@
 import { CampaignIcon } from "../../card-art/campaign-art";
+import type { ReactNode } from "react";
 import type { QuestThumb } from "../quest-thumb";
 import { FLOW_PHASE_BREADCRUMB, flowPhaseLabel, type FlowPhaseId } from "../phase/flow-phase";
 import type { TabletopQuestMeta, TabletopBattleMeta } from "../tabletop-types";
@@ -34,7 +35,7 @@ function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText
 }
 
 export function TabletopTopBar({
-  settings,
+  overview,
   handoff,
   formalResources,
   phase,
@@ -52,7 +53,7 @@ export function TabletopTopBar({
   onSelectQuest,
   questDetailSelected,
 }: {
-  readonly settings?: React.ReactNode;
+  readonly overview?: ReactNode;
   readonly handoff?: string | undefined;
   readonly formalResources?: {
     gold: number | undefined;
@@ -77,8 +78,9 @@ export function TabletopTopBar({
   readonly onSelectQuest?: () => void;
   readonly questDetailSelected?: boolean;
 }) {
+  const headline = stepText.split(/[；。]/)[0] ?? stepText;
   const contextLine = formalResources
-    ? `${flowPhaseLabel(phase)} · ${stepText.split(/[；。]/)[0]}`
+    ? `${flowPhaseLabel(phase)} · ${phase === "battle" ? headline.split(" · ")[0] : headline}`
     : phaseContextLine(phase, quest, stepText);
   const light = formalResources ? formalResources.light : battle.light;
 
@@ -208,7 +210,7 @@ export function TabletopTopBar({
         )}
       </div>
       <div className="campaign-tools">
-        {settings}
+        {overview}
         {onToggleRules && (
           <button
             type="button"

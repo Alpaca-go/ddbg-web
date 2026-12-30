@@ -1,3 +1,4 @@
+import { focusNewDecision } from "../expedition/focus-new-decision";
 import { formatLocationLabel } from "../../tabletop/phase/adapt-quest-meta-from-game";
 import { ExpeditionLedger, publicSite } from "../expedition/exploration-overview";
 import { sceneArt } from "../../card-art/campaign-art";
@@ -7,7 +8,7 @@ import {
   ScoutingNavigationButtons,
   ScoutingRoomEntryActions,
 } from "../expedition/scouting-shared-blocks";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import {
   cachedPrintExplorationUrl,
@@ -42,6 +43,11 @@ export function FormalDungeonExplorationView({
     : (d.bossExpeditionRegion ?? quest?.expeditionRegion ?? "ruins");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
+  const navigation = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!pendingChoice && navigation.current?.querySelector("button:enabled"))
+      focusNewDecision(navigation.current);
+  }, [d.phase, pendingChoice, d.position, d.roomCards?.active?.cardId]);
   const currentRoom = d.rooms.find((r) => r.id === d.position);
   const activeRoomCardId = d.roomCards?.active?.cardId;
   const roomArt = activeRoomCardId
@@ -164,7 +170,13 @@ export function FormalDungeonExplorationView({
               </p>
             )
           )}
-          <div className="map-actions" aria-label="地图行动">
+          <div
+            className="map-actions"
+            ref={navigation}
+            tabIndex={-1}
+            role="group"
+            aria-label="地图行动"
+          >
             {d.phase === "ready" && !pendingChoice && (
               <ScoutingNavigationButtons
                 game={game}

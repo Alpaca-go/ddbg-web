@@ -1,9 +1,11 @@
-import { hasBossAbilities } from "@ddbg/engine";
+import { AidIcon } from "../card-art/player-aid-icon";
+import { battleAreaDistance, hasBossAbilities } from "@ddbg/engine";
+import { ChangeNote, type UnitChanges } from "./unit-changes";
 import { useState } from "react";
 import { art } from "../card-art/private-art";
 import type { BattleState, heroSkillForecast } from "@ddbg/engine";
-import { ICON_EFFECT_MAP } from "../shared/icon-catalog";
 import { heroName } from "../shared/hero-name";
+import { ICON_EFFECT_MAP } from "../shared/icon-catalog";
 import { formatStatusStack } from "../tabletop/tabletop-detail-status";
 import {
   cachedPrintMonsterUrl,
@@ -86,6 +88,9 @@ export function TargetForecast({
       {forecast.map((f) => {
         const e = battle.entities.find((e) => e.id === f.targetId);
         if (!e) return null;
+        const turn = battle.encounter?.turn;
+        const actor = turn?.type === "hero" && battle.entities.find((a) => a.id === turn.actorId);
+        const distance = actor ? battleAreaDistance(battle.areas, actor.areaId, e.areaId) : null;
         const label =
           f.effect === "heal"
             ? "治疗"
@@ -118,13 +123,40 @@ export function TargetForecast({
         return (
           <div key={e.id}>
             <b>{name(e)}</b> · 生命 {vitality(e, battle).text}
+            {distance !== null && " · 距离 " + distance}
             {f.rolled && (
               <>
                 {" "}
-                · 命中 {f.hits * 10}%（含暴击 {f.criticals * 10}%）
+                <span className="chance-summary">
+                  命中 {f.hits * 10}%（含暴击 {f.criticals * 10}%）
+                  <span
+                    aria-hidden="true"
+                    className="chance-track"
+                    title="金色为暴击，青色为普通命中，暗格为未命中"
+                  >
+                    {Array.from({ length: 10 }, (_, index) => (
+                      <i
+                        key={index}
+                        data-result={
+                          index < f.criticals ? "critical" : index < f.hits ? "hit" : "miss"
+                        }
+                      />
+                    ))}
+                  </span>
+                </span>
               </>
             )}
-            {values.length > 0 && <span> {values.join(" · ")}</span>}
+            {values.length > 0 && (
+              <span className="forecast-effect">
+                {" "}
+                {f.effect === "damage" ? (
+                  <AidIcon kind="damage" />
+                ) : f.effect === "stress" ? (
+                  <AidIcon kind="stress" />
+                ) : null}{" "}
+                {values.join(" · ")}
+              </span>
+            )}
             {f.possibleStatuses.length > 0 && (
               <small className="possible-effects">
                 {" "}
@@ -133,7 +165,7 @@ export function TargetForecast({
                 以抗性及免疫结算为准
               </small>
             )}
-            {unitConditions(e) && <small> {unitConditions(e)}</small>}
+            {unitConditions(e) && <small> 当前 {unitConditions(e)}</small>}
           </div>
         );
       })}
@@ -173,12 +205,14 @@ export function bossVitals(battle: BattleState) {
 }
 
 export function BossWatch({
+  changes,
   room,
   battle: b,
   phase,
   name,
 }: {
   name: (e: Entity) => string;
+  changes: UnitChanges | undefined;
   room: string | undefined;
   battle: BattleState;
   phase: { current: number; total: number } | undefined;
@@ -210,6 +244,7 @@ export function BossWatch({
         {bossVitals(b).map(({ entity: e, text, percent }) => (
           <div key={e.id}>
             <strong>{e.oneBodyPoolId ? "共享生命" : name(e)}</strong>
+            {e.oneBodyPoolId && <ChangeNote change={changes?.pools.get(e.oneBodyPoolId)} />}
             <div className="boss-meter" aria-hidden="true">
               {percent !== undefined && <i style={{ width: percent + "%" }} />}
             </div>

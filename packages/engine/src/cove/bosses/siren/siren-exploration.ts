@@ -1,10 +1,63 @@
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { completeDungeonHazard } from "../../../shared/dungeon/dungeon-exploration";
-import {
-  rerollSirenExplorationBlankFace,
-  sirenExplorationBlankMayReroll,
-} from "./siren-threat-runtime";
+import { runBossHook } from "../../../core/bosses/hooks";
+import { readDungeonBossThreatScript } from "../../../core/bosses/threat-script";
+import { createRng } from "../../../shared/core/rng";
+import { explorationDieSchema } from "../../../../../data/src/shared/exploration";
+import die from "../../../../../data/normalized/corebox/exploration_die.json";
+
+const explorationFaces = explorationDieSchema.parse(die).faces;
+
+function blankRerollThreatActive(d: DungeonState): boolean {
+  const script = readDungeonBossThreatScript(d);
+  if (!script) return false;
+  const passive = runBossHook(script, "threatPassiveDungeon", {
+    scriptId: script.id,
+    side: "dungeon",
+  });
+  return passive.status === "ok" && passive.effect === "explorationBlankFaceRerollOnce";
+}
+
+/** Songs in the Dark II：探索骰空白面可重掷一次（每段走廊每骰一次）。 */
+function sirenExplorationBlankMayReroll(d: DungeonState, rollId: string): boolean {
+  if (!blankRerollThreatActive(d)) return false;
+  const used = d.exploration?.sirenBlankRerolls ?? {};
+  return used[rollId] !== true;
+}
+
+function rerollSirenExplorationBlankFace(state: GameState, rollId: string): ApplyResult {
+  const d = state.dungeon;
+  const exploration = d?.exploration;
+  if (!d || !exploration?.rolls || !sirenExplorationBlankMayReroll(d, rollId)) {
+    return { state, events: [] };
+  }
+  const rng = createRng(state.seed, d.cursor);
+  const face = explorationFaces[Math.floor(rng.next() * explorationFaces.length)]!;
+  const rolls = exploration.rolls.map((roll) =>
+    roll.id === rollId ? { ...roll, face, resolved: false } : roll,
+  );
+  return {
+    state: {
+      ...state,
+      dungeon: {
+        ...d,
+        cursor: d.cursor + 1,
+        exploration: {
+          ...exploration,
+          rolls,
+          sirenBlankRerolls: { ...(exploration.sirenBlankRerolls ?? {}), [rollId]: true },
+        },
+      },
+    },
+    events: [
+      {
+        type: "dungeonUpdated",
+        message: `迫近威胁 · Songs in the Dark II：${rollId} 空白重掷 → ${face}`,
+      },
+    ],
+  };
+}
 
 const refuseReroll = (state: GameState, message: string): ApplyResult => ({
   state,

@@ -52,6 +52,25 @@ export function validCard(schema: CardSchema, card: unknown): boolean {
   return true;
 }
 
+/** 相同的只读目录有多个等级或技能位。结果只在本次同步回放内复用。 */
+export function replayLookup<T extends object, Key, Value>(read: (source: T, key: Key) => Value) {
+  const index = replayCatalog<T, Map<Key, Value>>(() => new Map<Key, Value>());
+  return (source: T, key: Key): Value => {
+    if (!replay) return read(source, key);
+    const entries = index(source)!;
+    if (entries.has(key)) return entries.get(key)!;
+    const result = read(source, key);
+    entries.set(key, result);
+    return result;
+  };
+}
+
+/** 保留 schema 的解析和转换。外部输入即使不是对象，也交由同一 schema 判定。 */
+export function replayRule<T extends object>(schema: { safeParse: (raw: unknown) => T }) {
+  const parse = replayCatalog((raw: object) => schema.safeParse(raw));
+  return (raw: unknown) => (raw && typeof raw === "object" ? parse(raw)! : schema.safeParse(raw));
+}
+
 /** 单次同步回放的静态卡面按对象身份复用隔离副本。临时变更了 Life 等字段的卡有自己的对象。 */
 export function copyBattleCards<T extends object>(cards: readonly T[]): readonly T[] {
   const copies = replay?.copies;

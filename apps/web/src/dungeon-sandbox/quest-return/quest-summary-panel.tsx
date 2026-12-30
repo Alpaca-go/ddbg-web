@@ -1,5 +1,7 @@
+import { AidIcon } from "../../card-art/player-aid-icon";
+import { provisionGroups } from "../../shared/provision-groups";
+import { ProvisionIcon } from "../../card-art/provision-icon";
 import { heroName, partyName } from "../../shared/hero-name";
-import { provisionTallyLine } from "../expedition/provision-tally";
 import { CampaignIcon } from "../../card-art/campaign-art";
 import { useRef } from "react";
 import { advanceActCommand } from "../campaign-options";
@@ -45,16 +47,39 @@ export function QuestSummaryPanel({
     hurt = d.heroes.filter((h) => !h.dead && h.wounds),
     sick = d.heroes.filter((h) => !h.dead && h.diseaseId);
   const provisions = d.explorationSetup?.provisions.length ?? 0;
+  const stock = provisionGroups(d.explorationSetup?.provisions ?? []);
+  const done = d.hamlet?.phase === "preparationComplete";
   return (
     <div className="quest-report" data-testid="dungeon-quest-summary">
       {formal && (
         <header className="return-heading">
           <h2>{d.hamlet ? `村庄 · 第 ${d.hamlet.day} 天` : "回村结算"}</h2>
+          {!d.hamlet && (
+            <nav aria-label="回村快捷导航">
+              <button type="button" onClick={() => jump(reportRef.current)}>
+                {d.hamletReturn?.phase === "awaitingReplacement"
+                  ? "前往补员"
+                  : d.hamletReturn?.phase === "provisions"
+                    ? "查看兑换"
+                    : "回村步骤"}
+              </button>
+            </nav>
+          )}
           {d.hamlet && d.hamletReturn?.phase === "complete" && (
             <nav aria-label="村庄快捷导航">
               <button type="button" onClick={() => jump(eventRef.current)}>
-                本日安排
+                {done ? "出征检查" : "本日安排"}
               </button>
+              {done && !pendingChoice && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    jump(eventRef.current?.querySelector<HTMLElement>(".next-expedition") ?? null)
+                  }
+                >
+                  <CampaignIcon name="map" /> 出征操作
+                </button>
+              )}
               <button type="button" onClick={() => jump(buildingsRef.current)}>
                 建筑升级
               </button>
@@ -117,8 +142,32 @@ export function QuestSummaryPanel({
               </p>
             )}
           </aside>
-          <p>
-            共享金币 {d.gold} · 剩余补给 {d.explorationSetup ? provisionTallyLine(d) : "无"}
+          <p className="return-supplies">
+            <span>
+              <CampaignIcon name="gold" />
+              共享金币 {d.gold}
+            </span>
+            {!provisions ? (
+              "无剩余补给"
+            ) : (
+              <>
+                剩余补给{" "}
+                {stock.groups
+                  .filter((g) => g.items.length)
+                  .map((g) => (
+                    <span key={g.face}>
+                      <ProvisionIcon face={g.face} />
+                      {g.face === "tool" ? "工具" : g.label} {g.items.length}
+                    </span>
+                  ))}
+                {stock.reserved > 0 && (
+                  <span>
+                    <ProvisionIcon face="potion" />
+                    任务药水 {stock.reserved}
+                  </span>
+                )}
+              </>
+            )}
           </p>
           <div>
             {d.heroes.map((h) => {
@@ -136,13 +185,14 @@ export function QuestSummaryPanel({
                     {h.life === undefined
                       ? "—"
                       : Math.max(0, h.life - (h.wounds ?? 0)) + "/" + h.life}{" "}
-                    · 伤口 {h.wounds ?? 0}
+                    · <AidIcon kind="wound" /> 伤口 {h.wounds ?? 0}
                   </p>
                   <p>
-                    压力 {h.stress}/10 {d.resolveCards.find((c) => c.id === h.resolveCardId)?.name}
+                    <AidIcon kind="stress" /> 压力 {h.stress}/10{" "}
+                    {d.resolveCards.find((c) => c.id === h.resolveCardId)?.name}
                   </p>
                   {h.diseaseId && <p>患病 · 可在村庄查看疗养院</p>}
-                  <p>饰品 · {items?.join("、") || "无"}</p>
+                  {!!items?.length && <p>饰品 · {items.join("、")}</p>}
                 </article>
               );
             })}

@@ -1,4 +1,5 @@
 import { lightHeroDodgeBonus } from "../../shared/core/hero-dodge";
+import { replayRule } from "../../shared/core/card-validation";
 import { defenceTrinketReaction } from "../../shared/trinkets/trinket-reactions";
 import {
   CONDITIONAL_DAMAGE_SUFFIX,
@@ -1905,7 +1906,7 @@ function selectFace(
   face: "front" | "back",
 ): { ok: true; skill: HeroSkillCardView } | { ok: false; reason: string } {
   if (skill.rules?.special !== undefined) {
-    const special = specialSkillSchema.safeParse(skill.rules.special);
+    const special = checkSpecial(skill.rules.special);
     if (!special.success) return { ok: false, reason: "技能效果词条或参数无效" };
     if (face === "back" && special.data.kind !== "transform")
       return { ok: false, reason: "这张技能没有背面效果可以结算（规则书第 38 页）" };
@@ -2800,6 +2801,12 @@ export function resolveMonsterAttackEffects(
   return { resolution, healthEffects, ...(own ? { own } : {}) };
 }
 
+const checkSpecial = replayRule(specialSkillSchema);
+const checkAttack = replayRule(directAttackSchema);
+const checkHeal = replayRule(healSupportSchema);
+const checkControl = replayRule(controlSchema);
+const checkGuard = replayRule(buffGuardSchema);
+
 function resolveSkill(
   skill: HeroSkillCardView,
   combat: SkillCombatState,
@@ -2831,7 +2838,7 @@ function resolveSkill(
   if (!selected.ok) return refuse(skill, combat, selected.reason);
   let active = selected.skill;
   if (active.rules?.directAttack !== undefined) {
-    const attack = directAttackSchema.safeParse(active.rules.directAttack);
+    const attack = checkAttack(active.rules.directAttack);
     if (!attack.success) return refuse(skill, combat, "技能效果词条或参数无效");
     active = {
       ...active,
@@ -2844,7 +2851,7 @@ function resolveSkill(
       front_icons: [],
     };
   } else if (active.rules?.healSupport !== undefined) {
-    const heal = healSupportSchema.safeParse(active.rules.healSupport);
+    const heal = checkHeal(active.rules.healSupport);
     if (!heal.success) return refuse(skill, combat, "技能效果词条或参数无效");
     active = {
       ...active,
@@ -2860,7 +2867,7 @@ function resolveSkill(
       front_icons: [],
     };
   } else if (active.rules?.control !== undefined) {
-    const control = controlSchema.safeParse(active.rules.control);
+    const control = checkControl(active.rules.control);
     if (!control.success) return refuse(skill, combat, "技能效果词条或参数无效");
     active = {
       ...active,
@@ -2873,7 +2880,7 @@ function resolveSkill(
       front_icons: [],
     };
   } else if (active.rules?.buffGuard !== undefined) {
-    const guard = buffGuardSchema.safeParse(active.rules.buffGuard);
+    const guard = checkGuard(active.rules.buffGuard);
     if (!guard.success) return refuse(skill, combat, "技能效果词条或参数无效");
     active = {
       ...active,

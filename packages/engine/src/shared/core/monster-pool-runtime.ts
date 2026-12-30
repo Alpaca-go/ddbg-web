@@ -20,6 +20,7 @@ import {
   coveLevelOneMonsterInstancesSchema,
 } from "../../../../data/src/cove/monsters/monster-pool";
 import { coveLocalMonsterInstancesForLevel } from "../../cove/monsters/higher-monster-pool";
+import { replayLookup } from "./card-validation";
 
 /** 整场任务抽怪范围；未设时 Weald 仍为 W3 通用+当地混池。 */
 export type MonsterDrawScope = "wealdLocalOnly";
@@ -85,7 +86,8 @@ export function combatCardIdForPoolInstance(
 }
 
 /** 保留完整核心来源目录；出征实例由明确地点过滤，不将已选地点全部混池。 */
-function monsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
+const monsterPoolInstances = replayLookup(buildMonsterPoolInstances);
+function buildMonsterPoolInstances(pool: MonsterPoolDeckState, maxLevel: number) {
   if (
     pool.location !== "warrens" &&
     (pool.warrensSourceVersion !== undefined || pool.warrensExcludeLevelOneLarge)

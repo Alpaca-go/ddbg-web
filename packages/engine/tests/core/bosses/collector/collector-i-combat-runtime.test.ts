@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it, beforeEach } from "vitest";
 import { createBattleState, type BattleEntity } from "../../../../src/shared/battle/battle";
-import { applyCommand, type GameState } from "../../../../src/shared/core/command";
+import {
+  applyCommandWithHistory,
+  applyCommand,
+  type GameState,
+} from "../../../../src/shared/core/command";
 import { normalizedMonsterMediumFileSchema } from "../../../../../data/src/shared/schema";
 import type { MonsterCardView } from "../../../../src/shared/core/monster-skill";
 import type { SkillStance } from "../../../../src/core/heroes/hero-skill";
@@ -407,13 +411,10 @@ describe("C-016 · Collector 挤占选择与原子续接", () => {
     };
   }
   function prepare(state: GameState) {
-    return applyCommand(
+    return applyCommandWithHistory(
       state,
       { type: "prepareMonsterAction", actorId: "collector" },
-      false,
-      false,
-      false,
-      true,
+      { collectorPlacement: true },
     );
   }
 

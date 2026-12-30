@@ -35,7 +35,6 @@ const trinketWindow = z
   .optional();
 const noPayload = commandObject({
   type: z.enum([
-    "rollDungeonProvisions",
     "prepareReplacementHero",
     "summarizeDungeonQuest",
     "startDungeonBattle",
@@ -59,6 +58,10 @@ const noPayload = commandObject({
 });
 /** 存档仅允许公开命令的完整参数，不接受状态注入或额外字段。 */
 export const savedCommandSchema = z.discriminatedUnion("type", [
+  commandObject({
+    type: z.literal("rollDungeonProvisions"),
+    covePurifyProvisionFlip: z.literal(true).optional(),
+  }),
   commandObject({
     type: z.literal("prepareDungeonMonsters"),
     printedCurioGuard: z.literal(true).optional(),

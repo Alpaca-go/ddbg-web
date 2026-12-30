@@ -1,3 +1,6 @@
+import { HeroPortrait } from "../../card-art/hero-portrait";
+import { AidIcon } from "../../card-art/player-aid-icon";
+import type { FormalHeroName } from "@ddbg/engine";
 import { eventSummary } from "./event-summary";
 import { BuildingService, ServiceEstimate } from "./building-services";
 import { PartyReadiness } from "./party-readiness";
@@ -105,10 +108,27 @@ export function HamletEventSection({
           <div className="day-plan" aria-live="polite">
             {day.phase === "heroActions" ? (
               <>
-                <strong>今日剩余 {remaining.length} 人行动</strong> ·
-                {remaining
-                  .map((id) => partyName(game, id) + (current?.id === id ? "（当前）" : ""))
-                  .join(" → ")}
+                <strong>今日剩余 {remaining.length} 人行动</strong>
+                <ol>
+                  {day.heroOrder.map((id) => {
+                    const member = d.heroes.find((h) => h.id === id);
+                    if (!member || member.dead) return null;
+                    const name = d.battleCatalog?.heroStats.find(
+                      (card) => card.id === member.heroStatId,
+                    )?.name;
+                    const acted = day.actedHeroes?.includes(id),
+                      active = id === current?.id;
+                    return (
+                      <li key={id} data-acted={!!acted} aria-current={active ? "step" : undefined}>
+                        {name && <HeroPortrait name={name as FormalHeroName} />}
+                        <span>
+                          <b>{partyName(game, id)}</b>
+                          <small>{acted ? "已行动" : active ? "当前行动" : "等待"}</small>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
               </>
             ) : day.phase === "awaitingCaretaker" ? (
               "先安排看守人，再按姿态顺序行动。"
@@ -116,17 +136,31 @@ export function HamletEventSection({
               "先完成村庄事件决定。"
             )}
           </div>
-          <div className="care-list">
+          <div className="care-list" aria-label="需要照料的英雄">
             {d.heroes
               .filter((h) => !h.dead && (h.wounds || h.stress || h.diseaseId))
               .sort((a, b) => b.stress - a.stress)
               .map((h) => (
                 <p key={h.id}>
-                  <strong>{partyName(game, h.id)}</strong> ·
-                  {h.wounds && h.life !== undefined
-                    ? "需治疗 · 生命 " + Math.max(0, h.life - h.wounds) + "/" + h.life
-                    : ""}{" "}
-                  {h.stress ? "需减压 · 压力 " + h.stress + "/10" : ""} {h.diseaseId ? "患病" : ""}
+                  <strong>{partyName(game, h.id)}</strong>
+                  {!!h.wounds && (
+                    <span title={"伤口 " + h.wounds}>
+                      <AidIcon kind="wound" />
+                      <span className="care-label">伤口</span> {h.wounds}
+                    </span>
+                  )}
+                  {!!h.stress && (
+                    <span title={"压力 " + h.stress}>
+                      <AidIcon kind="stress" />
+                      <span className="care-label">压力</span> {h.stress}
+                    </span>
+                  )}
+                  {h.diseaseId && (
+                    <span>
+                      <CampaignIcon name="statusdisease" />
+                      患病
+                    </span>
+                  )}
                 </p>
               ))}
           </div>
@@ -497,87 +531,89 @@ export function HamletEventSection({
       ) : (
         <EmbarkGearWarning issues={gear} send={dispatch} />
       )}
-      {d.hamlet.phase === "preparationComplete" &&
-        !drawn &&
-        (d.hamlet.finalPreparation ? (
-          <div>
-            <p>最后四天准备已完成。继续准备最终战补给与形态。</p>
-            {!d.finalBattleProvisions && (
+      {d.hamlet.phase === "preparationComplete" && !drawn && (
+        <section className="next-expedition" tabIndex={-1} aria-label="出征操作">
+          {d.hamlet.finalPreparation ? (
+            <div>
+              <p>最后四天准备已完成。继续准备最终战补给与形态。</p>
+              {!d.finalBattleProvisions && (
+                <button
+                  disabled={gear.length > 0 || !!pendingChoice}
+                  onClick={() => dispatch({ type: "beginFinalBattleProvisions" })}
+                >
+                  准备最终战补给
+                </button>
+              )}
+              {d.finalBattleProvisions === "awaiting" && !pendingChoice && (
+                <button onClick={() => dispatch({ type: "rollDungeonProvisions" })}>
+                  掷最终战补给骰
+                </button>
+              )}
+              {d.finalBattleProvisions === "ready" && <p>最终战补给已就绪，等待开战。</p>}
+              {d.finalBattleProvisions === "ready" && !d.finalFormSequence && (
+                <button onClick={() => dispatch({ type: "prepareFinalBattleForms" })}>
+                  准备最终战形态流程
+                </button>
+              )}
+              {sequence && (
+                <div aria-label="最终战形态流程">
+                  <p>形态顺序：{sequence.forms.map((f) => finalFormNames[f.id]).join(" → ")}</p>
+                  <p>跳过形态：{finalFormNames[sequence.skippedForm]}</p>
+                  <p>
+                    {sequence.progress.status === "complete"
+                      ? "最终战全部形态完成。"
+                      : sequence.progress.status === "fighting"
+                        ? `当前形态：${sequence.current ? finalFormNames[sequence.current.id] : "—"}；${game.battle?.encounter ? "先攻已就绪，请在战斗面板抽取先攻。" : "已部署，请在战斗面板开始战斗。"}`
+                        : `当前形态：${sequence.current ? finalFormNames[sequence.current.id] : "—"}；可部署 Ancestor Room，再开始战斗。`}
+                  </p>
+                  {sequence.progress.status === "awaitingDeployment" && sequence.current && (
+                    <button
+                      onClick={() => dispatch({ type: "deployFinalBattleForm", startBattle: true })}
+                    >
+                      部署并开始当前形态
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          ) : darkestEntry.kind === "ok" ? (
+            <>
+              <p>
+                第四幕只进行一项最暗任务。随机抽 1 张最暗任务，抽到的任务将决定跳过哪个最终战形态。
+              </p>
               <button
-                disabled={gear.length > 0 || !!pendingChoice}
-                onClick={() => dispatch({ type: "beginFinalBattleProvisions" })}
+                data-testid="enter-darkest-dungeon"
+                disabled={!!pendingChoice || gear.length > 0}
+                onClick={() => dispatch({ type: "enterDarkestDungeon" })}
               >
-                准备最终战补给
+                进入最暗地牢（随机抽 1 张最暗任务）
               </button>
-            )}
-            {d.finalBattleProvisions === "awaiting" && !pendingChoice && (
-              <button onClick={() => dispatch({ type: "rollDungeonProvisions" })}>
-                掷最终战补给骰
-              </button>
-            )}
-            {d.finalBattleProvisions === "ready" && <p>最终战补给已就绪，等待开战。</p>}
-            {d.finalBattleProvisions === "ready" && !d.finalFormSequence && (
-              <button onClick={() => dispatch({ type: "prepareFinalBattleForms" })}>
-                准备最终战形态流程
-              </button>
-            )}
-            {sequence && (
-              <div aria-label="最终战形态流程">
-                <p>形态顺序：{sequence.forms.map((f) => finalFormNames[f.id]).join(" → ")}</p>
-                <p>跳过形态：{finalFormNames[sequence.skippedForm]}</p>
-                <p>
-                  {sequence.progress.status === "complete"
-                    ? "最终战全部形态完成。"
-                    : sequence.progress.status === "fighting"
-                      ? `当前形态：${sequence.current ? finalFormNames[sequence.current.id] : "—"}；${game.battle?.encounter ? "先攻已就绪，请在战斗面板抽取先攻。" : "已部署，请在战斗面板开始战斗。"}`
-                      : `当前形态：${sequence.current ? finalFormNames[sequence.current.id] : "—"}；可部署 Ancestor Room，再开始战斗。`}
-                </p>
-                {sequence.progress.status === "awaitingDeployment" && sequence.current && (
-                  <button
-                    onClick={() => dispatch({ type: "deployFinalBattleForm", startBattle: true })}
-                  >
-                    部署并开始当前形态
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        ) : darkestEntry.kind === "ok" ? (
-          <>
-            <p>
-              第四幕只进行一项最暗任务。随机抽 1 张最暗任务，抽到的任务将决定跳过哪个最终战形态。
-            </p>
-            <button
-              data-testid="enter-darkest-dungeon"
-              disabled={!!pendingChoice || gear.length > 0}
-              onClick={() => dispatch({ type: "enterDarkestDungeon" })}
-            >
-              进入最暗地牢（随机抽 1 张最暗任务）
-            </button>
-          </>
-        ) : (
-          <>
-            <p>
-              准备天数已用完。可抽取下一任务（至多两张选一，未选永久弃置）；出征时应用铁匠临时技能并在开局掷奖励补给骰。战役等级{" "}
-              {d.campaignLevel ?? 1}。遗迹 I/II 幕击败 Boss 后须先推进战役等级，再进入村庄准备。
-            </p>
-            {!formal && (d.campaignLevel ?? 1) === 1 && (
+            </>
+          ) : (
+            <>
+              <p>
+                准备天数已用完。可抽取下一任务（至多两张选一，未选永久弃置）；出征时应用铁匠临时技能并在开局掷奖励补给骰。战役等级{" "}
+                {d.campaignLevel ?? 1}。遗迹 I/II 幕击败 Boss 后须先推进战役等级，再进入村庄准备。
+              </p>
+              {!formal && (d.campaignLevel ?? 1) === 1 && (
+                <button
+                  data-testid="advance-campaign-level"
+                  onClick={() => dispatch({ type: "advanceCampaignLevel" })}
+                >
+                  沙盒预览 I→II（跳过未实现的 Boss，不支持正式存档）
+                </button>
+              )}
               <button
-                data-testid="advance-campaign-level"
-                onClick={() => dispatch({ type: "advanceCampaignLevel" })}
+                data-testid="offer-next-quest"
+                disabled={!!pendingChoice || gear.length > 0}
+                onClick={() => dispatch({ type: "offerNextQuest" })}
               >
-                沙盒预览 I→II（跳过未实现的 Boss，不支持正式存档）
+                抽取下一任务
               </button>
-            )}
-            <button
-              data-testid="offer-next-quest"
-              disabled={!!pendingChoice || gear.length > 0}
-              onClick={() => dispatch({ type: "offerNextQuest" })}
-            >
-              抽取下一任务
-            </button>
-          </>
-        ))}
+            </>
+          )}
+        </section>
+      )}
     </section>
   );
 }

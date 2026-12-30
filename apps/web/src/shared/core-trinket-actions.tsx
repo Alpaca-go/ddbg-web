@@ -1,3 +1,4 @@
+import { heroName } from "./hero-name";
 import { coreTrinketFreeActions } from "@ddbg/engine";
 import type { GameState, Command } from "@ddbg/engine";
 export function CoreTrinketActions({
@@ -15,7 +16,8 @@ export function CoreTrinketActions({
     return game.dungeon?.battleCatalog?.heroStats.find((s) => s.id === h?.heroStatId)?.name ?? id;
   };
   if (!actions.length) return null;
-  return (
+  const unavailable = !game.battle && actions.every((a) => !!a.problem);
+  const options = (
     <fieldset data-action-group="provisions" data-testid="core-trinket-actions">
       <legend>使用饰品</legend>
       {actions.map((a) => (
@@ -25,9 +27,18 @@ export function CoreTrinketActions({
           title={a.problem ?? undefined}
           onClick={() => send({ type: "useCoreTrinket", actorId: a.actorId, cardId: a.cardId })}
         >
-          {name(a.actorId)} · {a.label}
+          {heroName(name(a.actorId))} · {a.label}
+          {unavailable && a.problem && <small>{a.problem}</small>}
         </button>
       ))}
     </fieldset>
+  );
+  return unavailable ? (
+    <details className="trinkets-unavailable">
+      <summary>饰品 · 当前不可用（{actions.length}）</summary>
+      {options}
+    </details>
+  ) : (
+    options
   );
 }

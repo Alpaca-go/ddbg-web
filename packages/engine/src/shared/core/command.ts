@@ -5,12 +5,8 @@ import type {
 } from "../../../../data/src/shared/quests/basic-quests";
 import { withFanaticRules } from "../../core/bosses/fanatic/fanatic-rules-compat";
 import { ensurePackHooksRegistered } from "./registry";
-import {
-  settleInventoryOverflow,
-  chooseInventoryOverflow,
-  withInventoryOverflow,
-  finishInventoryOverflowTurn,
-} from "./inventory-overflow";
+import { settleInventoryOverflow, withInventoryOverflow } from "./inventory-overflow";
+import { chooseInventoryOverflow, finishInventoryOverflowTurn } from "./inventory-overflow-choice";
 import { upgradeWealdExpeditionTargets } from "../../weald/monsters/target-compat";
 import { withCoreMonsterHeaderRules } from "../../core/monsters/monster-header-compat";
 import {
@@ -21,9 +17,6 @@ import {
   applyPounderIHamletThreat,
   beginShriekerDungeonTheft,
   chooseShriekerTheft,
-  beginHigherShriekerGain,
-  shriekerSkipsProvisionRolls,
-  resumeShriekerAfterOverflow,
 } from "../../weald/bosses/hamlet";
 import {
   deployHagHigher,
@@ -91,7 +84,7 @@ import {
   applyHigherRuinsHamlet,
   chooseHigherRuinsTheft,
 } from "../../core/bosses/ruins/higher-ruins-hamlet";
-import { applyHigherRuinsBattleSpawn } from "../../core/bosses/ruins/higher-ruins-threat";
+import { applyHigherRuinsBattleSpawn } from "../../core/bosses/ruins/higher-ruins-battle-spawn";
 import { applyCreepingDarknessUnholySpawnStress } from "../../core/quests/p014-creeping-darkness-unholy-stress";
 import { useCoreTrinket } from "../trinkets/core-trinket-free";
 import type { UseCoreTrinketCommand } from "../trinkets/core-trinket-free";
@@ -202,13 +195,7 @@ import {
 import { startDungeonBattle, finishDungeonBattle } from "../dungeon/dungeon-battle";
 import { conditionPoolProblem, replaceConditionQuirk } from "./conditions";
 import { battleHeroCardHolders } from "../battle/battle-hero-card-holders";
-import {
-  recordMonsterSkill,
-  finishTurn,
-  applyEncounterCommand,
-  endAfterCasualties,
-  removeCasualties,
-} from "../dungeon/encounter";
+import { recordMonsterSkill, finishTurn, applyEncounterCommand } from "../dungeon/encounter";
 import { chooseNecromancerISummon } from "../../core/bosses/necromancer/necromancer-i-combat-runtime";
 import { chooseRulebook31Summon } from "../battle/battle-monster-summon";
 import { chooseWealdMonsterSummon } from "../../weald/monsters/monster-summon";
@@ -316,7 +303,7 @@ import {
   isCoveRoomChoice,
   resolveCoveRoomChoice,
 } from "../../cove/rooms/command";
-import { interactLoot, resolveLootChoice } from "../trinkets/loot";
+import { interactLoot, resolveLootChoice } from "../trinkets/loot-action";
 import { chooseStartingProvision, startWithProvisions } from "../hamlet/starting-provisions";
 import { useProvision } from "./provision-use";
 import type { UseProvisionCommand } from "./provision-use";
@@ -325,23 +312,6 @@ import type {
   MonsterActionPreparedEvent,
   PrepareMonsterActionCommand,
 } from "../battle/battle-monster-action";
-
-import { openFamilyTrinketsChest } from "../battle/battle-trinket";
-
-// 共享目录在开战前即可读取；只有玩家发出命令时才需要拾取、弃置和回合结束的处理函数。
-const casualties = { removeCasualties, endAfterCasualties };
-const lootSteps = {
-  ...casualties,
-  finishTurn,
-  beginHigherShriekerGain,
-  shriekerSkipsProvisionRolls,
-  openFamilyTrinketsChest,
-  settleInventoryOverflow,
-};
-const overflowSteps = { resumeShriekerAfterOverflow, finishQuestProvisionFlow, finishTurn };
-export type CasualtySteps = typeof casualties;
-export type LootSteps = typeof lootSteps;
-export type OverflowSteps = typeof overflowSteps;
 
 export type GameState = {
   /** Transient replay context, removed before returning a command result. */
@@ -450,7 +420,7 @@ type BaseCommand =
   | UpgradeHamletBuildingCommand
   | HamletActionCommand
   | { readonly type: "visitNomadWagon"; readonly actorId: string }
-  | { readonly type: "rollDungeonProvisions" }
+  | { readonly type: "rollDungeonProvisions"; readonly covePurifyProvisionFlip?: true | undefined }
   | { readonly type: "restDungeon"; readonly printedRestBudget?: true | undefined }
   | { readonly type: "setupForwardCamp"; readonly provisionId: string }
   | { readonly type: "baitSwineSkiver" }
@@ -766,14 +736,7 @@ ensurePackHooksRegistered();
  * Phase 2 单目标战斗沙盒；规则书第 19–21 页。
  * 等待位移方向 / 区域选择时冻结其他命令；区域选择不重掷骰子。
  */
-function dispatchCommand(
-  state: GameState,
-  command: Command,
-  legacyCardReview: boolean,
-  historicalCollectorPlacement: boolean,
-  historicalFanaticRules: boolean,
-  historicalShufflingHorror: boolean,
-): ApplyResult {
+function dispatchCommand(state: GameState, command: Command, history: CommandHistory): ApplyResult {
   ensurePackHooksRegistered(state.dungeon?.contentPacks);
   if (state.dungeon?.darkest?.excavation?.stage === "provisions")
     return command.type === "resolveChoice"
@@ -892,7 +855,8 @@ function dispatchCommand(
     return applyHamletAction(state, command);
   if (command.type === "useShamblersAltar")
     return useShamblersAltar(state, command.actorId, command.tileSection);
-  if (command.type === "drawHamletEvent") return drawHamletEvent(state, legacyCardReview);
+  if (command.type === "drawHamletEvent")
+    return drawHamletEvent(state, history.cardReview === true);
   if (command.type === "beginFinalPreparation") return beginFinalPreparation(state);
   if (command.type === "prepareFinalBattleForms") return prepareFinalBattleForms(state);
   if (command.type === "beginFinalBattleProvisions") return beginFinalBattleProvisions(state);
@@ -912,7 +876,7 @@ function dispatchCommand(
     return command.type === "resolveChoice"
       ? chooseScoutAheadReveal(state, command.choiceId, command.optionId)
       : rejectBattleCommand(state, "请先完成Scout Ahead房间揭示");
-  const coveQuestPending = resolveCoveQuestPending(finishQuestProvisionFlow, state, command);
+  const coveQuestPending = resolveCoveQuestPending(state, command);
   if (coveQuestPending) return coveQuestPending;
   if (state.dungeon?.pending?.id.startsWith("dungeon-traveling-merchants:"))
     return command.type === "resolveChoice"
@@ -1113,7 +1077,7 @@ function dispatchCommand(
     if (pending.type === "hallAscension") return chooseHallAscension(state, command.optionId);
     if (pending.type === "trinketReward")
       return resolveBattleTrinketChoice(state, command.optionId);
-    if (pending.type === "lootReward") return resolveLootChoice(lootSteps, state, command.optionId);
+    if (pending.type === "lootReward") return resolveLootChoice(state, command.optionId);
     if (pending.type === "startingProvision")
       return chooseStartingProvision(state, command.optionId);
     if (pending.type === "turnStartProvision")
@@ -1185,29 +1149,15 @@ function dispatchCommand(
   if (command.type === "eldritchVault") return beginEldritchVault(state, command.actorId);
   if (command.type === "hideAndHeal") return hideAndHeal(state, command.actorId);
   if (isCoveRoomAction(command)) return applyCoveRoomAction(state, command);
-  if (command.type === "interactLoot") return interactLoot(lootSteps, state, command.actorId);
-  if (command.type === "prepareMonsterAction")
-    return prepareMonsterAction(
-      state,
-      command,
-      historicalCollectorPlacement,
-      historicalFanaticRules,
-      historicalShufflingHorror,
-    );
-  if (command.type === "autoMonsterTurn")
-    return autoMonsterTurn(
-      state,
-      command,
-      historicalCollectorPlacement,
-      historicalFanaticRules,
-      historicalShufflingHorror,
-    );
+  if (command.type === "interactLoot") return interactLoot(state, command.actorId);
+  if (command.type === "prepareMonsterAction") return prepareMonsterAction(state, command, history);
+  if (command.type === "autoMonsterTurn") return autoMonsterTurn(state, command, history);
   if (command.type === "applyShufflingHorrorUndulations")
-    return historicalShufflingHorror
+    return history.shufflingHorror
       ? applyLegacyShufflingHorrorUndulations(state, command.actorId)
       : playShufflingHorrorUndulations(state, command.actorId);
   if (command.type === "applyShufflingHorrorEchoingDisassembly")
-    return historicalShufflingHorror
+    return history.shufflingHorror
       ? applyLegacyShufflingHorrorEchoingDisassembly(state, command.actorId)
       : playShufflingHorrorEchoingDisassembly(state, command.actorId);
   if (command.type === "applyShufflingHorrorLacerate")
@@ -1228,10 +1178,7 @@ function dispatchCommand(
       : autoMonsterTurn(
           state,
           { type: "autoMonsterTurn", actorId: command.actorId },
-          false,
-          false,
-          false,
-          PERFECT_REPLICATION_SKILL_SLOT,
+          { ancestorReplicationSlot: PERFECT_REPLICATION_SKILL_SLOT },
         );
   if (command.type === "applyAncestor1ImperfectReproduction")
     return state.legacyAncestorReplication
@@ -1239,10 +1186,7 @@ function dispatchCommand(
       : autoMonsterTurn(
           state,
           { type: "autoMonsterTurn", actorId: command.actorId },
-          false,
-          false,
-          false,
-          IMPERFECT_REPRODUCTION_SKILL_SLOT,
+          { ancestorReplicationSlot: IMPERFECT_REPRODUCTION_SKILL_SLOT },
         );
   if (command.type === "applyHeartOfDarknessImpendingDoomRoll")
     return applyHeartOfDarknessImpendingDoomRoll(state, command.actorId);
@@ -1290,7 +1234,7 @@ function dispatchCommand(
   if (command.type === "playMonsterSkill") {
     const battle = state.battle;
     if (
-      !historicalShufflingHorror &&
+      !history.shufflingHorror &&
       battle &&
       !battle.monsterAction &&
       shufflingHorrorProductionCombatActive(state)
@@ -1336,41 +1280,49 @@ function dispatchCommand(
   };
 }
 
-/** 新命令显式启用；旧无标记命令严格保留历史容量行为。 */
-export function applyCommand(
+/** 由回放器根据每段历史口径的末尾步数生成，不属于玩家命令。 */
+export type CommandHistory = Readonly<{
+  cardReview?: boolean;
+  wealdTargets?: boolean;
+  coreMonsterHeaders?: boolean;
+  collectorPlacement?: boolean;
+  fanaticRules?: boolean;
+  shufflingHorror?: boolean;
+  darkestMidBossResolution?: boolean;
+  ancestorReplication?: boolean;
+}>;
+
+const currentRules: CommandHistory = {};
+
+export function applyCommand(state: GameState, command: Command): ApplyResult {
+  return applyCommandWithHistory(state, command, currentRules);
+}
+
+/** 仅供本包回放与旧规则测试使用。公共 API 始终按现行规则提交新命令。 */
+export function applyCommandWithHistory(
   state: GameState,
   command: Command,
-  legacy = false,
-  legacyWealdTargets = false,
-  historicalCoreMonsterHeaders = false,
-  historicalCollectorPlacement = false,
-  historicalFanaticRules = false,
-  historicalShufflingHorror = false,
-  historicalDarkestMidBossResolution = false,
-  historicalAncestorReplication = false,
+  history: CommandHistory,
 ): ApplyResult {
-  const weald = legacyWealdTargets ? state : upgradeWealdExpeditionTargets(state);
-  const headers = historicalCoreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
-  const prepared = withFanaticRules(headers, historicalFanaticRules);
+  const weald = history.wealdTargets ? state : upgradeWealdExpeditionTargets(state);
+  const headers = history.coreMonsterHeaders ? weald : withCoreMonsterHeaderRules(weald, false);
+  const prepared = withFanaticRules(headers, history.fanaticRules === true);
+  const historicalBossRules = history.darkestMidBossResolution || history.ancestorReplication;
   const applied = applyCommandRules(
-    historicalDarkestMidBossResolution || historicalAncestorReplication
+    historicalBossRules
       ? {
           ...prepared,
-          ...(historicalDarkestMidBossResolution && { legacyDarkestMidBossResolution: true }),
-          ...(historicalAncestorReplication && { legacyAncestorReplication: true }),
+          ...(history.darkestMidBossResolution && { legacyDarkestMidBossResolution: true }),
+          ...(history.ancestorReplication && { legacyAncestorReplication: true }),
         }
       : prepared,
     command,
-    legacy,
-    historicalCollectorPlacement,
-    historicalFanaticRules,
-    historicalShufflingHorror,
+    history,
   );
   const result = trackPackWounds(
     prepared,
     offerDeepInTheWarrensDiscard(prepared, settleFoulArsenalInfections(prepared, applied)),
   );
-  const historicalBossRules = historicalDarkestMidBossResolution || historicalAncestorReplication;
   if (prepared === state && !historicalBossRules) return result;
   if (result.events.some((event) => event.type === "commandRefused")) return { ...result, state };
   if (!historicalBossRules) return result;
@@ -1387,10 +1339,7 @@ export function applyCommand(
 function applyCommandRules(
   state: GameState,
   command: Command,
-  legacy: boolean,
-  historicalCollectorPlacement: boolean,
-  historicalFanaticRules: boolean,
-  historicalShufflingHorror: boolean,
+  history: CommandHistory,
 ): ApplyResult {
   if (state.dungeon?.pending?.id.startsWith(DEEP_IN_WARRENS_DISCARD_CHOICE))
     return command.type === "resolveChoice"
@@ -1404,14 +1353,7 @@ function applyCommandRules(
       state.inventoryOverflowHold
     )
       return rejectBattleCommand(state, "须先完成当前待选，再启用连锁挤占");
-    const result = applyCommandRules(
-      { ...state, chainCrowding: true },
-      command,
-      legacy,
-      historicalCollectorPlacement,
-      historicalFanaticRules,
-      historicalShufflingHorror,
-    );
+    const result = applyCommandRules({ ...state, chainCrowding: true }, command, history);
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
   if (command.shriekerProvisionSkipRolls && !state.dungeon?.shriekerProvisionSkipRolls) {
@@ -1435,15 +1377,12 @@ function applyCommandRules(
     const result = applyCommandRules(
       { ...state, dungeon: { ...d, shriekerProvisionSkipRolls: true } },
       command,
-      legacy,
-      historicalCollectorPlacement,
-      historicalFanaticRules,
-      historicalShufflingHorror,
+      history,
     );
     return result.events.some((e) => e.type === "commandRefused") ? { ...result, state } : result;
   }
   if (state.inventoryOverflowHold) {
-    const chosen = chooseInventoryOverflow(overflowSteps, state, command);
+    const chosen = chooseInventoryOverflow(state, command);
     const refused = chosen.events.find((e) => e.type === "commandRefused");
     return refused ? rejectBattleCommand(state, refused) : chosen;
   }
@@ -1453,14 +1392,7 @@ function applyCommandRules(
     state.dungeon?.wealdHigherBosses === true ||
     (command.type === "establishImminentThreat" && command.wealdHigherBosses === true);
   const input = enabled ? withInventoryOverflow(state) : state;
-  const result = runCommand(
-    input,
-    command,
-    legacy,
-    historicalCollectorPlacement,
-    historicalFanaticRules,
-    historicalShufflingHorror,
-  );
+  const result = runCommand(input, command, history);
   if (result.events.some((e) => e.type === "commandRefused")) return { ...result, state };
   const settled = enabled
     ? settleInventoryOverflow({ ...result, state: withInventoryOverflow(result.state) })
@@ -1470,29 +1402,21 @@ function applyCommandRules(
 }
 
 /** 任一后续规则拒绝时，整次命令回滚骰子、行动和事件。 */
-function runCommand(
-  state: GameState,
-  command: Command,
-  replayLegacyCardReview = false,
-  historicalCollectorPlacement = false,
-  historicalFanaticRules = false,
-  historicalShufflingHorror = false,
-): ApplyResult {
-  if (state.inventoryOverflowTurn) return finishInventoryOverflowTurn(finishTurn, state, command);
-  const apply = (input: GameState, next: Command, legacy: boolean) =>
+function runCommand(state: GameState, command: Command, history: CommandHistory): ApplyResult {
+  if (state.inventoryOverflowTurn) return finishInventoryOverflowTurn(state, command);
+  const replayLegacyCardReview = history.cardReview === true;
+  // 跨命令的饰品重选可能仍属于旧卡面口径，不改变其他历史开关。
+  const apply = (input: GameState, next: Command, cardReview: boolean) =>
     applyCommandCore(
       input,
       next,
-      legacy,
-      historicalCollectorPlacement,
-      historicalFanaticRules,
-      historicalShufflingHorror,
+      cardReview === replayLegacyCardReview ? history : { ...history, cardReview },
     );
   const d = state.dungeon;
   if (d?.shriekerTheft) {
     const resolveTheft = (current: GameState, chosen: Command) =>
       chosen.type === "resolveChoice"
-        ? chooseShriekerTheft(finishTurn, current, chosen.choiceId, chosen.optionId, (next) =>
+        ? chooseShriekerTheft(current, chosen.choiceId, chosen.optionId, (next) =>
             finishQuestProvisionFlow(next, [], true),
           )
         : rejectBattleCommand(current, "请先完成 Shrieker 补给弃置");
@@ -1569,15 +1493,12 @@ function runCommand(
 function applyCommandCore(
   state: GameState,
   command: Command,
-  legacyCardReview: boolean,
-  historicalCollectorPlacement: boolean,
-  historicalFanaticRules: boolean,
-  historicalShufflingHorror: boolean,
+  history: CommandHistory,
 ): ApplyResult {
   if (
-    pounderDungeonThreatActive(state) &&
-    !state.dungeon?.pounderHamletThreats &&
-    state.dungeon?.phase === "inHamlet"
+    state.dungeon?.phase === "inHamlet" &&
+    !state.dungeon.pounderHamletThreats &&
+    pounderDungeonThreatActive(state)
   )
     return rejectBattleCommand(state, "Pounder 村庄轰炸与日末续接尚未开放，保留回村进度");
   const heroes = state.battle ? battleHeroCardHolders(state.battle) : (state.dungeon?.heroes ?? []);
@@ -1633,20 +1554,8 @@ function applyCommandCore(
       applyCreepingDarknessUnholySpawnStress(
         state,
         applyHigherRuinsBattleSpawn(
-          casualties,
           state,
-          applyHigherRuinsHamlet(
-            state,
-            command,
-            dispatchCommand(
-              state,
-              command,
-              legacyCardReview,
-              historicalCollectorPlacement,
-              historicalFanaticRules,
-              historicalShufflingHorror,
-            ),
-          ),
+          applyHigherRuinsHamlet(state, command, dispatchCommand(state, command, history)),
         ),
       ),
     ),

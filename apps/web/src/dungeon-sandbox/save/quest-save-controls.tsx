@@ -1,5 +1,6 @@
 import type { ReplayProgress } from "./quest-replay";
 import type { slotInfo } from "./save-summary";
+import { useOtherCampaignTab } from "./other-campaign-tab";
 import { QuestSlots } from "./quest-slots";
 import { useState } from "react";
 import type { Command, GameState, QuestStart, QuestSaveV2 } from "@ddbg/engine";
@@ -26,6 +27,7 @@ export function QuestSaveControls({
     commands: readonly Command[];
     questStart: QuestStart;
     save: () => Promise<QuestSaveV2>;
+    retry: (() => Promise<void>) | null;
     recovery: { label: string; create: () => Promise<QuestSaveV2> } | null;
     saveMark: SaveMark | null;
     backupStep: number | null;
@@ -37,7 +39,13 @@ export function QuestSaveControls({
   } | null;
   restore: Restore;
 }) {
+  const shared = useOtherCampaignTab(active?.questStart);
   const [notice, setNotice] = useState("");
+  const [previousStep, setPreviousStep] = useState(active?.commands);
+  if (active?.commands !== previousStep) {
+    setPreviousStep(active?.commands);
+    setNotice("");
+  }
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<ReplayProgress>();
   const working = progress ? (
@@ -86,6 +94,15 @@ export function QuestSaveControls({
         </p>
       )}
       <div className="button-row">
+        {active?.retry && (
+          <button
+            className="restore-latest"
+            disabled={busy}
+            onClick={() => void run(active.retry!)}
+          >
+            重试本战
+          </button>
+        )}
         {active && (
           <button
             disabled={busy}
@@ -121,12 +138,13 @@ export function QuestSaveControls({
           working={working}
           disabled={busy}
           restore={restoreJson}
+          resume={(json, source, origin) => void run(() => restoreJson(json, source, origin))}
           writeSlot={
             active
               ? async (n, key, check, name) => {
                   const slot = {
                     ...active.info(),
-                    ...(name ? { name } : {}),
+                    name,
                     save: await active.save(),
                   };
                   await writeLocalQuestSave(JSON.stringify(slot), localStorage, key, () => {
@@ -228,9 +246,12 @@ export function QuestSaveControls({
         </details>
       </div>
       {busy && <p role="status">{working}</p>}
-      {!busy && (notice || status || active?.backupWarning) && (
+      {!busy && (notice || status || shared || active?.backupWarning) && (
         <p role="status">
-          {notice && <span>{notice}</span>} {status}
+          {notice && <span className="save-notice">{notice}</span>} {!notice && status}
+          {shared && (
+            <strong className="backup-warning"> 同种子任务另有页面打开，快捷档共用。</strong>
+          )}
           {active?.backupWarning && (
             <strong className="backup-warning"> {active.backupWarning}</strong>
           )}

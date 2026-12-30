@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { AidIcon } from "../../card-art/player-aid-icon";
+import { useState, type ReactNode } from "react";
 import type { GameState } from "@ddbg/engine";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { CampaignIcon, HeroFigure, sceneArt } from "../../card-art/campaign-art";
@@ -7,12 +8,14 @@ import { campaignParty } from "../campaign-party";
 
 export type CampaignResultProps = {
   game: GameState;
+  overview?: ReactNode;
   onNewCampaign?: () => void;
   recent?: readonly string[];
   archive?: { steps: number; download: (compressed?: boolean) => Promise<void> } | undefined;
 };
 
 export function CampaignResult({
+  overview,
   game,
   victory,
   reason,
@@ -55,7 +58,8 @@ export function CampaignResult({
         <p>{reason}</p>
         <ul aria-label="终局队伍">
           {campaignParty(game).map((hero) => {
-            const { name } = hero;
+            const { name, life, wounds, stress } = hero;
+            const remaining = life === undefined ? undefined : Math.max(0, life - wounds);
             return (
               <li
                 key={hero.id}
@@ -72,8 +76,16 @@ export function CampaignResult({
                 {hero.dead ? (
                   <strong>阵亡</strong>
                 ) : (
-                  <span>
-                    伤口 {hero.wounds ?? 0} · 压力 {hero.stress ?? 0}
+                  <span className="end-vitals">
+                    {life !== undefined && life > 0 && (
+                      <span>
+                        生命 {remaining}/{life} {remaining === 0 && <strong>死门</strong>}
+                      </span>
+                    )}
+                    <span>
+                      <AidIcon kind="wound" /> 伤口 {wounds} · <AidIcon kind="stress" /> 压力{" "}
+                      {stress}
+                    </span>
                   </span>
                 )}
               </li>
@@ -91,6 +103,7 @@ export function CampaignResult({
           </details>
         )}
         <div className="end-actions">
+          {overview}
           {archive && (
             <button type="button" disabled={busy} onClick={() => void download()}>
               导出终局存档

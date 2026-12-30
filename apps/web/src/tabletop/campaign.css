@@ -563,7 +563,12 @@ button:enabled:active {
 .tt-root--formal .tt-hero-row__conditions:empty {
   display: none;
 }
+.tt-root--formal .tt-hero-row__meta > span {
+  white-space: nowrap;
+}
 .tt-root--formal .tt-hero-row__meta {
+  flex-wrap: wrap;
+  align-items: center;
   font-size: 13px;
   color: #c3af91;
   gap: 6px;
@@ -675,7 +680,7 @@ button:enabled:active {
   white-space: nowrap;
   margin: 0;
 }
-.quest-pair button {
+.quest-pair article > button[data-quest] {
   flex: 1;
   white-space: normal;
 }
@@ -1557,7 +1562,7 @@ button:enabled:active {
   outline-offset: -6px;
   box-shadow: 0 24px 60px #000;
 }
-.campaign-end .campaign-icon {
+.campaign-end > section > .campaign-icon {
   width: 68px;
   height: 68px;
 }
@@ -1632,10 +1637,44 @@ button:enabled:active {
   gap: 14px;
   margin: 20px auto 6px;
 }
+.end-vitals {
+  display: grid;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+  color: #efdbbd;
+}
+.end-vitals > span:last-child {
+  white-space: nowrap;
+  font-size: 13px;
+}
+.campaign-end .campaign-icon[style*="none"] {
+  display: none;
+}
 .end-actions button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
   min-width: 148px;
   font-size: 16px;
   padding: 9px 20px;
+}
+@media (max-height: 760px) {
+  .campaign-end > section {
+    padding-block: 16px;
+    line-height: 1.6;
+  }
+  .campaign-end > section > .campaign-icon {
+    width: 50px;
+    height: 50px;
+  }
+  .campaign-end ul {
+    margin-block: 12px;
+    padding-block: 10px;
+  }
+  .campaign-end .end-actions {
+    margin-top: 12px;
+  }
 }
 .campaign-end .end-note {
   color: #c9bca8;

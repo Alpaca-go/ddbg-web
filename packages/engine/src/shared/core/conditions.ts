@@ -1,3 +1,4 @@
+import { completeCardPartition } from "./card-partition";
 import { availableTrinket, spendTrinket, trinketChoice } from "../trinkets/trinket-reactions";
 import type { TrinketScope } from "../trinkets/trinket-reactions";
 import { diseaseCardSchema } from "../../../../data/src/core/hamlet/disease";
@@ -32,8 +33,8 @@ function approvedQuirkProblem(card: NormalizedQuirkCard): boolean {
 const diseaseCatalog = replayCatalog((cards: ConditionPool["diseases"]) => {
   if (cards.length !== 11 || Array.from(cards).some((c) => !validCard(diseaseCardSchema, c)))
     return null;
-  const ids = cards.map((c) => c.id);
-  return new Set(ids).size === cards.length ? ids : null;
+  const ids = new Set(cards.map((c) => c.id));
+  return ids.size === cards.length ? ids : null;
 });
 const quirkCatalog = replayCatalog((cards: ConditionPool["quirks"]) => {
   if (
@@ -52,8 +53,8 @@ const quirkCatalog = replayCatalog((cards: ConditionPool["quirks"]) => {
   if (ids.size !== cards.length) return null;
   return {
     ids,
-    negativeIds: cards.filter((c) => c.polarity === "negative").map((c) => c.id),
-    positiveIds: cards.filter((c) => c.polarity === "positive").map((c) => c.id),
+    negativeIds: new Set(cards.filter((c) => c.polarity === "negative").map((c) => c.id)),
+    positiveIds: new Set(cards.filter((c) => c.polarity === "positive").map((c) => c.id)),
   };
 });
 
@@ -120,66 +121,31 @@ export function conditionPoolProblem(
   const heldDiseases = holders.flatMap((h) => (h.diseaseId ? [h.diseaseId] : []));
   const heldQuirks = holders.flatMap((h) => h.quirkIds ?? []);
   const { negativeIds, positiveIds } = quirks;
-  const partitions = [
-    {
-      all: diseaseIds,
-      parts: [
-        ...(pool.diseaseDeck ??
-          diseaseIds.filter(
-            (id) => !heldDiseases.includes(id) && !pool.diseaseDiscard.includes(id),
-          )),
-        ...pool.diseaseDiscard,
-        ...heldDiseases,
-      ],
-    },
-    {
-      all: negativeIds,
-      parts: [
-        ...(pool.negativeDeck ??
-          negativeIds.filter((id) => !heldQuirks.includes(id) && !pool.quirkDiscard.includes(id))),
-        ...pool.quirkDiscard.filter((id) => negativeIds.includes(id)),
-        ...heldQuirks.filter((id) => negativeIds.includes(id)),
-        ...(pool.incomingQuirk && negativeIds.includes(pool.incomingQuirk.cardId)
-          ? [pool.incomingQuirk.cardId]
-          : []),
-      ],
-    },
-    {
-      all: positiveIds,
-      parts: [
-        ...(pool.positiveDeck ??
-          positiveIds.filter((id) => !heldQuirks.includes(id) && !pool.quirkDiscard.includes(id))),
-        ...pool.quirkDiscard.filter((id) => positiveIds.includes(id)),
-        ...heldQuirks.filter((id) => positiveIds.includes(id)),
-        ...(pool.incomingQuirk && positiveIds.includes(pool.incomingQuirk.cardId)
-          ? [pool.incomingQuirk.cardId]
-          : []),
-      ],
-    },
-  ];
+  const accounted = (ids: ReadonlySet<string>, deck: readonly string[] | null | undefined) => {
+    const incoming = pool.incomingQuirk?.cardId;
+    return completeCardPartition(
+      ids,
+      deck,
+      [pool.quirkDiscard.filter((id) => ids.has(id)), heldQuirks.filter((id) => ids.has(id))],
+      incoming !== undefined && ids.has(incoming) ? incoming : undefined,
+    );
+  };
   if (
-    new Set(heldQuirks).size !== heldQuirks.length ||
-    Array.from(pool.quirkDiscard).some((id) => !quirks.ids.has(id) || heldQuirks.includes(id)) ||
-    new Set(pool.quirkDiscard).size !== pool.quirkDiscard.length ||
-    partitions.some(
-      ({ all, parts }) =>
-        parts.length !== all.length ||
-        new Set(parts).size !== all.length ||
-        parts.some((id) => !all.includes(id)),
-    )
+    Array.from(pool.quirkDiscard).some((id) => !quirks.ids.has(id)) ||
+    !completeCardPartition(diseaseIds, pool.diseaseDeck, [pool.diseaseDiscard, heldDiseases]) ||
+    !accounted(negativeIds, pool.negativeDeck) ||
+    !accounted(positiveIds, pool.positiveDeck)
   )
     return "疾病 / 怪癖牌堆、弃牌与英雄持牌不守恒";
   if (
     pool.incomingQuirk &&
-    (!pool.quirks.some((c) => c.id === pool.incomingQuirk!.cardId) ||
+    (!quirks.ids.has(pool.incomingQuirk.cardId) ||
       !heroes.some(
         (h) =>
           h.id === pool.incomingQuirk!.heroId &&
           !h.dead &&
           h.quirkIds?.length === 3 &&
-          h.quirkIds.some((id) =>
-            pool.quirks.some((c) => c.id === id && c.polarity === "positive"),
-          ),
+          h.quirkIds.some((id) => positiveIds.has(id)),
       ))
   )
     return "怪癖替换选择无效";

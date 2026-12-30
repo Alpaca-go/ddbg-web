@@ -1,11 +1,36 @@
 import { captureQuestRecoveryDraft } from "@ddbg/engine";
 import { checkpoint } from "./checkpoint";
 import { useDungeonStore } from "../store";
-import { draftKey, rotateAutomatic, writeDraft, type SavedRecord } from "./automatic-storage";
+import {
+  compactDraft,
+  newDraftKey,
+  rotateAutomatic,
+  writeDraft,
+  type SavedRecord,
+} from "./automatic-storage";
 import { saveQuest } from "./quest-save-runtime";
 import { slotInfo } from "./save-summary";
 
 type Progress = ReturnType<typeof useDungeonStore.getState>;
+const draftKeys = new WeakMap<NonNullable<Progress["questStart"]>, string>();
+function sessionKey(start: NonNullable<Progress["questStart"]>) {
+  const key = draftKeys.get(start) ?? newDraftKey();
+  draftKeys.set(start, key);
+  return key;
+}
+
+/** 重试前同步保留此会话的原进度。写入失败必须停在原局。 */
+export function preserveBeforeRetry() {
+  const { game, commands, questStart } = useDungeonStore.getState();
+  if (!questStart) throw new Error("无法保留当前战役");
+  const save = captureQuestRecoveryDraft(questStart, commands, game);
+  const json = JSON.stringify({ ...slotInfo(game, questStart, commands.length, "重试前"), save });
+  try {
+    writeDraft(localStorage, sessionKey(questStart), json);
+  } catch {
+    throw new Error("重试前草稿写入失败，保留当前进度。请先导出存档。");
+  }
+}
 
 /** 仅观察引擎已接受的命令。节点可早于当前步，但不得跨战役、倒序完成或改写手动档。 */
 export function watchAutosaves() {
@@ -15,13 +40,14 @@ export function watchAutosaves() {
   let stopped = false;
   let working = false;
   let verified = initial.saveMark ? initial.commands.length : -1;
-  let drafted = -1;
   let checkpointRecord: SavedRecord | undefined;
-  const localKey =
-    draftKey + "." + Array.from(crypto.getRandomValues(new Uint32Array(4))).join(".");
+  let drafted = -1;
+  const draftKey = sessionKey(start);
+  let lastTime = 0;
+  const timestamp = () => (lastTime = Math.max(lastTime + 1, Date.now()));
   let quiet: ReturnType<typeof setTimeout> | undefined;
   let deadline: ReturnType<typeof setTimeout> | undefined;
-  const pending: { state: Progress; label: string }[] = [];
+  const pending: { state: Progress; label: string; time: number }[] = [];
   const current = () =>
     !stopped &&
     useDungeonStore.getState().session === initial.session &&
@@ -35,7 +61,7 @@ export function watchAutosaves() {
     checkpointRecord = record;
     verified = step;
     if (drafted > step) return;
-    localStorage.setItem(localKey, record.raw);
+    localStorage.setItem(draftKey, record.raw);
     drafted = step;
   }
 
@@ -44,8 +70,8 @@ export function watchAutosaves() {
     const { key, raw } = checkpointRecord;
     try {
       if (localStorage.getItem(key) === raw) return;
-      if (drafted <= verified && localStorage.getItem(localKey) !== raw) {
-        localStorage.setItem(localKey, raw);
+      if (drafted <= verified && localStorage.getItem(draftKey) !== raw) {
+        localStorage.setItem(draftKey, raw);
         drafted = verified;
       }
       checkpointRecord = undefined;
@@ -67,21 +93,29 @@ export function watchAutosaves() {
         const {
           state: { game, commands },
           label,
+          time,
         } = pending.shift()!;
         try {
           const info = slotInfo(game, start!, commands.length, label);
           const save = await saveQuest(start!, commands, game);
           if (!current()) return;
-          await rotateAutomatic(
+          const rotated = await rotateAutomatic(
             localStorage,
             JSON.stringify({ ...info, save }),
             () => {
               if (!current()) throw new Error("战役已切换");
             },
-            Date.now(),
+            time,
+            (compressed) => {
+              if (drafted >= commands.length) return;
+              writeDraft(localStorage, draftKey, compressed, time);
+              drafted = commands.length;
+              useDungeonStore.setState({ draftStep: drafted });
+            },
             (record) => retain(record, commands.length),
           );
           if (!current()) return;
+          if (!rotated) continue;
           useDungeonStore.setState({
             backupStep: verified,
             draftStep: drafted > verified ? drafted : null,
@@ -97,7 +131,7 @@ export function watchAutosaves() {
     }
   }
   function enqueue(state: Progress, label: string) {
-    pending.push({ state, label });
+    pending.push({ state, label, time: timestamp() });
     if (pending.length > 3) pending.shift();
     void flush();
   }
@@ -110,19 +144,19 @@ export function watchAutosaves() {
   function draft() {
     clearTimers();
     if (!current()) return;
-    const { game, commands } = useDungeonStore.getState();
     checkShared();
+    const { game, commands } = useDungeonStore.getState();
     const step = commands.length;
-    if (
-      step <= Math.max(verified, drafted) ||
-      game.dungeon?.campaignVictory ||
-      game.dungeon?.campaignFailure
-    )
-      return;
+    if (step <= verified || game.dungeon?.campaignVictory || game.dungeon?.campaignFailure) return;
     try {
+      if (step === drafted && localStorage.getItem(draftKey) !== null) return;
       const save = captureQuestRecoveryDraft(start!, commands, game);
       const json = JSON.stringify({ ...slotInfo(game, start!, step), save });
-      writeDraft(localStorage, json, Date.now(), localKey);
+      const raw = writeDraft(localStorage, draftKey, json, timestamp());
+      if (raw.length > 64 * 1024 && document.visibilityState !== "hidden")
+        void compactDraft(localStorage, draftKey, raw).catch(() => {
+          // 已同步保留完整 JSON。压缩失败不影响读取。
+        });
       drafted = step;
       useDungeonStore.setState({ draftStep: step });
     } catch {
@@ -133,16 +167,16 @@ export function watchAutosaves() {
     if (document.visibilityState === "hidden") draft();
     else checkShared();
   };
-  // 只有本页退出且备份仍在时，才回收完全重复的副本。更新的草稿仍保留。
+  // 只有本页退出且备份仍在时，才回收完全重复的副本。重试前、更新的草稿均保留。
   function release() {
     const record = checkpointRecord;
     if (!record) return;
     try {
       if (
         localStorage.getItem(record.key) === record.raw &&
-        localStorage.getItem(localKey) === record.raw
+        localStorage.getItem(draftKey) === record.raw
       )
-        localStorage.removeItem(localKey);
+        localStorage.removeItem(draftKey);
     } catch {
       // 保留重复条目也安全，恢复列表按内容折叠。
     }

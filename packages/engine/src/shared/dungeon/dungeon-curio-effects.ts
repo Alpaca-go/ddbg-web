@@ -1,5 +1,5 @@
 import { COLLECTOR_CURIO_THEFT_MAX_ROLL } from "../../../../data/src/core/bosses/collector/collector";
-import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provisions-runtime";
+import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provision-rules";
 import { curioRewardTheft } from "../../core/bosses/ruins/higher-ruins-threat";
 import {
   buildCurioResolutionSteps,
