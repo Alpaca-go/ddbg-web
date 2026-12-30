@@ -403,3 +403,7 @@
 .tactical-unit[data-threatened="true"] .unit-target {
   color: #ff9377;
 }
+
+.optional-actions {
+  color: #ffe097;
+}

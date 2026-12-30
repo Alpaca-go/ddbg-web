@@ -21,6 +21,8 @@ export function BattleMonsterControls({
   actor,
   action,
   frozen,
+  quickBattle,
+  optionalActions,
   monsterCard,
   monsterSkill,
   entityName,
@@ -30,6 +32,8 @@ export function BattleMonsterControls({
   readonly actor: BattleEntity | undefined;
   readonly action: PreparedMonsterAction | null | undefined;
   readonly frozen: boolean;
+  readonly quickBattle: boolean;
+  readonly optionalActions: readonly string[];
   readonly monsterCard: DisplayMonsterCard | undefined;
   readonly monsterSkill: (MonsterSkillView & { readonly name?: string | undefined }) | undefined;
   readonly entityName: (id: string) => string;
@@ -38,7 +42,7 @@ export function BattleMonsterControls({
   const target = action && battle.entities.find((e) => e.id === action.targetId);
   return (
     <>
-      {actor && (
+      {actor && battle.pending?.type !== "turnStartProvision" && (
         <div className="monster-plan" aria-label="怪物行动进度">
           <ol>
             {["选招与目标", "定位", "结算"].map((label, i) => (
@@ -59,13 +63,20 @@ export function BattleMonsterControls({
               自身 {actor.areaId} 区
               {target && target.id !== actor.id && " · 目标 " + target.areaId + " 区"}
               {action.positioned && " · 已定位"}
+              {!frozen && !!optionalActions.length && (
+                <strong className="optional-actions">
+                  {" "}
+                  · 掷骰前可用{optionalActions.join("、")}
+                </strong>
+              )}
             </span>
           )}
         </div>
       )}
       {!frozen && actor && (
         <div className="monster-controls">
-          {!isInvokingMonster(battle, actor.id) &&
+          {!quickBattle &&
+            !isInvokingMonster(battle, actor.id) &&
             battle.monsters?.find((c) => c.id === actor.monsterCardId)?.stanceGroups && (
               <button
                 onClick={() => send({ type: "autoMonsterTurn", actorId: actor.id })}

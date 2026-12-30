@@ -42,6 +42,13 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await page.screenshot({ path: testInfo.outputPath("entry.png") });
   await expect(page.getByTestId("tabletop-initiative")).toContainText("第 — / 4 轮");
   await click("开始战斗");
+  const quick = page.getByTestId("tabletop-initiative").getByRole("checkbox", { name: "快速战斗" });
+  await expect(quick).not.toBeChecked();
+  await click("战役设置");
+  const settings = page.getByRole("dialog", { name: "战役设置" });
+  await settings.getByRole("checkbox", { name: "快速战斗" }).check();
+  await settings.getByRole("button", { name: "关闭" }).click();
+  await expect(quick).toBeChecked();
   const remaining = page.getByTestId("formal-initiative-remaining");
   const before = Number((await remaining.innerText()).match(/\d+/)![0]);
   await click("抽取先攻");
@@ -57,6 +64,8 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   const dockBox = await page.getByTestId("tabletop-action-dock").boundingBox();
   expect(detailBox!.y + detailBox!.height).toBeLessThanOrEqual(dockBox!.y);
   await page.getByRole("button", { name: "关闭详情", exact: true }).click();
+  await expect(page.getByRole("group", { name: "待选决策 · 十字军" })).toBeVisible();
+  await quick.uncheck();
   await expect(page.getByRole("group", { name: "待选决策 · 十字军" })).toBeVisible();
   await click("结算回合开始效果");
   await expect(page.getByTestId("turn-status")).toContainText(/剩余 .* 行动|怪物回合/);
@@ -234,8 +243,15 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   expect(duplicateKeys).toEqual([]);
   // 按真实动作耗尽四轮；跨阶段只淘汰失效详情，保留仍在队伍中的英雄。
   let pickedPawn = false;
+  await quick.check();
+  let fastMonster = false;
   const finishBattle = async () => {
     for (let step = 0; step < 240; step++) {
+      if (
+        !fastMonster &&
+        (await page.locator(".quick-summary").filter({ hasText: "选招" }).count())
+      )
+        fastMonster = true;
       if (await page.getByRole("button", { name: "返回地牢地图", exact: true }).count()) break;
       const choice = page.locator("fieldset.choice button").first();
       if (await choice.count()) {
@@ -288,6 +304,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
     }
   };
   await finishBattle();
+  expect(fastMonster).toBe(true);
   await page.getByTestId("tabletop-hero-row-hero-0").click();
   await click("返回地牢地图");
   await expect(page.getByTestId("tabletop-detail-hero")).toBeVisible();

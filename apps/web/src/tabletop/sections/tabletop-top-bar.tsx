@@ -34,6 +34,7 @@ function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText
 }
 
 export function TabletopTopBar({
+  settings,
   formalResources,
   phase,
   stepText,
@@ -50,6 +51,7 @@ export function TabletopTopBar({
   onSelectQuest,
   questDetailSelected,
 }: {
+  readonly settings?: React.ReactNode;
   readonly formalResources?: {
     gold: number | undefined;
     light: number | undefined;
@@ -199,6 +201,7 @@ export function TabletopTopBar({
         )}
       </div>
       <div className="campaign-tools">
+        {settings}
         {onToggleRules && (
           <button
             type="button"

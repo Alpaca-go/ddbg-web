@@ -18,6 +18,7 @@ import {
   readFinalFormSequence,
   readPrintedTargets,
   battleProvisionEffects,
+  coreTrinketFreeActions,
 } from "@ddbg/engine";
 import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
@@ -52,6 +53,7 @@ export function BattleView({
   events,
   commands,
   notice,
+  quickBattle = false,
   formal = false,
 }: {
   game: GameState;
@@ -61,6 +63,7 @@ export function BattleView({
   events: readonly GameEvent[];
   commands: readonly Command[];
   notice?: string;
+  quickBattle?: boolean;
   formal?: boolean;
 }) {
   const [seed, setSeed] = useState("1");
@@ -1122,6 +1125,17 @@ export function BattleView({
           )}
           {turn?.type === "monster" && (
             <BattleMonsterControls
+              quickBattle={quickBattle}
+              optionalActions={
+                action?.positioned
+                  ? [
+                      ...(supplies.some((item) => battleProvisionEffects(item).length)
+                        ? ["补给"]
+                        : []),
+                      ...(coreTrinketFreeActions(game).some((a) => !a.problem) ? ["饰品"] : []),
+                    ]
+                  : []
+              }
               battle={battle}
               actor={actor}
               action={action}

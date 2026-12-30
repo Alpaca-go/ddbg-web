@@ -33,6 +33,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     eventLog,
     commands,
     questStart,
+    quickBattle,
     dispatch,
     reset,
     select,
@@ -103,6 +104,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
       <AppErrorBoundary fallback={<CampaignRecovery view="战斗" />}>
         <Suspense fallback={<p role="status">正在加载战斗版图…</p>}>
           <BattleView
+            quickBattle={quickBattle && !!questStart}
             formal={formal}
             game={game}
             dispatch={dispatch}

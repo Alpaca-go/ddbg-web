@@ -86,6 +86,44 @@ function heroDisplayNameFromCatalog(hero: {
   return stat?.name ?? "—";
 }
 
+function changeQuickBattle(enabled: boolean) {
+  useDungeonStore.setState({ quickBattle: enabled, quickSummary: "" });
+}
+
+function SessionSettings() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const quickBattle = useDungeonStore((s) => s.quickBattle);
+  return (
+    <>
+      <button
+        type="button"
+        className="tt-top__btn"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current?.showModal()}
+      >
+        战役设置
+      </button>
+      <dialog className="quest-slots" ref={dialog} aria-label="战役设置">
+        <header>
+          <h2>战役设置</h2>
+          <button type="button" onClick={() => dialog.current?.close()}>
+            关闭
+          </button>
+        </header>
+        <label className="slot-label">
+          <input
+            type="checkbox"
+            checked={quickBattle}
+            onChange={(e) => changeQuickBattle(e.currentTarget.checked)}
+          />
+          快速战斗
+        </label>
+        <p>仅本页 · 自动衔接本回合步骤，遇补给、饰品或待选决定暂停。下一张先攻仍由你抽取。</p>
+      </dialog>
+    </>
+  );
+}
+
 export function TabletopFormalShell({
   tools,
   preEmbarkPhase = null,
@@ -99,6 +137,8 @@ export function TabletopFormalShell({
   readonly setupQuest?: Partial<TabletopQuestMeta>;
   readonly children: ReactNode;
 }) {
+  const quickBattle = useDungeonStore((s) => s.quickBattle);
+  const quickSummary = useDungeonStore((s) => s.quickSummary);
   const storeGame = useDungeonStore((s) => s.game);
   const send = useDungeonStore((s) => s.dispatch);
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
@@ -313,6 +353,7 @@ export function TabletopFormalShell({
         detailOpen={detailOpen}
       >
         <TabletopTopBar
+          settings={engineGame && <SessionSettings />}
           formalResources={formalResources}
           phase={flowPhase}
           stepText={step ? `${step.label} · ${step.hint}` : flowStepText}
@@ -366,6 +407,7 @@ export function TabletopFormalShell({
 
         {flowPhase === "battle" && engineGame?.battle && (
           <FormalBattleInitiative
+            quick={{ enabled: quickBattle, summary: quickSummary, change: changeQuickBattle }}
             fourRoundLimit={encounterForcesRetreatAfterRound(engineGame, 4)}
             encounter={engineGame.battle.encounter}
             revealed={revealedInitiative}

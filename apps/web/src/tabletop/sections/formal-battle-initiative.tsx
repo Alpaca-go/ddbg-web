@@ -8,7 +8,9 @@ export function FormalBattleInitiative({
   entityName,
   revealed,
   candidateIds,
+  quick,
 }: {
+  readonly quick?: { enabled: boolean; summary: string; change: (enabled: boolean) => void };
   readonly fourRoundLimit?: boolean;
   readonly encounter: EncounterState | undefined;
   readonly revealed: readonly ("hero" | "monster")[];
@@ -31,7 +33,20 @@ export function FormalBattleInitiative({
       aria-label={status ? "当前行动与先攻 · " + status : "当前行动与先攻"}
       data-testid="tabletop-initiative"
     >
-      <h3 className="tt-init__title">先攻与回合</h3>
+      <div className="initiative-title">
+        <h3 className="tt-init__title">先攻与回合</h3>
+        {quick && (
+          <label title="仅本页。连续处理当前角色没有选择的步骤，遇到补给、饰品或玩家决定时暂停。">
+            <input
+              type="checkbox"
+              aria-label="快速战斗"
+              checked={quick.enabled}
+              onChange={(e) => quick.change(e.currentTarget.checked)}
+            />
+            快速
+          </label>
+        )}
+      </div>
 
       <div className="tt-init__round">
         第 <strong>{encounter?.round ?? "—"}</strong>
@@ -56,7 +71,12 @@ export function FormalBattleInitiative({
           </small>
         )}
       </div>
-      {encounter && (
+      {quick?.enabled && (
+        <p className="quick-summary" aria-live="polite">
+          {quick.summary ? "已衔接 · " + quick.summary : "遇补给或决定时暂停"}
+        </p>
+      )}
+      {encounter && !quick?.enabled && (
         <div className="initiative-backs" aria-hidden="true">
           {Array.from({ length: encounter.deck.length }, (_, i) => (
             <i key={i} />
