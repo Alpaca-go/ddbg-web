@@ -28,7 +28,12 @@ export type ReplayRequest =
     }
   | { kind: "load"; json: string };
 
-export function replayQuest(request: ReplayRequest) {
+export type ReplayProgress = { kind: "progress"; completed: number; total: number };
+
+export function replayQuest(
+  request: ReplayRequest,
+  progress?: (completed: number, total: number) => void,
+) {
   if (request.kind === "save")
     return {
       kind: request.kind,
@@ -37,25 +42,30 @@ export function replayQuest(request: ReplayRequest) {
         : verifyCompactQuestSave(request.input, taskSources),
     };
   const { json } = request;
-  const loaded = loadQuestSave(JSON.parse(json), taskSources, [
-    preLevelThreeMonsterTaskSources,
-    preWarrensTaskSources,
-    preHeroStatReviewTaskSources,
-    preTemplarsTaskSources,
-    preShufflingHorrorTaskSources,
-    preMammothCystTaskSources,
-    preFinalBattleBossCatalogTaskSources,
-    preFanaticTaskSources,
-    preCollectorTaskSources,
-    preProphetTaskSources,
-    preNecromancerTaskSources,
-    preDarkestTaskSources,
-    preAbominationTaskSources,
-    preBossTaskSources,
-    sixHeroTaskSources,
-    previousTaskSources,
-    legacyTaskSources,
-  ]);
+  const loaded = loadQuestSave(
+    JSON.parse(json),
+    taskSources,
+    [
+      preLevelThreeMonsterTaskSources,
+      preWarrensTaskSources,
+      preHeroStatReviewTaskSources,
+      preTemplarsTaskSources,
+      preShufflingHorrorTaskSources,
+      preMammothCystTaskSources,
+      preFinalBattleBossCatalogTaskSources,
+      preFanaticTaskSources,
+      preCollectorTaskSources,
+      preProphetTaskSources,
+      preNecromancerTaskSources,
+      preDarkestTaskSources,
+      preAbominationTaskSources,
+      preBossTaskSources,
+      sixHeroTaskSources,
+      previousTaskSources,
+      legacyTaskSources,
+    ],
+    progress,
+  );
 
   return { kind: request.kind, loaded };
 }
@@ -67,7 +77,13 @@ export const replayModule = import.meta.url;
 if (typeof self !== "undefined" && typeof document === "undefined") {
   self.onmessage = (event: MessageEvent<ReplayRequest>) => {
     try {
-      self.postMessage(replayQuest(event.data));
+      self.postMessage(
+        replayQuest(event.data, (completed, total) => {
+          // 长档最多更新二十次。读完命令后仍须核验快照及状态摘要。
+          if (total >= 128 && (completed === total || completed % Math.ceil(total / 20) === 0))
+            self.postMessage({ kind: "progress", completed, total } satisfies ReplayProgress);
+        }),
+      );
     } catch (error) {
       self.postMessage({
         kind: "error",

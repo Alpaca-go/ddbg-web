@@ -1,3 +1,4 @@
+import type { ReplayProgress } from "./quest-replay";
 import type { slotInfo } from "./save-summary";
 import { QuestSlots } from "./quest-slots";
 import { useState } from "react";
@@ -10,6 +11,8 @@ import {
   writeLocalQuestSave,
   decodeLocalQuestSave,
   downloadQuestFile,
+  gzipQuestText,
+  readQuestFile,
 } from "./quest-save-storage";
 
 export function QuestSaveControls({
@@ -17,6 +20,8 @@ export function QuestSaveControls({
   restore,
 }: {
   active?: {
+    fileMenuOpen: boolean;
+    toggleFiles: () => void;
     game: GameState;
     commands: readonly Command[];
     questStart: QuestStart;
@@ -34,12 +39,27 @@ export function QuestSaveControls({
 }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<ReplayProgress>();
+  const working = progress ? (
+    <span className="replay-progress">
+      {progress.completed === progress.total
+        ? "正在核验快照"
+        : "回放 " + progress.completed + " / " + progress.total + " 步"}
+      <progress aria-label="存档回放进度" max={progress.total} value={progress.completed} />
+    </span>
+  ) : (
+    "正在处理存档…"
+  );
   const status =
     active &&
     saveStatus(active.saveMark, active.commands.length, active.backupStep, active.draftStep);
   const restoreJson = async (json: string, source: SaveTarget, origin?: SaveMark["origin"]) => {
-    const loaded = await restore(json, source, { origin });
-    setNotice(loaded ? "" : "已取消读取，保留当前进度。");
+    try {
+      const loaded = await restore(json, source, { origin, progress: setProgress });
+      setNotice(loaded ? "" : "已取消读取，保留当前进度。");
+    } finally {
+      setProgress(undefined);
+    }
   };
   const run = async (action: () => Promise<void>) => {
     if (busy) return;
@@ -98,6 +118,7 @@ export function QuestSaveControls({
           读取本机存档
         </button>
         <QuestSlots
+          working={working}
           disabled={busy}
           restore={restoreJson}
           writeSlot={
@@ -118,8 +139,19 @@ export function QuestSaveControls({
               : undefined
           }
         />
-        <details className="save-more" open={!active}>
-          <summary>存档文件</summary>
+        <details className="save-more" open={!active || active.fileMenuOpen}>
+          <summary
+            onClick={
+              active
+                ? (event) => {
+                    event.preventDefault();
+                    active.toggleFiles();
+                  }
+                : undefined
+            }
+          >
+            存档文件
+          </summary>
           <div>
             {active && (
               <button
@@ -134,6 +166,30 @@ export function QuestSaveControls({
                 }
               >
                 导出存档文件
+              </button>
+            )}
+            {active && typeof CompressionStream !== "undefined" && (
+              <button
+                disabled={busy}
+                title="相同的 JSON 存档，使用 gzip 压缩，可直接导入"
+                onClick={() =>
+                  run(async () => {
+                    const save = await active.save();
+                    const bytes = await gzipQuestText(JSON.stringify(save));
+                    active.assertCurrent();
+                    downloadQuestFile(save, bytes);
+                    active.saved("file");
+                    setNotice(
+                      "已发起第 " +
+                        save.commands.length +
+                        " 步压缩存档下载 · " +
+                        Math.ceil(bytes.byteLength / 1024) +
+                        " KiB",
+                    );
+                  })
+                }
+              >
+                导出压缩档 .gz
               </button>
             )}
             {active?.recovery && (
@@ -159,19 +215,19 @@ export function QuestSaveControls({
               <input
                 type="file"
                 className="sr-only"
-                accept=".json,application/json"
+                accept=".json,.gz,application/json,application/gzip"
                 disabled={busy}
                 onChange={(event) => {
                   const file = event.currentTarget.files?.[0];
                   event.currentTarget.value = "";
-                  if (file) void run(async () => restoreJson(await file.text(), "file"));
+                  if (file) void run(async () => restoreJson(await readQuestFile(file), "file"));
                 }}
               />
             </label>
           </div>
         </details>
       </div>
-      {busy && <p role="status">正在处理存档…</p>}
+      {busy && <p role="status">{working}</p>}
       {!busy && (notice || status || active?.backupWarning) && (
         <p role="status">
           {notice && <span>{notice}</span>} {status}

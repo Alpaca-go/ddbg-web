@@ -69,6 +69,7 @@ function SlotDetail({ row }: { row: Row }) {
 }
 
 export function QuestSlots({
+  working,
   writeSlot,
   restore,
   disabled,
@@ -76,6 +77,7 @@ export function QuestSlots({
   writeSlot:
     ((n: number, key: string, check: () => void, name: string) => Promise<void>) | undefined;
   restore: (json: string, target: SaveTarget, origin?: SavedRecord) => Promise<void>;
+  working: React.ReactNode;
   disabled: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -274,7 +276,7 @@ export function QuestSlots({
         <footer>
           <p role="status">
             {busy
-              ? "正在处理存档…"
+              ? working
               : confirm
                 ? confirm.op === "load"
                   ? "读取将替换当前未保存的进度。"

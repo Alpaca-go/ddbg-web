@@ -8,6 +8,7 @@ export type SaveMark = {
   origin?: SavedRecord | undefined;
 };
 export type LoadOptions = {
+  progress?: (value: import("./quest-replay").ReplayProgress) => void;
   origin?: SavedRecord | undefined;
 };
 export type Restore = (json: string, source: SaveTarget, options: LoadOptions) => Promise<boolean>;

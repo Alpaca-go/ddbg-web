@@ -58,13 +58,12 @@ export function copyBattleCards<T extends object>(cards: readonly T[]): readonly
   if (!copies) return structuredClone(cards);
   const existing = copies.get(cards);
   if (existing) return existing as readonly T[];
-  const result = cards.map((card) => {
-    const known = copies.get(card);
-    if (known) return known as T;
-    const copy = structuredClone(card);
-    copies.set(card, copy);
-    return copy;
-  });
+  const missing = cards.filter((card) => !copies.has(card));
+  if (missing.length) {
+    const cloned = structuredClone(missing);
+    missing.forEach((card, i) => copies.set(card, cloned[i]!));
+  }
+  const result = cards.map((card) => copies.get(card) as T);
   copies.set(cards, result);
   return result;
 }

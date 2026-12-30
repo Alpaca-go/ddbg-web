@@ -1,4 +1,10 @@
-import { replayModule, replayQuest, type ReplayReply, type ReplayRequest } from "./quest-replay";
+import {
+  replayModule,
+  replayQuest,
+  type ReplayReply,
+  type ReplayRequest,
+  type ReplayProgress,
+} from "./quest-replay";
 
 let worker: Worker | undefined;
 let queue = Promise.resolve();
@@ -10,7 +16,8 @@ function disconnect() {
 }
 
 // 仅限一个存档操作在途。传输失败时使用页面内已有的相同引擎，断网也能导出。
-function inWorker(request: ReplayRequest): Promise<ReplayReply | null> {
+type ProgressHandler = (progress: ReplayProgress) => void;
+function inWorker(request: ReplayRequest, report?: ProgressHandler): Promise<ReplayReply | null> {
   return new Promise((resolve) => {
     let startup: ReturnType<typeof setTimeout> | undefined;
     const unavailable = () => {
@@ -24,9 +31,14 @@ function inWorker(request: ReplayRequest): Promise<ReplayReply | null> {
         // 只限制模块启动时间，不给长档的严格校验设时限。
         startup = setTimeout(unavailable, 8000);
       }
-      worker.onmessage = ({ data }: MessageEvent<ReplayReply | "ready">) => {
+      worker.onmessage = ({ data }: MessageEvent<ReplayReply | ReplayProgress | "ready">) => {
         clearTimeout(startup);
-        if (data !== "ready") resolve(data);
+        if (data === "ready") return;
+        if (data.kind === "progress") {
+          report?.(data);
+          return;
+        }
+        resolve(data);
       };
       worker.onerror = (error) => {
         error.preventDefault();
@@ -50,8 +62,8 @@ function openingReplay(request: ReplayRequest) {
 }
 
 // 自动备份与玩家操作共用一个 Worker，后一请求不得替换前一请求的处理器。
-export function runReplay(request: ReplayRequest) {
-  const current = queue.then(() => executeReplay(request));
+export function runReplay(request: ReplayRequest, report?: ProgressHandler) {
+  const current = queue.then(() => executeReplay(request, report));
   queue = current.then(
     () => undefined,
     () => undefined,
@@ -59,11 +71,11 @@ export function runReplay(request: ReplayRequest) {
   return current;
 }
 
-async function executeReplay(request: ReplayRequest) {
+async function executeReplay(request: ReplayRequest, report?: ProgressHandler) {
   clearTimeout(idle);
   try {
     if (!worker && openingReplay(request)) return replayQuest(request);
-    const reply = (await inWorker(request)) ?? replayQuest(request);
+    const reply = (await inWorker(request, report)) ?? replayQuest(request);
     if (reply.kind === "error") throw new Error(reply.message);
     return reply;
   } finally {

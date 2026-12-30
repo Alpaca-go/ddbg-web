@@ -12,6 +12,7 @@ import { campaignAction } from "./campaign-action";
 
 export const useDungeonStore = create<{
   session: number;
+  fileMenuOpen: boolean;
   journal: CampaignJournal;
   quickBattle: boolean;
   quickSummary: string;
@@ -41,6 +42,7 @@ export const useDungeonStore = create<{
   // 当前房间为导航就绪的测试注入点；没有通过走廊，也没有获得奖励。
   ...setup("standard"),
   session: 0,
+  fileMenuOpen: false,
   journal: {},
   quickBattle: false,
   quickSummary: "",
@@ -55,6 +57,7 @@ export const useDungeonStore = create<{
   beginTask: (game, questStart) =>
     set((s) => ({
       session: s.session + 1,
+      fileMenuOpen: false,
       quickSummary: "",
       journal: {},
       backupStep: null,
@@ -74,6 +77,7 @@ export const useDungeonStore = create<{
   restoreTask: (loaded, source, origin) =>
     set((s) => ({
       session: s.session + 1,
+      fileMenuOpen: false,
       quickSummary: "",
       journal: loaded.journal,
       backupStep: null,
@@ -93,6 +97,7 @@ export const useDungeonStore = create<{
   reset: (mode) =>
     set((s) => ({
       ...setup(mode, s.page, s.fixture),
+      fileMenuOpen: false,
       quickSummary: "",
       journal: {},
       backupStep: null,
@@ -106,6 +111,7 @@ export const useDungeonStore = create<{
   select: (page, fixture) =>
     set((s) => ({
       ...setup(s.game.dungeon!.mode, page, fixture),
+      fileMenuOpen: false,
       quickSummary: "",
       journal: {},
       backupStep: null,

@@ -164,6 +164,7 @@ export function updateCampaignJournal(
   return { ...(seats && { seats }), conditions };
 }
 
+type ReplayProgress = (completed: number, total: number) => void;
 type ReplayObserver = (index: number, command: Command, before: GameState) => void;
 
 function replayCommandsFromStart(
@@ -174,6 +175,7 @@ function replayCommandsFromStart(
   legacyFacePlan = false,
   legacyEntryPressure = false,
   observe?: ReplayObserver,
+  progress?: ReplayProgress,
 ) {
   let game: GameState = createCoreDungeonQuest(
     start.seed,
@@ -237,6 +239,7 @@ function replayCommandsFromStart(
   const eventLog: GameEvent[] = [];
   let journal: CampaignJournal = {};
   let revealedInitiative: ReturnType<typeof readRevealedInitiative> = [];
+  progress?.(0, commands.length);
   for (const [index, command] of commands.entries()) {
     const beforeStep = game;
     observe?.(index, command, game);
@@ -330,6 +333,7 @@ function replayCommandsFromStart(
     revealedInitiative = game.battle?.encounter
       ? readRevealedInitiative(revealedInitiative, events)
       : [];
+    progress?.(index + 1, commands.length);
   }
   return {
     game,
@@ -705,6 +709,7 @@ export function loadQuestSave(
   input: unknown,
   sources: CoreQuestSources,
   previousSources?: CoreQuestSources | readonly CoreQuestSources[],
+  progress?: ReplayProgress,
 ) {
   const parsed = questSaveSchema.safeParse(input);
   if (!parsed.success) throw new Error("存档格式、版本或命令参数不受支持");
@@ -774,7 +779,7 @@ export function loadQuestSave(
       : {}),
   };
   const { previousDisruptionDeck, beforeCarrion, beforeArmy, entryResolveTest, ...current } =
-    replayQuestLog(start, commands, sources);
+    replayQuestLog(start, commands, sources, false, false, false, undefined, progress);
   const restored = save.start.deepHorrorsRules
     ? current
     : { ...current, game: withoutDeepHorrorsKills(current.game) };

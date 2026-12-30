@@ -28,12 +28,12 @@ export async function saveQuest(
 export async function restoreQuest(
   json: string,
   source: SaveTarget,
-  { expectedGame, origin }: LoadOptions & { expectedGame?: GameState } = {},
+  { expectedGame, origin, progress }: LoadOptions & { expectedGame?: GameState } = {},
 ) {
   const { game, commands, questStart, restoreTask } = useDungeonStore.getState();
   const changed = "读取期间进度已变化，请再次读取存档";
   if (expectedGame ? game !== expectedGame : questStart !== null) throw new Error(changed);
-  const reply = await runReplay({ kind: "load", json });
+  const reply = await runReplay({ kind: "load", json }, progress);
   if (reply.kind !== "load") throw new Error("读档返回类型不匹配");
   const current = useDungeonStore.getState();
   if (current.game !== game || current.commands !== commands || current.questStart !== questStart)

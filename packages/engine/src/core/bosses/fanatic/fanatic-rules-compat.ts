@@ -3,24 +3,31 @@ import {
   PYRE_IMMUNITIES,
   PYRE_SHUFFLE_IMMUNE,
 } from "../../../../../data/src/core/bosses/fanatic/pyre";
+import { replayCatalog } from "../../../shared/core/card-validation";
 import type { GameState } from "../../../shared/core/command";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 
 const historicalImmunities = PYRE_IMMUNITIES.filter((kind) => kind !== "debuff");
 
+const pyreIndexes = replayCatalog((cards: readonly MonsterCardView[]) =>
+  cards.flatMap((card, i) => (isPyreCard(card.id) ? [i] : [])),
+);
 function withPyreImmunities<T extends MonsterCardView>(cards: readonly T[], historical: boolean) {
+  const indexes = pyreIndexes(cards)!;
   const current = historical ? PYRE_IMMUNITIES : historicalImmunities;
-  const next = cards.map((card) => {
+  let next: T[] | undefined;
+  for (const index of indexes) {
+    const card = cards[index]!;
     const rules = card.rules;
     if (
-      !isPyreCard(card.id) ||
       !rules ||
       rules.shuffleImmune !== (historical && PYRE_SHUFFLE_IMMUNE) ||
       rules.immunities?.length !== current.length ||
       current.some((kind, i) => rules.immunities?.[i] !== kind)
     )
-      return card;
-    return {
+      continue;
+    next ??= cards.slice();
+    next[index] = {
       ...card,
       rules: {
         ...rules,
@@ -28,8 +35,8 @@ function withPyreImmunities<T extends MonsterCardView>(cards: readonly T[], hist
         shuffleImmune: !historical && PYRE_SHUFFLE_IMMUNE,
       },
     };
-  });
-  return next.every((card, i) => card === cards[i]) ? cards : next;
+  }
+  return next ?? cards;
 }
 
 export function withFanaticRules(state: GameState, historical: boolean): GameState {

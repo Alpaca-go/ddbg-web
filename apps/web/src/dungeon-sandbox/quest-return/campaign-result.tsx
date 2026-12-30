@@ -9,7 +9,7 @@ export type CampaignResultProps = {
   game: GameState;
   onNewCampaign?: () => void;
   recent?: readonly string[];
-  archive?: { steps: number; download: () => Promise<void> } | undefined;
+  archive?: { steps: number; download: (compressed?: boolean) => Promise<void> } | undefined;
 };
 
 export function CampaignResult({
@@ -27,11 +27,11 @@ export function CampaignResult({
   const title = victory ? "战役胜利" : "战役失败";
   const scenario = victory ? "Heart of Darkness" : quest?.name;
   const tag = victory ? "campaign-victory" : "campaign-defeat";
-  async function download() {
+  async function download(compressed = false) {
     if (!archive || busy) return;
     setBusy(true);
     try {
-      await archive.download();
+      await archive.download(compressed);
       setNotice("已发起终局存档下载，请确认文件已保存。");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "未能导出，请重试。");
@@ -94,6 +94,11 @@ export function CampaignResult({
           {archive && (
             <button type="button" disabled={busy} onClick={() => void download()}>
               导出终局存档
+            </button>
+          )}
+          {archive && typeof CompressionStream !== "undefined" && (
+            <button type="button" disabled={busy} onClick={() => void download(true)}>
+              导出压缩档 .gz
             </button>
           )}
           {onNewCampaign && (

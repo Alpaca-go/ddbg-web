@@ -97,6 +97,8 @@ export function continueDeathEstates(result: ApplyResult): ApplyResult {
   const state = result.state;
   if (!state.dungeon) return result;
   const { d, heroes, stats } = context(state);
+  // 无阵亡者时不会产生死亡记录或遗物决定。实际接收、弃置仍完整核对当前牌池。
+  if (!heroes.some((hero) => hero.dead)) return result;
   const names = heroes
     .filter((h) => h.dead)
     .flatMap((h) =>

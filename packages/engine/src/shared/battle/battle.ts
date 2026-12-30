@@ -715,11 +715,26 @@ export function createBattleState(seed: number, setup: BattleSetup): GameState {
   )
     throw new Error("生命沙盒中的存活英雄都须关联已核实 Life，不能混用无 Life 的旧沙盒");
   const { skills, heroStats, monsters, resolveCards, entities, ...room } = setup;
+  // 牌堆、库存、持有人和待选项每战单独复制。只复用本次回放中已隔离的卡牌资料。
+  const { trinkets, conditions } = room;
+  const copy = structuredClone({
+    ...room,
+    ...(trinkets && { trinkets: { ...trinkets, cards: [] } }),
+    ...(conditions && { conditions: { ...conditions, quirks: [], diseases: [] } }),
+  });
   return {
     seed,
     notes: [],
     battle: {
-      ...structuredClone(room),
+      ...copy,
+      ...(trinkets && { trinkets: { ...copy.trinkets!, cards: copyBattleCards(trinkets.cards) } }),
+      ...(conditions && {
+        conditions: {
+          ...copy.conditions!,
+          quirks: copyBattleCards(conditions.quirks),
+          diseases: copyBattleCards(conditions.diseases),
+        },
+      }),
       skills: copyBattleCards(skills),
       ...(heroStats ? { heroStats: copyBattleCards(heroStats) } : {}),
       ...(monsters ? { monsters: copyBattleCards(monsters) } : {}),

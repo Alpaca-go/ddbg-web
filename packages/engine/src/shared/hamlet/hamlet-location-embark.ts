@@ -8,6 +8,7 @@ import {
   warrensBossExpeditionRegion,
 } from "../../warrens/quests/campaign-expedition";
 import { withWarrensQuestSources } from "../../warrens/quests/quest-sources";
+import { withWarrensMonsterSources } from "../../warrens/monsters/monster-sources";
 import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import {
   readExpeditionRoomRegion,
@@ -47,7 +48,7 @@ function wealdBossExpeditionRegion(d: DungeonState, questId: string): Expedition
   return "weald";
 }
 
-function expeditionCoreSources(d: DungeonState): CoreQuestSources {
+function expeditionCoreSources(d: DungeonState, region: ExpeditionRoomRegion): CoreQuestSources {
   const core: CoreQuestSources = {
     catalog: {
       ...d.battleCatalog!,
@@ -59,7 +60,7 @@ function expeditionCoreSources(d: DungeonState): CoreQuestSources {
     curios: curioFileSchema.parse(coreCurios).cards,
     rooms: roomFileSchema.parse(coreRooms).cards,
     resolveCards: d.resolveCards,
-    ...(d.contentPacks?.includes("weald")
+    ...(region === "weald" && d.contentPacks?.includes("weald")
       ? {
           weald: {
             medium: wealdMedium,
@@ -68,10 +69,13 @@ function expeditionCoreSources(d: DungeonState): CoreQuestSources {
           },
         }
       : {}),
-    ...(d.contentPacks?.includes("cove") ? { cove: loadCoveQuestSources() } : {}),
+    ...(region === "cove" && d.contentPacks?.includes("cove")
+      ? { cove: loadCoveQuestSources() }
+      : {}),
   };
   if (!d.contentPacks?.includes("warrens")) return core;
-  return withWarrensQuestSources(core);
+  // 混合战役保留兽窟战斗目录，只有兽窟出征才需要重建其整套地点来源。
+  return region === "warrens" ? withWarrensQuestSources(core) : withWarrensMonsterSources(core);
 }
 
 /** W-02 / R9–10：地点来源来自随程序交付的数据；不把上一趟活动堆当新地点来源。 */
@@ -86,7 +90,7 @@ export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
   if (region === currentRegion && region === "ruins") return null;
   if (!d.battleCatalog || !d.monsterPool) throw new Error("地点切换需要完整目录（W-02）");
 
-  const coreSources = expeditionCoreSources(d);
+  const coreSources = expeditionCoreSources(d, region);
 
   if (region === "ruins") {
     const decks = rebuildCoreQuestDecks(coreSources);

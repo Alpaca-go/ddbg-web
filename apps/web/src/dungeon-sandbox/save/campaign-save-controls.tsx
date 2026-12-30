@@ -5,8 +5,16 @@ import { QuestSaveControls } from "./quest-save-controls";
 import { restoreQuest, saveQuest } from "./quest-save-runtime";
 
 export function CampaignSaveControls() {
-  const { game, commands, questStart, saveMark, backupStep, draftStep, backupWarning } =
-    useDungeonStore();
+  const {
+    game,
+    commands,
+    questStart,
+    saveMark,
+    backupStep,
+    draftStep,
+    backupWarning,
+    fileMenuOpen,
+  } = useDungeonStore();
   const last = commands.at(-1)?.type;
   const copy =
     game.battle?.encounter &&
@@ -34,6 +42,8 @@ export function CampaignSaveControls() {
     <QuestSaveControls
       active={
         questStart && {
+          fileMenuOpen,
+          toggleFiles: () => useDungeonStore.setState({ fileMenuOpen: !fileMenuOpen }),
           game,
           commands,
           questStart,

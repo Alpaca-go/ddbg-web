@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { gunzipSync } from "node:zlib";
 import { reachFirstBattle } from "../helpers/first-battle";
 
 test("回放期间继续操作，旧结果不能覆盖快捷档或当前战役", async ({ page }) => {
@@ -61,18 +62,39 @@ test("回放期间继续操作，旧结果不能覆盖快捷档或当前战役",
   await other.close();
 });
 
-async function interruptOnce(page: Page, name: string) {
-  let requests = 0;
-  await page.route(new RegExp(`/assets/${name}-[\\w-]+\\.js$`), (route) =>
-    ++requests === 1 ? route.abort("failed") : route.continue(),
-  );
-  return () => requests;
+// 同一页面可能预加载或重试。每个模块在首次请求它的页面中一直中断，重载后验证成功响应。
+async function interruptFirstVisit(page: Page, name: string) {
+  const asset = new RegExp("/assets/" + name + "-[A-Za-z0-9_-]+[.]js$");
+  let visits = 0;
+  let blockedPage: number | undefined;
+  let loaded = false;
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) visits++;
+  });
+  page.on("response", (response) => {
+    if (
+      blockedPage !== undefined &&
+      visits > blockedPage &&
+      asset.test(response.url()) &&
+      response.ok()
+    )
+      loaded = true;
+  });
+  await page.route(asset, (route) => {
+    blockedPage ??= visits;
+    if (visits !== blockedPage) return route.continue();
+    return route.abort("failed");
+  });
+  return () => {
+    expect(blockedPage).toBeDefined();
+    expect(loaded).toBe(true);
+  };
 }
 
 test("战役加载中断可带编队重载，地牢加载中断仍可保存和读取", async ({ page }) => {
-  const campaign = await interruptOnce(page, "campaign");
+  const campaign = await interruptFirstVisit(page, "campaign");
   page.setDefaultTimeout(15_000);
-  const dungeon = await interruptOnce(page, "dungeon-sandbox");
+  const dungeon = await interruptFirstVisit(page, "dungeon-sandbox");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await page.goto("/");
   await page.getByTestId("embark-mode-radiant").click();
@@ -88,7 +110,7 @@ test("战役加载中断可带编队重载，地牢加载中断仍可保存和�
   await expect(party).toHaveText(roster, { useInnerText: true });
   await click("前往出征准备");
   await click("抽取首趟任务");
-  expect(campaign()).toBe(2);
+  campaign();
   await click("进入地牢");
   await expect(page.getByRole("alert")).toContainText("地牢版图暂时无法显示");
   await click("保存进度");
@@ -97,11 +119,11 @@ test("战役加载中断可带编队重载，地牢加载中断仍可保存和�
   await click("读取本机存档");
   await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeEnabled();
   await expect(page.getByTestId("campaign-active-packs")).toContainText("Weald");
-  expect(dungeon()).toBe(2);
+  dungeon();
 });
 
 test("首战脚本失败时可离线导出，重新导入后战斗和命令完整", async ({ page }) => {
-  const battle = await interruptOnce(page, "battle-view");
+  const battle = await interruptFirstVisit(page, "battle-view");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await reachFirstBattle(page);
   await click("进入房间战斗");
@@ -125,7 +147,7 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
     buffer,
   });
   await expect(page.getByRole("button", { name: "开始战斗", exact: true })).toBeVisible();
-  expect(battle()).toBe(2);
+  battle();
   await click("保存进度");
   await expect(page.getByRole("region", { name: "任务存档" }).getByRole("status")).toContainText(
     "已保存到本机快捷档",
@@ -136,4 +158,47 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
   expect(saved).toEqual(exported);
   await click("开始战斗");
   await expect(page.getByRole("button", { name: "抽取先攻", exact: true })).toBeEnabled();
+});
+
+test("压缩档可续玩，版图载入后文件菜单保持打开，损坏的文件不改变进度", async ({ page }) => {
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  const input = page.getByLabel("导入存档文件", { exact: true });
+  await page.goto("/?seed=15");
+  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "保存进度"])
+    await click(name);
+  await expect(status).toContainText("已保存到本机快捷档");
+  const quick = await page.evaluate(() => localStorage.getItem("ddbg.core-quest.save.v1")!);
+  await page.getByText("存档文件", { exact: true }).click();
+  const download = page.waitForEvent("download");
+  await click("导出压缩档 .gz");
+  const file = await download;
+  const buffer = await readFile(await file.path());
+  expect(gunzipSync(buffer).toString("utf8")).toBe(quick);
+  expect(file.suggestedFilename()).toMatch(/\.json\.gz$/);
+  const imported = { name: file.suggestedFilename(), mimeType: "application/gzip", buffer };
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/assets\/dungeon-sandbox-[\w-]+\.js$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.reload();
+  await input.setInputFiles(imported);
+  try {
+    await expect(status).toContainText("已读取存档文件");
+    await page.getByText("存档文件", { exact: true }).click();
+    await expect(page.getByText("正在加载地牢版图…")).toBeVisible();
+  } finally {
+    release();
+  }
+  await click("掷开局补给骰");
+  await expect(page.getByRole("button", { name: "导出存档文件", exact: true })).toBeVisible();
+  await input.setInputFiles({ ...imported, buffer: buffer.subarray(0, -5) });
+  await expect(status).toContainText("压缩存档不完整");
+  await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
+  await click("保存进度");
+  await expect(status).toContainText("已保存到本机快捷档 · 第 2 步");
 });

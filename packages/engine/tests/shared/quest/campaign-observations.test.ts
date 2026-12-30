@@ -1,3 +1,11 @@
+import {
+  createQuestSave,
+  loadQuestSave,
+  createCompactQuestSave,
+} from "../../../src/shared/quest/quest-save";
+import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
+import { applyCommand } from "../../../src/shared/core/command";
+import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 import { expect, it } from "vitest";
 import { followPartySeats, observeStatuses } from "../../../src/shared/quest/status-origins";
 import type { StatusStack } from "../../../src/index";
@@ -45,4 +53,41 @@ it("各堆分别追踪首次出现，倒计时不重置，清空后新堆不继�
   const cleared = observeStatuses(tick, game(), [], 4);
   expect(cleared).toBeUndefined();
   expect(observeStatuses(cleared, game(bleed(1)), [], 5)?.h0?.[0]?.step).toBe(5);
+});
+
+it("读档逐步报告已接受的命令，校验失败不会把拒绝的命令算入进度", () => {
+  const start = {
+    seed: 1,
+    questId: "quest:p001",
+    mode: "radiant" as const,
+    party: coreParty.map((h) => ({ ...h, skillIds: [...h.skillIds] })),
+  };
+  const game = createCoreDungeonQuest(
+    start.seed,
+    start.questId,
+    start.mode,
+    start.party,
+    coreQuestSources,
+  );
+  const first = { type: "establishImminentThreat" } as const;
+  const second = { type: "rollDungeonProvisions" } as const;
+  const result = applyCommand(applyCommand(game, first).state, second);
+  for (const create of [createQuestSave, createCompactQuestSave]) {
+    const save = create(start, [first, second], result.state, coreQuestSources);
+    const seen: number[][] = [];
+    const report = (n: number, total: number) => seen.push([n, total]);
+    expect(loadQuestSave(save, coreQuestSources, undefined, report).game).toEqual(result.state);
+    expect(seen.splice(0)).toEqual([
+      [0, 2],
+      [1, 2],
+      [2, 2],
+    ]);
+    expect(() =>
+      loadQuestSave({ ...save, commands: [first, first] }, coreQuestSources, undefined, report),
+    ).toThrow();
+    expect(seen).toEqual([
+      [0, 2],
+      [1, 2],
+    ]);
+  }
 });

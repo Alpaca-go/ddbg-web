@@ -172,6 +172,7 @@ export function statusCharmReaction(
 function cleanBattle(b: BattleState): BattleState {
   const { trinketRuntime: _runtime, ...rest } = b;
   void _runtime;
+  if (!b.skillPrefix && b.pending?.type !== "damageStone") return rest;
   return {
     ...rest,
     ...(b.skillPrefix
@@ -187,10 +188,18 @@ function cleanBattle(b: BattleState): BattleState {
       : {}),
   };
 }
-function clean(state: GameState): GameState {
-  const d = state.dungeon;
-  const { trinketRuntime: _runtime, ...dungeon } = d ?? {};
+function cleanDungeon(d: DungeonState) {
+  const { trinketRuntime: _runtime, ...dungeon } = d;
   void _runtime;
+  return dungeon;
+}
+function clean(state: GameState, base: GameState, original: GameState): GameState {
+  const d = state.dungeon;
+  // 战斗命令未改变地牢时，可直接取回未注入临时运行时的只读原对象。
+  const dungeon =
+    d && d === base.dungeon && original.dungeon && !("trinketRuntime" in original.dungeon)
+      ? original.dungeon
+      : d && cleanDungeon(d);
   const hold = state.inventoryOverflowHold;
   const cleanedHold =
     hold?.battlePending?.type === "damageStone"
@@ -208,7 +217,7 @@ function clean(state: GameState): GameState {
   return {
     ...state,
     ...(state.battle ? { battle: cleanBattle(state.battle) } : {}),
-    ...(d ? { dungeon: dungeon as DungeonState } : {}),
+    ...(dungeon ? { dungeon } : {}),
     ...(cleanedHold !== hold ? { inventoryOverflowHold: cleanedHold } : {}),
   };
 }
@@ -307,7 +316,19 @@ export function runTrinketCommand(
       return { state, events: [refused] };
     }
     if (runtime.cursor !== decisions.length) throw new InvalidTrinket("饰品计划含多余步骤");
-    let next = clean(result.state);
+    let next = clean(result.state, base, original);
+    const used = next.battle?.usedTrinketIds;
+    if (
+      !decisions.length &&
+      !runtime.spent.size &&
+      !runtime.faces.size &&
+      (!next.battle || (used && used.length === new Set(used).size))
+    )
+      return {
+        ...result,
+        state: next,
+        events: runtime.events.length ? [...runtime.events, ...result.events] : result.events,
+      };
     const patch = <T extends Scope>(s: T): T => ({
       ...s,
       ...(s.trinkets

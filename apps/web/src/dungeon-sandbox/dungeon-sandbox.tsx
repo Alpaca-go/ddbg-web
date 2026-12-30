@@ -6,7 +6,7 @@ import { playerText } from "../shared/hero-name";
 import { useFormalTools } from "../tabletop/formal-frame";
 import { TabletopFormalShell } from "../tabletop/tabletop-formal-shell";
 import { saveQuest } from "./save/quest-save-runtime";
-import { downloadQuestFile } from "./save/quest-save-storage";
+import { downloadQuestFile, gzipQuestText } from "./save/quest-save-storage";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
 import { useDungeonStore } from "./store";
 import { DungeonHeader } from "./expedition/dungeon-header";
@@ -53,9 +53,12 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
           questStart
             ? {
                 steps: commands.length,
-                download: async () => {
+                download: async (compressed) => {
                   const save = await saveQuest(questStart, commands, game);
-                  downloadQuestFile(save);
+                  downloadQuestFile(
+                    save,
+                    compressed ? await gzipQuestText(JSON.stringify(save)) : undefined,
+                  );
                 },
               }
             : undefined
@@ -104,8 +107,8 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
       <AppErrorBoundary fallback={<CampaignRecovery view="战斗" />}>
         <Suspense fallback={<p role="status">正在加载战斗版图…</p>}>
           <BattleView
-            quickBattle={quickBattle && !!questStart}
             formal={formal}
+            quickBattle={quickBattle && !!questStart}
             game={game}
             dispatch={dispatch}
             events={events}

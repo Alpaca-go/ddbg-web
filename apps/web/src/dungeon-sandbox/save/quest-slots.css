@@ -1,3 +1,16 @@
+.replay-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: #f3d39a;
+  font-size: 13px;
+}
+.replay-progress progress {
+  width: 74px;
+  height: 8px;
+  accent-color: #daaa5a;
+}
 .quest-slots {
   width: min(820px, 94vw);
   max-height: 90vh;
