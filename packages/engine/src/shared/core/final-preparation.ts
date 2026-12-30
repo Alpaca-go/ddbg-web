@@ -1,7 +1,8 @@
 import type { ApplyResult, GameState } from "./command";
 import { rejectBattleCommand } from "../battle/battle";
 import { readFinalBattlePlanAfterDarkestVictory } from "../../core/bosses/darkest/darkest-content";
-import { applyTemporarySkillUpgrades, washNomadDisplay } from "../hamlet/hamlet-embark";
+import { washNomadDisplay } from "../hamlet/hamlet-embark";
+import { applyTemporarySkillUpgrades } from "../hamlet/temporary-skill-upgrades";
 import { ownedHeroSkills, heroSkillSlotCount } from "../../core/heroes/hero-loadout";
 import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
 

@@ -10,11 +10,15 @@ import {
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { insertSummonInitiative, planSummonCrowding } from "../../../shared/core/summon-crowding";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { readBossCombatEntry } from "../boss-combat-entry";
-import { resolveEncounterBossScriptId } from "../encounter-rules";
+import { isMammothCystMidBossBattle } from "../darkest/darkest-companions";
+export {
+  isMammothCystMidBossBattle,
+  clearMammothCystCompanions,
+} from "../darkest/darkest-companions";
 import { DARKEST_MAMMOTH_CYST_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import { DARKEST_MID_BOSS_MONSTER_STANCE_AREAS } from "../shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import { getBossScript } from "../registry";
@@ -23,10 +27,6 @@ export const MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID = MAMMOTH_CYST.id;
 export const MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID = WHITE_CELL_STALK.id;
 
 const STANCE_ORDER: readonly SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
-
-export function isMammothCystMidBossBattle(state: GameState): boolean {
-  return resolveEncounterBossScriptId(state) === DARKEST_MAMMOTH_CYST_SCRIPT_ID;
-}
 
 function livingMonsters(battle: BattleState): BattleEntity[] {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
@@ -121,40 +121,6 @@ export function whiteCellStalkInPlay(battle: BattleState): boolean {
   return livingMonsters(battle).some(
     (entity) => entity.monsterCardId === MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID,
   );
-}
-
-export function clearMammothCystCompanions(result: ApplyResult, ids: readonly string[]) {
-  const { state } = result;
-  const battle = state.battle!;
-  if (
-    state.legacyDarkestMidBossResolution ||
-    !isMammothCystMidBossBattle(state) ||
-    !battle.entities.some(
-      (entity) =>
-        entity.side === "monster" &&
-        entity.monsterCardId === MAMMOTH_CYST.id &&
-        entity.dead &&
-        ids.includes(entity.id),
-    )
-  )
-    return { result, ids };
-  const companions = livingMonsters(battle);
-  if (!companions.length) return { result, ids };
-  return {
-    ids: [...ids, ...companions.map((entity) => entity.id)],
-    result: {
-      ...result,
-      state: {
-        ...state,
-        battle: {
-          ...battle,
-          entities: battle.entities.map((entity) =>
-            companions.includes(entity) ? { ...entity, dead: true } : entity,
-          ),
-        },
-      },
-    },
-  };
 }
 
 /** boss_ability:p030：场上无 White Cell Stalk 时召唤一只，代替本回合 Skill。 */

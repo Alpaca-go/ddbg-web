@@ -1,7 +1,7 @@
 import { UNSETTLING_DARKNESS } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 
 /** 记录下次出征的起始光照。 */
 export function applyUnsettlingDarkness(state: GameState): ApplyResult {

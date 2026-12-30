@@ -2,7 +2,7 @@ import { monsterShuffleResist } from "../../shared/core/monster-defence";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { BattleEntity, BattleState } from "../../shared/battle/battle";
 import type { ApplyResult, GameState, MonsterSkillResolvedEvent } from "../../shared/core/command";
-import { recordMonsterSkill } from "../../shared/dungeon/encounter";
+import { recordMonsterSkill } from "../../shared/dungeon/encounter-skills";
 import type { MonsterCardView } from "../../shared/core/monster-skill";
 import { insertMonsterInitiative } from "../../core/bosses/monster-initiative";
 import {

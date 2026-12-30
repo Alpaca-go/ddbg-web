@@ -1,8 +1,7 @@
+import type { SkillFlow } from "./battle-skill-flow";
 import { battleTrinketHolders } from "./battle-hero-card-holders";
 import { nextBattleRoll } from "./battle-roll";
-import { rejectBattleCommand, playHeroSkill } from "./battle";
-import { playHeroSkillTargets } from "./battle-hero-targets";
-import { playMonsterSkill } from "./battle-monster";
+import { rejectBattleCommand } from "./battle";
 import type { ApplyResult, GameState } from "../core/command";
 import type { SkillPrefix } from "./battle-own-effects";
 import type { SkillHealthEffect } from "../../core/heroes/hero-skill";
@@ -129,7 +128,11 @@ export function beginDamageStoneWindow(
     pendingChoice: choice,
   };
 }
-export function chooseDamageStone(state: GameState, optionId: string): ApplyResult {
+export function resolveDamageStone(
+  flow: SkillFlow,
+  state: GameState,
+  optionId: string,
+): ApplyResult {
   const b = state.battle!,
     p = b.pending;
   if (
@@ -163,13 +166,7 @@ export function chooseDamageStone(state: GameState, optionId: string): ApplyResu
     ...state,
     battle: { ...b, pending: null, rngCursor: b.rngCursor + Number(p.consumeRoll) },
   };
-  const command = prefix.command;
-  const result =
-    command.type === "playMonsterSkill"
-      ? playMonsterSkill(base, command, prefix)
-      : command.type === "playHeroSkill"
-        ? playHeroSkill(base, command, prefix)
-        : playHeroSkillTargets(base, command, prefix);
+  const result = flow.resume(base, prefix);
   if (result.events.some((e) => e.type === "commandRefused"))
     return rejectBattleCommand(state, "Damage Stone续接失效，未翻面或结算");
   const paid = result.events.some(

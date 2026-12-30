@@ -11,12 +11,17 @@ export { readRoomTile } from "./shared/core/room-tile-selection";
 export { resolveQuestMapEdgeCorridor } from "./shared/dungeon/corridor-tile-catalog";
 export type { CorridorLayoutBinding } from "./shared/dungeon/corridor-tile-catalog";
 export { createTrinketPool } from "./shared/trinkets/trinket-acquisition";
+export { ensureCampaignBossScriptsRegistered } from "./shared/core/registry";
 export {
   fortunateArmletUseProblem,
   FORTUNATE_ARMLET_ID,
 } from "./shared/battle/battle-fortunate-armlet";
 export type { TrinketPool } from "./shared/trinkets/trinket-acquisition";
-export { readObjectiveRecoveryStepLabel } from "./shared/dungeon/dungeon-objective";
+export {
+  hasUnfinishedObjectiveHere,
+  missingObjectivePotion,
+  readObjectiveRecoveryStepLabel,
+} from "./shared/dungeon/objective-recovery";
 export { createDungeonSandbox, startingGoldForMode } from "./shared/dungeon/dungeon";
 export type {
   DungeonState,
@@ -25,6 +30,17 @@ export type {
   DungeonCurioState,
   DungeonBattleCatalog,
 } from "./shared/dungeon/dungeon";
+export {
+  heroSkillForecast,
+  heroTargetsAfterMove,
+  checkHeroAction,
+  type HeroAction,
+} from "./shared/battle/skill-forecast";
+export { TEMPLARS_SPIKES } from "../../data/src/core/tiles/darkest-09-templars-spikes";
+export { BARRICADES } from "../../data/src/warrens/bosses/vvulf/vvulf-room";
+export { POISONOUS_WATERS } from "../../data/src/warrens/bosses/swine-prince/swine-prince-room";
+export { wealdStygianEffect } from "./weald/rooms/stygian-room-effects";
+export { readPutridSewerageEntryRule } from "./warrens/rooms/warrens-05-dumped-shinies-battle";
 export { createBattleState } from "./shared/battle/battle";
 export { createConditionPool, gainNegativeQuirk } from "./shared/core/conditions";
 export type { ConditionPool } from "./shared/core/conditions";
@@ -32,7 +48,7 @@ export type { PlayHeroSkillTargetsCommand } from "./shared/battle/battle-hero-ta
 export type { PlayHeroSkillEmptyAreaCommand } from "./shared/battle/battle-empty-area";
 export type { HeroSkillTargetsResolvedEvent } from "./shared/core/command";
 export type { MoveHeroCommand, HeroMovedEvent } from "./shared/battle/battle-hero-movement";
-export { roomTileBattleAreas } from "./shared/battle/battle-monster-movement";
+export { roomTileBattleAreas } from "./shared/battle/room-tile-areas";
 export { readActiveStygianRoom } from "./shared/core/stygian-room-effects";
 export type {
   MoveMonsterToRangeCommand,
@@ -131,7 +147,7 @@ export type { ResolveCard } from "./shared/core/pressure";
 export { spawnMonsters } from "./shared/core/spawn";
 export type { SpawnCard, SpawnPlacement } from "./shared/core/spawn";
 export { createLootState, nextProvisionFace } from "./shared/trinkets/loot";
-export { PROVISION_EFFECTS } from "./shared/core/provision-use";
+export { battleProvisionEffects, PROVISION_EFFECTS } from "./shared/core/provision-use";
 export type { ProvisionEffect } from "./shared/core/provision-use";
 export type { LootState, LootKind, LootToken, ProvisionFace } from "./shared/trinkets/loot";
 export { addStatusStack, tickStatusStacks, statusProjection } from "./shared/core/status";
@@ -146,9 +162,11 @@ export type {
 export { canLeaveDungeon } from "./shared/dungeon/dungeon-exit";
 export { canRestDungeon } from "./shared/dungeon/dungeon-rest";
 export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-forward-camp";
-export { canBaitSwineSkiver } from "./warrens/quests/p008-bait-them-out";
+export { canBaitSwineSkiver, baitThemOutActive } from "./warrens/quests/p008-bait-them-out";
 export { dungeonProvisionWindow } from "./shared/dungeon/dungeon-provision-window";
 
+export { updateCampaignJournal, type CampaignJournal } from "./shared/quest/quest-save";
+export { readPreparedMonsterPlan } from "./shared/battle/battle-monster-movement";
 export { isInvokingMonster } from "./core/rooms/ruins-08-invocation-chamber-battle";
 
 export { createCoreDungeonQuest } from "./shared/dungeon/dungeon-quest-entry";
@@ -178,7 +196,17 @@ export {
   MUSKETEER_VERIFIED_SKILL_PAGE_BLOCKS,
   ABOMINATION_DOUBLE_FACED_SKILL_IDS,
 } from "./shared/core/formal-roster-catalog";
-export { createCompactQuestSave, createQuestSave, loadQuestSave } from "./shared/quest/quest-save";
+export {
+  createCompactQuestSave,
+  captureQuestRecoveryDraft,
+  prepareCompactQuestSave,
+  verifyCompactQuestSave,
+  createQuestRecoveryCopy,
+  createQuestSave,
+  loadQuestSave,
+  QUEST_EVENT_LOG_LIMIT,
+} from "./shared/quest/quest-save";
+export { isQuestProvisionId } from "./shared/quest/quest-provisions";
 export { computeRuleStateDigest, projectRuleStateCore } from "./shared/quest/rule-state-projection";
 export { currentHamletEvent, caretakerBuilding } from "./shared/hamlet/hamlet-event";
 export { warmUpDarkRoomNeedsTorch } from "./shared/dungeon/dungeon-light";
@@ -430,3 +458,17 @@ export {
 } from "./cove/bosses/drowned-crew/drowned-crew-i-projection";
 export { withWarrensMonsterSources } from "./warrens/monsters/monster-sources";
 export { withWarrensQuestSources } from "./warrens/quests/quest-sources";
+
+export { readCoveRoomAction } from "./cove/rooms/command";
+export { readActiveCoveRoomEffect } from "./cove/rooms/room-active-effect";
+
+export { isDeepHorrors } from "./cove/quests/quest-xp";
+export { hasBossAbilities } from "./core/bosses/stygian-boss-crit";
+export { readHeroProfile } from "./core/heroes/hero-profile";
+export { stagecoachRoster } from "./shared/hamlet/replacement-preparation";
+export { hamletServicePreview } from "./shared/hamlet/hamlet-actions";
+export { battleHeroCardHolders } from "./shared/battle/battle-hero-card-holders";
+export { canResumeDrawnCurio, protectingCurioRoll } from "./shared/dungeon/dungeon-curio";
+export { explorationCost, forwardDestinations } from "./shared/dungeon/dungeon";
+export { backtrackDestinations } from "./shared/dungeon/dungeon-backtracking";
+export { readCampPlan } from "./shared/dungeon/dungeon-rest";

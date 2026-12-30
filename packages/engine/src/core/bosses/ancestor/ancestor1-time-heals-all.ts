@@ -12,7 +12,7 @@ import {
 import type { ApplyResult, GameEvent, GameState } from "../../../shared/core/command";
 import { createRng } from "../../../shared/core/rng";
 import { compareCodeUnits } from "../../../shared/core/stable-json";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { readCoreMonsterNoAcc } from "../../../shared/core/monster-skill";
 import { clearAncestorConditions } from "../../rooms/ruins-07-tomb-of-ancestor-battle";

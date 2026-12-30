@@ -1,7 +1,8 @@
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { monsterShuffleResist } from "../../shared/core/monster-defence";
 import { rejectBattleCommand } from "../../shared/battle/battle";
-import { advanceAfterRound, finishTurn } from "../../shared/dungeon/encounter";
+import { advanceAfterRound } from "../../shared/dungeon/encounter-round";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
 import { spawnMonsters, type SpawnPlacement } from "../../shared/core/spawn";
 import { dungeonMonsterPoolThrough } from "../../shared/core/monster-pool-runtime";
 import { resolveWealdSummonAreaPlacement } from "../monsters/monster-summon";

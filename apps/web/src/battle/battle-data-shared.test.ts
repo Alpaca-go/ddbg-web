@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { serializeBattleEntries, shareBattleCatalogs } from "./battle-data-shared";
 import {
@@ -8,7 +8,7 @@ import {
   normalizedCatalogPlugin,
 } from "../../battle-data-plugin";
 
-it("生产目录默认导出逐字段保留原始怪物及饰品数据", async () => {
+it("生产目录默认导出逐字段保留原始怪物、饰品及卡图映射", async () => {
   const plugin = normalizedCatalogPlugin();
   const resolveId = plugin.resolveId as (source: string) => Promise<string | null>;
   const load = plugin.load as (id: string) => string;
@@ -18,12 +18,17 @@ it("生产目录默认导出逐字段保留原始怪物及饰品数据", async (
   };
   const watched: string[] = [];
   expect(await resolveId.call(context, "/other/monster_medium.json")).toBeNull();
-  for (const name of ["extension/warrens/monster_medium", "corebox/trinket"]) {
-    const file = resolve(
-      import.meta.dirname,
-      "../../../../packages/data/normalized",
-      name + ".json",
-    ).replaceAll("\\", "/");
+  const art = resolve(import.meta.dirname, "../card-art");
+  const files = [
+    ...readdirSync(art)
+      .filter((name) => name.endsWith("-print-art-map.json"))
+      .map((name) => resolve(art, name)),
+    ...["extension/warrens/monster_medium", "corebox/trinket"].map((name) =>
+      resolve(import.meta.dirname, "../../../../packages/data/normalized", name + ".json"),
+    ),
+  ];
+  for (const path of files) {
+    const file = path.replaceAll("\\", "/");
     const id = await resolveId.call(context, file);
     const source = load.call(context, id!);
     const original = JSON.stringify(JSON.parse(readFileSync(file, "utf8")));
@@ -31,7 +36,7 @@ it("生产目录默认导出逐字段保留原始怪物及饰品数据", async (
     expect(JSON.stringify(new Function(source.replace("export default ", "return "))())).toBe(
       original,
     );
-    expect(source.length).toBeLessThan(original.length);
+    if (original.length > 5000) expect(source.length).toBeLessThan(original.length);
   }
 });
 

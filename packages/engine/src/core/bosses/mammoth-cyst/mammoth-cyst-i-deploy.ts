@@ -4,7 +4,7 @@ import { roomCatalogSchema } from "../../../../../data/src/core/rooms/room";
 import { createBattleState, rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { roomTileBattleAreas } from "../../../shared/battle/battle-monster-movement";
+import { roomTileBattleAreas } from "../../../shared/battle/room-tile-areas";
 import { skillBelongsToFormalHero } from "../../../shared/core/formal-roster-catalog";
 import { questHeroSkillCount } from "../../heroes/hero-loadout";
 import { ownsBossLoadout } from "../hero-deploy";
@@ -12,7 +12,7 @@ import { statusProjection } from "../../../shared/core/status";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { createLootState } from "../../../shared/trinkets/loot";
 import { readDarkestBossEncounter } from "../darkest/darkest-content";
-import { MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID } from "./darkest-mammoth-cyst-combat-runtime";
+import { MAMMOTH_CYST } from "../../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { DARKEST_MAMMOTH_CYST_SCRIPT_ID } from "../darkest/darkest-mid-boss-scripts";
 import type { StoredDarkestBossEncounterPlan } from "../darkest/darkest-mid-boss-runtime";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
@@ -201,10 +201,7 @@ export function deployMammothCystI(state: GameState): ApplyResult {
   if (
     spawned.length !== 1 ||
     !spawned.some(
-      (e) =>
-        e.monsterCardId === MAMMOTH_CYST_COMBAT_MONSTER_CARD_ID &&
-        e.stance === "aggressive" &&
-        e.areaId === "H",
+      (e) => e.monsterCardId === MAMMOTH_CYST.id && e.stance === "aggressive" && e.areaId === "H",
     )
   )
     return refuse("Mammoth Cyst 须按目录进攻/H 部署");

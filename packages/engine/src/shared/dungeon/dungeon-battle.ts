@@ -49,12 +49,14 @@ import {
 } from "../../core/bosses/fanatic/fanatic-iii-finish";
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import { questMonsterDeploymentHold } from "../quest/quest-monster-deployment";
-import { deployDarkestOrdinaryEncounter } from "../../core/battle/darkest-ordinary-encounter-deploy";
+import {
+  deployDarkestOrdinaryEncounter,
+  darkestOrdinaryCombatActive,
+} from "../../core/battle/darkest-ordinary-encounter-deploy";
 import { finishDarkestDungeonBattle } from "../../core/battle/darkest-finish-battle";
 import { darkestOrdinaryDeploymentHold } from "../../core/monsters/darkest-ordinary-monster-deploy";
 import { darkestMidBossDeploymentHold } from "../../core/bosses/darkest/darkest-mid-boss-runtime";
 import { darkestMidBossCombatActive } from "../../core/bosses/darkest/darkest-mid-boss-deploy";
-import { darkestOrdinaryCombatActive } from "../../core/battle/darkest-ordinary-encounter-deploy";
 import {
   questMonsterDeploymentMatchesPlan,
   questMonsterOutsidePoolInstanceIds,
@@ -64,17 +66,21 @@ import {
 import {
   applyTemporarySkillUpgrades,
   restoreTemporarySkillUpgrades,
-} from "../hamlet/hamlet-embark";
+} from "../hamlet/temporary-skill-upgrades";
 import { darkestBossVictoryAfterEncounter } from "../../core/bosses/darkest/darkest-content";
-import { readCurioRoomAlwaysGuarded } from "./dungeon-curio-room";
+import {
+  readCurioRoomAlwaysGuarded,
+  isGuardedDungeonRoom,
+  awaitDungeonRoomCurio,
+} from "./dungeon-curio-room";
 import { readRoomTile } from "../core/room-tile-selection";
 import { readDungeonQuestProgress } from "./dungeon-quest";
-import { readCampaignLevel } from "../hamlet/hamlet-campaign";
+import { readCampaignLevel } from "../hamlet/campaign-level";
 import { hasApprovedHigherMonsterFields } from "../../../../data/src/core/monsters/verified-monster-entry";
 import { coreOrdinaryMonsterHeader } from "../../../../data/src/core/monsters/ordinary-monster-headers";
 import { createBattleState, rejectBattleCommand, skillTargetView } from "../battle/battle";
 import type { BattleEntity, BattleSetup } from "../battle/battle";
-import { roomTileBattleAreas } from "../battle/battle-monster-movement";
+import { roomTileBattleAreas } from "../battle/room-tile-areas";
 import { stygianRoomBattleAreas } from "../core/stygian-room-effects";
 import { createLootState } from "../trinkets/loot";
 import { createRng } from "../core/rng";
@@ -87,7 +93,6 @@ import { readPrintedRange, readPrintedTargets } from "../../core/heroes/hero-ski
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { applyBattleSkillStatuses } from "../battle/battle-skill-status";
 import { statusProjection } from "../core/status";
-import { isGuardedDungeonRoom, awaitDungeonRoomCurio } from "./dungeon-curio-room";
 import {
   allRuinsRoomCardIds,
   objectiveRoomBattleAreas,
@@ -100,12 +105,15 @@ import {
   ORDINARY_EXPEDITION_ROOM_COUNT,
   readExpeditionRoomRegion,
 } from "./expedition-room-catalog";
-import { heroSkillSlotCount, questHeroSkillCount } from "../../core/heroes/hero-loadout";
+import {
+  heroSkillSlotCount,
+  questHeroSkillCount,
+  ownedHeroSkills,
+} from "../../core/heroes/hero-loadout";
 import { readMonsterSelfStatuses } from "../core/monster-self-status";
 import type { StatusEffect } from "../core/status";
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import { stagecoachWaitingTokens, recoveryBuildingLevel } from "../hamlet/hamlet-buildings";
-import { ownedHeroSkills } from "../../core/heroes/hero-loadout";
 import {
   isBoneBearerRally,
   boneBearerRallyProblem,
@@ -122,7 +130,7 @@ import {
 } from "../../core/bosses/threat-passive-runtime";
 import { recordLocationBossDefeatsOnThreatCleared } from "../../core/bosses/imminent-threat";
 import { resolveEncounterBossScriptId } from "../../core/bosses/encounter-rules";
-import { isBossQuestId } from "../../core/bosses/quest-bridge";
+import { isBossQuestId } from "../../core/bosses/quest-script";
 import { firstBattleThreatEntry } from "../../core/bosses/necromancer/necromancer-ii-army";
 
 /** 只接真实部署，缺字段原子拒绝。 */

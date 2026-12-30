@@ -1,13 +1,13 @@
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { conditionPoolProblem } from "../core/conditions";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal } from "../core/passive";
 import { applyPassiveHero } from "../core/passive-runtime";
-import { finishHamletAction } from "./hamlet-actions";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { finishHamletAction } from "./hamlet-day";
+import { settleDungeonStress } from "../dungeon/dungeon-stress";
 
 type Hero = DungeonState["heroes"][number];
 const reviewed = {
@@ -100,7 +100,7 @@ export function useExperimentalVapours(
   };
   const next =
     applied.hero.stress === 10 && !applied.hero.dead
-      ? resolveDungeonPressure(paid)
+      ? settleDungeonStress(paid, completeExperimentalVapoursAction)
       : completeExperimentalVapoursAction(paid);
   return {
     ...next,

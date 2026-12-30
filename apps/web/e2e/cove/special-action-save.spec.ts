@@ -1,9 +1,14 @@
 import { expect, type Page } from "@playwright/test";
+import {
+  loadQuestAndWait,
+  saveQuestAndWait,
+  seedLocalQuestSave,
+} from "../helpers/local-quest-save";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import type { GameState } from "../../../../packages/engine/src/shared/core/command";
 import type { BattleArea } from "../../../../packages/engine/src/shared/battle/battle";
-import type { QuestStart } from "../../../../packages/data/src/shared/quest-save";
+import type { QuestSave, QuestStart } from "../../../../packages/data/src/shared/quest-save";
 import { ssrTest } from "../helpers/ssr-test";
 
 const test = ssrTest(import.meta.url);
@@ -52,7 +57,7 @@ async function verifySpecialActions(page: Page, cases: readonly (typeof scenario
     optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true },
   });
-  const saves = new Map<string, unknown>();
+  const saves = new Map<string, QuestSave>();
   try {
     const load = (path: string) =>
       server.ssrLoadModule(fileURLToPath(new URL(path, import.meta.url)));
@@ -154,14 +159,9 @@ async function verifySpecialActions(page: Page, cases: readonly (typeof scenario
   for (const scenario of cases)
     await test.step(scenario.button, async () => {
       await page.goto("/");
-      await page.evaluate(async (data) => {
-        const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
-        const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
-        await writeLocalQuestSave(JSON.stringify(data));
-      }, saves.get(scenario.questId));
-      const loadButton = page.getByRole("button", { name: "读取本机存档", exact: true });
-      await loadButton.click();
-      await page.getByRole("tab", { name: "战利品", exact: true }).click();
+      await seedLocalQuestSave(page, saves.get(scenario.questId)!);
+      await loadQuestAndWait(page);
+      await page.getByRole("tab", { name: "房间与任务", exact: true }).click();
       const action = page.getByRole("button", { name: scenario.button, exact: true });
       await expect(action).toBeEnabled();
       const readOutcome = () =>
@@ -204,10 +204,9 @@ async function verifySpecialActions(page: Page, cases: readonly (typeof scenario
         expect(after.tainted).toBe(before.tainted! - 1);
         expect(after.turn).not.toEqual(before.turn);
       }
-      await page.getByRole("button", { name: "保存进度", exact: true }).click();
-      await expect(page.getByRole("status").filter({ hasText: "已保存" })).toBeVisible();
+      await saveQuestAndWait(page);
       await page.reload();
-      await loadButton.click();
+      await loadQuestAndWait(page);
       await expect.poll(readOutcome).toEqual(after);
     });
 }

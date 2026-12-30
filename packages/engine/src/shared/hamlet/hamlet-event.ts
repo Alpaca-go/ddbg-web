@@ -1,10 +1,10 @@
-import { MILITIA_TRAINING } from "../../../../data/src/core/hamlet/hamlet-event-rules";
-import rawEvents from "../../../../data/normalized/corebox/hamlet_event.json";
-import { hamletEventFileSchema } from "../../../../data/src/core/hamlet/hamlet-event";
+import { catalog, shuffleHamletEvents, hamletEventCompletionProblem } from "./hamlet-event-deck";
+import { caretakerBuilding } from "./caretaker-building";
+export { caretakerBuilding };
+export { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 import type { HamletEventCard } from "../../../../data/src/core/hamlet/hamlet-event";
 import type { ApplyResult, GameState } from "../core/command";
-import { rejectBattleCommand } from "../battle/battle";
-import { createRng } from "../core/rng";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { nextBattleRoll } from "../dungeon/encounter";
 import { conditionPoolProblem } from "../core/conditions";
 import { beginCaregiversConvention } from "./hamlet-caregivers";
@@ -14,7 +14,6 @@ import { applyUnsettlingDarkness } from "./hamlet-unsettling-darkness";
 import { applyTravelingMerchants } from "./hamlet-traveling-merchants";
 import { beginGuildTraining, beginMilitiaTraining } from "./hamlet-guild-training";
 import { applyInGoodSpirits } from "./hamlet-in-good-spirits";
-import type { DungeonState } from "../dungeon/dungeon";
 import { applySupplyRun } from "./hamlet-supply-run";
 import { beginFeast } from "./hamlet-feast";
 import { applyLostShipment } from "./hamlet-lost-shipment";
@@ -28,7 +27,6 @@ import {
 import { beginHauntedGraveyard } from "../../core/bosses/necromancer/necromancer-ii-graveyard";
 import { requiresRuinsActAdvance } from "./act-transition-readiness";
 
-const catalog = hamletEventFileSchema.parse(rawEvents).cards;
 export type HamletEventState = {
   readonly finalPreparation?: true;
   readonly deck: readonly string[];
@@ -77,18 +75,6 @@ export type HamletEventState = {
   readonly luringTunesAppliedDay?: number;
   readonly prepDaysTotal?: number;
 };
-function shuffle(ids: readonly string[], seed: number, cursor: number) {
-  const rng = createRng(seed),
-    deck = [...ids];
-  for (let i = 0; i < cursor; i++) rng.next();
-  let nextCursor = cursor;
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(rng.next() * (i + 1));
-    [deck[i], deck[j]] = [deck[j]!, deck[i]!];
-    nextCursor++;
-  }
-  return { deck, cursor: nextCursor };
-}
 export function currentHamletEvent(state: GameState): HamletEventCard | undefined {
   return catalog.find(
     (c) => c.id === (state.dungeon?.hamlet?.active ?? state.dungeon?.hamlet?.last),
@@ -142,7 +128,7 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
   const dAfterSheep = state.dungeon!;
   const drawn = memory
       ? { deck: [...source], cursor: dAfterSheep.cursor }
-      : shuffle(source, state.seed, dAfterSheep.cursor),
+      : shuffleHamletEvents(source, state.seed, dAfterSheep.cursor),
     id = drawn.deck.shift()!;
   const card = catalog.find((c) => c.id === id);
   if (!card) return rejectBattleCommand(state, "村庄事件卡缺失，未抽牌");
@@ -189,7 +175,9 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
   const activePending = dreamlightSkip ? null : pending;
   // 明确结算后洗回；只有完成的事件（或被 Dreamlight 忽略效果的事件）才洗回，未完成不替换或重抽。
   const returned =
-    ready || dreamlightSkip ? shuffle([...drawn.deck, id], state.seed, drawn.cursor) : drawn;
+    ready || dreamlightSkip
+      ? shuffleHamletEvents([...drawn.deck, id], state.seed, drawn.cursor)
+      : drawn;
   const hamlet: HamletEventState = {
     deck: returned.deck,
     permanentlyRemoved: memory ? [...memory.permanentlyRemoved] : [],
@@ -264,73 +252,6 @@ export function drawHamletEvent(state: GameState, legacyCardReview = false): App
     ...(activePending ? { pendingChoice: activePending } : {}),
   };
 }
-/** 已抽出的事件与其他15张必须构成完整核心牌池。结算不得重抽或重复洗回。 */
-export function hamletEventCompletionProblem(d: DungeonState) {
-  const h = d.hamlet;
-  return !h ||
-    h.phase !== "eventBlocked" ||
-    !h.active ||
-    !Number.isSafeInteger(d.cursor + 15) ||
-    h.deck.length + h.permanentlyRemoved.length !== 15 ||
-    new Set([...h.deck, h.active, ...h.permanentlyRemoved]).size !== 16 ||
-    [...h.deck, h.active, ...h.permanentlyRemoved].some(
-      (id) => !catalog.some((card) => card.id === id),
-    ) ||
-    h.permanentlyRemoved.some((id) => !catalog.find((c) => c.id === id)?.permanentlyRemoved)
-    ? "事件牌池不完整，不能洗回或开始准备"
-    : null;
-}
-/** 事件全部英雄选择完成后，才洗回并启用印刷准备天数。 */
-export function completeHamletEvent(
-  state: GameState,
-  militiaDays?: typeof MILITIA_TRAINING.trainedDays | typeof MILITIA_TRAINING.declinedDays,
-): ApplyResult {
-  const d = state.dungeon!,
-    h = d.hamlet!;
-  const card = catalog.find((candidate) => candidate.id === h.active)!;
-  const days =
-    card?.runtime === "militiaTraining" && card.id === MILITIA_TRAINING.id
-      ? militiaDays
-      : (h.preparationDays ?? card?.days);
-  if (
-    hamletEventCompletionProblem(d) ||
-    days == null ||
-    (militiaDays !== undefined && card?.runtime !== "militiaTraining")
-  )
-    return rejectBattleCommand(state, "当前事件不能完成并洗回");
-  const returned = card.permanentlyRemoved
-    ? { deck: h.deck, cursor: d.cursor }
-    : shuffle([...h.deck, h.active!], state.seed, d.cursor);
-  const { eventRemainingHeroes, ...completed } = h;
-  void eventRemainingHeroes;
-  return {
-    state: {
-      ...state,
-      dungeon: {
-        ...d,
-        cursor: returned.cursor,
-        pending: null,
-        hamlet: {
-          ...completed,
-          deck: returned.deck,
-          permanentlyRemoved: card.permanentlyRemoved
-            ? [...h.permanentlyRemoved, h.active!]
-            : h.permanentlyRemoved,
-          active: null,
-          phase: days === 0 ? "preparationComplete" : "awaitingCaretaker",
-          preparationDays: days,
-          ...(days === 0 ? { remainingDays: 0 } : {}),
-        },
-      },
-    },
-    events: [
-      {
-        type: "dungeonUpdated",
-        message: `${card.name}：事件已结算并${card.permanentlyRemoved ? "永久移出牌堆" : "洗回"}；准备${days}天，${days === 0 ? "可选择下一任务" : "等待首日看守人"}`,
-      },
-    ],
-  };
-}
 /** 卡面p11：仅移除一张疾病；结算完再洗回事件，开始三天准备。 */
 export function chooseMedicalBreakthrough(
   state: GameState,
@@ -356,16 +277,13 @@ export function chooseMedicalBreakthrough(
     d.heroes.some((candidate) => candidate.dead) ||
     !d.conditions ||
     conditionPoolProblem(d.conditions, d.heroes) ||
-    !Number.isSafeInteger(d.cursor + 15) ||
-    h.deck.length !== 15 ||
-    new Set([...h.deck, h.active]).size !== 16 ||
-    [...h.deck, h.active].some((id) => !catalog.some((card) => card.id === id))
+    hamletEventCompletionProblem(d)
   )
     return rejectBattleCommand(
       state,
       "请完成当前Medical Breakthrough疾病选择，疾病与事件牌池须完整",
     );
-  const returned = shuffle([...h.deck, h.active], state.seed, d.cursor);
+  const returned = shuffleHamletEvents([...h.deck, h.active], state.seed, d.cursor);
   return {
     state: {
       ...state,
@@ -402,21 +320,6 @@ export function chooseMedicalBreakthrough(
       },
     ],
   };
-}
-const buildings = [
-  "survivalist",
-  "survivalist",
-  "tavern",
-  "sanitarium",
-  "abbey",
-  "graveyard",
-  "guild",
-  "blacksmith",
-  "nomadWagon",
-  "nomadWagon",
-] as const;
-export function caretakerBuilding(roll: number) {
-  return Number.isInteger(roll) && roll >= 1 && roll <= 10 ? buildings[roll - 1]! : null;
 }
 /** HB：按建筑判碰撞，1/2或9/10同栋也要重掷；Busy Week完全不掷看守人。 */
 export function rollHamletCaretaker(state: GameState): ApplyResult {

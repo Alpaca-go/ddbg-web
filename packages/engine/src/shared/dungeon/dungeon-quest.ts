@@ -11,6 +11,7 @@ import {
   circleOfWitchesQuestSummarySchema,
   disinfectionQuestSummarySchema,
   wealdSpecialTaskSummarySchema,
+  deepHorrorsQuestSummarySchema,
   coveTestTheWatersQuestSummarySchema,
   covePurifySignQuestSummarySchema,
   coveShipwrecksQuestSummarySchema,
@@ -27,7 +28,11 @@ import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
 import { fungalResearchXpFromBroughtBack } from "../../weald/quests/p001-fungal-research-quest";
 import { disinfectionXpFromOakCount } from "../../weald/quests/p003-disinfection-quest";
-import { coveSampleXpFromWounds, coveUnitXpFromCount } from "../../cove/quests/quest-xp";
+import {
+  isDeepHorrors,
+  coveSampleXpFromWounds,
+  coveUnitXpFromCount,
+} from "../../cove/quests/quest-xp";
 import { baitThemOutActive } from "../../warrens/quests/p008-bait-them-out";
 import { baitThemOutQuest } from "../../../../data/src/warrens/quests/p008-bait-them-out";
 
@@ -141,6 +146,30 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
   if (progress.status === "refused") return refuse(progress.reason);
   const { completedRoomIds: clearedRoomIds, quest } = progress;
   if (quest.xpKind === "returnedTrinkets") return offerFamilyTrinketsReturn(state);
+  if (isDeepHorrors(quest.id) && !state.legacyDeepHorrorsSummary) {
+    const ucaMajorKills = d.coveUcaMajorKills ?? 0;
+    const xpPerHero = coveUnitXpFromCount(ucaMajorKills, 1);
+    const summary = deepHorrorsQuestSummarySchema.safeParse({
+      questId: quest.id,
+      name: quest.name,
+      clearedRoomIds,
+      ucaMajorKills,
+      xpPerHero,
+      stagecoachXp: xpPerHero,
+      awarded: false,
+    });
+    if (!summary.success) return refuse("Deep Horrors 击杀记录或待发 XP 无效");
+    return {
+      state: { ...state, dungeon: { ...d, questSummary: summary.data } },
+      events: [
+        {
+          type: "dungeonUpdated",
+          message:
+            quest.name + "：击杀 Uca Major " + ucaMajorKills + " 只，待发 " + xpPerHero + " XP",
+        },
+      ],
+    };
+  }
   if (baitThemOutActive(d)) {
     const swineSkiverKills = d.baitThemOutKills ?? 0;
     const xp = Math.min(baitThemOutQuest.maxRooms, swineSkiverKills);
@@ -487,7 +516,7 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
     return refuse("任务 XP 公式未接线");
   }
   const xpPerHero = Math.min(3, Math.floor(clearedRoomIds.length / quest.roomsPerXp));
-  const questSummary = dungeonQuestSummarySchema.parse({
+  const parsed = dungeonQuestSummarySchema.safeParse({
     questId: quest.id,
     name: quest.name,
     clearedRoomIds,
@@ -495,6 +524,8 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
     stagecoachXp: xpPerHero,
     awarded: false,
   });
+  if (!parsed.success) return refuse("任务清理记录或待发 XP 无效");
+  const questSummary = parsed.data;
   const xpUnit =
     quest.xpKind === "lair"
       ? "巢穴"

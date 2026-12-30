@@ -1,3 +1,4 @@
+import { lightHeroDodgeBonus } from "../../shared/core/hero-dodge";
 import { defenceTrinketReaction } from "../../shared/trinkets/trinket-reactions";
 import {
   CONDITIONAL_DAMAGE_SUFFIX,
@@ -3413,7 +3414,7 @@ function resolveSkill(
   const enemyMarkStacks = target.side !== sourceSide ? (target.markStacks ?? 0) : 0;
   const lowerAreaAcc = combat.targetAreaLower === true ? 1 : 0;
   const lightCrit = combat.light !== undefined && combat.light <= 4 ? 1 : 0;
-  const lightHeroDodge = combat.light === 5 && target.side === "hero" ? 1 : 0;
+  const lightHeroDodge = target.side === "hero" ? lightHeroDodgeBonus(combat.light) : 0;
   const lightMonsterDodge = combat.light === 0 && target.side === "monster" ? 1 : 0;
   // 光照 0 的怪物 Acc +1，与双方 Crit +1 分开。
   const lightMonsterAcc = combat.light === 0 && sourceSide === "monster" ? 1 : 0;

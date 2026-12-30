@@ -1,4 +1,5 @@
-import { rejectBattleCommand, type BattleArea } from "../../shared/battle/battle";
+import type { BattleArea } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";

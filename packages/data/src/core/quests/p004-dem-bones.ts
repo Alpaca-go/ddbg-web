@@ -7,7 +7,7 @@ export const demBonesQuest = {
   level: 1 as const,
   xpKind: "objective" as const,
   roomsPerXp: 1,
-  maxRooms: 1,
+  maxRooms: 3,
   expeditionRegion: "ruins" as const,
   /** QUEST p4：开局旁置 room 7，目标房内使用 Tomb of Ancestor（规格书 §5.1）。 */
   setAsideRoomCardId: "room:ruins:07" as const,

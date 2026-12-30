@@ -6,36 +6,6 @@ import { healingForbidden } from "./battle-healing";
 import { clearAncestorConditions } from "../../core/rooms/ruins-07-tomb-of-ancestor-battle";
 import { applyPassiveHero } from "../core/passive-runtime";
 import type { PassiveInput } from "../core/passive-runtime";
-import type { ApplyResult, GameState } from "../core/command";
-import {
-  endAfterCasualties,
-  finishTurn,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../dungeon/encounter";
-
-export function cancelSkillAfterRoll(
-  state: GameState,
-  actorId: string,
-  health: {
-    readonly entities: BattleState["entities"];
-    readonly rngCursor: number;
-    readonly events: readonly GameEvent[];
-  },
-  before: BattleState = state.battle!,
-): ApplyResult {
-  const result: ApplyResult = {
-    state: {
-      ...state,
-      battle: { ...state.battle!, entities: health.entities, rngCursor: health.rngCursor },
-    },
-    events: health.events,
-  };
-  if (!state.battle?.encounter) return result;
-  const removed = removeCasualties(result, newlyDefeatedIds(before, health.entities));
-  return endAfterCasualties(removed) ?? finishTurn(removed.state, actorId, removed.events);
-}
-
 export function triggerBattlePassive(
   battle: BattleState,
   seed: number,

@@ -1,56 +1,52 @@
-import { aggregateLitHeroSkillStanceCounts, type HeroSkillCardView } from "@ddbg/engine";
-import {
-  EMBARK_ROSTER_POSITION_STANCES,
-  embarkPositionStanceGlowTier,
-  embarkRosterPositionUrl,
-} from "../../card-art/resolve-assets-plus-art";
+import { useState } from "react";
+import { EMBARK_FRONT_STANCE_PRIORITY } from "../../../../../packages/engine/src/shared/hamlet/embark-roster-slots";
+import { art } from "../../card-art/private-art";
+import { embarkRosterPositionUrl } from "../../card-art/resolve-assets-plus-art";
 import { stanceLabels } from "./formal-party";
 
-export function EmbarkSkillStanceSummary({
-  skills,
-  selectedSkillIds,
-}: {
-  readonly skills: readonly Pick<HeroSkillCardView, "id" | "top_row_icons">[];
-  readonly selectedSkillIds: readonly string[];
-}) {
-  const selected = skills.filter((s) => selectedSkillIds.includes(s.id));
-  const counts = aggregateLitHeroSkillStanceCounts(selected);
+type Stance = keyof typeof stanceLabels;
 
+export function EmbarkSkillStanceSummary({
+  title,
+  stance,
+  counts,
+  onMove,
+}: {
+  title: string;
+  stance: Stance;
+  counts: Record<Stance, number>;
+  onMove: (next: Stance) => void;
+}) {
+  const [showIcons, setShowIcons] = useState(art.extras);
   return (
-    <div className="embark-skill-lights" data-testid="embark-skill-lights">
-      <ol className="embark-skill-lights__track" aria-label="偏好位置">
-        {EMBARK_ROSTER_POSITION_STANCES.map((stance) => {
-          const count = counts[stance];
-          const glowTier = embarkPositionStanceGlowTier(count);
-          const title =
-            selected.length === 0
-              ? `${stanceLabels[stance]}：未选技能`
-              : `${stanceLabels[stance]}：${count}/${selected.length} 张已选技能可在此姿态使用`;
-          return (
-            <li
-              key={stance}
-              className={[
-                "embark-skill-position-slot",
-                count === 0 ? "embark-skill-position-slot--muted" : "",
-                glowTier === 2 ? "embark-skill-position-slot--glow-2" : "",
-                glowTier === 3 ? "embark-skill-position-slot--glow-3" : "",
-              ]
-                .filter(Boolean)
-                .join(" ")}
-              title={title}
-            >
-              <div className="embark-skill-position-slot__core">
+    <div className="stance-choices" role="group" aria-label={title + "换位"}>
+      {EMBARK_FRONT_STANCE_PRIORITY.map((next) => {
+        const current = stance === next;
+        const hint = `${current ? "当前" : "换到"}${stanceLabels[next]}位，可用 ${counts[next]} 项技能`;
+        return (
+          <button
+            type="button"
+            key={next}
+            aria-label={hint}
+            aria-pressed={current}
+            title={hint}
+            data-empty={counts[next] === 0}
+            onClick={() => !current && onMove(next)}
+          >
+            {stanceLabels[next]}
+            <b>
+              {showIcons && (
                 <img
-                  src={embarkRosterPositionUrl(stance)}
+                  src={embarkRosterPositionUrl(next) + "?thumb=icon"}
                   alt=""
-                  className="embark-skill-position-slot__img"
-                  aria-label={title}
+                  onError={() => setShowIcons(false)}
                 />
-              </div>
-            </li>
-          );
-        })}
-      </ol>
+              )}
+              {counts[next]}
+            </b>
+          </button>
+        );
+      })}
     </div>
   );
 }

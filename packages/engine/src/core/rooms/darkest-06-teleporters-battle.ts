@@ -1,37 +1,14 @@
-import { rejectBattleCommand } from "../../shared/battle/battle";
-import type { BattleArea } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 
-/** 橙星区 A/C/F/H；只投影已确认且 runtimeReady 的 teleporters。 */
-export function teleporterLinkedAreaIds(areas: readonly BattleArea[]): readonly string[] {
-  return areas
-    .filter((area) => area.teleporter)
-    .map((area) => area.id)
-    .sort();
-}
-
-/** 实体边之外，橙星区两两虚拟邻接（不写入 tile.edges）。 */
-export function withTeleporterAdjacency(areas: readonly BattleArea[]): readonly BattleArea[] {
-  const links = teleporterLinkedAreaIds(areas);
-  if (links.length < 2) return areas;
-  return areas.map((area) => {
-    if (!area.teleporter) return area;
-    const adjacent = [
-      ...new Set([...area.adjacent, ...links.filter((id) => id !== area.id)]),
-    ].sort();
-    return adjacent.length === area.adjacent.length &&
-      adjacent.every((id, index) => id === area.adjacent[index])
-      ? area
-      : { ...area, adjacent };
-  });
-}
+export {
+  teleporterLinkedAreaIds,
+  withTeleporterAdjacency,
+} from "../../shared/battle/teleporter-adjacency";
 
 /**
  * 英雄进入、经过或停在橙星区均触发压力 +1，离开起点时不触发；

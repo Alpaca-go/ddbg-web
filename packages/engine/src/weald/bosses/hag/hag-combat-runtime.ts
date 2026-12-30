@@ -11,7 +11,8 @@ import {
 import { applySkillHealth } from "../../../shared/battle/battle-health";
 import { resolveMonsterSkillEffects } from "../../../shared/core/monster-skill";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
-import { nextBattleRoll, recordMonsterSkill } from "../../../shared/dungeon/encounter";
+import { nextBattleRoll } from "../../../shared/battle/battle-roll";
+import { recordMonsterSkill } from "../../../shared/dungeon/encounter-skills";
 import type {
   ApplyResult,
   GameState,

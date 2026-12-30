@@ -1,3 +1,4 @@
+import { recordDeepHorrorsKills } from "./quests/quest-xp";
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
@@ -10,12 +11,6 @@ import { coveLocalMonsterInstancesThrough } from "./monsters/higher-monster-pool
 import { applyCoveQuestBattleAreaMarkers } from "./quests/quest-area-markers";
 import { coveConsumeSetAsideAfterEncounter } from "./quests/set-aside";
 import { coveRoomCardFromUnknown, selectCoveRoomTile } from "./tiles/room-tile-selection";
-import { ensureSirenIBossScriptRegistered } from "./bosses/siren/siren-i";
-import { ensureSirenHigherScriptsRegistered } from "./bosses/siren/siren-higher";
-import { ensureShamblerIBossScriptRegistered } from "./bosses/shambler/shambler-i";
-import { ensureShamblerHigherScriptsRegistered } from "./bosses/shambler/shambler-higher";
-import { ensureDrownedCrewIBossScriptRegistered } from "./bosses/drowned-crew/drowned-crew-i";
-import { ensureDrownedCrewHigherScriptsRegistered } from "./bosses/drowned-crew/drowned-crew-higher";
 import {
   applyCoveBossBattleStart,
   applyCoveBossBattleStartAfterLoot,
@@ -40,14 +35,7 @@ import { applyCoveSharpStones } from "./rooms/cove-06-lairs-in-tunnels-sharp-sto
 import { applyCoveRoomBattleStart, resolveCoveRoomTurnEnd } from "./rooms/encounter";
 import { coveEffectiveHeroSpeed, coveEffectiveMonsterSpeed } from "./rooms/room-speed";
 
-export function registerCoveBosses() {
-  ensureSirenIBossScriptRegistered();
-  ensureSirenHigherScriptsRegistered();
-  ensureShamblerIBossScriptRegistered();
-  ensureShamblerHigherScriptsRegistered();
-  ensureDrownedCrewIBossScriptRegistered();
-  ensureDrownedCrewHigherScriptsRegistered();
-}
+export { registerCoveBosses } from "./bosses/register";
 
 export function registerCovePackHooks(): void {
   registerBattlePackHooks({
@@ -187,8 +175,10 @@ export function registerCovePackHooks(): void {
       areas: applyCoveQuestBattleAreaMarkers(d, battle.areas, d.roomCards?.active?.cardId),
     }),
     finishBossBattle: finishActiveCoveBossBattle,
-    patchDungeonOnBattleFinish: ({ dungeon: d, activeCardId, roomKind }) =>
-      coveConsumeSetAsideAfterEncounter(d, activeCardId, roomKind) ?? {},
+    patchDungeonOnBattleFinish: ({ dungeon: d, battle, activeCardId, roomKind }) => ({
+      ...coveConsumeSetAsideAfterEncounter(d, activeCardId, roomKind),
+      ...recordDeepHorrorsKills(d, battle),
+    }),
   });
 }
 

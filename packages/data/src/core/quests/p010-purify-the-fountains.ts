@@ -7,7 +7,7 @@ export const purifyTheFountainsQuest = {
   level: 2 as const,
   xpKind: "objective" as const,
   roomsPerXp: 1,
-  maxRooms: 1,
+  maxRooms: 3,
   expeditionRegion: "ruins" as const,
   /** QUEST p10：开局旁置 room 3（Healing Fountain），同 Dem Bones 旁置 room 7（规格书 §5.1）。 */
   setAsideRoomCardId: "room:ruins:03" as const,

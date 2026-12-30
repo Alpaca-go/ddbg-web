@@ -1,18 +1,14 @@
-import { FORMAL_HERO_NAMES, type FormalHeroName } from "@ddbg/engine";
+import { useRef, useState } from "react";
+import { HeroFigure } from "../../card-art/campaign-art";
+import { art } from "../../card-art/private-art";
+import { formalPartySlot, stanceFit, stanceLabels } from "./formal-party";
+import type { FormalHeroName } from "@ddbg/engine";
+import { roster } from "virtual:embark-roster";
 import { menuArrowUrl } from "../../card-art/resolve-assets-plus-art";
-import { heroHasHeroToken, heroHeroTokenUrl } from "../../card-art/resolve-hero-token-art";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
-import { lookupHeroStandeeArt } from "../../card-art/resolve-print-hero-standee-art";
-import { StandeeToken } from "../../tabletop/standee-token";
-import "../../tabletop/tabletop.css";
+import { heroTitles } from "../../shared/hero-name";
 
-function embarkHeroTokenProps(name: FormalHeroName) {
-  if (heroHasHeroToken(name)) {
-    return { imageSrc: heroHeroTokenUrl(name), visual: "hero_token" as const };
-  }
-  const pngRel = lookupHeroStandeeArt(name)?.pngRel;
-  return pngRel ? { pngRel } : {};
-}
+const FORMAL_HERO_NAMES = roster.heroes.map((hero) => hero.name);
 
 function seatHoldingHero(
   partyNames: readonly FormalHeroName[],
@@ -44,7 +40,8 @@ export function cycleEmbarkHero(
 type EmbarkHeroSeatProps = {
   readonly seatIndex: number;
   readonly heroName: FormalHeroName;
-  readonly heroStatId: string;
+  readonly stance: keyof typeof stanceLabels;
+  readonly selectedSkills: readonly string[];
   readonly partyNames: readonly FormalHeroName[];
   readonly heroLocked: boolean;
   readonly onSelect: (name: FormalHeroName) => void;
@@ -53,57 +50,157 @@ type EmbarkHeroSeatProps = {
 export function EmbarkHeroToken({
   seatIndex,
   heroName,
-  heroStatId,
+  stance,
+  selectedSkills,
   partyNames,
   heroLocked,
   onSelect,
 }: EmbarkHeroSeatProps) {
   const seatLabel = `席位 ${seatIndex + 1} 英雄`;
-  const tokenProps = embarkHeroTokenProps(heroName);
-
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [opened, setOpened] = useState(false);
+  const [missingArrow, setMissingArrow] = useState(false);
+  const [candidate, setCandidate] = useState(heroName);
+  const occupied = seatHoldingHero(partyNames, candidate, seatIndex);
+  const current = stanceFit(heroName, selectedSkills, stance);
+  const proposed = stanceFit(candidate, formalPartySlot(candidate, seatIndex).skillIds, stance);
   return (
-    <div className="embark-seat-hero">
-      <div role="group" aria-label={seatLabel}>
-        <div className="embark-hero-current">
-          <div className="embark-hero-cycle">
+    <div role="group" aria-label={seatLabel} className="embark-seat-hero">
+      <button
+        type="button"
+        className="hero-window"
+        aria-label={`查看或更换${heroTitles[heroName]}`}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setCandidate(heroName);
+          setOpened(true);
+          dialog.current?.showModal();
+        }}
+      >
+        <HeroFigure name={heroName} />
+        <span>英雄图鉴</span>
+      </button>
+      <div className="embark-hero-cycle">
+        {([-1, 1] as const).map((direction) => {
+          const prev = direction === -1;
+          return (
             <button
+              key={direction}
               type="button"
               className="embark-hero-cycle__btn"
-              aria-label={`${seatLabel} · 上一名`}
-              data-testid={`embark-hero-prev-${seatIndex}`}
+              aria-label={`${seatLabel} · ${prev ? "上一名" : "下一名"}`}
+              data-testid={`embark-hero-${prev ? "prev" : "next"}-${seatIndex}`}
               disabled={heroLocked}
-              onClick={() => onSelect(cycleEmbarkHero(heroName, -1, partyNames, seatIndex))}
+              onClick={() => onSelect(cycleEmbarkHero(heroName, direction, partyNames, seatIndex))}
             >
-              <img src={menuArrowUrl("left")} alt="" className="embark-hero-cycle__arrow" />
+              {!art.extras || missingArrow ? (
+                prev ? (
+                  "‹"
+                ) : (
+                  "›"
+                )
+              ) : (
+                <img
+                  src={menuArrowUrl(prev ? "left" : "right")}
+                  onError={() => setMissingArrow(true)}
+                  alt=""
+                />
+              )}
             </button>
-            {heroStatId ? (
-              <HeroStatCardFace
-                heroStatId={heroStatId}
-                label={heroName}
-                size="md"
-                className="embark-hero-stat-face"
-                testId={`embark-hero-stat-${seatIndex}`}
-              />
-            ) : (
-              <StandeeToken
-                label={heroName}
-                {...tokenProps}
-                testId={`embark-hero-current-${seatIndex}`}
-              />
-            )}
-            <button
-              type="button"
-              className="embark-hero-cycle__btn"
-              aria-label={`${seatLabel} · 下一名`}
-              data-testid={`embark-hero-next-${seatIndex}`}
-              disabled={heroLocked}
-              onClick={() => onSelect(cycleEmbarkHero(heroName, 1, partyNames, seatIndex))}
-            >
-              <img src={menuArrowUrl("right")} alt="" className="embark-hero-cycle__arrow" />
-            </button>
-          </div>
-        </div>
+          );
+        })}
+        <strong aria-live="polite">{heroTitles[heroName]}</strong>
       </div>
+      <p className="seat-caption">
+        席位 {seatIndex + 1} · {stanceLabels[stance]}
+      </p>
+      <dialog
+        className="hero-book"
+        onClose={() => setOpened(false)}
+        ref={dialog}
+        aria-label={`席位 ${seatIndex + 1} 英雄图鉴`}
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current.close();
+        }}
+      >
+        {opened && (
+          <div>
+            <header>
+              <h2>英雄图鉴</h2>
+              <span>
+                席位 {seatIndex + 1} · {stanceLabels[stance]}
+              </span>
+              <button type="button" onClick={() => dialog.current?.close()}>
+                关闭
+              </button>
+            </header>
+            <div className="hero-book__body">
+              <div className="hero-library">
+                {FORMAL_HERO_NAMES.map((name) => {
+                  const seat = seatHoldingHero(partyNames, name, seatIndex);
+                  return (
+                    <button
+                      type="button"
+                      key={name}
+                      aria-pressed={name === candidate}
+                      onClick={() => setCandidate(name)}
+                    >
+                      <HeroFigure name={name} />
+                      <span>{heroTitles[name]}</span>
+                      {seat && <small>席 {seat}</small>}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="hero-book__page">
+                <HeroStatCardFace
+                  key={candidate}
+                  heroStatId={formalPartySlot(candidate, seatIndex).heroStatId}
+                  label={candidate}
+                  testId={`embark-hero-stat-${seatIndex}`}
+                />
+                <div className="candidate-fit" aria-live="polite">
+                  <strong>
+                    {stanceLabels[stance]}位 · {heroTitles[heroName]} {current.count}/
+                    {selectedSkills.length} → {heroTitles[candidate]} {proposed.count}/3
+                  </strong>
+                  <p>
+                    默认可用 ·
+                    {proposed.picked.map((s) => s.name).join("、") || "无，建议换位或调整技能"}
+                  </p>
+                  <p>当前可用 · {current.picked.map((s) => s.name).join("、") || "无"}</p>
+                  {proposed.usable.length > proposed.picked.length && (
+                    <p>
+                      候选还可选用 ·{" "}
+                      {proposed.usable
+                        .filter((s) => !proposed.picked.includes(s))
+                        .map((s) => s.name)
+                        .join("、")}
+                    </p>
+                  )}
+                </div>
+                <button
+                  className="campaign-primary"
+                  type="button"
+                  disabled={!!occupied || heroLocked || heroName === candidate}
+                  onClick={() => {
+                    onSelect(candidate);
+                    dialog.current?.close();
+                  }}
+                >
+                  {occupied
+                    ? `已在席位 ${occupied}`
+                    : heroLocked
+                      ? "解锁技能后可换人"
+                      : heroName === candidate
+                        ? "当前英雄"
+                        : `选用${heroTitles[candidate]}`}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </dialog>
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../../packages/data/src/warrens/rooms/stygian-rooms";
+import { initialThreatCommand } from "../campaign-options";
 import { getBossScript } from "@ddbg/engine";
-import type { Command, ContentPackId, DungeonState } from "@ddbg/engine";
+import type { ContentPackId, DungeonState } from "@ddbg/engine";
 import type { DungeonDispatch } from "../view-props";
 import { needsInitialThreat } from "../initial-threat";
 
@@ -16,19 +16,6 @@ function locationBossPoolBlurb(
   return `将遗迹与 ${parts.slice(1).join("、") || "（无扩展地点）"} 在该战役等级下的 Boss 描述卡洗入同一堆，再随机确定迫近威胁。`;
 }
 
-function productionLocationThreatExtras(
-  packs: readonly ContentPackId[] | undefined,
-): Partial<Extract<Command, { type: "establishImminentThreat" }>> {
-  if (!packs?.includes("weald")) return {};
-  return {
-    pounderDungeonThreats: true,
-    pounderHamletThreats: true,
-    pounderBossBattles: true,
-    shriekerBossBattles: true,
-    wealdHigherBosses: true,
-  };
-}
-
 export function ExpeditionStartActions({
   dungeon,
   formal,
@@ -42,13 +29,7 @@ export function ExpeditionStartActions({
 }) {
   const missing = formal && needsInitialThreat(dungeon);
   const packs = dungeon.contentPacks;
-  const warrensBosses =
-    !!packs?.includes("warrens") &&
-    !!dungeon.warrensLevelOneQuests &&
-    (dungeon.mode !== "stygian" || dungeon.warrensStygianRoomRules === WARRENS_STYGIAN_ROOM_RULES);
-  const locationBosses =
-    !!packs?.includes("core") &&
-    (packs.includes("weald") || packs.includes("cove") || warrensBosses);
+  const command = initialThreatCommand(dungeon);
   const unavailable = dungeon.bossLocationSources && !!dungeon.unregisteredImminentThreatHold;
   const threat = dungeon.activeBossThreatScriptId
     ? getBossScript(dungeon.activeBossThreatScriptId)
@@ -64,28 +45,11 @@ export function ExpeditionStartActions({
       {missing && (
         <div data-testid="initial-threat-setup">
           <p>
-            {locationBosses
-              ? locationBossPoolBlurb(packs, warrensBosses)
+            {command.locationBosses
+              ? locationBossPoolBlurb(packs, !!command.warrensLevelOneBosses)
               : "新战役先从四名遗迹 Boss 中随机确定迫近威胁，再掷开局补给骰。"}
           </p>
-          <button
-            disabled={pending}
-            onClick={() =>
-              dispatch({
-                type: "establishImminentThreat",
-                ...(locationBosses
-                  ? {
-                      locationBosses: true,
-                      locationSources: true,
-                      ...productionLocationThreatExtras(packs),
-                      ...(warrensBosses
-                        ? { warrensLevelOneBosses: true, warrensVvulfI: true }
-                        : {}),
-                    }
-                  : {}),
-              })
-            }
-          >
+          <button disabled={pending} onClick={() => dispatch(command)}>
             抽取迫近威胁
           </button>
         </div>

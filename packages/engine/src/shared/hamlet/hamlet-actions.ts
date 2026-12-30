@@ -1,7 +1,10 @@
+import { finishHamletAction } from "./hamlet-day";
+import { readHeroBuffDefence } from "./hamlet-hero-buff";
+export { finishHamletAction, settleWarrensHamletDay } from "./hamlet-day";
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import type { ApplyResult, GameEvent, GameState, PendingChoice } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { conditionPoolProblem, gainPositiveQuirk, replaceConditionQuirk } from "../core/conditions";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal, passiveStress } from "../core/passive";
@@ -31,7 +34,7 @@ import {
   hamletServiceGoldDeltaFromActiveBossThreat,
   applyBossThreatCreepingSicknessEndOfHamletDay,
   transferCreepingSicknessBuildingWoundsToHero,
-} from "../../core/bosses/threat-passive-runtime";
+} from "../../core/bosses/threat-hamlet";
 import { grantGraveyardVirtue } from "./hamlet-graveyard";
 import {
   hauntedHamletCommandProblem,
@@ -93,47 +96,56 @@ export type HamletActionCommand =
     };
 type Hero = DungeonState["heroes"][number];
 
-export function readHeroBuffDefence(
-  targetStat: NonNullable<DungeonState["battleCatalog"]>["heroStats"][number] | undefined,
-): { readonly resistant: boolean; readonly immune: boolean } | null {
-  if (!targetStat?.attributesVerified) return null;
-  const buff = targetStat.rules?.buffDefence;
-  if (
-    buff &&
-    (buff.source === "print_front" || buff.source === "print_back") &&
-    typeof buff.resistant === "boolean" &&
-    typeof buff.immune === "boolean"
-  ) {
-    return { resistant: buff.resistant, immune: buff.immune };
-  }
-  const directHigher = (
-    targetStat as {
-      readonly higherConditionDefence?: {
-        readonly resistances?: readonly string[];
-        readonly immunities?: readonly string[];
-      };
-    }
-  ).higherConditionDefence;
-  const rulesHigher = (
-    targetStat.rules as
-      | {
-          readonly higherConditionDefence?: {
-            readonly resistances?: readonly string[];
-            readonly immunities?: readonly string[];
-          };
-        }
-      | undefined
-  )?.higherConditionDefence;
-  const def = directHigher ?? rulesHigher;
-  if (def && Array.isArray(def.resistances) && Array.isArray(def.immunities)) {
-    return {
-      resistant: def.resistances.includes("buff"),
-      immune: def.immunities.includes("buff"),
-    };
-  }
-  return null;
-}
 /** §10.1：一次恢复压力事件触发一次Resilient；村庄不套低光照承压。 */
+type Service =
+  | ReturnType<typeof recoveryServices>[number]
+  | ReturnType<typeof survivalistServices>[number]
+  | (typeof graveyardServices)[number];
+
+function servicePrice(service: Service, quirks: number, repay: number) {
+  const base =
+    service.effect === "quirks" && quirks === 2 ? (service.level === 3 ? 4 : 5) : service.cost;
+  return { base, total: base > 0 ? base + repay : 0 };
+}
+
+/** 只显示已知效果。进门转移伤口时不推算生死，正面怪癖和美德不提前抽取。 */
+export function hamletServicePreview(state: GameState, command: HamletActionCommand) {
+  const d = state.dungeon;
+  if (!d || command.type !== "visitHamletBuilding") return;
+  const hero = d.heroes.find((h) => h.id === command.actorId);
+  const service = [...recoveryServices(d), ...survivalistServices(d), ...graveyardServices].find(
+    (s) => s.id === command.serviceId,
+  );
+  if (!hero || !service) return;
+  const { base, total } = servicePrice(
+    service,
+    command.quirkIds.length,
+    hamletServiceGoldDeltaFromActiveBossThreat(d),
+  );
+  const exposure = d.hamlet?.buildingWounds?.[service.building] ?? 0;
+  const stress =
+    service.effect === "stress" && !exposure
+      ? recoverStress(
+          hero,
+          effectiveHamletStressRecoveryAmount(d, service.building, service.amount),
+        )
+      : undefined;
+  const cure =
+    service.effect === "heal" && !exposure
+      ? passiveHeal(
+          hero,
+          service.building === "sanitarium"
+            ? effectiveHamletSanitariumHealAmount(d, service.amount)
+            : service.amount,
+        )
+      : undefined;
+  const life =
+    cure !== undefined && hero.life !== undefined && hero.wounds !== undefined
+      ? hero.life - Math.max(0, hero.wounds - cure)
+      : undefined;
+  return { hero, service, base, total, exposure, stress, life };
+}
+
 function recoverStress(hero: Hero, amount: number) {
   return Math.max(0, hero.stress + passiveStress(hero, -amount, 5).amount);
 }
@@ -166,32 +178,6 @@ function syncHero(hero: Hero): Hero {
         },
       }
     : hero;
-}
-/** 四英雄实际行动完成才减一天允许Zealous Speech立即结束当天。 */
-export function finishHamletAction(
-  d: DungeonState,
-  actorId: string,
-  endDay: boolean,
-): DungeonState {
-  const h = d.hamlet!,
-    actedHeroes = [...(h.actedHeroes ?? []), actorId];
-  if (!endDay && actedHeroes.length < h.heroOrder.length)
-    return { ...d, hamlet: { ...h, actedHeroes } };
-  const remainingDays = (h.remainingDays ?? h.preparationDays!) - 1;
-  return {
-    ...d,
-    hamlet: {
-      ...h,
-      remainingDays,
-      phase: remainingDays ? "awaitingCaretaker" : "preparationComplete",
-      day: remainingDays ? h.day + 1 : h.day,
-      caretaker: null,
-      blockedBuildings: h.weekBlockedBuildings ?? [],
-      visitedBuildings: d.warrensGameplayRules ? (h.visitedBuildings ?? []) : [],
-      actedHeroes: [],
-      heroOrder: [],
-    },
-  };
 }
 /** 建筑服务前承受伤口；死亡结束本次访问并交给已有替补流程。 */
 export function enterBuildingWithCreepingSickness(
@@ -255,29 +241,6 @@ export function enterBuildingWithCreepingSickness(
         },
       ],
     },
-  };
-}
-
-/** 从所有村庄命令的同一日末边界结算威胁，包括建筑待选、技能和死亡。 */
-export function settleWarrensHamletDay(before: GameState, result: ApplyResult): ApplyResult {
-  const d = result.state.dungeon;
-  const hamlet = d?.hamlet;
-  if (
-    !d?.warrensGameplayRules ||
-    !hamlet ||
-    before.dungeon?.hamlet?.phase !== "heroActions" ||
-    (hamlet.phase !== "awaitingCaretaker" && hamlet.phase !== "preparationComplete")
-  )
-    return result;
-  const settled = applyBossThreatCreepingSicknessEndOfHamletDay(result.state);
-  const next = settled.state.dungeon!;
-  return {
-    ...result,
-    state: {
-      ...settled.state,
-      dungeon: { ...next, hamlet: { ...next.hamlet!, visitedBuildings: [] } },
-    },
-    events: [...result.events, ...settled.events],
   };
 }
 
@@ -461,13 +424,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     )
       return rejectBattleCommand(state, "建筑选项或怪癖选择无效");
     const repay = hamletServiceGoldDeltaFromActiveBossThreat(d);
-    const baseCost =
-      service.effect === "quirks" && ids.length === 2
-        ? service.level === 3
-          ? 4
-          : 5
-        : service.cost;
-    const cost = baseCost > 0 ? baseCost + repay : 0;
+    const cost = servicePrice(service, ids.length, repay).total;
     if (d.gold < cost) return rejectBattleCommand(state, "共享金币不足，未支付或消耗行动");
     let serviceBase = d;
     if (d.warrensGameplayRules) {
@@ -695,13 +652,7 @@ export function hamletActionOptions(state: GameState) {
         : [[]];
     const repay = hamletServiceGoldDeltaFromActiveBossThreat(state.dungeon!);
     for (const quirkIds of groups) {
-      const baseCost =
-        serviceId === "removeQuirks" && quirkIds.length === 2
-          ? service.level === 3
-            ? 4
-            : 5
-          : service.cost;
-      const totalCost = baseCost > 0 ? baseCost + repay : 0;
+      const { base: baseCost, total: totalCost } = servicePrice(service, quirkIds.length, repay);
       options.push({
         label:
           serviceId === "removeQuirks"

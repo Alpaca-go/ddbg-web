@@ -2,10 +2,12 @@ import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { triggerDungeonPassive } from "./dungeon-passive";
 import { dungeonProvisionWindow } from "./dungeon-provision-window";
-import { resolveCurioRows } from "./dungeon-curio-effects";
-import { continueDungeonExploration } from "./dungeon-exploration";
-import { resolveDungeonPressure } from "./dungeon-pressure";
-import { completeDungeonDarkRoom } from "./dungeon-room";
+import {
+  resolveCurioRows,
+  continueDungeonExploration,
+  resolveDungeonPressure,
+} from "./dungeon-resolution";
+import { completeDungeonDarkRoom } from "./dungeon-room-completion";
 import type { UseProvisionCommand } from "../core/provision-use";
 import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
 import type { DungeonState } from "./dungeon";

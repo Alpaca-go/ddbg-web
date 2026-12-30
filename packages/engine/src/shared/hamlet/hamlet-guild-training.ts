@@ -2,7 +2,7 @@ import { MILITIA_TRAINING } from "../../../../data/src/core/hamlet/hamlet-event-
 import { skillBelongsToFormalHero } from "../core/formal-roster-catalog";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { ownedHeroSkills } from "../../core/heroes/hero-loadout";
 import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
@@ -114,16 +114,20 @@ export function beginMilitiaTraining(state: GameState): ApplyResult {
   const d = state.dungeon!;
   if (d.heroes.some((hero) => !ownedHeroSkills(hero, d.battleCatalog!)))
     return rejectBattleCommand(state, "Militia Training缺已核实英雄技能拥有集");
+  const retainedDays = d.hamlet!.preparationDays ?? MILITIA_TRAINING.declinedDays;
   const canTrain = d.heroes.every((hero) => skillUpgrades(state, hero.id).length > 0);
   const pending = {
     id: `hamlet-militia:${d.decision}`,
     actorId: "party",
-    prompt: `Militia Training：全员各免费升级一项I级技能并跳过村庄准备，或保留${MILITIA_TRAINING.declinedDays}天准备`,
+    prompt:
+      !canTrain && d.hamlet!.preparationDays !== null
+        ? `Militia Training：有英雄没有可升级的 I 级技能，全队保留 ${retainedDays} 天准备。`
+        : `Militia Training：全员各免费升级一项I级技能并跳过村庄准备，或保留${retainedDays}天准备`,
     options: [
       ...(canTrain
         ? [{ id: "train", label: `全员升级，${MILITIA_TRAINING.trainedDays}天准备` }]
         : []),
-      { id: "decline", label: `不升级，${MILITIA_TRAINING.declinedDays}天准备` },
+      { id: "decline", label: `不升级，${retainedDays}天准备` },
     ],
   };
   return {

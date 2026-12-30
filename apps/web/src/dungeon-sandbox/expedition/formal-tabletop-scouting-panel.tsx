@@ -1,12 +1,29 @@
-import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
+import { AreaEffects } from "../../battle/area-effects";
+import { campaignCommand } from "../campaign-command";
+import { roomLayoutPreview } from "../../battle/resolve-battle-room-tile-id";
+import { playerText, partyName } from "../../shared/hero-name";
+import {
+  RuinsBossRoomActions,
+  ruinsBossRoomEntryVisible,
+  locationBossRoomName,
+} from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
 import { ExpeditionStartActions } from "./expedition-start-actions";
 import { CoreTrinketActions } from "../../shared/core-trinket-actions";
-import { useState } from "react";
-import { readRoomTile, readActiveStygianRoom } from "@ddbg/engine";
+import { useMemo, useState } from "react";
+import {
+  applyCommand,
+  canSetDungeonStances,
+  dungeonProvisionWindow,
+  hasUnfinishedObjectiveHere,
+  readRoomTile,
+  readCampPlan,
+  explorationCost,
+  readActiveStygianRoom,
+} from "@ddbg/engine";
 import type { DungeonState, PendingChoice } from "@ddbg/engine";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
-import { optionalRestPoints } from "../../../../../packages/data/src/shared/quests/scout-rest";
+
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { cachedPrintCurioUrl, lookupPrintCurioFace } from "../../card-art/resolve-print-curio-art";
 import { MonsterCardFace } from "../../card-art/monster-card-face";
@@ -21,12 +38,10 @@ import type { DungeonViewProps } from "../view-props";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
 import {
-  BOSS_ROOM_LABELS,
   roomDeckSummary,
-  ScoutingNavigationButtons,
+  deployedMonsterName,
   ScoutingPendingChoice,
   ScoutingProvisionFieldset,
-  ScoutingRoomEntryActions,
   ScoutingRoomResolutionNotice,
   formatConditionsLine,
   formatScoutingEventsLine,
@@ -37,6 +52,7 @@ function CurioBlock({
   card,
   curio,
   phase,
+  heroLabel,
   deckLength,
   discardLength,
   pendingChoice,
@@ -46,6 +62,7 @@ function CurioBlock({
 }: {
   readonly card: CurioCard;
   readonly curio: NonNullable<NonNullable<DungeonState["curio"]>["active"]>;
+  heroLabel: string;
   readonly phase: DungeonState["phase"];
   readonly deckLength: number;
   readonly discardLength: number;
@@ -90,12 +107,11 @@ function CurioBlock({
           {variant === "active" && <p className="tt-curio-teaser">{card.text}</p>}
           {variant === "active" && (
             <p className="muted tt-curio-rules-hint">
-              按卡面行序结算；死亡取消剩余效果。Torch 仅改变光照。
+              抽牌前使用火把可忽略负面效果。抽牌后不能补用，死亡会取消剩余效果。
             </p>
           )}
           <p>
-            {curio.heroId || "（无处理英雄记录）"} · 抽卡前{" "}
-            {curio.protected ? "已使用 Torch" : "未使用 Torch"}
+            {heroLabel} · 抽卡前 {curio.protected ? "已使用 Torch" : "未使用 Torch"}
             {variant === "settled" && (
               <>
                 {" "}
@@ -127,7 +143,7 @@ function CurioBlock({
           <p>{card.text}</p>
           <ul className="curio-row-list">
             {card.rows.map((r, i) => (
-              <CurioRowItem key={i} row={r} />
+              <CurioRowItem key={i} row={r} protectedByTorch={curio.protected} />
             ))}
           </ul>
         </details>
@@ -140,7 +156,6 @@ export function FormalTabletopScoutingPanel({
   game,
   dispatch,
   events,
-  commands,
   pendingChoice,
 }: Pick<DungeonViewProps, "game" | "dispatch" | "events" | "commands"> & {
   readonly pendingChoice: PendingChoice | null | undefined;
@@ -148,9 +163,15 @@ export function FormalTabletopScoutingPanel({
   const [provisionTarget, setProvisionTarget] = useState("hero-0");
   const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
   const d = game.dungeon!;
-  const currentRoom = d.rooms.find((r) => r.id === d.position);
+
+  // 仅在敌人已公开时试部署。沿用战斗中相同的区域提示，不展示牌堆或任何试算结果。
+  const deployed = useMemo(() => {
+    if (pendingChoice || !(d.monsterPool?.active || d.darkest?.ordinaryDeployment)) return;
+    return applyCommand(game, campaignCommand(game, { type: "startDungeonBattle" })).state.battle;
+  }, [game, d, pendingChoice]);
   const quest = readBasicQuest(d.questDistribution);
 
+  const camp = readCampPlan(d);
   const activeCurio = d.curio?.active;
   const activeCurioCard = activeCurio
     ? d.curio!.cards.find((c) => c.id === activeCurio.cardId)
@@ -167,22 +188,42 @@ export function FormalTabletopScoutingPanel({
     d.exploration?.rolls?.filter((r) => r.resolved).map((r) => `${r.id} ${r.face}（已结算）`) ?? [];
 
   const pendingBlock = (
-    <ScoutingPendingChoice pendingChoice={pendingChoice} gold={d.gold} dispatch={dispatch} />
+    <ScoutingPendingChoice
+      game={game}
+      pendingChoice={pendingChoice}
+      gold={d.gold}
+      dispatch={dispatch}
+    />
   );
 
   const eventLine = formatScoutingEventsLine(d, events);
 
   return (
     <div className="tt-scouting-tabletop panel">
-      <CoreTrinketActions game={game} send={dispatch} />
       <div className="tt-scouting-tabletop__decisions" data-testid="dungeon-exploration-decisions">
-        <DungeonStanceOrder game={game} dispatch={dispatch} />
+        <h2>{pendingChoice ? "待选决策" : "探索行动"}</h2>
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
             战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
           </p>
         )}
         {pendingBlock}
+        {events.at(-1)?.type === "commandRefused" && (
+          <p role="alert">{playerText(game, events.at(-1)!.message)}</p>
+        )}
+        {d.phase === "ready" && !pendingChoice && !hasUnfinishedObjectiveHere(d) && (
+          <p>
+            从地图下方选择路线。
+            {d.scoutBonus ? "已获侦察减骰。" : "在房间内可发起侦察，先确认压力消耗。"}
+            下段探索通常每人 {explorationCost(d).dicePerHero} 骰。
+          </p>
+        )}
+        {d.phase === "awaitingHazards" && d.exploration && (
+          <p>
+            {d.position} → {d.exploration.to} · 每人 {d.exploration.dicePerHero}{" "}
+            骰，结算危险后抵达。
+          </p>
+        )}
         {d.phase === "blockedPressure" && (
           <button onClick={() => dispatch({ type: "resolveDungeonPressure" })}>恢复意志检定</button>
         )}
@@ -190,7 +231,7 @@ export function FormalTabletopScoutingPanel({
         {d.roomCards?.active &&
           (() => {
             const active = d.roomCards.active;
-            const bossRoomName = BOSS_ROOM_LABELS[active.cardId];
+            const bossRoomName = locationBossRoomName(active.cardId);
             if (bossRoomName) {
               return (
                 <div className="panel" data-testid="dungeon-room-card">
@@ -208,7 +249,7 @@ export function FormalTabletopScoutingPanel({
             if (!roomCard) return null;
             const stygianCard = readActiveStygianRoom(d);
             const label = stygianCard ? `${stygianCard.name} · Stygian` : roomCard.name;
-            const selectedTile = readRoomTile(roomCard, active.tileId);
+            const layout = roomLayoutPreview(active.tileId);
             return (
               <div className="panel" data-testid="dungeon-room-card">
                 <div className="dungeon-room-card-row">
@@ -219,18 +260,43 @@ export function FormalTabletopScoutingPanel({
                   />
                   <div>
                     <h3>{label}</h3>
-                    {active.tileId && selectedTile.status === "matched" && (
+                    {layout && (
                       <p>
-                        已匹配 {selectedTile.tile.name}，{selectedTile.tile.areas.length} 个区域。
+                        英雄起点 {layout.starts.join("、")} · {layout.count} 区
                       </p>
                     )}
                     {!ruinsBossRoomEntryVisible(d) &&
                       !darkestBossRoomEntryVisible(d) &&
-                      active.blockedReason && <p role="status">{active.blockedReason}</p>}
+                      active.blockedReason &&
+                      !d.monsterPool?.active &&
+                      !active.tileId && (
+                        <p role="status">{playerText(game, active.blockedReason)}</p>
+                      )}
+                    <div className="room-rules">
+                      {layout && layout.special.length > 0 && (
+                        <strong>特殊区域 · {layout.special.join("、")}</strong>
+                      )}
+                      <details open={!d.monsterPool?.active}>
+                        <summary>房间效果与危险</summary>
+                        <SemanticTextLines lines={(stygianCard ?? roomCard).printedLines} />
+                      </details>
+                    </div>
                     <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
                     <DarkestBossRoomActions dungeon={d} dispatch={dispatch} />
                   </div>
                 </div>
+                {deployed &&
+                  deployed.areas.map((area) => (
+                    <div className="room-danger" key={area.id}>
+                      <strong>{area.id}</strong>
+                      <AreaEffects
+                        area={area}
+                        battle={deployed}
+                        collectorLootPending={false}
+                        preview
+                      />
+                    </div>
+                  ))}
                 {!roomCard.boss &&
                   active.tileId &&
                   !(d.darkest ? d.darkest.ordinaryDeployment : d.monsterPool?.active) && (
@@ -245,24 +311,32 @@ export function FormalTabletopScoutingPanel({
                 )}
                 {d.monsterPool?.active && (
                   <div data-testid="dungeon-monsters">
-                    <button onClick={() => dispatch({ type: "startDungeonBattle" })}>
+                    <h3>守卫 · {d.monsterPool.active.monsters.length} 名</h3>
+                    <div className="room-enemies">
+                      {d.monsterPool.active.monsters.map((m) => {
+                        const name = deployedMonsterName(d, m.cardId);
+                        return (
+                          <div key={m.instanceId} className="dungeon-monster-deploy-row">
+                            <MonsterCardFace monsterCardId={m.cardId} label={name} size="chip" />
+                            <p>
+                              {name} · 区域 {m.areaId}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p>
+                      {d.questDistribution?.questId === "quest:p009" &&
+                      d.monsterPool.active.monsters.length === 2
+                        ? d.monsterPool.active.blockedReason
+                        : "进入后按当前站位部署，战斗结束后再结算房间。"}
+                    </p>
+                    <button
+                      disabled={!!pendingChoice}
+                      onClick={() => dispatch({ type: "startDungeonBattle" })}
+                    >
                       进入房间战斗
                     </button>
-                    {d.monsterPool.active.monsters.map((m) => {
-                      const card = d.monsterPool!.cards.find((c) => c.combatCardId === m.cardId)!;
-                      return (
-                        <div key={m.instanceId} className="dungeon-monster-deploy-row">
-                          <MonsterCardFace
-                            monsterCardId={card.combatCardId}
-                            label={card.name}
-                            size="chip"
-                          />
-                          <p>
-                            {card.name} · {m.instanceId} → {m.areaId}
-                          </p>
-                        </div>
-                      );
-                    })}
                   </div>
                 )}
               </div>
@@ -272,6 +346,7 @@ export function FormalTabletopScoutingPanel({
           <CurioBlock
             card={activeCurioCard}
             curio={activeCurio}
+            heroLabel={partyName(game, activeCurio.heroId ?? "")}
             phase={d.phase}
             deckLength={d.curio!.deck?.length ?? 24}
             discardLength={d.curio!.discard.length}
@@ -283,19 +358,13 @@ export function FormalTabletopScoutingPanel({
         )}
         {pendingRolls.length > 0 && (
           <p data-testid="dungeon-rolls" className="tt-alert" role="status">
-            {pendingRolls.join(" · ")}
+            {playerText(game, pendingRolls.join(" · "))}
           </p>
         )}
         <ReplacementHeroActions game={game} dispatch={dispatch} />
       </div>
 
       <div className="tt-scouting-tabletop__commands" data-testid="dungeon-exploration-commands">
-        <ScoutingRoomEntryActions
-          d={d}
-          currentRoom={currentRoom}
-          pendingChoice={pendingChoice}
-          dispatch={dispatch}
-        />
         {d.phase === "awaitingProvisions" && (
           <ExpeditionStartActions
             dungeon={d}
@@ -304,43 +373,33 @@ export function FormalTabletopScoutingPanel({
             dispatch={dispatch}
           />
         )}
-        <ScoutingNavigationButtons
-          game={game}
-          questId={quest?.id}
-          pendingChoice={pendingChoice}
-          dispatch={dispatch}
-        />
-        {d.phase === "awaitingHazards" && !d.exploration?.rolls && (
-          <button
-            disabled={!!pendingChoice}
-            onClick={() => dispatch({ type: "rollDungeonExploration" })}
-          >
-            掷探索骰并开始结算
-          </button>
-        )}
         {quest?.id === "quest:p003" && (
           <p className="muted">Fundraiser：未达巢穴目标可提前离开并跳过捐献。</p>
         )}
-        <ScoutingProvisionFieldset
-          d={d}
-          provisionTarget={provisionTarget}
-          setProvisionTarget={setProvisionTarget}
-          dispatch={dispatch}
-        />
+        <CoreTrinketActions game={game} send={dispatch} />
+        {canSetDungeonStances(game) && <DungeonStanceOrder game={game} dispatch={dispatch} />}
+        {dungeonProvisionWindow(d) && (
+          <ScoutingProvisionFieldset
+            d={d}
+            provisionTarget={provisionTarget}
+            setProvisionTarget={setProvisionTarget}
+            dispatch={dispatch}
+          />
+        )}
       </div>
 
       <details className="tt-scouting-tabletop__archive" data-testid="dungeon-exploration-archive">
-        <summary>探索记录与牌池（只读，不代替当前决策）</summary>
+        <summary>探索记录与牌池</summary>
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-bonus">
-          下一次探索：每人 {(d.mode === "radiant" ? 1 : 2) - (d.scoutBonus ? 1 : 0)} 骰 · {d.mode}
+          下一次探索：每人 {explorationCost(d).dicePerHero} 骰 · {d.mode}
         </p>
         <p data-testid="dungeon-firewood">
           {quest?.name ?? "任务"} 柴火：
           {(d.darkest?.excavation?.originalRest ?? d.rest)?.used
             ? "已弃置"
-            : d.rest && (optionalRestPoints(d.rest.questId) ?? 0) > 0
-              ? `可用（${optionalRestPoints(d.rest.questId)}点）`
+            : camp && camp.total > 0
+              ? `可用（${camp.total}点）`
               : "无柴火"}
         </p>
         <p data-testid="dungeon-provision-count">
@@ -352,19 +411,20 @@ export function FormalTabletopScoutingPanel({
           {d.heroes
             .map(
               (h) =>
-                `${h.id} 压力 ${h.stress} · 伤口 ${h.wounds}/${h.life}${h.dead ? "（阵亡）" : ""}`,
+                `${partyName(game, h.id)} 压力 ${h.stress} · 伤口 ${h.wounds}/${h.life}${h.dead ? "（阵亡）" : ""}`,
             )
             .join(" · ")}
         </p>
-        <p data-testid="dungeon-conditions">{formatConditionsLine(d)}</p>
-        <p data-testid="dungeon-status-stacks">{formatStatusStacksLine(d)}</p>
+        <p data-testid="dungeon-conditions">{playerText(game, formatConditionsLine(d))}</p>
+        <p data-testid="dungeon-status-stacks">{playerText(game, formatStatusStacksLine(d))}</p>
         {settledRolls.length > 0 && (
-          <p data-testid="dungeon-rolls-settled">{settledRolls.join(" · ")}</p>
+          <p data-testid="dungeon-rolls-settled">{playerText(game, settledRolls.join(" · "))}</p>
         )}
         {lastCurioCard && lastCurio && (
           <CurioBlock
             card={lastCurioCard}
             curio={lastCurio}
+            heroLabel={partyName(game, lastCurio.heroId ?? "")}
             phase={d.phase}
             deckLength={d.curio!.deck?.length ?? 24}
             discardLength={d.curio!.discard.length}
@@ -405,19 +465,17 @@ export function FormalTabletopScoutingPanel({
           })()}
         {d.monsterPool?.active && (
           <p>
-            怪物池余牌 {d.monsterPool.remaining!.length} · 弃牌 {d.monsterPool.discarded.length}
+            怪物池余牌 {d.monsterPool.remaining?.length ?? "—"} · 弃牌{" "}
+            {d.monsterPool.discarded.length}
           </p>
         )}
         {eventLine ? (
-          <p data-testid="dungeon-events">{eventLine}</p>
+          <p data-testid="dungeon-events">{playerText(game, eventLine)}</p>
         ) : (
           <p data-testid="dungeon-events" className="muted">
             暂无本回合事件文本（完整记录见顶栏「日志」）。
           </p>
         )}
-        <p className="muted">
-          命令 {commands.length} · 布置 RNG 游标 {d.cursor} · 探索按当前光照结算
-        </p>
       </details>
       <CardInspectModal payload={inspectPayload} onClose={() => setInspectPayload(null)} />
     </div>

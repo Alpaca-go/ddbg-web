@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "pnpm --filter @ddbg/web dev",
     "build": "pnpm --filter @ddbg/web build",
+    "art:prepare": "node tools/pipeline/scripts/prepare-web-art.mjs",
     "package:web": "pnpm build && node tools/pipeline/scripts/package-web.mjs",
     "typecheck": "tsc -p packages/engine && tsc -p packages/data && tsc -p tools/pipeline && tsc -p apps/web",
     "lint": "eslint . && prettier --check . && node tools/pipeline/scripts/check-package-structure.mjs && node tools/pipeline/scripts/check-doc-links.mjs && node tools/pipeline/scripts/build-glyph-map.mjs --check",

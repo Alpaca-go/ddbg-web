@@ -1,3 +1,4 @@
+import type { SkillFlow } from "./battle-skill-flow";
 import {
   ATTACK_TRINKET_RULES,
   readAttackTrinketRule,
@@ -5,9 +6,8 @@ import {
 import { battleTrinketHolders } from "./battle-hero-card-holders";
 import { HERO_SKILL_TRINKET_IDS } from "../../../../data/src/core/heroes/hero-skill-trinkets";
 import type { HeroSkillTrinketId } from "../../../../data/src/core/heroes/hero-skill-trinkets";
-import { playHeroSkill, rejectBattleCommand } from "./battle";
+import { rejectBattleCommand } from "./battle";
 import type { PlayHeroSkillCommand } from "./battle";
-import { playHeroSkillTargets } from "./battle-hero-targets";
 import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { ApplyResult, GameState } from "../core/command";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
@@ -41,6 +41,7 @@ function modifiersFor(
   };
 }
 function readOffers(
+  flow: SkillFlow,
   state: GameState,
   command: Attack,
   roll: number,
@@ -114,10 +115,7 @@ function readOffers(
       modifiers: modifiersFor(offers, chosen),
       preview: true,
     };
-    const preview =
-      command.type === "playHeroSkill"
-        ? playHeroSkill(state, command, undefined, attack)
-        : playHeroSkillTargets(state, command, undefined, attack);
+    const preview = flow.attack(state, command, attack);
     return preview.events.some((e) =>
       e.type === "heroSkillResolved"
         ? e.resolution.effect === "damage" &&
@@ -185,6 +183,7 @@ function present(
   };
 }
 export function beginAttackTrinketWindow(
+  flow: SkillFlow,
   state: GameState,
   command: Attack,
   roll: number,
@@ -197,16 +196,20 @@ export function beginAttackTrinketWindow(
     resolution.outcome === null
   )
     return null;
-  const available = readOffers(state, command, roll);
+  const available = readOffers(flow, state, command, roll);
   if ("problem" in available) return rejectBattleCommand(state, available.problem);
   return available.offers.length ? present(state, command, roll, available.offers, []) : null;
 }
 /** 所有选择暂存为计划；最终技能成功才一次提交翻面、次数与技能效果。 */
-export function chooseAttackTrinkets(state: GameState, optionId: string): ApplyResult {
+export function resolveAttackTrinkets(
+  flow: SkillFlow,
+  state: GameState,
+  optionId: string,
+): ApplyResult {
   const b = state.battle!,
     p = b.pending;
   if (p?.type !== "heroAttackTrinkets") return rejectBattleCommand(state, "缺少饰品使用计划");
-  const available = readOffers(state, p.command, p.roll, p.selected);
+  const available = readOffers(flow, state, p.command, p.roll, p.selected);
   if (
     "problem" in available ||
     p.roll !== nextBattleRoll(state.seed, b.rngCursor) ||
@@ -222,7 +225,7 @@ export function chooseAttackTrinkets(state: GameState, optionId: string): ApplyR
   const selected =
     optionId === "continue" ? p.selected : [...p.selected, optionId as HeroSkillTrinketId];
   const planned =
-    optionId === "continue" ? available : readOffers(state, p.command, p.roll, selected);
+    optionId === "continue" ? available : readOffers(flow, state, p.command, p.roll, selected);
   if ("problem" in planned) return rejectBattleCommand(state, planned.problem);
   if (optionId !== "continue" && planned.offers.some((o) => !selected.includes(o.cardId)))
     return present(state, p.command, p.roll, planned.offers, selected);
@@ -254,10 +257,7 @@ export function chooseAttackTrinkets(state: GameState, optionId: string): ApplyR
         : {}),
     },
   };
-  const result =
-    p.command.type === "playHeroSkill"
-      ? playHeroSkill(next, p.command, undefined, attack)
-      : playHeroSkillTargets(next, p.command, undefined, attack);
+  const result = flow.attack(next, p.command, attack);
   return {
     ...result,
     events: [

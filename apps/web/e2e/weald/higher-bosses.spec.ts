@@ -25,6 +25,7 @@ for (const identity of ["hag", "brigandPounder", "shrieker"] as const) {
     }
     await page.goto("/");
     await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
+    await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
     await page.getByRole("button", { name: "进入地牢", exact: true }).click();
     const install = (game: GameState) =>
       page.evaluate(async (game) => {
@@ -79,6 +80,7 @@ for (const identity of ["hag", "brigandPounder", "shrieker"] as const) {
       );
       await page.reload();
       await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
+      await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
       await page.getByRole("button", { name: "进入地牢", exact: true }).click();
       await install(JSON.parse(JSON.stringify(started)) as GameState);
       await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();

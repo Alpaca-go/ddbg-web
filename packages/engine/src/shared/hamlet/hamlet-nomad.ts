@@ -6,7 +6,7 @@ import {
   enterBuildingWithCreepingSickness,
   finishHamletAction,
 } from "./hamlet-actions";
-import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
+import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-hamlet";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
 import {
   trinketPoolProblem,
@@ -16,8 +16,7 @@ import {
   setTrinketDeck,
 } from "../trinkets/trinket-acquisition";
 import type { TrinketPool } from "../trinkets/trinket-acquisition";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import { coreTrinkets as catalog } from "../../../../data/src/core/trinkets/trinket-catalog";
 import { createRng } from "../core/rng";
 
 function problem(state: GameState) {
@@ -108,7 +107,6 @@ export function nomadWagonBuyPrice(d: NonNullable<GameState["dungeon"]>, level: 
 
 const buyGold = (d: NonNullable<GameState["dungeon"]>, pool: TrinketPool, id: string) =>
   nomadWagonBuyPrice(d, pool.cards.find((c) => c.id === id)!.level);
-const catalog = normalizedTrinketFileSchema.parse(trinketFile).cards;
 /** 只读可用性查询：避免 UI 在渲染期试跑 `visitNomadWagon`（不触发陈列洗牌）。 */
 export function canVisitNomadWagon(state: GameState, actorId: string): boolean {
   const d = state.dungeon;

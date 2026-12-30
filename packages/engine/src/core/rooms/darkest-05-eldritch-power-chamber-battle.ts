@@ -5,11 +5,8 @@ import { applySkillHealth } from "../../shared/battle/battle-health";
 import { resolveAttackDamage } from "../../shared/core/attack-damage";
 import { passiveDamageWounds } from "../../shared/core/passive";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 
 /** 橙星区域 C；只投影已确认且 runtimeReady 的 eldritchPower。 */

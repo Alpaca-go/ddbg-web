@@ -2,11 +2,8 @@ import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import { gainNegativeQuirk } from "../../shared/core/conditions";
 import { statusProjection } from "../../shared/core/status";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import { warrensMechanicsActive } from "../mechanics";
 import { openWarrensAuraChoice } from "./room-actions";
 import { readCompletedWarrensOrdinaryRule, warrensRoomEffectActive } from "./room-active-effect";

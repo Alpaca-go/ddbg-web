@@ -1,7 +1,7 @@
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
 import { nextBattleRoll } from "../dungeon/encounter";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 import { grantGraveyardVirtue } from "./hamlet-graveyard";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;

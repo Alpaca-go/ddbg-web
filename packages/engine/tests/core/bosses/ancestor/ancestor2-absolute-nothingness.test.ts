@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { applyCommand, type GameState } from "../../../../src/shared/core/command";
-import { playHeroSkill } from "../../../../src/shared/battle/battle";
+import { playHeroSkill } from "../../../../src/shared/battle/battle-skill-flow";
 import { readFinalFormSequence } from "../../../../src/core/bosses/final/final-form-sequence";
 import { finalPreparationFixture } from "../../../helpers/final-preparation";
 import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../../../../src/core/bosses/final/final-battle-deploy";

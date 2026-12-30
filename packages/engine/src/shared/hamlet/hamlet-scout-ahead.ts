@@ -1,9 +1,9 @@
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { applyPassiveHero } from "../core/passive-runtime";
-import { finishHamletAction } from "./hamlet-actions";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { finishHamletAction } from "./hamlet-day";
+import { settleDungeonStress } from "../dungeon/dungeon-stress";
 
 type Hero = DungeonState["heroes"][number];
 export function scoutAheadPlanProblem(count: number | undefined): string | null {
@@ -50,7 +50,7 @@ export function useScoutAhead(state: GameState, hero: Hero): ApplyResult {
   };
   const continued =
     applied.hero.stress === 10 && !applied.hero.dead
-      ? resolveDungeonPressure(paid)
+      ? settleDungeonStress(paid, completeScoutAheadAction)
       : completeScoutAheadAction(paid);
   return {
     ...continued,

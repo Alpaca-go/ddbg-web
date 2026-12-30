@@ -51,6 +51,8 @@ it.each<[TabletopDetailTargetKind, string | null, FlowPhaseId, boolean]>([
 it("最终战 Boss 的名称和技能从正式目录读取，未知身份仍显示 ID", () => {
   expect(monsterCardName("monster_large:p018")).toBe("Ancestor 2");
   expect(resolveMonsterSkillName("monster_large:p018", 3)).toBe("Embrace Futility");
+  expect(monsterCardName("monster_large:cove:p007")).toBe("Siren II");
+  expect(monsterCardName("monster_large:weald:p010")).toBe("Hag I");
   expect(monsterCardName("unknown")).toBe("unknown");
   expect(resolveMonsterSkillName("unknown", 3)).toBe("技能位 3");
 });

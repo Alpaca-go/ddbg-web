@@ -2,11 +2,11 @@ import type { GameState } from "@ddbg/engine";
 
 export const FLOW_PHASE_BREADCRUMB = [
   { id: "questSetup", label: "开局建队" },
-  { id: "hamlet", label: "村庄" },
   { id: "expeditionPrep", label: "出征准备" },
   { id: "dungeonExploration", label: "地牢探索" },
   { id: "battle", label: "战斗" },
   { id: "questReturn", label: "回村结算" },
+  { id: "hamlet", label: "村庄" },
 ] as const;
 
 export type FlowPhaseId = (typeof FLOW_PHASE_BREADCRUMB)[number]["id"];
@@ -30,3 +30,5 @@ export function resolveFlowPhase(opts: {
 export function flowPhaseLabel(id: FlowPhaseId): string {
   return FLOW_PHASE_BREADCRUMB.find((p) => p.id === id)!.label;
 }
+
+export const QUEST_SETUP_STEP = "选择模式与种子，为四名英雄选技能后前往出征准备";

@@ -1,6 +1,6 @@
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { runBossHook } from "../../../core/bosses/hooks";
-import { readDungeonBossThreatScript } from "../../../core/bosses/threat-passive-runtime";
+import { readDungeonBossThreatScript } from "../../../core/bosses/threat-script";
 import { changeDungeonLight, settleDungeonLight } from "../../../shared/dungeon/dungeon-light";
 import { createRng } from "../../../shared/core/rng";
 import { explorationDieSchema } from "../../../../../data/src/shared/exploration";

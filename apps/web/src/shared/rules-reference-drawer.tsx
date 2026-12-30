@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { FlowPhaseId } from "../tabletop/phase/flow-phase";
+import { PhaseGuide } from "./phase-guide";
 import { ICON_EFFECT_ENTRIES, type IconEffectCatalogItem } from "./icon-catalog";
 import { SemanticIconBadge } from "./semantic-icon-badge";
 
@@ -137,26 +139,35 @@ export function groupIconEntriesForReference(entries: readonly IconEffectCatalog
 }
 
 /**
- * 常驻规则与图标速查抽屉：完全由表 A（packages/data/dictionary/icon-effects.json）动态生成。
+ * 图标词典来自表 A，操作指引只根据当前公开阶段导航。
  */
 export function RulesReferenceDrawer({
   open,
   onClose,
+  phase,
 }: {
   readonly open: boolean;
+  readonly phase?: FlowPhaseId;
   readonly onClose: () => void;
 }) {
   const [category, setCategory] = useState<RulesCategoryId>("all");
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [guide, setGuide] = useState<FlowPhaseId | null>(null);
+  const close = () => {
+    // 在 React 卸载元素前关闭原生对话框，让焦点回到打开速查的按钮。
+    drawer.current?.close();
+    setGuide(null);
+    onClose();
+  };
+  useLayoutEffect(() => {
+    const element = drawer.current;
+    if (!open || !element) return;
+    element.showModal();
+    return () => element.close();
+  }, [open]);
 
   const groups = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -176,106 +187,155 @@ export function RulesReferenceDrawer({
   if (!open) return null;
 
   return (
-    <div
+    <dialog
+      ref={drawer}
       className="rules-drawer-backdrop"
-      role="dialog"
-      aria-modal="true"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+        if (event.key === "Tab" && !event.altKey && !event.ctrlKey && !event.metaKey) {
+          const controls = event.currentTarget.querySelectorAll<HTMLElement>(
+            'button:enabled, input:enabled, [tabindex="0"]',
+          );
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (first && last && event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          }
+        }
+        if (event.key === "Escape") {
+          event.preventDefault();
+          close();
+        }
+      }}
       aria-label="规则与图标速查"
       data-testid="rules-reference-drawer"
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) close();
       }}
     >
       <div className="rules-drawer">
         <div className="rules-drawer__header">
           <div>
-            <h2 className="rules-drawer__title">规则与图标速查</h2>
+            <h2 className="rules-drawer__title">{guide ? "新手指引" : "规则与图标速查"}</h2>
             <p className="rules-drawer__subtitle">
-              共 {ICON_EFFECT_ENTRIES.length} 项卡面语义图标 · 源自表 A 官方规则词典
+              {guide
+                ? "选择阶段查看操作，不会推进战役"
+                : `共 ${ICON_EFFECT_ENTRIES.length} 项图标 · 可按中文、英文或效果筛选`}
             </p>
           </div>
+          {phase && (
+            <button
+              type="button"
+              className="rules-drawer__guide"
+              ref={toggle}
+              onClick={() => setGuide(guide ? null : phase)}
+            >
+              {guide ? "图标词典" : "新手指引"}
+            </button>
+          )}
           <button
             type="button"
             className="rules-drawer__close"
-            onClick={onClose}
+            onClick={close}
             aria-label="关闭规则速查"
           >
             关闭
           </button>
         </div>
 
-        <div className="rules-drawer__controls">
-          <input
-            type="search"
-            className="rules-drawer__search"
-            placeholder="筛选图标（中/英/效果关键词，如 流血、Stun、火把）"
-            aria-label="筛选规则与图标"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            data-testid="rules-reference-search"
+        {guide && phase ? (
+          <PhaseGuide
+            phase={phase}
+            selected={guide}
+            select={setGuide}
+            lookup={(id) => {
+              setCategory(id);
+              setQuery("");
+              setGuide(null);
+              toggle.current?.focus();
+            }}
           />
-          <div className="rules-drawer__tabs" role="tablist" aria-label="规则分类">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={category === "all"}
-              className={
-                category === "all"
-                  ? "rules-drawer__tab rules-drawer__tab--active"
-                  : "rules-drawer__tab"
-              }
-              onClick={() => setCategory("all")}
-            >
-              全部
-            </button>
-            {RULES_CATEGORIES.map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                role="tab"
-                aria-selected={category === cat.id}
-                className={
-                  category === cat.id
-                    ? "rules-drawer__tab rules-drawer__tab--active"
-                    : "rules-drawer__tab"
-                }
-                onClick={() => setCategory(cat.id)}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        ) : (
+          <>
+            <div className="rules-drawer__controls">
+              <input
+                type="search"
+                className="rules-drawer__search"
+                placeholder="筛选图标（中/英/效果关键词，如 流血、Stun、火把）"
+                aria-label="筛选规则与图标"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                data-testid="rules-reference-search"
+              />
+              <div className="rules-drawer__tabs" role="tablist" aria-label="规则分类">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={category === "all"}
+                  className={
+                    category === "all"
+                      ? "rules-drawer__tab rules-drawer__tab--active"
+                      : "rules-drawer__tab"
+                  }
+                  onClick={() => setCategory("all")}
+                >
+                  全部
+                </button>
+                {RULES_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={category === cat.id}
+                    className={
+                      category === cat.id
+                        ? "rules-drawer__tab rules-drawer__tab--active"
+                        : "rules-drawer__tab"
+                    }
+                    onClick={() => setCategory(cat.id)}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        <div className="rules-drawer__body">
-          {groups.length === 0 ? (
-            <p className="rules-drawer__empty">未找到匹配的图标或规则条目。</p>
-          ) : (
-            groups.map((group) => (
-              <section
-                key={group.id}
-                className="rules-drawer__section"
-                data-testid={`rules-reference-group-${group.id}`}
-              >
-                <h3 className="rules-drawer__section-title">
-                  {group.label}（{group.items.length}）
-                </h3>
-                <ul className="rules-drawer__list">
-                  {group.items.map((item) => (
-                    <li key={item.key} className="rules-drawer__item">
-                      <div className="rules-drawer__item-head">
-                        <SemanticIconBadge iconKey={item.key} bracketed={false} />
-                        <span className="rules-drawer__item-en">{item.display.en}</span>
-                      </div>
-                      <p className="rules-drawer__item-desc">{item.display.summaryZh}</p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
-          )}
-        </div>
+            <div className="rules-drawer__body" role="region" aria-label="图标条目" tabIndex={0}>
+              {groups.length === 0 ? (
+                <p className="rules-drawer__empty">未找到匹配的图标或规则条目。</p>
+              ) : (
+                groups.map((group) => (
+                  <section
+                    key={group.id}
+                    className="rules-drawer__section"
+                    data-testid={`rules-reference-group-${group.id}`}
+                  >
+                    <h3 className="rules-drawer__section-title">
+                      {group.label}（{group.items.length}）
+                    </h3>
+                    <ul className="rules-drawer__list">
+                      {group.items.map((item) => (
+                        <li key={item.key} className="rules-drawer__item">
+                          <div className="rules-drawer__item-head">
+                            <SemanticIconBadge iconKey={item.key} bracketed={false} />
+                            <span className="rules-drawer__item-en">{item.display.en}</span>
+                          </div>
+                          <p className="rules-drawer__item-desc">{item.display.summaryZh}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                ))
+              )}
+            </div>
+          </>
+        )}
       </div>
-    </div>
+    </dialog>
   );
 }

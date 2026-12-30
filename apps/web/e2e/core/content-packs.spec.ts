@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { loadQuestAndWait, saveQuestAndWait } from "../helpers/local-quest-save";
 
 test("开局多选内容包、固定核心包，保存读取沿用原选择", async ({ page }) => {
   await page.goto("/");
@@ -21,9 +22,8 @@ test("开局多选内容包、固定核心包，保存读取沿用原选择", as
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   await expect(page.getByTestId("campaign-active-packs")).toContainText("核心包 + Weald + Cove");
   await expect(page.getByTestId("campaign-content-packs")).toHaveCount(0);
-  await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("已保存");
+  await saveQuestAndWait(page);
   await page.reload();
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  await loadQuestAndWait(page);
   await expect(page.getByTestId("campaign-active-packs")).toContainText("核心包 + Weald + Cove");
 });

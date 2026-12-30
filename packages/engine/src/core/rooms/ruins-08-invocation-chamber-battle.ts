@@ -1,33 +1,13 @@
 import { distance, rejectBattleCommand } from "../../shared/battle/battle";
 import { compareCodeUnits } from "../../shared/core/stable-json";
-import type { BattleArea, BattleState } from "../../shared/battle/battle";
+import type { BattleArea } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { clearAncestorConditions } from "./ruins-07-tomb-of-ancestor-battle";
+import { rejectDisplacement } from "../../shared/battle/reject-battle-command";
 import { isSmallMonster } from "../../shared/battle/battle-small";
-import { endAfterCasualties, finishTurn, removeCasualties } from "../../shared/dungeon/encounter";
-import { triggerBattlePassive } from "../../shared/battle/battle-passive";
-import { pressureCasualties, resolveBattlePressure } from "../../shared/core/pressure";
-
-/** 本轮最后一只存活且未行动的怪物；Step 1 仍由先攻入口完整处理。 */
-export function isInvokingMonster(battle: BattleState, actorId: string): boolean {
-  const encounter = battle.encounter;
-  return (
-    !!encounter &&
-    encounter.turn.type === "monster" &&
-    encounter.turn.actorId === actorId &&
-    battle.areas.some((area) => area.invokerGoal) &&
-    battle.entities.some(
-      (entity) => entity.id === actorId && entity.side === "monster" && !entity.dead,
-    ) &&
-    !battle.entities.some(
-      (entity) =>
-        entity.side === "monster" &&
-        !entity.dead &&
-        entity.id !== actorId &&
-        !encounter.actedIds.includes(entity.id),
-    )
-  );
-}
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
+import { isInvokingMonster } from "./ruins-08-invocation-chamber-effects";
+export { isInvokingMonster, endRoundInvocation } from "./ruins-08-invocation-chamber-effects";
 
 /** 普通 Speed 移动替代整个 Step 2，不选招、目标或掷骰。 */
 export function moveInvokingMonster(
@@ -127,15 +107,15 @@ export function moveInvokingMonster(
       adjacent.some((area) => !area || !Number.isSafeInteger(area.capacity) || area.capacity! < 0)
     )
       return rejectBattleCommand(state, "挤出相邻区域缺少已核实容量");
-    const candidates = living
-      .filter(
-        (entity) =>
-          entity.areaId === to &&
-          (actor.stanceSlots === 2 ||
-            (!isSmallMonster(battle, actor) && isSmallMonster(battle, entity))) &&
-          occupancy(to) + actor.stanceSlots! - slots(entity) <=
-            destination.capacity! + (actor.stanceSlots === 2 ? 1 : 0),
-      )
+    const eligible = living.filter(
+      (entity) =>
+        entity.areaId === to &&
+        (actor.stanceSlots === 2 ||
+          (!isSmallMonster(battle, actor) && isSmallMonster(battle, entity))) &&
+        occupancy(to) + actor.stanceSlots! - slots(entity) <=
+          destination.capacity! + (actor.stanceSlots === 2 ? 1 : 0),
+    );
+    const candidates = eligible
       .flatMap((entity) =>
         adjacent
           .filter((area) => occupancy(area!.id) + slots(entity) <= area!.capacity!)
@@ -143,7 +123,7 @@ export function moveInvokingMonster(
       )
       .sort((a, b) => compareCodeUnits(a.id, b.id));
     if (!candidates.length)
-      return rejectBattleCommand(state, "挤出角色没有合法相邻去处；保留移动、RNG 与回合");
+      return rejectDisplacement(state, to, eligible.length ? "noDestination" : "noCandidate");
     if (
       chosenDisplacement !== undefined &&
       !candidates.some((candidate) => candidate.id === chosenDisplacement)
@@ -206,45 +186,4 @@ export function moveInvokingMonster(
       },
     ],
   );
-}
-
-/** 轮末红星有怪物时，每名存活英雄各一次压力事件，不按怪物数倍增。 */
-export function endRoundInvocation(result: ApplyResult): ApplyResult {
-  const initial = result.state.battle!;
-  const area = initial.areas.find(
-    (area) =>
-      area.invokingAbyss &&
-      initial.entities.some(
-        (entity) => entity.side === "monster" && !entity.dead && entity.areaId === area.id,
-      ),
-  );
-  if (!area) return result;
-  const amount = area.invokingAbyssStress ?? 2;
-  for (const id of initial.entities
-    .filter((entity) => entity.side === "hero" && !entity.dead)
-    .map((entity) => entity.id)) {
-    const before = result.state.battle!;
-    const paid = triggerBattlePassive(before, result.state.seed, [id], {
-      type: "stress",
-      amount,
-    });
-    if (paid.status === "refused") return rejectBattleCommand(result.state, paid.reason);
-    const pressure = resolveBattlePressure({
-      state: { ...result.state, battle: paid.battle },
-      events: [
-        ...result.events,
-        ...paid.events,
-        {
-          type: "areaStressResolved",
-          actorId: id,
-          message: `Invoking Abyss：轮末红星有怪物，压力 +${amount}`,
-        },
-      ],
-    });
-    if (pressure.events.some((event) => event.type === "commandRefused")) return pressure;
-    result = removeCasualties(pressure, pressureCasualties(before, pressure));
-    const ended = endAfterCasualties(result);
-    if (ended) return ended;
-  }
-  return result;
 }

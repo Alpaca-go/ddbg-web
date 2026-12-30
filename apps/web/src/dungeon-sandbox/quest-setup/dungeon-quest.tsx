@@ -1,40 +1,28 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { PartyTactics } from "./party-tactics";
+import { TablePlayersButton } from "../../shared/table-players-button";
+import { seatOwner, usePlayers } from "../../shared/table-players";
+import { heroTitles } from "../../shared/hero-name";
+import { useEffect, useState } from "react";
 import {
-  createCampaignQuest,
-  CONTENT_PACKS,
-  FORMAL_HERO_NAMES,
-  heroHasUnwiredCombatSkills,
-  initialQuestDrawModes,
-  drawInitialQuestOffers,
-} from "@ddbg/engine";
-import type { QuestParty, DungeonState, FormalHeroName, ContentPackId } from "@ddbg/engine";
-import type { HamletQuestDrawOptionId } from "@ddbg/engine";
-import { battleData as questBattleData } from "virtual:quest-battle-data";
-import {
-  asQuestMapPairingQuest,
-  CURRENT_WARRENS_LEVEL_ONE_QUESTS,
-  formalWarrensLevelOneQuestIds,
-  sandboxEmbarkQuestsForPacks,
-} from "../../../../../packages/data/src/shared/quests/basic-quests";
-import { pickQuestMapLayoutId } from "../../../../../packages/data/src/shared/quests/quest-map-pairing";
-import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
+  embarkRosterSlotIndexForStance,
+  moveEmbarkRosterSeatToSlot,
+  type EmbarkRosterSlotIndex,
+} from "../../../../../packages/engine/src/shared/hamlet/embark-roster-slots";
+import type { QuestParty, DungeonState, ContentPackId } from "@ddbg/engine";
+import { roster } from "virtual:embark-roster";
+import { FormalFrame, FormalCenter, useFormalTools } from "../../tabletop/formal-frame";
+import { TabletopTopBar } from "../../tabletop/sections/tabletop-top-bar";
+import { createFormalDisplayState } from "../../tabletop/phase/formal-display-state";
+import { QUEST_SETUP_STEP } from "../../tabletop/phase/flow-phase";
+import type { ExpeditionPlan } from "./quest-expedition";
+import { clearDraft, readDraft, reloadWithDraft } from "./embark-recovery";
 import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
-import { DungeonSandbox } from "../dungeon-sandbox";
 import { QuestSaveControls } from "../save/quest-save-controls";
-import { useDungeonStore } from "../store";
-import { taskSources } from "../task-sources";
-import { TabletopFormalShell } from "../../tabletop/tabletop-formal-shell";
-import { projectQuestSetupHeroes } from "../../tabletop/phase/project-quest-setup-heroes";
-import {
-  EMBARK_BEGIN_BUTTON_HEIGHT_PX,
-  EMBARK_BEGIN_BUTTON_WIDTH_PX,
-  embarkBeginButtonHoverUrl,
-  embarkBeginButtonUrl,
-} from "../../card-art/resolve-assets-plus-art";
+import type { Restore } from "../save/save-mark";
+import { sceneArt, CampaignIcon } from "../../card-art/campaign-art";
 import { EmbarkHeroToken } from "./embark-hero-picker";
-import { ExpeditionPrepSection } from "./expedition-prep-section";
-import { moveEmbarkRosterSeatToSlot, type EmbarkRosterSlotIndex } from "@ddbg/engine";
+import "./embark.css";
 import {
   applyRosterSlotsToParty,
   assignEmbarkRosterSlotForSeat,
@@ -42,502 +30,342 @@ import {
   formalHeroLevel1Skills,
   formalPartySlot,
   stanceLabels,
+  stanceFit,
   toggleEmbarkSkillIds,
 } from "./formal-party";
 
-const DEFAULT_QUEST_SEED = 1;
+const { contentPacks: CONTENT_PACKS } = roster;
+const setup = createFormalDisplayState();
 
-function parseSeedInput(raw: string): number | null {
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const n = Number(trimmed);
-  if (!Number.isSafeInteger(n) || n < 0 || n > 0xffffffff) return null;
-  return n;
-}
-
-function randomQuestSeed(): number {
-  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    return buf[0]!;
-  }
-  return Math.floor(Math.random() * 0x7fffffff);
-}
-
-function resolveQuestSeed(): number {
-  const raw = new URLSearchParams(window.location.search).get("seed");
-  if (raw === null || raw.trim() === "") return DEFAULT_QUEST_SEED;
-  return parseSeedInput(raw) ?? DEFAULT_QUEST_SEED;
-}
-
-export function DungeonQuest() {
-  const beginTask = useDungeonStore((s) => s.beginTask);
-  useEffect(() => {
-    for (const src of [embarkBeginButtonUrl(), embarkBeginButtonHoverUrl()]) {
-      const img = new Image();
-      img.src = src;
-    }
-  }, []);
-  const [started, setStarted] = useState(false),
-    [prepStep, setPrepStep] = useState<"party" | "expedition">("party"),
-    [questId, setQuestId] = useState<BasicQuestId>("quest:p001"),
-    [mode, setMode] = useState<DungeonState["mode"]>("standard"),
-    [seedText, setSeedText] = useState(() => String(resolveQuestSeed())),
-    [error, setError] = useState("");
-  const [contentPacks, setContentPacks] = useState<ContentPackId[]>(["core"]);
-  const [drawMode, setDrawMode] = useState<HamletQuestDrawOptionId>("hamlet-quest-draw:ruins-two");
-  const [drawnMode, setDrawnMode] = useState<HamletQuestDrawOptionId | null>(null);
-  const [party, setParty] = useState<QuestParty>(() =>
-    defaultPartyNames.map((name, index) => formalPartySlot(name, index)),
+export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
+  const table = usePlayers((s) => s.table);
+  const [entry, setEntry] = useState<typeof import("../campaign-entry") | null>(null);
+  const [started, setStarted] = useState(false);
+  const [draft] = useState(readDraft);
+  useEffect(clearDraft, []);
+  const [plan, setPlan] = useState<ExpeditionPlan | null>(draft?.plan ?? null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [mode, setMode] = useState<DungeonState["mode"]>(draft?.mode ?? "standard");
+  const [contentPacks, setContentPacks] = useState<ContentPackId[]>(
+    draft?.contentPacks ?? ["core"],
   );
-  const [skillsConfirmedBySeat, setSkillsConfirmedBySeat] = useState(() => [
-    false,
-    false,
-    false,
-    false,
-  ]);
-  const [rosterSlotBySeat, setRosterSlotBySeat] = useState<(number | null)[]>(() => [
-    null,
-    null,
-    null,
-    null,
-  ]);
+  const tools = useFormalTools();
+  const [party, setParty] = useState<QuestParty>(
+    () => draft?.party ?? defaultPartyNames.map((name, index) => formalPartySlot(name, index)),
+  );
+  const [skillsConfirmedBySeat, setSkillsConfirmedBySeat] = useState(
+    () => draft?.skillsConfirmedBySeat ?? [false, false, false, false],
+  );
+  const [focusSeat, focus] = useState<number | null>(null);
+  const [pickedSeat, pick] = useState<number | null>(null);
+  const rosterSlotBySeat = party.map((hero) => embarkRosterSlotIndexForStance(hero.stance));
   const partyNames = party.map(
-    (hero) =>
-      questBattleData.heroStats.find((s) => s.id === hero.heroStatId)!.name as FormalHeroName,
+    (hero) => roster.heroes.find((entry) => entry.heroStatId === hero.heroStatId)!.name,
   );
   const moveRosterSeat = (fromSeat: number, toSlot: EmbarkRosterSlotIndex) => {
     const next = moveEmbarkRosterSeatToSlot(rosterSlotBySeat, fromSeat, toSlot);
-    setRosterSlotBySeat(next);
-    setParty((partyState) => applyRosterSlotsToParty(partyState, next, skillsConfirmedBySeat));
+    setParty((partyState) => applyRosterSlotsToParty(partyState, next));
   };
-  if (started) return <DungeonSandbox formal />;
+  const loadEntry = async () => {
+    try {
+      return await import("../campaign-entry");
+    } catch {
+      setError("战役加载失败，请在恢复网络后重新加载。");
+      return null;
+    }
+  };
+  const restore: Restore = async (json, source, options) => {
+    const campaign = entry ?? (await loadEntry());
+    if (!campaign) throw new Error("读档模块加载失败，当前编队已保留。");
+    const loaded = await campaign.restoreQuest(json, source, options);
+    if (loaded) {
+      setEntry(campaign);
+      setStarted(true);
+    }
+    return loaded;
+  };
+  const prepare = async () => {
+    if (error) {
+      try {
+        reloadWithDraft({ party, mode, skillsConfirmedBySeat, contentPacks, plan });
+      } catch {
+        setError("浏览器无法暂存编队，已取消刷新。");
+      }
+      return;
+    }
+    setLoading(true);
+    setEntry(await loadEntry());
+    setLoading(false);
+  };
+  if (entry && started) return <entry.CampaignSession sandbox={sandbox} />;
+  if (entry)
+    return (
+      <entry.QuestExpedition
+        sandbox={sandbox}
+        mode={mode}
+        contentPacks={contentPacks}
+        party={party}
+        partyNames={partyNames}
+        tools={tools}
+        plan={plan}
+        onBack={(next) => {
+          setPlan(next);
+          setEntry(null);
+        }}
+        onStart={() => setStarted(true)}
+        restore={restore}
+      />
+    );
 
-  const stygianLocations = CONTENT_PACKS.filter(
-    (p) => p.id !== "core" && contentPacks.includes(p.id),
-  ).map((p) => p.name);
   const stygianHint =
     "Stygian：起始 0 金，自有 Boss Abilities 的角色（含 Cauldron）技能 +1 Crit。核心 17 张普通房间使用 Stygian 卡。" +
-    (stygianLocations.length
-      ? `${stygianLocations.join("、")} 各替换九张普通房，Boss 房不替换。`
-      : "");
-  const warrensLevelOneQuests = contentPacks.includes("warrens")
-    ? CURRENT_WARRENS_LEVEL_ONE_QUESTS
-    : undefined;
-  const drawModes = initialQuestDrawModes(contentPacks, warrensLevelOneQuests);
-  const drawEnabled = drawModes.length > 0;
-  const effectiveDrawMode = drawModes.some((plan) => plan.optionId === drawMode)
-    ? drawMode
-    : (drawModes[0]?.optionId ?? drawMode);
-  const activeDrawnMode =
-    drawnMode &&
-    (drawEnabled
-      ? drawModes.some((plan) => plan.optionId === drawnMode)
-      : drawnMode === "hamlet-quest-draw:ruins-two")
-      ? drawnMode
-      : null;
-  const initialDraw = activeDrawnMode
-    ? drawInitialQuestOffers(
-        resolveQuestSeed(),
-        contentPacks,
-        activeDrawnMode,
-        warrensLevelOneQuests,
-      )
-    : null;
-  const warrensQuestIds = formalWarrensLevelOneQuestIds(warrensLevelOneQuests);
-  const availableQuests = sandboxEmbarkQuestsForPacks(contentPacks).filter(
-    (quest) =>
-      quest.expeditionRegion !== "warrens" || warrensQuestIds.some((id) => id === quest.id),
+    (contentPacks.some((id) => id !== "core") ? "所选扩展各替换九张普通房，Boss 房不替换。" : "");
+  const incomplete = partyNames.filter((_, i) => party[i]!.skillIds.length !== 3);
+  const fits = party.map((hero, i) => stanceFit(partyNames[i]!, hero.skillIds, hero.stance));
+  const warnings = fits.flatMap((fit, i) =>
+    fit.count
+      ? []
+      : [
+          heroTitles[partyNames[i]!]! +
+            "建议" +
+            (fit.bestCount ? "换到" + fit.best + "位" : "更换技能"),
+        ],
   );
-  const startQuests = initialDraw
-    ? initialDraw.pendingChoice.options.map((option) =>
-        availableQuests.find((q) => q.id === option.id)!,
-      )
-    : availableQuests;
-  const selectedQuest = startQuests.find((q) => q.id === questId) ?? startQuests[0]!;
-  const setupHeroes = projectQuestSetupHeroes(party, partyNames);
-  const setupSeed = resolveQuestSeed();
-  const setupQuest = {
-    questCardId: selectedQuest.id,
-    questLabel: selectedQuest.name,
-    dungeonLevel: "DL I",
-    locationLabel: "—",
-    actLabel: "—",
-    xpProgress: "—",
-    layoutId: pickQuestMapLayoutId(
-      asQuestMapPairingQuest(selectedQuest),
-      setupSeed,
-      initialDraw?.cursor ?? 0,
-    ),
-  };
-  const preEmbarkPhase = prepStep === "expedition" ? "expeditionPrep" : "questSetup";
-
-  const embark = () => {
-    setError("");
-    if (drawEnabled && !initialDraw) {
-      setError("请先抽取首趟任务");
-      return;
-    }
-    const parsedSeed = parseSeedInput(seedText);
-    if (parsedSeed === null) {
-      setError("战役种子必须为 0 到 4294967295 之间的整数");
-      return;
-    }
-    const seed = parsedSeed;
-    try {
-      const game = createCampaignQuest(
-        seed,
-        selectedQuest.id,
-        mode,
-        party,
-        taskSources,
-        contentPacks,
-        activeDrawnMode ?? undefined,
-        contentPacks.includes("weald") ? "tasks-v1" : undefined,
-      );
-      beginTask(game, {
-        seed,
-        contentPacks,
-        ...(game.dungeon?.wealdHigherQuestOffers
-          ? { wealdHigherQuestOffers: game.dungeon.wealdHigherQuestOffers }
-          : {}),
-        ...(game.dungeon?.warrensLevelOneQuests
-          ? { warrensLevelOneQuests: game.dungeon.warrensLevelOneQuests }
-          : {}),
-        ...(activeDrawnMode ? { initialQuestDrawMode: activeDrawnMode } : {}),
-        questId: selectedQuest.id,
-        bossEdgeRooms: true,
-        mode,
-        ...(game.dungeon?.stygianRoomRules
-          ? { stygianRoomRules: game.dungeon.stygianRoomRules }
-          : {}),
-        ...(game.dungeon?.warrensGameplayRules
-          ? { warrensGameplayRules: game.dungeon.warrensGameplayRules }
-          : {}),
-        ...(game.dungeon?.warrensStygianRoomRules
-          ? { warrensStygianRoomRules: game.dungeon.warrensStygianRoomRules }
-          : {}),
-        party: party.map((hero) => ({ ...hero, skillIds: [...hero.skillIds] })),
-      });
-      setStarted(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    }
-  };
-
-  const shell = (children: ReactNode) => (
-    <TabletopFormalShell
-      questSetupActive={prepStep === "party"}
-      preEmbarkPhase={preEmbarkPhase}
-      setupHeroes={setupHeroes}
-      setupQuest={
-        drawEnabled && !initialDraw
-          ? { questLabel: "待抽选首趟任务", questCardId: "", layoutId: "" }
-          : setupQuest
-      }
-    >
-      {children}
-    </TabletopFormalShell>
-  );
-
-  if (prepStep === "expedition") {
-    return shell(
-      <>
-        <ExpeditionPrepSection
-          quests={startQuests}
-          questId={selectedQuest.id}
-          awaitingDraw={drawEnabled && !initialDraw}
-          drawControls={
-            drawEnabled ? (
-              <fieldset>
-                <legend>首趟任务抽选</legend>
-                <label>
-                  首趟任务抽法
-                  <select
-                    aria-label="首趟任务抽法"
-                    value={effectiveDrawMode}
-                    disabled={activeDrawnMode !== null}
-                    onChange={(event) => setDrawMode(event.target.value as HamletQuestDrawOptionId)}
-                  >
-                    {drawModes.map((plan) => (
-                      <option key={plan.optionId} value={plan.optionId}>
-                        {plan.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  disabled={activeDrawnMode !== null}
-                  onClick={() => setDrawnMode(effectiveDrawMode)}
-                >
-                  抽取首趟任务
-                </button>
-                <p>
-                  {initialDraw
-                    ? "从抽出的两张任务中选择一张，另一张永久弃置。"
-                    : "按地点选择抽法，再抽取两张任务。"}
-                </p>
-              </fieldset>
-            ) : (
-              <fieldset>
-                <legend>首趟任务抽选（规则书 2 选 1）</legend>
-                <button
-                  type="button"
-                  disabled={activeDrawnMode !== null}
-                  onClick={() => setDrawnMode("hamlet-quest-draw:ruins-two")}
-                >
-                  抽取首趟任务
-                </button>
-                {initialDraw && <p>从抽出的两张任务中选择一张，另一张永久弃置。</p>}
-              </fieldset>
-            )
-          }
-          seedControls={
-            <fieldset>
-              <legend>战役随机种子</legend>
-              <label>
-                种子
-                <input
-                  type="number"
-                  min={0}
-                  max={4294967295}
-                  step={1}
-                  aria-label="战役随机种子"
-                  value={seedText}
-                  onChange={(event) => setSeedText(event.target.value)}
-                />
-              </label>
-              <button type="button" onClick={() => setSeedText(String(randomQuestSeed()))}>
-                随机种子
-              </button>
-            </fieldset>
-          }
-          onQuestIdChange={setQuestId}
-          onBack={() => {
-            setError("");
-            setPrepStep("party");
-          }}
-          onEmbark={embark}
-          error={error}
-          embarking={false}
-        />
-        <QuestSaveControls onLoad={() => setStarted(true)} />
-      </>,
-    );
-  }
-
-  return shell(
-    <main className="shell">
-      <header className="topbar">
-        <div>
-          <p className="eyebrow">DDBG · PHASE 4</p>
-          <h1>开局建队</h1>
-          <p>正式十八英雄开局四人 · I级任务 · 单设备1–4人轮流操作</p>
-          <p className="embark-roster-hint">
-            可选身份共 {FORMAL_HERO_NAMES.length} 名（与替补白名单一致）。十八名属性与 I–III
-            级战斗技能均已核实接线。缺 token/icon 不阻塞建队；未核实的效果暂不可用。
-          </p>
-          <a href="/?view=battle">打开战斗沙盒</a>
-        </div>
-        <div className="embark-mode-toggle" role="group" aria-label="任务模式">
-          <button
-            type="button"
-            data-testid="embark-mode-standard"
-            aria-pressed={mode === "standard"}
-            onClick={() => setMode("standard")}
+  return (
+    <FormalFrame tools={tools} flowPhase="questSetup" scene="road">
+      <TabletopTopBar
+        {...tools}
+        phase="questSetup"
+        stepText={QUEST_SETUP_STEP}
+        quest={setup.quest}
+        battle={setup.battle}
+        formalResources={{
+          gold: undefined,
+          light: undefined,
+          round: undefined,
+          stagecoachXp: undefined,
+        }}
+      />
+      <FormalCenter flowPhase="questSetup">
+        <main className="muster" aria-busy={loading}>
+          <header className="muster-heading">
+            <h1>{sandbox ? "自由选关 · 建队" : "开局建队"}</h1>
+            <p>点立牌换人，每人选 3 项技能。姿态下方显示可用技能数，点姿态可换位。</p>
+          </header>
+          <form
+            id="muster-form"
+            inert={loading}
+            onSubmit={(event) => {
+              event.preventDefault();
+              if ((error || !incomplete.length) && !loading) void prepare();
+            }}
           >
-            标准模式
-          </button>
-          <button
-            type="button"
-            data-testid="embark-mode-radiant"
-            aria-pressed={mode === "radiant"}
-            onClick={() => setMode("radiant")}
-          >
-            Radiant
-          </button>
-          <button
-            type="button"
-            data-testid="embark-mode-stygian"
-            aria-pressed={mode === "stygian"}
-            onClick={() => setMode("stygian")}
-            title={stygianHint}
-          >
-            Stygian
-          </button>
-        </div>
-        {mode === "stygian" && (
-          <p className="embark-roster-hint" data-testid="embark-stygian-warning">
-            {stygianHint}
-          </p>
-        )}
-      </header>
-      <section className="panel">
-        <fieldset aria-label="战役内容包" data-testid="campaign-content-packs">
-          <legend>战役内容包（可多选）</legend>
-          <p>英雄及英雄技能始终全部开放。未选包的其他内容不会加入本次战役；开始后不可更改。</p>
-          {CONTENT_PACKS.map((pack) => (
-            <label key={pack.id} style={{ display: "block" }}>
-              <input
-                type="checkbox"
-                data-testid={`content-pack-${pack.id}`}
-                checked={contentPacks.includes(pack.id)}
-                disabled={pack.id === "core"}
-                onChange={(event) => {
-                  setDrawnMode(null);
-                  setContentPacks((previous) =>
-                    event.target.checked
-                      ? [...previous, pack.id]
-                      : previous.filter((id) => id !== pack.id),
-                  );
-                }}
-              />
-              {pack.name} · {pack.description}
-            </label>
-          ))}
-        </fieldset>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setError("");
-            setPrepStep("expedition");
-          }}
-        >
-          <div className="embark-party-grid" data-testid="embark-party-grid">
-            {party.map((hero, index) => {
-              const name = partyNames[index]!;
-              const gapLabel = heroHasUnwiredCombatSkills(name) ? "技能效果未接线" : "";
-              return (
-                <fieldset
-                  key={index}
-                  className="embark-seat-column"
-                  aria-label={[`席位 ${index + 1} · ${stanceLabels[hero.stance]}`, gapLabel]
-                    .filter(Boolean)
-                    .join(" · ")}
-                >
-                  <div className="embark-seat">
-                    <EmbarkHeroToken
-                      seatIndex={index}
-                      heroName={name}
-                      heroStatId={hero.heroStatId}
-                      partyNames={partyNames}
-                      heroLocked={skillsConfirmedBySeat[index]!}
-                      onSelect={(next) => {
-                        setSkillsConfirmedBySeat((prev) =>
-                          prev.map((confirmed, i) => (i === index ? false : confirmed)),
-                        );
-                        setRosterSlotBySeat((prev) =>
-                          prev.map((slot, i) => (i === index ? null : slot)),
-                        );
-                        setParty(
-                          party.map((h, i) => (i === index ? formalPartySlot(next, index) : h)),
-                        );
-                      }}
-                    />
-                    <div
-                      className="embark-seat-skills"
-                      role="group"
-                      aria-label={`${name} 起始技能（已选 ${hero.skillIds.length}/3）`}
+            <div className="embark-party-grid" data-testid="embark-party-grid">
+              {party
+                .map((hero, index) => ({ hero, index }))
+                .sort((a, b) => rosterSlotBySeat[b.index]! - rosterSlotBySeat[a.index]!)
+                .map(({ hero, index }) => {
+                  const name = partyNames[index]!;
+                  const locked = skillsConfirmedBySeat[index]!;
+                  const player = seatOwner(table, index);
+                  return (
+                    <fieldset
+                      className="embark-seat-column"
+                      data-linked={focusSeat === index || pickedSeat === index}
+                      data-warning={fits[index]!.count === 0}
+                      onMouseEnter={() => focus(index)}
+                      onMouseLeave={() => focus(null)}
+                      onFocus={() => focus(index)}
+                      onBlur={() => focus(null)}
+                      key={index}
+                      aria-label={`席位 ${index + 1} · ${stanceLabels[hero.stance]}`}
                     >
-                      <EmbarkSkillIconPicker
+                      {player && (
+                        <span className="setup-owner" title={player}>
+                          {player}
+                        </span>
+                      )}
+                      <EmbarkHeroToken
                         seatIndex={index}
                         heroName={name}
-                        skills={formalHeroLevel1Skills(name)}
-                        selectedSkillIds={hero.skillIds}
-                        skillsConfirmed={skillsConfirmedBySeat[index]!}
-                        onSkillsConfirmedChange={(confirmed) => {
-                          if (confirmed) {
-                            const { rosterSlot, stance } = assignEmbarkRosterSlotForSeat(
-                              index,
-                              hero.skillIds,
-                              rosterSlotBySeat,
-                              skillsConfirmedBySeat,
-                            );
-                            setRosterSlotBySeat((prev) =>
-                              prev.map((value, i) => (i === index ? rosterSlot : value)),
-                            );
-                            setParty((prev) =>
-                              prev.map((h, i) => (i === index ? { ...h, stance } : h)),
-                            );
-                          } else {
-                            setRosterSlotBySeat((prev) =>
-                              prev.map((value, i) => (i === index ? null : value)),
-                            );
-                            setParty((prev) =>
-                              prev.map((h, i) =>
-                                i === index
-                                  ? {
-                                      ...h,
-                                      stance: formalPartySlot(partyNames[index]!, index).stance,
-                                    }
-                                  : h,
-                              ),
-                            );
-                          }
-                          setSkillsConfirmedBySeat((prev) =>
-                            prev.map((value, i) => (i === index ? confirmed : value)),
-                          );
-                        }}
-                        onToggleSkill={(skillId) =>
+                        stance={hero.stance}
+                        selectedSkills={hero.skillIds}
+                        partyNames={partyNames}
+                        heroLocked={locked}
+                        onSelect={(next) => {
                           setParty(
                             party.map((h, i) =>
-                              i !== index
-                                ? h
-                                : {
-                                    ...h,
-                                    skillIds: toggleEmbarkSkillIds(h.skillIds, skillId),
-                                  },
+                              i === index
+                                ? { ...formalPartySlot(next, index), stance: h.stance }
+                                : h,
                             ),
-                          )
-                        }
+                          );
+                        }}
                       />
-                    </div>
-                  </div>
-                </fieldset>
-              );
-            })}
-          </div>
-          <div className="embark-party-footer">
-            <button
-              type="submit"
-              className="embark-begin-btn"
-              data-testid="embark-begin-btn"
-              aria-label="前往出征准备"
-            >
-              <span className="embark-begin-btn__stack">
-                <span className="embark-begin-btn__art">
-                  <img
-                    src={embarkBeginButtonUrl()}
-                    alt=""
-                    width={EMBARK_BEGIN_BUTTON_WIDTH_PX}
-                    height={EMBARK_BEGIN_BUTTON_HEIGHT_PX}
-                    className="embark-begin-btn__img embark-begin-btn__img--default"
+                      <div
+                        className="embark-seat-skills"
+                        role="group"
+                        aria-label={`${name} 起始技能（已选 ${hero.skillIds.length}/3）`}
+                      >
+                        <EmbarkSkillIconPicker
+                          key={name}
+                          seatIndex={index}
+                          heroName={name}
+                          skills={formalHeroLevel1Skills(name)}
+                          selectedSkillIds={hero.skillIds}
+                          skillsConfirmed={locked}
+                          stance={hero.stance}
+                          counts={fits[index]!.counts}
+                          onMove={(stance) => {
+                            pick(null);
+                            moveRosterSeat(index, embarkRosterSlotIndexForStance(stance));
+                          }}
+                          onAuto={() =>
+                            moveRosterSeat(
+                              index,
+                              assignEmbarkRosterSlotForSeat(
+                                index,
+                                hero.skillIds,
+                                rosterSlotBySeat,
+                                skillsConfirmedBySeat,
+                              ).rosterSlot,
+                            )
+                          }
+                          onSkillsConfirmedChange={(confirmed) => {
+                            setSkillsConfirmedBySeat((prev) =>
+                              prev.map((value, i) => (i === index ? confirmed : value)),
+                            );
+                          }}
+                          onToggleSkill={(id) =>
+                            setParty(
+                              party.map((h, i) =>
+                                i === index
+                                  ? { ...h, skillIds: toggleEmbarkSkillIds(h.skillIds, id) }
+                                  : h,
+                              ),
+                            )
+                          }
+                        />
+                      </div>
+                    </fieldset>
+                  );
+                })}
+            </div>
+          </form>
+          <aside className="campaign-settings" aria-label="战役设置">
+            <h2>
+              <CampaignIcon name="map" />
+              战役设置
+            </h2>
+            <div role="group" className="embark-mode-toggle" aria-label="任务模式">
+              {(["radiant", "standard", "stygian"] as const).map((value) => (
+                <button
+                  type="button"
+                  key={value}
+                  data-testid={`embark-mode-${value}`}
+                  aria-pressed={mode === value}
+                  onClick={() => setMode(value)}
+                >
+                  {value === "radiant" ? "Radiant" : value === "standard" ? "标准模式" : "Stygian"}
+                </button>
+              ))}
+            </div>
+            {mode === "stygian" && (
+              <p className="embark-roster-hint" data-testid="embark-stygian-warning">
+                {stygianHint}
+              </p>
+            )}
+            <fieldset aria-label="战役内容包" data-testid="campaign-content-packs">
+              <legend>战役内容包</legend>
+              {CONTENT_PACKS.map((pack) => (
+                <label
+                  key={pack.id}
+                  className="region-choice"
+                  title={pack.description}
+                  style={{
+                    backgroundImage: `linear-gradient(90deg, #090706ef, #0b090735 68%, #08070699),${sceneArt(pack.id === "core" ? "ruins" : pack.id, "region")}`,
+                  }}
+                >
+                  <strong>
+                    {
+                      ({ core: "核心包", weald: "荒野", cove: "海湾", warrens: "兽窟" } as const)[
+                        pack.id
+                      ]
+                    }
+                  </strong>
+                  <span>{pack.id === "core" ? "Ruins" : pack.name}</span>
+                  <input
+                    type="checkbox"
+                    data-testid={`content-pack-${pack.id}`}
+                    checked={contentPacks.includes(pack.id)}
+                    disabled={pack.id === "core"}
+                    onChange={(event) => {
+                      setPlan((prev) => prev && { ...prev, drawnMode: null });
+                      const checked = event.currentTarget.checked;
+                      setContentPacks((previous) =>
+                        checked ? [...previous, pack.id] : previous.filter((id) => id !== pack.id),
+                      );
+                    }}
                   />
-                  <img
-                    src={embarkBeginButtonHoverUrl()}
-                    alt=""
-                    width={EMBARK_BEGIN_BUTTON_WIDTH_PX}
-                    height={EMBARK_BEGIN_BUTTON_HEIGHT_PX}
-                    className="embark-begin-btn__img embark-begin-btn__img--hover"
-                  />
-                </span>
-                <span className="embark-begin-btn__label" aria-hidden="true">
-                  Begin
-                </span>
-              </span>
-            </button>
+                </label>
+              ))}
+            </fieldset>
+            <p>全英雄可用，出征后锁定内容包。</p>
+            <QuestSaveControls restore={restore} />
+          </aside>
+          <footer className="embark-party-footer">
             <EmbarkPartyRosterBar
               partyNames={partyNames}
-              portraitRevealedBySeat={skillsConfirmedBySeat}
               rosterSlotBySeat={rosterSlotBySeat}
               onMoveRosterSeat={moveRosterSeat}
+              selected={pickedSeat}
+              select={pick}
+              focusSeat={focusSeat}
+              focus={focus}
             />
+            <div className="muster-next">
+              {error ? (
+                <p role="alert">{error}</p>
+              ) : incomplete.length > 0 ? (
+                <p role="alert">
+                  {incomplete.map((name) => heroTitles[name]).join("、")}还需选满 3 项技能
+                </p>
+              ) : warnings.length ? (
+                <p className="party-warning" role="alert">
+                  {warnings.join("，")}，或调整技能后再出发。也可继续。
+                </p>
+              ) : (
+                <p>当前姿态可用 {fits.reduce((n, f) => n + f.count, 0)}/12 项技能</p>
+              )}
+              <button
+                type="submit"
+                form="muster-form"
+                className="campaign-primary"
+                data-testid="embark-begin-btn"
+                disabled={loading || (!error && incomplete.length > 0)}
+              >
+                {loading ? "正在加载出征准备…" : error ? "保留编队并重新加载" : "前往出征准备"}
+              </button>
+            </div>
+          </footer>
+          <div className="training-link">
+            <TablePlayersButton heroes={partyNames.map((n) => heroTitles[n])} />
+            <PartyTactics
+              party={party}
+              names={partyNames}
+              onApply={(next) => {
+                pick(null);
+                setParty(next);
+              }}
+            />
+            <a href="/?view=battle" aria-label="打开战斗沙盒">
+              <CampaignIcon name="guild" />
+              战斗沙盒
+            </a>
           </div>
-          {error && <p role="alert">{error}</p>}
-        </form>
-      </section>
-      <QuestSaveControls onLoad={() => setStarted(true)} />
-    </main>,
+        </main>
+      </FormalCenter>
+    </FormalFrame>
   );
 }

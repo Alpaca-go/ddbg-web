@@ -1,3 +1,4 @@
+import { finishQuestProvisionFlow } from "../../../src/shared/dungeon/dungeon-starting-provisions";
 import { describe, expect, it } from "vitest";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import { createBattleState, type BattleEntity } from "../../../src/shared/battle/battle";
@@ -275,6 +276,7 @@ describe("Cove 行动结算包隔离", () => {
 
   it("p005 开局补给翻 Potion", () => {
     const flip = chooseCovePurifyProvisionFlip(
+      finishQuestProvisionFlow,
       {
         seed: 1,
         notes: [],

@@ -3,7 +3,7 @@ import { basicQuests } from "../../../../packages/data/src/shared/quests/basic-q
 import coreQuirks from "../../../../packages/data/normalized/corebox/quirk.json";
 import coreDiseases from "../../../../packages/data/normalized/corebox/disease.json";
 import coreResolveCards from "../../../../packages/data/normalized/corebox/virtue_affliction.json";
-import coreTrinkets from "../../../../packages/data/normalized/corebox/trinket.json";
+import { coreTrinkets } from "../../../../packages/data/src/core/trinkets/trinket-catalog";
 import coreRooms from "../../../../packages/data/normalized/corebox/room.json";
 import coreStygianRooms from "../../../../packages/data/normalized/corebox/stygian_rooms.json";
 import coreQuests from "../../../../packages/data/normalized/corebox/quest_cards.json";
@@ -164,7 +164,7 @@ type RawTrinketCard = {
 };
 
 const trinketMap = new Map<string, RawTrinketCard>(
-  (coreTrinkets.cards as readonly RawTrinketCard[]).map((c) => [c.id, c]),
+  (coreTrinkets as readonly RawTrinketCard[]).map((c) => [c.id, c]),
 );
 
 const ROOM_MINIMAP_ONLY_RE =

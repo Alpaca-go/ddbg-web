@@ -6,9 +6,18 @@ import {
   coreParty,
   coreQuestSources,
 } from "../../../../../packages/engine/tests/helpers/core-quest";
-import { RuinsBossRoomActions, ruinsBossRoomEntryVisible } from "./ruins-boss-room-actions";
+import {
+  RuinsBossRoomActions,
+  ruinsBossRoomEntryVisible,
+  locationBossRoomName,
+} from "./ruins-boss-room-actions";
 import { RUINS_COMBAT_LEVELS } from "../../../../../packages/engine/src/core/bosses/ruins/ruins-combat-levels";
 import { requireFaceTheThreatEmbarkPlanForSandbox } from "../../../../../packages/engine/src/core/bosses/face-the-threat-embark-runtime";
+import { vvulfIBossScript } from "../../../../../packages/engine/src/warrens/bosses/vvulf/vvulf-i";
+import {
+  vvulfIIBossScript,
+  vvulfIIIBossScript,
+} from "../../../../../packages/engine/src/warrens/bosses/vvulf/vvulf-higher";
 
 const base = createCoreDungeonQuest(
   1,
@@ -83,6 +92,36 @@ it("Stygian 仍保留房间、等级、威胁与待选守卫", () => {
     />,
   );
   expect(html).toContain('disabled=""');
+});
+
+it("Vvulf 三幕都能按实际威胁和出征计划部署，其他地点或不匹配计划不放行", () => {
+  expect(locationBossRoomName("room:warrens:10")).toBe("Swine Prince");
+  expect(locationBossRoomName("room:warrens:11")).toBe("Flesh");
+  expect(locationBossRoomName("room:warrens:12")).toBe("Brigand Vvulf");
+  expect(locationBossRoomName("room:ruins:10")).toBeUndefined();
+  for (const level of [1, 2, 3] as const) {
+    const script = [vvulfIBossScript, vvulfIIBossScript, vvulfIIIBossScript][level - 1]!.id;
+    const other = room("fanatic", "room:ruins:13", level);
+    const d: DungeonState = {
+      ...other,
+      contentPacks: ["core", "warrens"],
+      bossLocationSources: true,
+      bossExpeditionRegion: "warrens",
+      activeBossThreatScriptId: script,
+      roomCards: {
+        ...base.roomCards!,
+        active: { roomId: "objective", cardId: "room:warrens:12", blockedReason: "Vvulf" },
+      },
+      faceTheThreatEmbarkPlan: { ...other.faceTheThreatEmbarkPlan!, resolvedScriptId: script },
+    };
+    expect(
+      renderToStaticMarkup(<RuinsBossRoomActions dungeon={d} dispatch={() => {}} />),
+    ).toContain(`部署 Brigand Vvulf ${["I", "II", "III"][level - 1]} 战斗`);
+    expect(ruinsBossRoomEntryVisible({ ...d, bossExpeditionRegion: "cove" })).toBe(false);
+    expect(
+      ruinsBossRoomEntryVisible({ ...d, faceTheThreatEmbarkPlan: other.faceTheThreatEmbarkPlan! }),
+    ).toBe(false);
+  }
 });
 
 it("Hag I 页面入口要求新地点来源、已选 Weald；Stygian 与标准相同显示", () => {

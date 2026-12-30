@@ -1,4 +1,4 @@
-import { autoMonsterTurn } from "../../../shared/battle/battle-monster-auto";
+import { resolvePreparedMonsterAction } from "../../../shared/battle/battle-monster-prepared";
 import type { ShufflingHorrorEffect } from "../shuffling-horror/darkest-shuffling-horror-combat-runtime";
 import {
   distance,
@@ -6,7 +6,7 @@ import {
   type BattleEntity,
   type BattleState,
 } from "../../../shared/battle/battle";
-import { playMonsterSkill } from "../../../shared/battle/battle-monster";
+import { playMonsterSkill } from "../../../shared/battle/battle-skill-flow";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
 import { monsterSkillTarget, readMonsterAttackView } from "../../../shared/core/monster-skill";
@@ -123,7 +123,7 @@ export function runDarkestMidBossSkillAcc(
   const skill = card.skills.find((entry) => entry.slot === skillSlot);
   const skillPlan = skill?.rules?.effects;
   const played = shufflingHorrorEffect
-    ? autoMonsterTurn(prepared, { type: "autoMonsterTurn", actorId: actor.id })
+    ? resolvePreparedMonsterAction(prepared, actor.id)
     : playMonsterSkill(prepared, {
         type: "playMonsterSkill",
         actorId: actor.id,

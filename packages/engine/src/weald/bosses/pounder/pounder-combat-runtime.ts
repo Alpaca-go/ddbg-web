@@ -1,8 +1,8 @@
 import { distance, rejectBattleCommand, type BattleEntity } from "../../../shared/battle/battle";
-import { playMonsterSkill } from "../../../shared/battle/battle-monster";
+import type { PlayMonsterSkillCommand } from "../../../shared/battle/battle-monster";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import { selectMonsterTarget } from "../../../shared/core/monster-target";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import { isCampaignExpeditionMode } from "../../../shared/hamlet/campaign-expedition-mode";
 import { insertMonsterInitiative } from "../../../core/bosses/monster-initiative";
 import { resolveWealdSummonAreaPlacement } from "../../monsters/monster-summon";
@@ -359,6 +359,7 @@ export function settlePounderIFireContext(result: ApplyResult): ApplyResult {
 
 /** Matchman 不掷命中骰；Pounder 炮击走既有多目标、生命和压力续接。 */
 export function applyPounderIFireInTheHole(
+  fire: (state: GameState, command: PlayMonsterSkillCommand) => ApplyResult,
   state: GameState,
   actorId: string,
   damageStoneWindow?: true,
@@ -429,7 +430,7 @@ export function applyPounderIFireInTheHole(
       state,
       target.status === "refused" ? target.reason : "炮击无可用英雄目标",
     );
-  return playMonsterSkill(
+  return fire(
     { ...state, battle: { ...b, pounderFire: { matchmanId: actorId, pounderId: pounder.id } } },
     {
       type: "playMonsterSkill",

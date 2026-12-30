@@ -34,7 +34,11 @@ export type HeroMovedEvent = {
 };
 
 /** 官方 Move：只改区域，不改姿态，不消费 RNG。 */
-export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResult {
+export function moveHero(
+  state: GameState,
+  command: MoveHeroCommand,
+  mode: "resolve" | "validate" = "resolve",
+): ApplyResult {
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
   const actor = battle?.entities.find((entity) => entity.id === command.actorId);
@@ -63,11 +67,14 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
     command.path.length > heroMovePathLimit(state, actor.id)
   )
     return rejectBattleCommand(state, "移动路径无效或超过所有可用速度修正");
-  const speed = applyPackHeroSpeedModifiers(
-    state,
-    actor,
-    speedTrinketReaction(battle, actor.id, stat.speed!),
-  );
+  const speed =
+    mode === "validate"
+      ? heroMovePathLimit(state, actor.id)
+      : applyPackHeroSpeedModifiers(
+          state,
+          actor,
+          speedTrinketReaction(battle, actor.id, stat.speed!),
+        );
   if (
     !Array.isArray(command.path) ||
     (command.path.length === 0 && !battle.trinketRuntime) ||
@@ -106,6 +113,18 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
     if (!canDisplaceSmallForHeroEntry(battle, actor.id, from))
       return rejectBattleCommand(state, "Small 没有合法相邻去处；不能在最后行动进入该区域");
   }
+  const events: HeroMovedEvent[] = [
+    {
+      type: "heroMoved",
+      actorId: actor.id,
+      from: actor.areaId,
+      to: from,
+      path: [...command.path],
+      mustMove,
+      message: mustMove ? "消耗移动行动，下一行动必须离开无空间区域" : "消耗移动行动，只改变区域",
+    },
+  ];
+  if (mode === "validate") return { state, events };
   let next: GameState = {
     ...state,
     battle: {
@@ -122,17 +141,6 @@ export function moveHero(state: GameState, command: MoveHeroCommand): ApplyResul
   const passive = triggerBattlePassive(next.battle!, state.seed, [actor.id], "moveAction");
   if (passive.status === "refused") return rejectBattleCommand(state, passive.reason);
   next = { ...next, battle: passive.battle };
-  const events: HeroMovedEvent[] = [
-    {
-      type: "heroMoved",
-      actorId: actor.id,
-      from: actor.areaId,
-      to: from,
-      path: [...command.path],
-      mustMove,
-      message: mustMove ? "消耗移动行动，下一行动必须离开无空间区域" : "消耗移动行动，只改变区域",
-    },
-  ];
   const teleporter = applyHeroAreaEntryEffects(next, actor.id, command.path, [
     ...events,
     ...passive.events,

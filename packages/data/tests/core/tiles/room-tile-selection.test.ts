@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import rooms from "../../../normalized/corebox/room.json";
 import catalog from "../../../normalized/corebox/room_tile_geometry.json";
-import { selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
+import { roomTileReader, selectRoomTile } from "../../../src/core/tiles/room-tile-selection";
 
 const card = (id: string) => rooms.cards.find((c) => c.id === id)!;
 
@@ -71,4 +71,20 @@ it("活动板块身份漂移原子拒绝；重复目录和篡改Torture可用标
       ),
     }).status,
   ).toBe("refused");
+});
+
+it("复用房间目录仍逐次检查房间身份，且输入与上一次部署不能修改下一次结果", () => {
+  const source = structuredClone(catalog);
+  const read = roomTileReader(source);
+  const ritual = card("room:ruins:01");
+  const a = read(ritual);
+  if (a.status !== "matched") throw new Error(a.reason);
+  const original = structuredClone(a);
+  Object.assign(a.deployment.heroes, { support: "A" });
+  source.tiles.length = 0;
+  const b = read(ritual);
+  expect(b).toEqual(original);
+  expect(read(ritual, "room_tile:darkest:01").status).toBe("refused");
+  expect(read({ ...ritual, name: "" }).status).toBe("refused");
+  expect(selectRoomTile(ritual, source).status).toBe("refused");
 });

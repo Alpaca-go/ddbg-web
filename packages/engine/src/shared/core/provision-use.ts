@@ -1,3 +1,4 @@
+import { isQuestProvisionId } from "../quest/quest-provisions";
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import { healingForbidden } from "../battle/battle-healing";
 import { rejectBattleCommand } from "../battle/battle";
@@ -17,6 +18,7 @@ import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-pa
 import { withCoveEchoAfterBattleUpdate } from "../../cove/rooms/cove-09-temple-of-the-deep-one-battle";
 
 export type ProvisionEffect = "heal" | "clearBleed" | "clearBlight" | "reduceStress" | "raiseLight";
+
 export type UseProvisionCommand = {
   readonly type: "useProvision";
   readonly provisionId: string;
@@ -30,8 +32,19 @@ export const PROVISION_EFFECTS = {
   torch: ["raiseLight"],
   tool: [],
 } as const;
+
+/** 只查骰子本身。目标、治疗限制及使用时机仍在提交时逐项检查。 */
+export function battleProvisionEffects(
+  item: { id: string; face: keyof typeof PROVISION_EFFECTS },
+  legacyQuestPotionUse = false,
+): readonly ProvisionEffect[] {
+  if (!legacyQuestPotionUse && isQuestProvisionId(item.id)) return [];
+  return PROVISION_EFFECTS[item.face] ?? [];
+}
 /** 仅在完整效果间的许可窗口免费消耗，不能插入技能 / 位移结算。 */
 export function useProvision(state: GameState, command: UseProvisionCommand): ApplyResult {
+  if (!state.legacyQuestPotionUse && isQuestProvisionId(command.provisionId))
+    return rejectBattleCommand(state, "任务药水只用于净化喷泉，不能作普通药水使用");
   const battle = state.battle;
   const turn = battle?.encounter?.turn;
   const window = battle?.pending?.type === "turnStartProvision";
@@ -56,7 +69,7 @@ export function useProvision(state: GameState, command: UseProvisionCommand): Ap
     !target ||
     target.side !== "hero" ||
     target.dead ||
-    !(PROVISION_EFFECTS[provision.face] as readonly string[] | undefined)?.includes(command.effect)
+    !battleProvisionEffects(provision, state.legacyQuestPotionUse).includes(command.effect)
   )
     return rejectBattleCommand(state, "补给、存活英雄或战斗效果无效；工具只在探索中使用");
   let updated = target;

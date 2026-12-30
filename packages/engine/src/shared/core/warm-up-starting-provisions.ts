@@ -1,5 +1,5 @@
 import type { ApplyResult, GameEvent, GameState } from "./command";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import type { DungeonState } from "../dungeon/dungeon";
 import { beginScoutAheadReveal } from "../hamlet/hamlet-scout-ahead";
 import {
@@ -7,7 +7,7 @@ import {
   applyBossThreatTorchDropOnDungeonEntry,
 } from "../../core/bosses/threat-passive-runtime";
 import { heroStartingProvisionIds } from "../hamlet/starting-provision-hero-ids";
-import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/p015-tainted-trinkets";
+import { resolveEmbarkTaintedTrinketGaps } from "../../cove/quests/p015-tainted-embark";
 
 const STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 

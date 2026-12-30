@@ -12,8 +12,8 @@ import { dungeonQuestSummarySchema } from "../../../../data/src/shared/quest-sum
 import { PROVISION_FACES } from "../trinkets/loot";
 import { useDungeonProvision } from "../dungeon/dungeon-provision-use";
 import type { UseProvisionCommand } from "../core/provision-use";
-import { restoreTemporarySkillUpgrades } from "./hamlet-embark";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { restoreTemporarySkillUpgrades } from "./temporary-skill-upgrades";
+import { resolveDungeonPressure } from "../dungeon/dungeon-resolution";
 import { beginCoveTaintedTrinketHamletReturn } from "../../cove/quests/p015-tainted-trinkets";
 import { coveConsumeSetAsideActive } from "../../cove/quests/set-aside";
 import { usesRegularQuestCompletionRecords } from "./hamlet-campaign";
@@ -140,6 +140,8 @@ export function beginReturnToHamlet(state: GameState): ApplyResult {
   const progress = readDungeonQuestProgress(d);
   if (
     !dungeonQuestSummarySchema.safeParse(d.questSummary).success ||
+    ("ucaMajorKills" in d.questSummary &&
+      d.questSummary.ucaMajorKills !== (d.coveUcaMajorKills ?? 0)) ||
     progress.status !== "matched" ||
     [...d.questSummary.clearedRoomIds].sort().join("|") !==
       [...progress.completedRoomIds].sort().join("|") ||
@@ -393,6 +395,7 @@ export function finishReturnToHamlet(state: GameState): ApplyResult {
   const provisions = d.explorationSetup.provisions;
   if (
     !dungeonQuestSummarySchema.safeParse(summary).success ||
+    ("ucaMajorKills" in summary && summary.ucaMajorKills !== (d.coveUcaMajorKills ?? 0)) ||
     provisions.length > 16 ||
     new Set(provisions.map((p) => p.id)).size !== provisions.length ||
     provisions.some((p) => !p.id || !PROVISION_FACES.includes(p.face)) ||

@@ -1,4 +1,4 @@
-import { createTabletopInitialState } from "../tabletop-initial-state";
+import { initialTabletopUi } from "../tabletop-ui-state";
 import type { TabletopState } from "../tabletop-types";
 import type { FlowPhaseId } from "./flow-phase";
 import { HAMLET_BUILDING_MARKERS } from "../hamlet-building-markers";
@@ -26,9 +26,7 @@ export function formalDetailIsValid(state: TabletopState, phase: FlowPhaseId): b
 
 /** 正式外壳仅复用 UI 偏好，所有样例世界数据清空；未知资源由宿主标记。 */
 export function createFormalDisplayState(): TabletopState {
-  const base = createTabletopInitialState();
   return {
-    ...base,
     heroes: [],
     monsters: [],
     mapNodes: [],
@@ -55,6 +53,6 @@ export function createFormalDisplayState(): TabletopState {
       initiativeDeckMonster: 0,
       initiativeRevealed: [],
     },
-    ui: { ...base.ui, phase: "questSetup", activeHeroId: "hero-0" },
+    ui: { ...initialTabletopUi(), phase: "questSetup", activeHeroId: "hero-0" },
   };
 }

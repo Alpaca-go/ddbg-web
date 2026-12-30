@@ -17,7 +17,7 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { isDarkestQuest } from "../quests/darkest-setup";
 import { darkestOrdinaryDeploymentMatches } from "../monsters/darkest-ordinary-monster-deploy";
 import { readRoomTile } from "../../shared/core/room-tile-selection";
-import { roomTileBattleAreas } from "../../shared/battle/battle-monster-movement";
+import { roomTileBattleAreas } from "../../shared/battle/room-tile-areas";
 import { stygianRoomBattleAreas } from "../../shared/core/stygian-room-effects";
 
 const SKELETON_STANCE_AREAS = {

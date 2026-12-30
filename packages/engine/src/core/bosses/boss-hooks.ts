@@ -2,11 +2,7 @@ import { bossSlotNodeIds as p011BossSlotNodeIds } from "../../../../data/src/cor
 import { bossSlotNodeIds as p012BossSlotNodeIds } from "../../../../data/src/core/tiles/quest-maps/p012-boss-slots";
 import type { BasicQuestId, CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import { readBossCombatEntry } from "./boss-combat-entry";
-import {
-  FACE_THE_THREAT_QUEST_ID,
-  isBossQuestId,
-  resolveBossScriptIdForQuest,
-} from "./quest-bridge";
+import { FACE_THE_THREAT_QUEST_ID, isBossQuestId, matchQuestBossScript } from "./quest-script";
 import { getBossScript } from "./registry";
 import type {
   BossFaceTheThreatContext,
@@ -42,21 +38,6 @@ export function canonicalBossSlotNodeIdsForLayout(layoutId: string): readonly st
   return BOSS_SLOT_LAYOUTS[layoutId as keyof typeof BOSS_SLOT_LAYOUTS];
 }
 
-export function resolveBossScriptIdForFaceTheThreatContext(
-  ctx: Pick<
-    BossFaceTheThreatContext,
-    | "questId"
-    | "campaignLevel"
-    | "activeBossThreatScriptId"
-    | "imminentThreatDescriptionCardId"
-    | "contentPacks"
-    | "wealdHigherBosses"
-    | "coveHigherBosses"
-  >,
-): BossScriptId | undefined {
-  return resolveBossScriptIdForQuest(ctx.questId, ctx);
-}
-
 function faceTheThreatUnresolvedHold(
   questId: BasicQuestId,
   campaignLevel: CampaignLevel | undefined,
@@ -80,6 +61,13 @@ function faceTheThreatUnresolvedHold(
 export function defaultFaceTheThreatEmbarkHook(
   ctx: BossFaceTheThreatContext,
 ): BossFaceTheThreatEmbarkResult {
+  return faceTheThreatEmbarkResult(ctx, matchQuestBossScript(ctx.questId, ctx));
+}
+
+export function faceTheThreatEmbarkResult(
+  ctx: BossFaceTheThreatContext,
+  resolvedScriptId: BossScriptId | undefined,
+): BossFaceTheThreatEmbarkResult {
   if (!isBossQuestId(ctx.questId)) {
     return {
       status: "stub",
@@ -88,7 +76,6 @@ export function defaultFaceTheThreatEmbarkHook(
     };
   }
 
-  const resolvedScriptId = resolveBossScriptIdForFaceTheThreatContext(ctx);
   if (!resolvedScriptId) {
     return faceTheThreatUnresolvedHold(ctx.questId as BasicQuestId, ctx.campaignLevel);
   }

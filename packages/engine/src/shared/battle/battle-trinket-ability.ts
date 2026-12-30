@@ -1,11 +1,11 @@
+import type { SkillFlow } from "./battle-skill-flow";
 import {
   ATTACK_TRINKET_RULES,
   readAttackTrinketRule,
 } from "../../../../data/src/core/trinkets/attack-trinket-rules";
 import { battleTrinketHolders } from "./battle-hero-card-holders";
-import { playHeroSkill, rejectBattleCommand } from "./battle";
+import { rejectBattleCommand } from "./battle";
 import type { PlayHeroSkillCommand } from "./battle";
-import { playHeroSkillTargets } from "./battle-hero-targets";
 import type { PlayHeroSkillTargetsCommand } from "./battle-hero-targets";
 import type { ApplyResult, GameState } from "../core/command";
 import type {
@@ -40,6 +40,7 @@ function stone(state: GameState, actorId: string) {
 
 /** 骰面已公开但未结算；冻结命令，直到玩家选用或放弃。RNG 在续接时仅消费一次。 */
 export function beginHeroTrinketWindow(
+  flow: SkillFlow,
   state: GameState,
   command: Attack,
   roll: number,
@@ -47,7 +48,7 @@ export function beginHeroTrinketWindow(
   resolution: HeroSkillResolution,
 ): ApplyResult | null {
   if (command.trinketWindow !== undefined && command.trinketWindow !== true)
-    return beginAttackTrinketWindow(state, command, roll, resolution);
+    return beginAttackTrinketWindow(flow, state, command, roll, resolution);
   const b = state.battle!;
   if (
     b.encounter?.turn.type !== "hero" ||
@@ -86,7 +87,11 @@ export function beginHeroTrinketWindow(
   };
 }
 
-export function chooseHeroTrinket(state: GameState, optionId: string): ApplyResult {
+export function resolveHeroTrinket(
+  flow: SkillFlow,
+  state: GameState,
+  optionId: string,
+): ApplyResult {
   const b = state.battle!,
     pending = b.pending;
   if (pending?.type !== "heroTrinket") return rejectBattleCommand(state, "缺少饰品技能待选");
@@ -132,10 +137,7 @@ export function chooseHeroTrinket(state: GameState, optionId: string): ApplyResu
         : {}),
     },
   };
-  const result =
-    pending.command.type === "playHeroSkill"
-      ? playHeroSkill(next, pending.command, undefined, attack)
-      : playHeroSkillTargets(next, pending.command, undefined, attack);
+  const result = flow.attack(next, pending.command, attack);
   return used
     ? {
         ...result,

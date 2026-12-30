@@ -4,6 +4,7 @@ import { createServer } from "vite";
 import type { Command, GameState } from "../../../../packages/engine/src/shared/core/command";
 import type { QuestStart } from "../../../../packages/data/src/shared/quest-save";
 import {
+  loadQuestAndWait,
   readSavedDungeon,
   saveQuestAndWait,
   seedLocalQuestSave,
@@ -62,7 +63,7 @@ test("村庄抽选 Warrens 普通任务，清理巢穴并回村重载 XP", async
     const before = createCompactQuestSave(start, log, village, taskSources);
     await page.goto("/?seed=1");
     await seedLocalQuestSave(page, before);
-    await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+    await loadQuestAndWait(page);
     await page.getByTestId("offer-next-quest").click();
     await page.getByRole("button", { name: "Warrens：从 Warrens 任务堆抽 2 张" }).click();
     const quest = page.getByRole("button", { name: "Disarm Them", exact: true });
@@ -107,7 +108,7 @@ test("村庄抽选 Warrens 普通任务，清理巢穴并回村重载 XP", async
 
     await page.getByRole("button", { name: "离开地牢", exact: true }).click();
     await page.getByRole("button", { name: "全员同意离开", exact: true }).click();
-    await page.getByRole("button", { name: "生成任务结算摘要" }).click();
+    await page.getByRole("button", { name: "核对本次任务收益" }).click();
     await page.getByRole("button", { name: "返回村庄", exact: true }).click();
     await page.getByRole("button", { name: "兑换剩余补给并完成回村" }).click();
     await expect(page.getByTestId("dungeon-quest-summary")).toContainText("已发 1 XP");
@@ -119,7 +120,7 @@ test("村庄抽选 Warrens 普通任务，清理巢穴并回村重载 XP", async
       awarded: true,
     });
     await page.reload();
-    await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+    await loadQuestAndWait(page);
     await expect(page.getByTestId("dungeon-quest-summary")).toContainText("已发 1 XP");
   } finally {
     await server.close();

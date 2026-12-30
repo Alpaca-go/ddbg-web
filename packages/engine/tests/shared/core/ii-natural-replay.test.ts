@@ -1,3 +1,5 @@
+import { ghoulCampaign } from "../../helpers/ghoul-campaign";
+import { withReplayCardValidation } from "../../../src/shared/core/card-validation";
 import { beforeAll, expect, it } from "vitest";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameEvent, GameState } from "../../../src/shared/core/command";
@@ -288,15 +290,16 @@ it("seed13：Rattler真实自身Buff/Guard/Riposte后四轮撤退，零XP回村�
   expect(scout.game).toEqual(before);
 }, 60000);
 
-// 提高怪物属性后 seed100 不再抽到 Ghoul 疾病链，0–200 种子有界扫描亦未命中“单战胜利 + 回村第四负面发疯”极小概率组合；Ghoul 机制由 core/monsters/ 专项测试覆盖，保留 skip。
-it.skip("seed100：真实Ghoul Howl/重复感染后战斗胜利，回村第四负面永久死亡停在补人门，不发XP/补给金", () => {
-  const scout = prefixes.get(100)!;
-  const before = structuredClone(scout.game);
-  const run = journey(scout.game, "quest:p008");
+it("正式首抽连续升幕，Ghoul 重复感染后胜利，回村第四负面发疯停在补人门，不发XP或补给金", () => {
+  const run = withReplayCardValidation(ghoulCampaign);
   const d = run.state.dungeon!;
-  expect(run.battles).toEqual([
-    ["monster_large:p003", "monster_medium:p034", "monster_medium:p024"],
-  ]);
+  expect(run.commands.filter((c) => c.type === "advanceRuinsAct")).toHaveLength(2);
+  expect(
+    run.commands.filter(
+      (c) =>
+        c.type === "playMonsterSkill" && c.actorId === "monster-deck:p049" && c.skillSlot === 3,
+    ),
+  ).toHaveLength(2);
   expect(run.events.some((e) => e.type === "monsterTargetEffectsResolved")).toBe(true);
   expect(run.events.filter((e) => e.type === "diseaseAcquired").length).toBeGreaterThanOrEqual(4);
   expect(
@@ -305,13 +308,17 @@ it.skip("seed100：真实Ghoul Howl/重复感染后战斗胜利，回村第四�
   expect(run.events.some((e) => e.type === "battleFinished" && e.outcome === "victory")).toBe(true);
   expect(run.exited.dungeon!.heroes.every((h) => !h.dead)).toBe(true);
   expect(run.exited.dungeon!.explorationSetup!.provisions.length).toBeGreaterThan(0);
-  expect(run.exited.dungeon!.heroes.find((hero) => hero.id === "hero-0")!.quirkIds).toHaveLength(3);
+  expect(run.exited.dungeon!.heroes.find((hero) => hero.id === "hero-1")!.quirkIds).toEqual([
+    "quirk:p021",
+    "quirk:p027",
+    "quirk:p029",
+  ]);
   expect(d).toMatchObject({
     phase: "awaitingReplacement",
     hamletReturn: { phase: "awaitingReplacement" },
     questSummary: { awarded: false },
   });
-  expect(d.heroes.find((hero) => hero.id === "hero-0")).toMatchObject({
+  expect(d.heroes.find((hero) => hero.id === "hero-1")).toMatchObject({
     dead: true,
     deathReason: "madness",
   });
@@ -320,9 +327,10 @@ it.skip("seed100：真实Ghoul Howl/重复感染后战斗胜利，回村第四�
   expect(d.stagecoachXp).toBe(run.exited.dungeon!.stagecoachXp);
   expect(d.explorationSetup!.provisions).toEqual(run.exited.dungeon!.explorationSetup!.provisions);
   expect(applyCommand(run.state, { type: "finishReturnToHamlet" }).state).toBe(run.state);
-  conserved(run.state);
-  replay(run);
-  expect(scout.game).toEqual(before);
+  expect(conditionPoolProblem(d.conditions!, d.heroes)).toBeNull();
+  expect(trinketPoolProblem(d.trinkets!, d.heroes)).toBeNull();
+  const saved = createQuestSave(run.start, run.commands, run.state, sources);
+  expect(loadQuestSave(JSON.parse(JSON.stringify(saved)), sources).game).toEqual(run.state);
 }, 120000);
 
 it("正式I级前缀可保存恢复；Boss跳过预览命令/伪造II级快照仍拒绝", () => {

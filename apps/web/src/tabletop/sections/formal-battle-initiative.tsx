@@ -1,55 +1,67 @@
+import { heroName } from "../../shared/hero-name";
 import type { EncounterState } from "@ddbg/engine";
-import { AssetPlaceholder } from "../asset-placeholder";
 
 /** 正式先攻只读取当前遭遇，避免从 mock 补齐未知值。 */
 export function FormalBattleInitiative({
   encounter,
+  fourRoundLimit = true,
   entityName,
   revealed,
   candidateIds,
+  quick,
 }: {
+  readonly quick?: { enabled: boolean; summary: string; change: (enabled: boolean) => void };
+  readonly fourRoundLimit?: boolean;
   readonly encounter: EncounterState | undefined;
   readonly revealed: readonly ("hero" | "monster")[];
   readonly candidateIds: Readonly<Partial<Record<"hero" | "monster", string>>>;
   readonly entityName: (id: string) => string;
 }) {
   const turn = encounter?.turn;
-  const actor = turn && "actorId" in turn ? entityName(turn.actorId) : null;
   const heroCount = encounter?.deck.filter((side) => side === "hero").length;
+  const status =
+    turn?.type === "hero"
+      ? heroName(entityName(turn.actorId)) + " · 剩余 " + turn.actions + " 行动"
+      : turn?.type === "monster"
+        ? entityName(turn.actorId) + " · 怪物回合"
+        : turn?.type === "finished"
+          ? "本场战斗结束"
+          : "";
   return (
     <section
       className="tt-init tt-init--formal"
-      aria-label="当前行动与先攻"
+      aria-label={status ? "当前行动与先攻 · " + status : "当前行动与先攻"}
       data-testid="tabletop-initiative"
     >
-      <h3 className="tt-init__title">先攻与回合</h3>
-      <p className="tt-init__actor" data-testid="tabletop-turn-actor">
-        {actor
-          ? `${actor} · ${turn?.type === "hero" ? `剩余 ${turn.actions} 行动` : "怪物回合"}`
-          : turn?.type === "awaitingInitiative"
-            ? "等待抽取先攻"
-            : turn?.type === "finished"
-              ? "本场战斗结束"
-              : turn?.type === "halted"
-                ? "本场战斗停止"
-                : "尚未开始"}
-      </p>
-      <div className="tt-init__round">
-        第 <strong>{encounter?.round ?? "—"}</strong> / 4 轮
+      <div className="initiative-title">
+        <h3 className="tt-init__title">先攻与回合</h3>
+        {quick && (
+          <label title="仅本页。连续处理当前角色没有选择的步骤，遇到补给、饰品或玩家决定时暂停。">
+            <input
+              type="checkbox"
+              aria-label="快速战斗"
+              checked={quick.enabled}
+              onChange={(e) => quick.change(e.currentTarget.checked)}
+            />
+            快速
+          </label>
+        )}
       </div>
-      <ol className="tt-init__round-track" aria-label="回合轨">
-        {[1, 2, 3, 4].map((round) => (
-          <li key={round} aria-current={encounter?.round === round ? "step" : undefined}>
-            {round}
-          </li>
-        ))}
-      </ol>
+
+      <div className="tt-init__round">
+        第 <strong>{encounter?.round ?? "—"}</strong>
+        {fourRoundLimit ? " / 4 轮" : " 轮"}
+      </div>
+      {fourRoundLimit && (
+        <ol className="tt-init__round-track" aria-label="回合轨">
+          {[1, 2, 3, 4].map((round) => (
+            <li key={round} aria-current={encounter?.round === round ? "step" : undefined}>
+              {round}
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="tt-init__deck">
-        <AssetPlaceholder
-          assetType="initiative"
-          label="先攻牌背待确认"
-          className="tt-init__deck-back"
-        />
         <span data-testid="formal-initiative-remaining">
           余牌 {encounter?.deck.length ?? "—"} 张
         </span>
@@ -59,12 +71,25 @@ export function FormalBattleInitiative({
           </small>
         )}
       </div>
+      {quick?.enabled && (
+        <p className="quick-summary" aria-live="polite">
+          {quick.summary ? "已衔接 · " + quick.summary : "遇补给或决定时暂停"}
+        </p>
+      )}
+      {encounter && !quick?.enabled && (
+        <div className="initiative-backs" aria-hidden="true">
+          {Array.from({ length: encounter.deck.length }, (_, i) => (
+            <i key={i} />
+          ))}
+        </div>
+      )}
       <div className="tt-init__revealed" aria-label="本轮已翻开先攻">
         {revealed.length ? (
           revealed.map((side, index) => (
             <span
               key={index}
               className="tt-init__card"
+              data-last={index === revealed.length - 1}
               aria-label={side === "hero" ? "英雄先攻" : "怪物先攻"}
             >
               {side === "hero" ? "英" : "怪"}
@@ -76,7 +101,7 @@ export function FormalBattleInitiative({
       </div>
       {turn?.type === "awaitingInitiative" && (
         <div className="tt-init__candidates">
-          {candidateIds.hero && <div>抽到英雄时 · {entityName(candidateIds.hero)}</div>}
+          {candidateIds.hero && <div>抽到英雄时 · {heroName(entityName(candidateIds.hero))}</div>}
           {candidateIds.monster && <div>抽到怪物时 · {entityName(candidateIds.monster)}</div>}
         </div>
       )}

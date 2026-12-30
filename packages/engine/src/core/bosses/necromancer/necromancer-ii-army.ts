@@ -1,7 +1,7 @@
 import { NECROMANCER_ARMY } from "../../../../../data/src/core/bosses/necromancer/necromancer";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { SpawnCard } from "../../../shared/core/spawn";
-import { readDungeonBossThreatScript } from "../threat-passive-runtime";
+import { readDungeonBossThreatScript } from "../threat-script";
 import { runBossHook } from "../hooks";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { BattleEntity } from "../../../shared/battle/battle";
@@ -20,7 +20,11 @@ function readMonsterDodge(card: MonsterCardView): number | undefined {
 }
 
 function firstBattleMonster(d: DungeonState): string | undefined {
-  if (d.necromancerIIArmyUsed) return undefined;
+  return d.necromancerIIArmyUsed ? undefined : armyMonsterCard(d);
+}
+
+/** 战后归还牌堆仍需识别这场已经消费的首战威胁。 */
+export function armyMonsterCard(d: DungeonState): string | undefined {
   const script = readDungeonBossThreatScript(d);
   if (!script) return undefined;
   const effect = runBossHook(script, "threatPassiveDungeon", {

@@ -4,7 +4,7 @@ import type { HamletEventState } from "../../shared/hamlet/hamlet-event";
 import { combatCardIdForPoolInstance } from "../../shared/core/monster-pool-runtime";
 import { readExpeditionRoomRegion } from "../../shared/dungeon/expedition-room-catalog";
 import { readBossCombatEntry } from "./boss-combat-entry";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { ensureBossScriptsForPacks } from "../../shared/core/boss-registration";
 import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { getBossScript } from "./registry";
 import {
@@ -55,7 +55,7 @@ export function activeBossThreatMatchesDungeonLocation(d: DungeonState): boolean
   if (!location) return true;
   if (location === "warrens") {
     if (!d.imminentThreatDescriptionCardId) return true;
-    ensureCampaignBossScriptsRegistered(d.contentPacks);
+    ensureBossScriptsForPacks(d.contentPacks);
     if (
       d.imminentThreatDescriptionCardId !==
       getBossScript(scriptId)?.combatEntry?.descriptionAbilityCardId
@@ -72,7 +72,7 @@ export function activeBossThreatMatchesDungeonLocation(d: DungeonState): boolean
 }
 
 export function bossThreatHamletBlockedBuildings(d: DungeonState): readonly string[] {
-  ensureCampaignBossScriptsRegistered(d.contentPacks);
+  ensureBossScriptsForPacks(d.contentPacks);
   const scriptId = readEffectiveBossThreatScriptId(d);
   if (!scriptId) return [];
   return hamletBuildingsBlockedByBossThreat(scriptId, getBossScript(scriptId));
@@ -133,7 +133,7 @@ export function applyBossThreatAfterBattleToPool(
   if (!scriptId || !d.battleCatalog) {
     return { pool, instanceIds: instanceIdsToShuffle, removedCombatCardIds: [] };
   }
-  ensureCampaignBossScriptsRegistered(d.contentPacks);
+  ensureBossScriptsForPacks(d.contentPacks);
   const script = getBossScript(scriptId);
   if (!script) return { pool, instanceIds: instanceIdsToShuffle, removedCombatCardIds: [] };
 
@@ -173,7 +173,7 @@ export function clearedBossThreatScriptIdAfterVictory(state: GameState): BossScr
   const scriptId = d ? readActiveBossThreatScriptId(d) : undefined;
   const battle = state.battle;
   if (!d || !scriptId || !battle) return undefined;
-  ensureCampaignBossScriptsRegistered(d.contentPacks);
+  ensureBossScriptsForPacks(d.contentPacks);
   const bossCardId = readBossCombatEntry(getBossScript(scriptId))?.combatMonsterCardId;
   if (!bossCardId) return undefined;
   const turn = battle.encounter?.turn;

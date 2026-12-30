@@ -1,5 +1,5 @@
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { rejectBattleCommand } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { isNecroticFungusEntity } from "./necrotic-fungus";

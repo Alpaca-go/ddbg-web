@@ -20,15 +20,22 @@ import type { DungeonState } from "../../shared/dungeon/dungeon";
 const COVE_LEVEL_ONE_LOCAL_INSTANCES = buildCoveLevelOneMonsterInstances(
   normalizedCoveMediumHigher,
 );
+// 只缓存随程序交付且通过校验的静态目录。实例仅含标量，调用方获得独立记录。
+const published = new Map<2 | 3, ReturnType<typeof buildCoveHigherMonsterInstances>>();
 
 /** 仅返回指定等级的 Cove 当地实体清单（含 combatReady 标记）。 */
 export function coveLocalMonsterInstancesForLevel(level: 1 | 2 | 3) {
-  if (level === 1) return COVE_LEVEL_ONE_LOCAL_INSTANCES;
-  return buildCoveHigherMonsterInstances(
-    level,
-    normalizedCoveMediumHigher,
-    normalizedCoveLargeHigher,
-  );
+  if (level === 1) return COVE_LEVEL_ONE_LOCAL_INSTANCES.map((row) => ({ ...row }));
+  let rows = published.get(level);
+  if (!rows) {
+    rows = buildCoveHigherMonsterInstances(
+      level,
+      normalizedCoveMediumHigher,
+      normalizedCoveLargeHigher,
+    );
+    published.set(level, rows);
+  }
+  return rows.map((row) => ({ ...row }));
 }
 
 /** 累计 1..level 的 Cove 当地实体清单（含 combatReady 标记）。 */
@@ -110,11 +117,7 @@ export function createCoveHigherMonsterPoolState(
     coveSourceVersion: "higher-v1" as const,
     coveMonsterLevel: input.level,
     coveInstances: coveHigherMonsterInstancesSchema(input.level).parse(
-      buildCoveHigherMonsterInstances(
-        input.level,
-        normalizedCoveMediumHigher,
-        normalizedCoveLargeHigher,
-      ),
+      coveLocalMonsterInstancesForLevel(input.level),
     ),
     remaining: null,
     discarded: [],

@@ -16,7 +16,7 @@ describe("humanizeChoiceOptionLabel", () => {
 
   it("探索危险结算带实例序号", () => {
     expect(humanizeChoiceOptionLabel("使用 tool（tool-1）抵消", "use:tool-1")).toBe(
-      "使用工具（仅探索）·1：抵消",
+      "使用工具（铲子）·1：抵消",
     );
   });
 

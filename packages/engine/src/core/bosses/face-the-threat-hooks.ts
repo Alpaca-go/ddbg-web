@@ -3,27 +3,36 @@ import { runBossHook } from "./hooks";
 import { getBossScript } from "./registry";
 import type {
   BossFaceTheThreatEmbarkResult,
+  BossFaceTheThreatContext,
   BossScriptId,
   BossSlotPlacementContext,
   BossSlotPlacementResult,
   FaceTheThreatQuestContext,
 } from "./types";
-import {
-  defaultFaceTheThreatEmbarkHook,
-  resolveBossScriptIdForFaceTheThreatContext,
-} from "./boss-hooks";
+import { faceTheThreatEmbarkResult } from "./boss-hooks";
+import { resolveBossScriptIdForQuest } from "./quest-bridge";
 
 export {
   BOSS_SLOT_WIRING_HOLD,
   canonicalBossSlotNodeIdsForLayout,
   defaultBossSlotPlacementHook,
-  defaultFaceTheThreatEmbarkHook,
   FACE_EMBARK_WIRING_HOLD,
   BOSS_SLOTS_QUEST_MAP_P011,
   BOSS_SLOTS_QUEST_MAP_P012,
   BOSS_SLOT_LAYOUTS,
-  resolveBossScriptIdForFaceTheThreatContext,
 } from "./boss-hooks";
+
+export function resolveBossScriptIdForFaceTheThreatContext(
+  ctx: FaceTheThreatQuestContext,
+): BossScriptId | undefined {
+  return resolveBossScriptIdForQuest(ctx.questId, ctx);
+}
+
+export function defaultFaceTheThreatEmbarkHook(
+  ctx: BossFaceTheThreatContext,
+): BossFaceTheThreatEmbarkResult {
+  return faceTheThreatEmbarkResult(ctx, resolveBossScriptIdForFaceTheThreatContext(ctx));
+}
 
 /**
  * 按 quest + `activeBossThreatScriptId` 解析并执行对应脚本的 Face the Threat 钩子。

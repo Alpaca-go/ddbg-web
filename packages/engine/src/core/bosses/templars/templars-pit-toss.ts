@@ -5,11 +5,8 @@ import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { BattleState } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { MonsterSkillResolvedEvent } from "../../../shared/core/command";
-import { nextBattleRoll } from "../../../shared/dungeon/encounter";
-import {
-  TEMPLAR_BODY_SLAM_SKILL_SLOT,
-  TEMPLAR_IMPALER_MONSTER_CARD_ID,
-} from "./darkest-templars-skills-acc";
+import { nextBattleRoll } from "../../../shared/battle/battle-roll";
+import { TEMPLAR_BODY_SLAM_SKILL_SLOT, TEMPLAR_IMPALER_MONSTER_CARD_ID } from "./templars-skills";
 import { templarsProductionCombatActive } from "./templars-i-deploy";
 
 export function templarsPitTossTargetArea(roll: number): string | null {

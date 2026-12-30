@@ -1,32 +1,34 @@
+import { readCampaignLevel } from "./campaign-level";
 import { monsterPoolCatalogValidForLocation } from "../core/monster-pool-validation";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
+import { coreTrinkets as allTrinketCards } from "../../../../data/src/core/trinkets/trinket-catalog";
 import { basicQuests } from "../../../../data/src/shared/quests/basic-quests";
 import { questsForCampaignLevel } from "./campaign-quest-pool";
 import {
   remainingCoveQuestIdsForCampaignDiscard,
   remainingWealdQuestIdsForCampaignDiscard,
 } from "./hamlet-location-quest-draw";
-import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import { ruinsMonsterPool } from "../../../../data/src/core/monsters/monster-pool";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import type { ApplyResult, GameState } from "../core/command";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { createRng } from "../core/rng";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { conditionPoolProblem } from "../core/conditions";
 import { switchTrinketDungeonLevel, trinketPoolProblem } from "../trinkets/trinket-acquisition";
 import type { DungeonState } from "../dungeon/dungeon";
 
-const allTrinketCards = normalizedTrinketFileSchema.parse(trinketFile).cards;
-
-export function readCampaignLevel(d: { readonly campaignLevel?: CampaignLevel }): CampaignLevel {
-  return d.campaignLevel ?? 1;
-}
+export { readCampaignLevel };
 
 export function usesRegularQuestCompletionRecords(
-  dungeon: Pick<DungeonState, "bossLocationSources" | "warrensLevelOneQuests">,
+  dungeon: Pick<
+    DungeonState,
+    "bossLocationSources" | "warrensLevelOneQuests" | "completedRegularQuests"
+  >,
 ): boolean {
-  return dungeon.bossLocationSources === true || typeof dungeon.warrensLevelOneQuests === "string";
+  return (
+    dungeon.completedRegularQuests !== undefined ||
+    dungeon.bossLocationSources === true ||
+    typeof dungeon.warrensLevelOneQuests === "string"
+  );
 }
 
 /** I→II开发预览；不代表已击败Boss，不进入正式存档。正式升幕仍待完整前置。 */

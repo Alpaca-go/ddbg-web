@@ -1,13 +1,13 @@
 import { healingTrinketReaction } from "../trinkets/trinket-reactions";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
 import { passiveHeal, passiveStress } from "../core/passive";
 import { applyPassiveHero, applyPassiveStatus } from "../core/passive-runtime";
 import { createRng, rollD10 } from "../core/rng";
-import { finishHamletAction } from "./hamlet-actions";
-import { resolveDungeonPressure } from "../dungeon/dungeon-pressure";
+import { finishHamletAction } from "./hamlet-day";
+import { settleDungeonStress } from "../dungeon/dungeon-stress";
 import { statusProjection } from "../core/status";
 
 type Hero = DungeonState["heroes"][number];
@@ -184,7 +184,7 @@ export function useFieldDressing(state: GameState, actor: Hero, targetId: string
   };
   const next =
     finalTarget.stress === 10 && !finalTarget.dead
-      ? resolveDungeonPressure(paid)
+      ? settleDungeonStress(paid, completeCoreHamletSkillAction)
       : completeCoreHamletSkillAction(paid);
   return {
     ...next,
@@ -284,7 +284,7 @@ export function useAbominationHamletSkill(
     },
   };
   const next = party.some((entry) => entry.stress === 10 && !entry.dead)
-    ? resolveDungeonPressure(paid)
+    ? settleDungeonStress(paid, completeCoreHamletSkillAction)
     : completeCoreHamletSkillAction(paid);
   return {
     ...next,

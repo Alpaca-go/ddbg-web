@@ -1,5 +1,5 @@
 import { COLLECTOR_CURIO_THEFT_MAX_ROLL } from "../../../../data/src/core/bosses/collector/collector";
-import { shriekerSkipsProvisionRolls } from "../../weald/bosses/hamlet";
+import { shriekerSkipsProvisionRolls } from "../../weald/bosses/shrieker/shrieker-provisions-runtime";
 import { curioRewardTheft } from "../../core/bosses/ruins/higher-ruins-threat";
 import {
   buildCurioResolutionSteps,
@@ -10,7 +10,8 @@ import { coveCurioNegativeEffectsOnly } from "../../cove/quests/curio-quest";
 import { dungeonCurioCatalogValid } from "./dungeon-curio-catalog";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { DungeonState } from "./dungeon";
-import { continueDungeonExploration } from "./dungeon-exploration";
+import type { DungeonFlow } from "./dungeon-resolution";
+
 import {
   gainDisease,
   gainNegativeQuirk,
@@ -19,13 +20,18 @@ import {
 } from "../core/conditions";
 import { readHeroPassiveDefence } from "../battle/battle-skill-status";
 import { triggerDungeonPassive } from "./dungeon-passive";
-import { resolveDungeonPressure } from "./dungeon-pressure";
+
 import { applyPassiveStatus } from "../core/passive-runtime";
 import { nextProvisionFace, PROVISION_FACES, PROVISION_LABELS } from "../trinkets/loot";
 import { drawTrinket, trinketOptions, trinketPoolProblem } from "../trinkets/trinket-acquisition";
 
 /** 最后只弃牌一次；死亡取消后续行，已经发出的金币保留。 */
-function complete(state: GameState, d: DungeonState, events: readonly GameEvent[]): ApplyResult {
+function complete(
+  flow: DungeonFlow,
+  state: GameState,
+  d: DungeonState,
+  events: readonly GameEvent[],
+): ApplyResult {
   const active = d.curio!.active!,
     fromRoom = active.roomId !== undefined;
   const dead = d.heroes.some((h) => h.dead);
@@ -56,7 +62,7 @@ function complete(state: GameState, d: DungeonState, events: readonly GameEvent[
       discard: [...d.curio!.discard, active.cardId],
     },
   };
-  return continueDungeonExploration({
+  return flow.exploration({
     state: { ...state, dungeon: next },
     events: [
       ...events,
@@ -69,7 +75,7 @@ function complete(state: GameState, d: DungeonState, events: readonly GameEvent[
 }
 
 /** 未命名行先挡整卡；已知效果按印刷行序，各待选保存下一行，不从净值推断效果。 */
-export function resolveCurioRows(state: GameState): ApplyResult {
+export function applyCurioRows(flow: DungeonFlow, state: GameState): ApplyResult {
   let d = state.dungeon!;
   const active = d.curio?.active;
   if (d.phase !== "awaitingCurio" || !active || d.pending) {
@@ -122,7 +128,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
         ))
   )
     return block("Curio与英雄 / 未完成骰面不一致，保持停点");
-  if (hero.dead) return complete(state, d, events);
+  if (hero.dead) return complete(flow, state, d, events);
   const resolved = buildCurioResolutionSteps(card, active.protected);
   if (resolved.status === "pending")
     return block(
@@ -189,7 +195,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
   };
   for (let i = index; i < steps.length; i++) {
     const holder = d.heroes.find((h) => h.id === hero.id)!;
-    if (holder.dead) return complete(state, d, events);
+    if (holder.dead) return complete(flow, state, d, events);
     const effect: CurioEffect = steps[i]!.effect;
     if (effect.type === "gold" || effect.type === "drawTrinket") {
       d = curioRewardTheft(d, state.seed);
@@ -222,7 +228,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
         !d.heroes.find((h) => h.id === hero.id)!.dead &&
         d.heroes.some((h) => !h.dead && h.stress === 10)
       ) {
-        const pressure = resolveDungeonPressure({
+        const pressure = flow.pressure({
           ...state,
           dungeon: { ...d, phase: "blockedPressure", pressureSource: "curio", pending: null },
         });
@@ -392,7 +398,7 @@ export function resolveCurioRows(state: GameState): ApplyResult {
     }
     advance(i + 1);
   }
-  return complete(state, d, events);
+  return complete(flow, state, d, events);
 }
 
 function awaitTrinket(state: GameState): ApplyResult {

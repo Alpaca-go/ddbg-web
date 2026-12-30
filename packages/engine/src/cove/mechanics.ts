@@ -1,7 +1,7 @@
 import type { GameState } from "../shared/core/command";
-import { rejectBattleCommand } from "../shared/battle/battle";
+import { rejectBattleCommand } from "../shared/battle/reject-battle-command";
 import type { CoveRoomTileGeometry } from "../../../data/src/cove/tiles/room-tile-geometry";
-import { withTeleporterAdjacency } from "../core/rooms/darkest-06-teleporters-battle";
+import { withTeleporterAdjacency } from "../shared/battle/teleporter-adjacency";
 import type { BattleArea } from "../shared/battle/battle";
 import { shamblerAltarSectionIds } from "./bosses/shambler/shambler-altar-geometry";
 

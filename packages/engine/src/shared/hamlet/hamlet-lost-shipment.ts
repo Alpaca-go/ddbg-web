@@ -1,7 +1,7 @@
 import { LOST_SHIPMENT } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 
 /** 记录下次出征掷骰前由队伍选择取消的补给骰计划。 */
 export function applyLostShipment(state: GameState): ApplyResult {

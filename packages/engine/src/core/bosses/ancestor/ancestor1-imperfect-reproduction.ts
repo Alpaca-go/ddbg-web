@@ -7,7 +7,8 @@ import {
 } from "../../../shared/battle/battle";
 import { readHeroPassiveDefence } from "../../../shared/battle/battle-skill-status";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { endAfterCasualties, finishTurn } from "../../../shared/dungeon/encounter";
+import { endAfterCasualties } from "../../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import type { SkillStance } from "../../heroes/hero-skill";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { selectMonsterTarget, type MonsterTargetHero } from "../../../shared/core/monster-target";
@@ -15,7 +16,7 @@ import { applyPassiveHero } from "../../../shared/core/passive-runtime";
 import { resolveBattlePressure } from "../../../shared/core/pressure";
 import { withAncestor1ReflectionsGuardState } from "./ancestor1-reflections-guard";
 import { ANCESTOR_1_MONSTER_CARD_ID } from "./ancestor1-time-heals-all";
-import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
+import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-areas";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 
 const imperfectReproduction = ANCESTOR_FIRST_FORM_SKILLS.imperfectReproduction;

@@ -1,3 +1,4 @@
+import { lightHeroDodgeBonus, trapReflexModifiers } from "../core/hero-dodge";
 import {
   defenceTrinketReaction,
   damageTrinketReaction,
@@ -5,10 +6,10 @@ import {
 } from "../trinkets/trinket-reactions";
 import { applyPassiveStatus } from "../core/passive-runtime";
 import { readHeroPassiveDefence } from "../battle/battle-skill-status";
-import { approvedHeroStats } from "../../../../data/src/core/heroes/hero-stat";
+import heroStats from "../../../../data/normalized/corebox/hero_stat.json";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import { resolveAttackDamage } from "../core/attack-damage";
-import { completeDungeonHazard } from "./dungeon-exploration";
+import type { completeDungeonHazard as CompleteHazard } from "./dungeon-exploration";
 import { triggerDungeonPassive } from "./dungeon-passive";
 import type { PassiveInput } from "../core/passive-runtime";
 import { criticalStress, hasQuirk, passiveDamageWounds } from "../core/passive";
@@ -16,7 +17,12 @@ import { createRng, rollD10 } from "../core/rng";
 import { statusProjection, statusStackProblem } from "../core/status";
 
 /** 官方 环境攻击只结算掷探索骰的英雄。 */
-export function resolveDungeonTrap(state: GameState, rollId: string, heroId: string): ApplyResult {
+export function resolveDungeonTrap(
+  completeDungeonHazard: typeof CompleteHazard,
+  state: GameState,
+  rollId: string,
+  heroId: string,
+): ApplyResult {
   const refuse = (message: string): ApplyResult => ({
     state,
     events: [{ type: "commandRefused", message }],
@@ -24,11 +30,8 @@ export function resolveDungeonTrap(state: GameState, rollId: string, heroId: str
   const d = state.dungeon!;
   const hero = d.heroes.find((h) => h.id === heroId);
   const stat = d.battleCatalog?.heroStats.find((s) => s.id === hero?.heroStatId);
-  const approved = approvedHeroStats.find((s) =>
-    stat?.rawId !== undefined && stat.face !== undefined
-      ? s.rawId === stat.rawId && s.face === stat.face
-      : `${s.rawId}:${s.face}` === stat?.id,
-  );
+  // 构建期合并的正式目录包含所有英雄的三个等级，不按出征地点过滤。
+  const approved = heroStats.cards.find((s) => s.id === stat?.id);
   const config = d.explorationSetup;
   const stacks = hero?.statusStacks ?? hero?.combat?.statusStacks ?? [];
   if (
@@ -36,6 +39,8 @@ export function resolveDungeonTrap(state: GameState, rollId: string, heroId: str
     hero.dead ||
     !stat?.attributesVerified ||
     !approved ||
+    (stat.rawId !== undefined && stat.rawId !== approved.rawId) ||
+    (stat.face !== undefined && stat.face !== approved.face) ||
     hero.attributesVerified !== true ||
     hero.life !== approved.life ||
     hero.level !== approved.level ||
@@ -68,9 +73,8 @@ export function resolveDungeonTrap(state: GameState, rollId: string, heroId: str
   const roll = rollD10(rng);
   const dodge =
     stat.dodge +
-    Number(config.light === 5) +
-    2 * Number(hasQuirk(hero, "Quick Reflexes")) -
-    2 * Number(hasQuirk(hero, "Slow Reflexes"));
+    lightHeroDodgeBonus(config.light) +
+    trapReflexModifiers(hero).reduce((sum, mod) => sum + mod.value, 0);
   const defence = defenceTrinketReaction(
     d,
     heroId,

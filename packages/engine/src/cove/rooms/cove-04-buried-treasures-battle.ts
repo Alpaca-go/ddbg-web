@@ -1,7 +1,6 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
+import { coreTrinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import { drawTrinketAtLevel } from "../../shared/trinkets/trinket-acquisition";
 import { openBattleTrinketChoice } from "../../shared/battle/battle-trinket";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
@@ -11,8 +10,6 @@ import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/roo
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
 import { coveAreaEmptyOfMonsters, coveHeroInteractProblem } from "./room-interact";
 
-const trinketCatalog = () => normalizedTrinketFileSchema.parse(trinketFile).cards;
-
 function unearthEffect(
   state: GameState,
 ): Extract<CoveRoomReviewedEffect, { kind: "unearth" }> | undefined {
@@ -20,7 +17,11 @@ function unearthEffect(
   return e?.kind === "unearth" ? e : undefined;
 }
 
-export function coveUnearth(state: GameState, actorId: string): ApplyResult {
+export function coveUnearth(
+  state: GameState,
+  actorId: string,
+  mode: "resolve" | "validate" = "resolve",
+): ApplyResult {
   if (!coveRoomEffectActive(state, "unearth"))
     return rejectBattleCommand(state, "当前房间无 Unearth 效果");
   const effect = unearthEffect(state);
@@ -38,6 +39,7 @@ export function coveUnearth(state: GameState, actorId: string): ApplyResult {
   if (!b.trinkets) return rejectBattleCommand(state, "缺少与地牢等级匹配的饰品牌池");
   const turn = b.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
+  if (mode === "validate") return { state, events: [] };
   const provisions = b.provisions!.filter((_, i) => i !== shovelIndex);
   let paid: ApplyResult = { state, events: [] };
   if (effect.searchStress > 0) {
@@ -61,7 +63,7 @@ export function coveUnearth(state: GameState, actorId: string): ApplyResult {
     level as 1 | 2 | 3,
     paid.state.seed,
     live.rngCursor,
-    trinketCatalog(),
+    coreTrinkets,
   );
   if (drawn.status === "refused") return rejectBattleCommand(state, drawn.reason);
   const next = {

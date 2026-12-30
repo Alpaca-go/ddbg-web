@@ -9,7 +9,7 @@ import {
   dungeonMonsterPoolCatalogValid,
   restingMonsterPoolValid,
 } from "../../shared/core/monster-pool-validation";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { ensureBossScriptsForPacks } from "../../shared/core/boss-registration";
 import { dungeonCurioCatalogValid } from "../../shared/dungeon/dungeon-curio-catalog";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { isCampaignExpeditionMode } from "../../shared/hamlet/campaign-expedition-mode";
@@ -131,7 +131,7 @@ function hagDeploymentSpec(level: WealdBossLevel): WealdBossSpec {
     deployErrorPrefix: "Hag I 部署无效：",
     deployMessage: () => `${label} 与 Empty 已部署；等待开始战斗并洗先攻`,
     registerBeforePrepare: (d) => {
-      if (d?.contentPacks?.includes("weald")) ensureCampaignBossScriptsRegistered(d.contentPacks);
+      if (d?.contentPacks?.includes("weald")) ensureBossScriptsForPacks(d.contentPacks);
     },
     prepareExtraBlocked: () => false,
     deployExtraBlocked: () => false,
@@ -193,7 +193,7 @@ function pounderDeploymentSpec(level: WealdBossLevel): WealdBossSpec {
     registerBeforePrepare: (d) => {
       if (d?.pounderDungeonThreats && d.pounderHamletThreats && d.contentPacks?.includes("weald"))
         ensurePounderIBossScriptRegistered();
-      if (level !== 1 && d?.contentPacks) ensureCampaignBossScriptsRegistered(d.contentPacks);
+      if (level !== 1 && d?.contentPacks) ensureBossScriptsForPacks(d.contentPacks);
     },
     prepareExtraBlocked: (d) =>
       !d.pounderDungeonThreats || !d.pounderHamletThreats || !locationCatalogsValid(d),
@@ -276,7 +276,7 @@ function shriekerDeploymentSpec(level: WealdBossLevel): WealdBossSpec {
           : "Shrieker I 已部署；技能与威胁未完成，停在开战前",
     extraBattleFields: (d) => (!d.shriekerBossBattles ? { shriekerISetupHold: true as const } : {}),
     registerBeforePrepare: (d) => {
-      if (level !== 1 && d?.contentPacks) ensureCampaignBossScriptsRegistered(d.contentPacks);
+      if (level !== 1 && d?.contentPacks) ensureBossScriptsForPacks(d.contentPacks);
     },
     prepareExtraBlocked: (d) =>
       !locationCatalogsValid(d) || (level !== 1 && !d.shriekerBossBattles),

@@ -40,3 +40,30 @@ it("其他存储错误与损坏压缩内容拒绝，不伪造可恢复的存档"
   ).rejects.toBe(error);
   await expect(decodeLocalQuestSave("ddbg-gzip-v1:broken")).rejects.toBeDefined();
 });
+
+it("独立存档位可压缩还原且不触碰原快捷存档", async () => {
+  const key = questSaveKey + ".slot.1";
+  const values = new Map([[questSaveKey, "old"]]);
+  const json = JSON.stringify({ title: "夜间", save: { commands: ["示例"] } });
+  await writeLocalQuestSave(json, { setItem: (k, v) => values.set(k, v) }, key);
+  expect(values.get(questSaveKey)).toBe("old");
+  expect(await decodeLocalQuestSave(values.get(key)!)).toEqual(json);
+});
+
+it("压缩完成后核对战役版本，已过时的结果不落盘", async () => {
+  let stored = "原进度";
+  const write = writeLocalQuestSave(
+    "{}",
+    {
+      setItem: (_, value) => {
+        stored = value;
+      },
+    },
+    questSaveKey + ".slot.1",
+    () => {
+      throw new Error("进度已变化");
+    },
+  );
+  await expect(write).rejects.toThrow("进度已变化");
+  expect(stored).toBe("原进度");
+});

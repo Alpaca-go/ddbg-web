@@ -1,6 +1,6 @@
 import type { ApplyResult, GameState } from "../core/command";
 import { rejectBattleCommand } from "../battle/battle";
-import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event";
+import { completeHamletEvent, hamletEventCompletionProblem } from "./hamlet-event-deck";
 import {
   buildingLevelsProblem,
   raiseHamletBuilding,

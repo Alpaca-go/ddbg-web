@@ -1,16 +1,13 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import { resolveAttackDamage } from "../../shared/core/attack-damage";
-import { readCampaignLevel } from "../../shared/hamlet/hamlet-campaign";
+import { readCampaignLevel } from "../../shared/hamlet/campaign-level";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applySkillHealth } from "../../shared/battle/battle-health";
 import { passiveDamageWounds } from "../../shared/core/passive";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";

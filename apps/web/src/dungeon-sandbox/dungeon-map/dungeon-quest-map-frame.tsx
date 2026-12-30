@@ -1,3 +1,4 @@
+import { publicSite } from "../expedition/exploration-overview";
 import { ExplorationArtImage } from "../../card-art/exploration-art-image";
 import { lookupQuestMapArt, lookupRoomTokenArt } from "../../card-art/resolve-exploration-art";
 import { resolveQuestMapEdgeCorridor } from "@ddbg/engine";
@@ -11,11 +12,13 @@ export function DungeonQuestMapFrame({
   preview,
   onSelectRoomNode,
   selectedRoomNodeId,
+  destinations = [],
 }: {
   readonly game: GameState;
   readonly map: DungeonLayout;
   readonly preview: boolean;
   readonly onSelectRoomNode?: (roomNodeId: string) => void;
+  readonly destinations?: readonly string[];
   readonly selectedRoomNodeId?: string | null;
 }) {
   const d = game.dungeon!;
@@ -33,7 +36,7 @@ export function DungeonQuestMapFrame({
       )}
       <svg
         viewBox="0 0 100 92"
-        role="img"
+        role={onSelectRoomNode ? "group" : "img"}
         aria-label={`QuestMap 标注`}
         className="quest-map-frame__svg"
       >
@@ -48,8 +51,18 @@ export function DungeonQuestMapFrame({
               y1={from.y}
               x2={to.x}
               y2={to.y}
+              className={
+                (a === d.position && destinations.includes(b)) ||
+                (b === d.position && destinations.includes(a))
+                  ? "route-edge"
+                  : undefined
+              }
               stroke="#827d72"
               strokeWidth="0.7"
+              data-travelled={
+                !preview &&
+                d.traversedCorridors?.some(([u, v]) => (a === u && b === v) || (a === v && b === u))
+              }
               data-corridor-binding={corridorBinding?.status}
               data-corridor-tile-id={corridorBinding?.corridorTileId ?? undefined}
             />
@@ -59,16 +72,27 @@ export function DungeonQuestMapFrame({
           const room = preview ? undefined : d.rooms.find((r) => r.id === n.id);
           const tokenArt =
             room?.revealed && !room.cleared ? lookupRoomTokenArt(room.kind) : undefined;
+          const site = preview ? undefined : publicSite(d, n.id);
           const isPartyHere = !preview && d.position === n.id;
-          const selectable = Boolean(
-            onSelectRoomNode && room?.revealed && n.kind !== "dot" && n.kind !== "start",
-          );
+          const destination = destinations.includes(n.id);
+          const selectable =
+            destination ||
+            Boolean(onSelectRoomNode && room?.revealed && n.kind !== "dot" && n.kind !== "start");
           return (
             <g
               key={n.id}
+              aria-label={
+                destination ? "选择路线至 " + n.id : selectable ? "查看房间 " + n.id : undefined
+              }
+              data-visibility={site?.state}
+              data-party={isPartyHere}
+              aria-description={site ? site.label + " · " + site.hint : undefined}
+              data-site={room?.revealed ? (room.cleared ? "cleared" : room.kind) : undefined}
+              data-route={destination}
               data-testid={`dungeon-node-${n.id}`}
               className={[
                 selectable ? "dungeon-node--pick" : "",
+                destination ? "route-node" : "",
                 selectedRoomNodeId === n.id ? "dungeon-node--selected" : "",
               ].join(" ")}
               onClick={
@@ -91,6 +115,16 @@ export function DungeonQuestMapFrame({
               role={selectable ? "button" : undefined}
               tabIndex={selectable ? 0 : undefined}
             >
+              {isPartyHere && (
+                <rect
+                  x={n.x - 7.2}
+                  y={n.y - 7.2}
+                  width="14.4"
+                  height="14.4"
+                  rx="1.8"
+                  className="party-outline"
+                />
+              )}
               {tokenArt && (
                 <foreignObject x={n.x - 5} y={n.y - 5} width="10" height="10">
                   <ExplorationArtImage
@@ -119,37 +153,44 @@ export function DungeonQuestMapFrame({
                 height="12"
                 rx="1"
                 fill={tokenArt ? "rgba(32, 37, 35, 0.35)" : isPartyHere ? "#735629" : "#202523"}
-                stroke={selectedRoomNodeId === n.id ? "#c9a227" : "#827d72"}
-                strokeWidth={selectedRoomNodeId === n.id ? "0.9" : "0.5"}
+                stroke={isPartyHere || selectedRoomNodeId === n.id ? "#c9a227" : "#827d72"}
+                strokeWidth={isPartyHere || selectedRoomNodeId === n.id ? "0.9" : "0.5"}
               />
-              {isPartyHere && (
-                <circle
-                  cx={n.x}
-                  cy={n.y - 8}
-                  r="2.2"
-                  className="dungeon-party-marker"
-                  data-testid="tabletop-party-token"
+              {!isPartyHere && room?.revealed && room.cleared && (
+                <path
+                  stroke="#abcfb7"
+                  fill="none"
+                  strokeWidth=".7"
+                  transform={`translate(${n.x + 4},${n.y - 4})`}
+                  d="M-1.5,0 L-.3,1.2 L1.6,-1.2"
                 />
+              )}
+              {isPartyHere && (
+                <g
+                  transform={`translate(${n.x},${Math.max(4, n.y - 7)})`}
+                  data-testid="tabletop-party-token"
+                  aria-hidden="true"
+                >
+                  <path
+                    className="dungeon-party-marker"
+                    d="M-2.7,-3 L2.7,-3 L2.7,1 L0,3.4 L-2.7,1 Z"
+                  />
+                  <path fill="#ffdc8b" d="M0,-2 L1.3,0 L0,1.7 L-1.3,0 Z" />
+                </g>
               )}
               <text x={n.x} y={n.y - 1} textAnchor="middle" fill="#f5e7ce" fontSize="3.5">
                 {n.id}
-                {isPartyHere ? " · 队伍" : ""}
+                {isPartyHere && <title>队伍所在房间</title>}
               </text>
               <text
                 x={n.x}
                 y={n.y + 3.5}
                 textAnchor="middle"
                 fill="#f5e7ce"
-                fontSize={room?.cleared ? 1.7 : 3}
+                fontSize={room?.revealed && room.cleared ? 2.6 : 2.8}
               >
                 {room
-                  ? room.cleared
-                    ? "已清理 · 无代币"
-                    : room.revealed
-                      ? d.darkest && room.kind === "empty"
-                        ? "挖掘点"
-                        : roomKindLabels[room.kind]
-                      : "未揭示"
+                  ? site?.label
                   : n.kind === "dot"
                     ? "灰点"
                     : n.kind === "unresolved" ||

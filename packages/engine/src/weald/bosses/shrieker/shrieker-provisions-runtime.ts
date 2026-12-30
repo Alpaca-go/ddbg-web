@@ -2,7 +2,7 @@ import {
   settleInventoryOverflow,
   type InventoryOverflowResume,
 } from "../../../shared/core/inventory-overflow";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import type { finishTurn as finishActorTurn } from "../../../shared/dungeon/encounter";
 import { readShriekerRuntimeContext } from "./shrieker-shared";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { ApplyResult, GameState, PendingChoice } from "../../../shared/core/command";
@@ -205,6 +205,7 @@ export function beginShriekerDungeonTheft(before: GameState, result: ApplyResult
 }
 
 export function chooseShriekerTheft(
+  finishTurn: typeof finishActorTurn,
   state: GameState,
   choiceId: string,
   optionId: string,

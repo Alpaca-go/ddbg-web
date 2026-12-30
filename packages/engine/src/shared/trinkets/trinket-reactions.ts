@@ -172,6 +172,7 @@ export function statusCharmReaction(
 function cleanBattle(b: BattleState): BattleState {
   const { trinketRuntime: _runtime, ...rest } = b;
   void _runtime;
+  if (!b.skillPrefix && b.pending?.type !== "damageStone") return rest;
   return {
     ...rest,
     ...(b.skillPrefix
@@ -187,10 +188,18 @@ function cleanBattle(b: BattleState): BattleState {
       : {}),
   };
 }
-function clean(state: GameState): GameState {
-  const d = state.dungeon;
-  const { trinketRuntime: _runtime, ...dungeon } = d ?? {};
+function cleanDungeon(d: DungeonState) {
+  const { trinketRuntime: _runtime, ...dungeon } = d;
   void _runtime;
+  return dungeon;
+}
+function clean(state: GameState, base: GameState, original: GameState): GameState {
+  const d = state.dungeon;
+  // 战斗命令未改变地牢时，可直接取回未注入临时运行时的只读原对象。
+  const dungeon =
+    d && d === base.dungeon && original.dungeon && !("trinketRuntime" in original.dungeon)
+      ? original.dungeon
+      : d && cleanDungeon(d);
   const hold = state.inventoryOverflowHold;
   const cleanedHold =
     hold?.battlePending?.type === "damageStone"
@@ -208,7 +217,7 @@ function clean(state: GameState): GameState {
   return {
     ...state,
     ...(state.battle ? { battle: cleanBattle(state.battle) } : {}),
-    ...(d ? { dungeon: dungeon as DungeonState } : {}),
+    ...(dungeon ? { dungeon } : {}),
     ...(cleanedHold !== hold ? { inventoryOverflowHold: cleanedHold } : {}),
   };
 }
@@ -276,8 +285,9 @@ export function runTrinketCommand(
   };
   try {
     const result = dispatch(base, root, legacyCardReview);
-    if (result.events.some((e) => e.type === "commandRefused")) {
-      const message = result.events.find((e) => e.type === "commandRefused")!.message;
+    // 回滚这次尝试的状态和其他事件，保留原拒绝原因及其结构化提示。
+    const refused = result.events.find((e) => e.type === "commandRefused");
+    if (refused) {
       if (p) {
         const skipped: TrinketRuntime = {
           legacyCardReview,
@@ -301,12 +311,24 @@ export function runTrinketCommand(
           legacyCardReview,
         );
         if (checked.events.some((e) => e.type === "commandRefused"))
-          return { state: original, events: [{ type: "commandRefused", message }] };
+          return { state: original, events: [refused] };
       }
-      return refuse(message);
+      return { state, events: [refused] };
     }
     if (runtime.cursor !== decisions.length) throw new InvalidTrinket("饰品计划含多余步骤");
-    let next = clean(result.state);
+    let next = clean(result.state, base, original);
+    const used = next.battle?.usedTrinketIds;
+    if (
+      !decisions.length &&
+      !runtime.spent.size &&
+      !runtime.faces.size &&
+      (!next.battle || (used && used.length === new Set(used).size))
+    )
+      return {
+        ...result,
+        state: next,
+        events: runtime.events.length ? [...runtime.events, ...result.events] : result.events,
+      };
     const patch = <T extends Scope>(s: T): T => ({
       ...s,
       ...(s.trinkets
@@ -421,14 +443,24 @@ export function damageTrinketReaction(
     spendTrinket(b, heroId, chosen as CoreTrinketId);
   }
 }
+export const speedModifiers = [
+  ["trinket:p010", "upright", 1],
+  ["trinket:p010", "inverted", -1],
+  ["trinket:p016", "inverted", -2],
+  ["trinket:p022", "inverted", -1],
+] as const;
+export function dodgeModifiers(light: number | undefined) {
+  return [
+    ["trinket:p010", "upright", 1, true],
+    ["trinket:p010", "inverted", -1, true],
+    ["trinket:p018", "inverted", -2, true],
+    ["trinket:p019", "upright", 2, light !== undefined && light >= 3],
+    ["trinket:p029", "upright", 5, true],
+  ] as const;
+}
 export function speedTrinketReaction(b: BattleState, heroId: string, speed: number): number {
   let value = speed;
-  const cards = [
-    ["trinket:p010", "upright", 1],
-    ["trinket:p010", "inverted", -1],
-    ["trinket:p016", "inverted", -2],
-    ["trinket:p022", "inverted", -1],
-  ] as const;
+  const cards = speedModifiers;
   while (true) {
     const options = cards
       .filter(([id, face]) => availableTrinket(b, heroId, id, face))
@@ -523,13 +555,7 @@ export function defenceTrinketReaction(
   while (true) {
     const options: Offer[] = [];
     const light = "light" in b ? b.light : b.explorationSetup?.light;
-    const dodges = [
-      ["trinket:p010", "upright", 1, true],
-      ["trinket:p010", "inverted", -1, true],
-      ["trinket:p018", "inverted", -2, true],
-      ["trinket:p019", "upright", 2, light !== undefined && light >= 3],
-      ["trinket:p029", "upright", 5, true],
-    ] as const;
+    const dodges = dodgeModifiers(light);
     const applicable =
       threshold === null
         ? []

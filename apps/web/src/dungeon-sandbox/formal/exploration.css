@@ -1,0 +1,245 @@
+.tt-root--formal .tt-formal-exploration__map-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-height: 0;
+}
+.tt-root--atmosphere .tt-formal-exploration .tt-formal-exploration__map-slab {
+  background:
+    linear-gradient(180deg, #100a0630, #0a07045c 78%, #100c09cc),
+    var(--corridor-scene) center / cover,
+    var(--location-art) center / cover;
+  box-shadow: inset 0 0 24px #070504;
+  border-block: 1px solid #74513099;
+}
+.tt-root--formal .tt-formal-exploration__map-slab .quest-map-frame__art {
+  opacity: 0.62;
+}
+.quest-map-frame .party-outline {
+  stroke: #ffcb63;
+  stroke-width: 0.72;
+  fill: #da862a3d;
+  filter: drop-shadow(0 0 1px #ff921e);
+}
+.quest-map-frame [data-party="true"] rect:last-of-type {
+  stroke: #ffe2a1;
+  fill: #66210fdf;
+}
+.quest-map-frame .dungeon-party-marker {
+  fill: #c63718;
+  stroke: #ffe797;
+  filter: drop-shadow(0 0 0.5px #0b0603);
+}
+.quest-map-frame [data-visibility="unknown"]:not(.route-node) rect:last-of-type {
+  stroke-dasharray: 1 1;
+  stroke: #a59a88;
+  fill: #201e1bf2;
+}
+.quest-map-frame [data-visibility="revealed"]:not(.route-node) rect:last-of-type {
+  stroke: #9cbcec;
+  stroke-width: 0.7;
+}
+.quest-map-frame [data-visibility="visited"]:not(.route-node) rect:last-of-type {
+  stroke: #ffb87d;
+  stroke-width: 0.7;
+}
+.quest-map-frame line[data-travelled="true"]:not(.route-edge) {
+  stroke: #c39c70;
+  stroke-width: 0.9;
+  stroke-dasharray: 1.6 0.5;
+}
+.map-heading .region-label {
+  font:
+    600 14px/1.4 "Microsoft YaHei UI",
+    serif;
+  color: #e7c58f;
+  border-right: 1px solid #715233;
+  padding-right: 0.55rem;
+  margin-right: 0.25rem;
+  white-space: nowrap;
+  vertical-align: 0.08em;
+}
+.map-legend {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #cbb698;
+}
+.map-legend span::before {
+  content: "";
+  display: inline-block;
+  margin-right: 5px;
+  width: 9px;
+  height: 9px;
+  border: 1px dashed #a59a88;
+}
+.map-legend span:nth-child(2)::before {
+  border: 1px solid #9cbcec;
+  background: #283e63;
+}
+.map-legend span:nth-child(3)::before {
+  border: 1px solid #ffb87d;
+  background: #623a24;
+}
+.map-legend span:nth-child(4)::before {
+  border: 1px solid #7fae9e;
+  background: #132822;
+}
+.expedition-ledger {
+  background: linear-gradient(90deg, #21160f, #0e0a08);
+  border-block: 1px solid #725230;
+  padding: 2px 7px 5px;
+}
+.tt-root--formal .expedition-ledger > button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  background: none;
+  border: 0;
+  font-size: 14px;
+  text-align: left;
+  color: #e9c789;
+  line-height: 1.35;
+  white-space: normal;
+}
+.expedition-ledger > button b {
+  font-size: 12px;
+  margin-left: auto;
+  white-space: nowrap;
+  color: #efca86;
+}
+.expedition-ledger .campaign-icon {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.expedition-ledger > div {
+  display: flex;
+  align-items: center;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  color: #d8c3a2;
+  font-size: 13px;
+}
+.expedition-ledger [data-empty="true"] {
+  color: #a79d8d;
+}
+.expedition-ledger span:last-child {
+  margin-left: auto;
+}
+.expedition-ledger b {
+  font-variant-numeric: tabular-nums;
+}
+.tt-formal-exploration .map-selection {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.35;
+}
+.route-options {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+.tt-root--formal
+  .tt-scouting-tabletop
+  [data-testid="dungeon-pending-choice"]
+  .route-options
+  button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 8px;
+  width: 100%;
+  margin: 0;
+  padding: 10px;
+  line-height: 1.4;
+  text-align: left;
+  background: linear-gradient(90deg, #14372e, #19120c);
+  border: 1px solid #557362;
+  color: #dcd1b2;
+  font-size: 14px;
+}
+.tt-root--formal .tt-scouting-tabletop .route-options button:focus-visible,
+.tt-root--formal .tt-scouting-tabletop .route-options button:hover {
+  outline: 1px solid #e8c071;
+}
+.route-options b {
+  color: #bcf6dc;
+}
+.route-options span {
+  text-align: right;
+}
+.route-options small {
+  grid-column: 1/-1;
+  color: #e6b889;
+  font-size: 13px;
+}
+.curio-choice {
+  border-left: 3px solid #e0a753;
+  background: #22190e;
+  padding: 8px;
+  margin: 6px 0;
+}
+.curio-choice b {
+  color: #ffcf68;
+}
+.curio-row-item[data-protected="true"] {
+  background: #153429;
+  border-inline-start: 3px solid #7fbd99;
+  padding: 6px;
+}
+.curio-row-item[data-protected="true"] .curio-row-item__summary {
+  color: #b0f1c4;
+}
+.camp-choice header,
+.camp-choice > div > div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.camp-choice header {
+  justify-content: space-between;
+}
+.camp-choice progress {
+  width: 42%;
+  accent-color: #c89542;
+}
+.camp-choice > div {
+  background: #18120c;
+  border-left: 2px solid #7f5d34;
+  padding: 6px 10px;
+  margin: 6px 0;
+}
+.camp-choice > div[data-current="true"] {
+  border-color: #f9ce6c;
+  background: #372111;
+}
+.camp-choice b {
+  color: #ffe49c;
+  margin-right: 10px;
+}
+.camp-choice span {
+  font-size: 13px;
+}
+.camp-choice small {
+  font-size: 12px;
+  color: #ceb697;
+}
+.camp-choice p {
+  font-size: 13px;
+}
+@media (max-height: 820px) {
+  .tt-root--formal .tt-formal-exploration__map-stage {
+    gap: 3px;
+    padding: 7px;
+  }
+  .tt-root--formal .map-heading h2 {
+    font-size: 22px;
+  }
+  .tt-root--formal .map-actions button {
+    padding: 5px 7px;
+  }
+}

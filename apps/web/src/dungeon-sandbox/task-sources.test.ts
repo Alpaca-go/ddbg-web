@@ -1,25 +1,10 @@
-import { expect, it, vi } from "vitest";
-const { catalog } = vi.hoisted(() => ({
-  catalog: async (id: string) => {
-    const { battleDataPlugin } = await import("../../battle-data-plugin");
-    const load = battleDataPlugin().load as (id: string) => string;
-    return JSON.parse(load(`\0virtual:${id}`).slice("export const battleData = ".length, -1));
-  },
-}));
-vi.mock("virtual:battle-data", async () => ({ battleData: await catalog("battle-data") }));
-vi.mock("virtual:quest-battle-data", async () => ({
-  battleData: await catalog("quest-battle-data"),
-}));
-vi.mock("virtual:quest-battle-data-v1", async () => ({
-  battleData: await catalog("quest-battle-data-v1"),
-}));
-vi.mock("virtual:quest-battle-data-v2", async () => ({
-  battleData: await catalog("quest-battle-data-v2"),
-}));
+import { expect, it } from "vitest";
+import "../../tests/dungeon-sandbox/web-catalogs";
 import { applyCommand, createCoreDungeonQuest, createQuestSave, loadQuestSave } from "@ddbg/engine";
 import {
   preAbominationTaskSources,
   preWarrensTaskSources,
+  preLevelThreeMonsterTaskSources,
   preHeroStatReviewTaskSources,
   preDarkestTaskSources,
   preProphetTaskSources,
@@ -38,6 +23,22 @@ import {
 } from "../../../../packages/engine/tests/helpers/natural-quest";
 import { coreParty } from "../../../../packages/engine/tests/helpers/core-quest";
 import { hasApprovedHigherMonsterFields } from "../../../../packages/data/src/core/monsters/verified-monster-entry";
+
+it("网页正式目录覆盖普通抽牌池的每张战斗面，高级怪物保留核准字段", () => {
+  const pool = new Set(taskSources.monsters.map((entry) => entry.combatCardId));
+  for (const id of pool) {
+    const matches = taskSources.catalog.monsters.filter((card) => card.id === id);
+    expect(matches, id).toHaveLength(1);
+    if (matches[0]!.level === 3) expect(hasApprovedHigherMonsterFields(matches[0]!), id).toBe(true);
+  }
+  const previous = new Set(preLevelThreeMonsterTaskSources.catalog.monsters.map((card) => card.id));
+  expect([...pool].filter((id) => !previous.has(id)).sort()).toEqual([
+    "monster_large:p004",
+    "monster_medium:p016",
+    "monster_medium:p056",
+    "monster_medium:p059",
+  ]);
+});
 
 it("网页保留高等级战斗卡核准页码，旧快照只允许整批缺省", () => {
   const start = {
@@ -152,6 +153,7 @@ it("最暗地牢旧目录相差九种怪物", () => {
 it.each([
   ["最暗地牢", preDarkestTaskSources],
   ["Warrens", preWarrensTaskSources],
+  ["三级普通", preLevelThreeMonsterTaskSources],
 ] as const)(
   "补入 %s 怪物后，战斗中存档仅迁移可信目录，玩家状态篡改仍拒绝",
   (_name, previous) => {
@@ -577,7 +579,7 @@ it("Templars 正式卡字段、旧目录严格迁移和篡改拒绝", () => {
     );
   }
   expect(preTemplarsTaskSources.catalog.monsters).toEqual(
-    taskSources.catalog.monsters.filter(
+    preLevelThreeMonsterTaskSources.catalog.monsters.filter(
       (c) => c.id !== "monster_large:p014" && c.id !== "monster_large:p015",
     ),
   );

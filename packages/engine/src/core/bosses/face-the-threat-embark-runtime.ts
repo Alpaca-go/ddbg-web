@@ -1,6 +1,6 @@
 import type { CampaignLevel } from "../../../../data/src/shared/quests/basic-quests";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { rejectBattleCommand } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
 import { questsForCampaignLevel } from "../../shared/hamlet/campaign-quest-pool";
 import {
@@ -9,7 +9,7 @@ import {
 } from "../../shared/hamlet/hamlet-campaign";
 import { FACE_EMBARK_WIRING_HOLD } from "./boss-hooks";
 import { runFaceTheThreatEmbarkForQuest } from "./face-the-threat-hooks";
-import { FACE_THE_THREAT_QUEST_ID, isFaceTheThreatQuestId } from "./quest-bridge";
+import { FACE_THE_THREAT_QUEST_ID, isFaceTheThreatQuestId } from "./quest-script";
 import type { BossCombatEntryRefs, BossFaceTheThreatEmbarkPlan, BossScriptId } from "./types";
 
 /** spec §2.1 / §14.1：每幕 2 个普通任务后再接 Face the Threat。 */

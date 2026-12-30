@@ -21,7 +21,7 @@ import { spawnMonsters } from "../core/spawn";
 import { curioRoomGuardBattleActive, isGuardedDungeonRoom } from "./dungeon-curio-room";
 import { prepareCurioRoomGuardMonsters } from "../core/curio-room-guard";
 import { allRuinsRoomCardIds } from "./dungeon-objective";
-import { readCampaignLevel } from "../hamlet/hamlet-campaign";
+import { readCampaignLevel } from "../hamlet/campaign-level";
 import { firstBattleThreatDeck } from "../../core/bosses/necromancer/necromancer-ii-army";
 import {
   darkestMidBossDeploymentHold,
@@ -54,7 +54,33 @@ import {
 } from "../../warrens/quests/p008-bait-them-out";
 
 /** 完整 Common + Ruins（1..DL 累加）一次洗牌，真实抽牌后记录部署，不筛掉缺战斗字段的卡。 */
-export function prepareDungeonMonsters(state: GameState): ApplyResult {
+export function prepareDungeonMonsters(state: GameState, printedCurioGuard = true): ApplyResult {
+  return drawDungeonMonsters(state, false, printedCurioGuard);
+}
+
+/** 仅供读档比对旧版 Carrion Infestation 的重复实例。原始抽牌由日志重建。 */
+export function previousCarrionPool(state: GameState) {
+  if (
+    !state.dungeon ||
+    !carrionInfestationObjective(state.dungeon) ||
+    !biggerTroublesActive(state.dungeon)
+  )
+    return;
+  return drawDungeonMonsters(state, true).state.dungeon?.monsterPool;
+}
+
+/** 只为完整核验旧版 Break Them 已部署单怪、无法开战的存档。 */
+export function previousBreakThemDeployment(state: GameState) {
+  if (state.dungeon?.questDistribution?.questId !== "quest:p009") return;
+  return drawDungeonMonsters(state, false, true, true).state.dungeon;
+}
+
+function drawDungeonMonsters(
+  state: GameState,
+  legacyCarrionDraw: boolean,
+  printedCurioGuard = true,
+  legacySingle = false,
+): ApplyResult {
   const d = state.dungeon!;
   const pool = d.monsterPool;
   const active = d.roomCards?.active;
@@ -89,8 +115,8 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
   )
     return refuse("需要已抽房间与可用板块的获批部署；不能替换房间或提前抽怪物");
   const { deployment } = selected;
-  if (curioRoomGuardBattleActive(d)) {
-    return prepareCurioRoomGuardMonsters(state, deployment.monsters);
+  if (curioRoomGuardBattleActive(d, printedCurioGuard)) {
+    return prepareCurioRoomGuardMonsters(state, deployment.monsters, printedCurioGuard);
   }
   const wealdException = prepareWealdQuestExceptionMonsterDeployment(state, deployment.monsters);
   const taskForced = prepareForcedWealdTaskMonsters(state, deployment.monsters);
@@ -98,7 +124,7 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
   if (coveForced) return coveForced;
   if (taskForced) return taskForced;
   if (wealdException) return wealdException;
-  const questSpawn = prepareQuestMonsterDeployment(state, deployment.monsters);
+  const questSpawn = prepareQuestMonsterDeployment(state, deployment.monsters, legacySingle);
   if (questSpawn) return questSpawn;
   const questHold = questMonsterDeploymentHold(d);
   if (questHold) return refuse(questHold);
@@ -206,13 +232,26 @@ export function prepareDungeonMonsters(state: GameState): ApplyResult {
   });
   const poolIds = new Set(ids);
   if (placed.type === "refused") return refuse(placed.reason);
+  // 累加牌池里的普通食腐虫也可能刚被威胁弃掉。按任务部署时收回已入场的
+  // 同一实例；若两只大型怪已占满姿态，未能入场的弃牌仍归弃牌堆。
+  const reconcileCarrion = carrionInfestation && large && !legacyCarrionDraw;
   const discardedByThreat = (large?.discarded ?? []).filter(
-    ({ instanceId }) => instanceId !== forcedLair?.instanceId,
+    ({ instanceId }) =>
+      instanceId !== forcedLair?.instanceId &&
+      !(reconcileCarrion && placed.monsters.some((monster) => monster.instanceId === instanceId)),
   );
+  const deploymentResult = reconcileCarrion
+    ? {
+        ...placed,
+        remaining: placed.remaining.filter(
+          (card) => !discardedByThreat.some((discard) => discard.instanceId === card.instanceId),
+        ),
+      }
+    : placed;
   const spawned =
     large && (!bait || bait.reinforcementCount > 0)
       ? refillBiggerTroublesSlots(
-          placed,
+          deploymentResult,
           discardedByThreat,
           deployment.monsters,
           rng,

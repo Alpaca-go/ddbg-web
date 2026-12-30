@@ -1,6 +1,6 @@
 import { skillBelongsToFormalHero } from "../../shared/core/formal-roster-catalog";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { rejectBattleCommand } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import type { DungeonBattleCatalog, DungeonState } from "../../shared/dungeon/dungeon";
 import { buildingLevelsProblem } from "../../shared/hamlet/hamlet-buildings";
 import { trinketPoolProblem } from "../../shared/trinkets/trinket-acquisition";

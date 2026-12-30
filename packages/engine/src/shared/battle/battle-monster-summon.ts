@@ -2,16 +2,14 @@ import { monsterShuffleResist } from "../core/monster-defence";
 import { compareCodeUnits } from "../core/stable-json";
 import { applyHeroAreaEntryEffects } from "./battle-hero-area-entry";
 import { planSummonCrowding } from "../core/summon-crowding";
-import { applyVvulfBrigandThreat } from "../../warrens/bosses/encounter";
+import { runPackAfterMonsterSummon } from "../core/pack-hooks";
 import { distance, rejectBattleCommand } from "./battle";
 import type { BattleEntity, BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { MonsterCardView } from "../core/monster-skill";
 import { insertMonsterInitiative } from "../../core/bosses/monster-initiative";
-import {
-  readDungeonBossThreatScript,
-  withLargeMonsterSpawnStatus,
-} from "../../core/bosses/threat-passive-runtime";
+import { readDungeonBossThreatScript } from "../../core/bosses/threat-script";
+import { withLargeMonsterSpawnStatus } from "../../core/bosses/threat-passive-runtime";
 
 export const MONSTER_SUMMON_STANCES = ["aggressive", "defensive", "ranged", "support"] as const;
 
@@ -367,7 +365,7 @@ export function summonMonsterRulebook31(
       return tele;
     summonResult = tele;
   }
-  return applyVvulfBrigandThreat(summonResult, [card.id]);
+  return runPackAfterMonsterSummon(summonResult, [card.id]);
 }
 
 export function chooseRulebook31Summon(state: GameState, optionId: string): ApplyResult {

@@ -1,0 +1,41 @@
+import { establishInitialThreatIfShown } from "./initial-threat-setup";
+import { expect, type Page } from "@playwright/test";
+
+export async function reachFirstBattle(page: Page) {
+  // 固定任务和初始随机游标，用同一场战斗核对版图。
+  await page.goto("/?view=quest-sandbox");
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await page.getByTestId("embark-mode-radiant").click();
+  await click("前往出征准备");
+  await click("进入地牢");
+  await establishInitialThreatIfShown(page);
+  await click("掷开局补给骰");
+  const choice = page.getByTestId("dungeon-pending-choice");
+  for (let step = 0; step < 100; step++) {
+    if (await page.getByRole("button", { name: "进入房间战斗", exact: true }).count()) break;
+    if (await choice.count()) {
+      await choice.getByRole("button").first().click();
+      continue;
+    }
+    let advanced = false;
+    for (const name of [
+      "选择下一段探索",
+      "掷探索骰并开始结算",
+      "抽房间牌并匹配战斗板块",
+      "抽取怪物并记录部署",
+      "结算当前 Curio",
+      "结算 Curio 守卫骰 房间",
+      "结算 Dark 房间",
+      "结算 Trap 房间",
+    ]) {
+      const button = page.getByRole("button", { name, exact: true });
+      if ((await button.count()) && (await button.isEnabled())) {
+        await button.click();
+        advanced = true;
+        break;
+      }
+    }
+    if (!advanced) throw new Error(await page.getByTestId("tabletop-formal-center").innerText());
+  }
+  await expect(page.getByRole("button", { name: "进入房间战斗", exact: true })).toBeVisible();
+}

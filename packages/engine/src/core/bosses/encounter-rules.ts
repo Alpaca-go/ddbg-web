@@ -4,12 +4,12 @@ import type { GameState } from "../../shared/core/command";
 import { readBossCombatEntry } from "./boss-combat-entry";
 import { readDarkestMidBossDeployedCardIds } from "./darkest/darkest-mid-boss-runtime";
 import { readDarkestMidBossRequiredCombatCardIds } from "./darkest/darkest-mid-boss-scripts";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { ensureBossScriptsForPacks } from "../../shared/core/boss-registration";
 import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
 import { getBossScript } from "./registry";
 import { encounterRoundRetreatLimit } from "./rules";
-import { isBossQuestId, resolveBossScriptIdForQuest } from "./quest-bridge";
-import { isDarkestQuest } from "../quests/darkest-setup";
+import { isBossQuestId, matchQuestBossScript } from "./quest-script";
+import { isDarkestQuest } from "./darkest/darkest-content";
 import type { BossBattleRules, BossScriptId } from "./types";
 
 function deployedMonsterCardIds(state: GameState): readonly string[] {
@@ -44,12 +44,12 @@ function deployedIncludesBossActors(state: GameState, scriptId: BossScriptId): b
  * Boss 任务但未映射脚本 / 非 Boss 怪物遭遇：仍走普通第 4 轮撤退（quest→Boss 映射待 Kyries）。
  */
 export function resolveEncounterBossScriptId(state: GameState): BossScriptId | undefined {
-  if (state.dungeon?.pounderBossBattles) ensurePounderIBossScriptRegistered();
-  if (state.dungeon?.shriekerBossBattles) ensureShriekerIBossScriptRegistered();
-  ensureCampaignBossScriptsRegistered(state.dungeon?.contentPacks);
   const questId = state.dungeon?.questDistribution?.questId;
   if (!questId || !isBossQuestId(questId)) return undefined;
-  const scriptId = resolveBossScriptIdForQuest(questId, state.dungeon);
+  if (state.dungeon?.pounderBossBattles) ensurePounderIBossScriptRegistered();
+  if (state.dungeon?.shriekerBossBattles) ensureShriekerIBossScriptRegistered();
+  ensureBossScriptsForPacks(state.dungeon?.contentPacks);
+  const scriptId = matchQuestBossScript(questId, state.dungeon);
   if (!scriptId) return undefined;
   if (!bossEnabledForPacks(state.dungeon?.contentPacks, scriptId)) return undefined;
   const script = getBossScript(scriptId);

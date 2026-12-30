@@ -14,6 +14,8 @@ export type AreaEntryDecision =
 export type BattlePackHooks = {
   readonly packId: ContentPackId;
   readonly monsterMovementGoal?: (state: GameState, actorId: string) => string | undefined;
+  /** 同一批召唤只结算一次威胁。由扩展按战役和当前威胁决定是否触发。 */
+  readonly afterMonsterSummon?: (result: ApplyResult, cardIds: readonly string[]) => ApplyResult;
   readonly trackWounds?: (before: GameState, result: ApplyResult) => ApplyResult;
   /** 修正英雄有效移动速度（如 Cove Running Water / Sea Waters）。 */
   readonly modifyHeroSpeed?: (state: GameState, entity: BattleEntity, speed: number) => number;
@@ -81,6 +83,16 @@ export function readPackMonsterMovementGoal(state: GameState, actorId: string) {
     if (goal !== undefined) return goal;
   }
   return undefined;
+}
+
+export function runPackAfterMonsterSummon(result: ApplyResult, cardIds: readonly string[]) {
+  for (const hooks of listRegisteredBattlePackHooks()) {
+    if (!hooks.afterMonsterSummon) continue;
+    result = hooks.afterMonsterSummon(result, cardIds);
+    if (result.pendingChoice || result.events.some((event) => event.type === "commandRefused"))
+      break;
+  }
+  return result;
 }
 
 export function trackPackWounds(before: GameState, result: ApplyResult): ApplyResult {

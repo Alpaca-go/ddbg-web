@@ -7,7 +7,7 @@ export const deepHorrors2Quest = {
   level: 2 as const,
   xpKind: "objective" as const,
   roomsPerXp: 1,
-  maxRooms: 1,
+  maxRooms: 3,
   expeditionRegion: "cove" as const,
   coveObjectiveForcedSpawn: "deepHorrorsII" as const,
   distribution: roomDistributionSchema.parse(

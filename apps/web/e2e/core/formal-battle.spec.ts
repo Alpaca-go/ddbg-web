@@ -1,4 +1,4 @@
-import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
+import { reachFirstBattle } from "../helpers/first-battle";
 import { expect, test } from "@playwright/test";
 
 test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ page }, testInfo) => {
@@ -15,40 +15,8 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
     if (message.text().includes("same key")) duplicateKeys.push(message.text());
   });
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await reachFirstBattle(page);
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
-  await page.getByTestId("embark-mode-radiant").click();
-  await click("前往出征准备");
-  await click("进入地牢");
-  await establishInitialThreatIfShown(page);
-  await click("掷开局补给骰");
-  const choice = page.getByTestId("dungeon-pending-choice");
-  for (let step = 0; step < 100; step++) {
-    if (await page.getByRole("button", { name: "进入房间战斗", exact: true }).count()) break;
-    if (await choice.count()) {
-      await choice.getByRole("button").first().click();
-      continue;
-    }
-    let advanced = false;
-    for (const name of [
-      "选择下一段探索",
-      "掷探索骰并开始结算",
-      "抽房间牌并匹配战斗板块",
-      "抽取怪物并记录部署",
-      "结算当前 Curio",
-      "结算 Curio 守卫骰 房间",
-      "结算 Dark 房间",
-      "结算 Trap 房间",
-    ]) {
-      const button = page.getByRole("button", { name, exact: true });
-      if ((await button.count()) && (await button.isEnabled())) {
-        await button.click();
-        advanced = true;
-        break;
-      }
-    }
-    if (!advanced) throw new Error(await page.getByTestId("tabletop-formal-center").innerText());
-  }
   await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
   await page
     .getByTestId("tabletop-formal-center")
@@ -58,14 +26,29 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
     });
   await page.screenshot({ path: testInfo.outputPath("s2-before-battle-1280.png") });
   await click("保存进度");
+  await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
   await click("进入房间战斗");
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/\?view=quest-sandbox$/);
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-formal-flow", "1");
   await expect(page.getByRole("region", { name: "怪物站位" })).toBeVisible();
+  await expect(page.locator(".unit-health").first()).toBeVisible();
+  const saveStatus = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  await expect(saveStatus).toContainText("步后有未保存操作");
+  const boardBox = await page.getByRole("region", { name: "区域板" }).boundingBox();
+  const statusBox = await saveStatus.boundingBox();
+  expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(boardBox!.y);
   await expect(page.getByRole("region", { name: "英雄站位" })).toBeVisible();
   await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("entry.png") });
   await expect(page.getByTestId("tabletop-initiative")).toContainText("第 — / 4 轮");
   await click("开始战斗");
+  const quick = page.getByTestId("tabletop-initiative").getByRole("checkbox", { name: "快速战斗" });
+  await expect(quick).not.toBeChecked();
+  await click("战役设置");
+  const settings = page.getByRole("dialog", { name: "战役设置" });
+  await settings.getByRole("checkbox", { name: "快速战斗" }).check();
+  await settings.getByRole("button", { name: "关闭" }).click();
+  await expect(quick).toBeChecked();
   const remaining = page.getByTestId("formal-initiative-remaining");
   const before = Number((await remaining.innerText()).match(/\d+/)![0]);
   await click("抽取先攻");
@@ -81,7 +64,9 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   const dockBox = await page.getByTestId("tabletop-action-dock").boundingBox();
   expect(detailBox!.y + detailBox!.height).toBeLessThanOrEqual(dockBox!.y);
   await page.getByRole("button", { name: "关闭详情", exact: true }).click();
-  await expect(page.getByRole("group", { name: "待选决策 · 当前玩家" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "待选决策 · 十字军" })).toBeVisible();
+  await quick.uncheck();
+  await expect(page.getByRole("group", { name: "待选决策 · 十字军" })).toBeVisible();
   await click("结算回合开始效果");
   await expect(page.getByTestId("turn-status")).toContainText(/剩余 .* 行动|怪物回合/);
   const dock = page.getByTestId("tabletop-action-dock");
@@ -90,6 +75,22 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await expect(page.getByTestId("tabletop-formal-center").getByLabel("行动面板")).toHaveCount(0);
   const hand = dock.getByRole("listbox", { name: "手牌技能" });
   await expect(hand.getByRole("button")).toHaveCount(3);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(hand.getByRole("button").last()).toBeInViewport({ ratio: 0.98 });
+  await expect(dock.getByRole("button", { name: "使用技能", exact: true })).toBeInViewport({
+    ratio: 0.98,
+  });
+  expect(
+    await page
+      .locator(".tt-party .tt-hero-row")
+      .evaluateAll((rows) =>
+        rows.every(
+          (row) =>
+            row.scrollWidth <= row.clientWidth + 1 && row.scrollHeight <= row.clientHeight + 1,
+        ),
+      ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 1280, height: 800 });
   const skillTab = dock.getByRole("tab", { name: "技能", exact: true });
   await skillTab.focus();
   await skillTab.press("ArrowRight");
@@ -99,11 +100,55 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   );
   await dock.getByRole("tab", { name: "移动", exact: true }).press("ArrowLeft");
   await expect(skillTab).toHaveAttribute("aria-selected", "true");
-  await hand.getByRole("button", { name: "Zealous Accusation I", exact: true }).click();
-  await expect(dock.getByRole("group", { name: "同区目标" })).toBeVisible();
-  const chosenTarget = dock.getByLabel("选择 HELLION", { exact: true });
-  await chosenTarget.check();
+  const second = hand.getByRole("button").nth(1);
+  await expect(second).toHaveAttribute("aria-keyshortcuts", "2");
+  await expect(dock.getByRole("button", { name: "查看当前行动者" })).toBeVisible();
+  await second.hover();
+  if (
+    (await second.locator(".skill-emblem").getAttribute("data-art")) === "icon" &&
+    (await page.locator(".skill-print-preview").count())
+  ) {
+    await expect(page.locator(".skill-print-preview .card-face")).toBeInViewport({ ratio: 0.95 });
+  }
+  await page.mouse.move(1, 1);
+  await page.keyboard.press("2");
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  const reference = page.getByTestId("tabletop-rules-btn");
+  await reference.click();
+  const rules = page.getByTestId("rules-reference-drawer");
+  await rules.getByRole("button", { name: "新手指引" }).click();
+  await expect(rules.getByTestId("phase-guide")).toContainText("当前阶段 · 战斗");
+  await page.keyboard.press("1");
+  const lookup = rules.getByRole("button", { name: "查看相关图标" });
+  await lookup.focus();
+  await page.keyboard.press("Tab");
+  await expect(rules.getByRole("button", { name: "图标词典" })).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(lookup).toBeFocused();
+  await lookup.click();
+  await expect(rules.getByTestId("rules-reference-group-statuses")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(rules).toHaveCount(0);
+  await expect(reference).toBeFocused();
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("1");
+  await expect(hand.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+  const zealous = hand.getByRole("button", { name: "Zealous Accusation I", exact: true });
+  await zealous.click();
+  await expect(page.locator('[data-edge="I1-I3"]')).toHaveCount(1);
+  await expect(page.locator('[data-edge="I1-I2"]')).toHaveCount(0);
+  await page.getByTestId("area-I1").focus();
+  await expect(page.locator(".zone-readout")).toContainText("相邻 I3");
+  await expect(page.getByTestId("area-occupant-hero-1")).toHaveAttribute("data-pick", "blocked");
+  await page.getByTestId("area-I6").press("Enter");
+  const chosenTarget = dock.getByLabel("空区域", { exact: true });
+  await expect(chosenTarget).toHaveValue("I6");
+  await chosenTarget.focus();
+  await page.keyboard.press("2");
+  await expect(zealous).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("tabletop-hero-row-hero-0").click();
+  await page.keyboard.press("1");
+  await expect(zealous).toHaveAttribute("aria-pressed", "true");
   const statuses = page.getByTestId("tabletop-detail-hero-status").locator("li");
   expect(
     await page
@@ -112,7 +157,9 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
       .allTextContents(),
   ).toEqual(await statuses.allTextContents());
   await page.keyboard.press("Escape");
-  await expect(chosenTarget).toBeChecked();
+  await expect(chosenTarget).toHaveValue("I6");
+  await page.keyboard.press("Escape");
+  await expect(chosenTarget).toHaveValue("");
   for (const [tab, legend] of [
     ["移动", "移动 · Speed"],
     ["换姿态", "向后换姿态"],
@@ -126,7 +173,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await dock.getByRole("tab", { name: "技能", exact: true }).click();
   await hand.getByRole("button", { name: "Smite I", exact: true }).click();
   await hand.getByRole("button", { name: "Zealous Accusation I", exact: true }).click();
-  await dock.getByLabel("选择空区域", { exact: true }).check();
+
   await dock.getByLabel("空区域", { exact: true }).selectOption("I6");
   await dock.getByRole("button", { name: "使用技能", exact: true }).click();
   await expect(page.getByTestId("turn-status")).toContainText("剩余 1 行动");
@@ -134,6 +181,19 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
     hand.getByRole("button", { name: "Zealous Accusation I", exact: true }),
   ).toBeDisabled();
   await expect(hand).toContainText("本回合已用");
+  await expect(page.getByLabel("上一步结算")).toContainText("I6 空区");
+  const tile = page.getByTestId("battle-room-tile-face");
+  if (await tile.evaluate((el) => el instanceof HTMLImageElement && el.naturalWidth > 0)) {
+    const zoom = page.getByRole("button", { name: /放大房间板块/ });
+    await zoom.click();
+    const enlarged = page.getByRole("dialog", { name: /房间板块/ });
+    await expect(enlarged.locator('[data-edge="I1-I3"]')).toHaveCount(1);
+    await expect(enlarged.locator(".tactical-pieces button").first()).toBeVisible();
+    await expect(enlarged.locator(".zoom-readout")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("zoom.png") });
+    await page.keyboard.press("Escape");
+    await expect(zoom).toBeFocused();
+  }
   for (const width of [1280, 1920]) {
     await page.setViewportSize({ width, height: width === 1280 ? 800 : 1080 });
     await page.locator(".tt-formal-center__scroll").evaluate((node) => {
@@ -155,28 +215,62 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
         ),
       );
     expect(heroesFit).toBe(true);
+    await expect(page.getByTestId("area-I10")).toBeInViewport({ ratio: 1 });
+    await expect(dock.getByRole("button", { name: "使用技能", exact: true })).toBeInViewport({
+      ratio: 1,
+    });
     await page.screenshot({ path: testInfo.outputPath(`s3-battle-${width}.png`) });
   }
   await dock.getByRole("tab", { name: "移动", exact: true }).click();
-  await dock.getByRole("button", { name: "前往 I6", exact: true }).click();
+  await page.getByTestId("area-I6").click();
+  await expect(dock.getByRole("tabpanel")).toContainText("I9 → I6");
+  const route = page.locator('.tactical-overlay [data-selected="true"]');
+  await expect(route).toHaveCount(1);
+  await expect(route).toHaveAttribute("data-edge", "I6-I9");
+  expect(await route.evaluate((el) => (el as SVGPolylineElement).points.length)).toBeGreaterThan(2);
+  await page.screenshot({ path: testInfo.outputPath("move-preview.png") });
   const pathText = await dock.getByRole("tabpanel").locator("p").first().innerText();
   await page.getByTestId("tabletop-hero-row-hero-0").click();
   await page.keyboard.press("Escape");
   await expect(dock.getByRole("tabpanel").locator("p").first()).toHaveText(pathText);
   await dock.getByRole("button", { name: "确认移动", exact: true }).click();
   await expect(page.getByTestId("entity-hero-0")).toContainText("区域 I6");
+  await expect(route).toHaveCount(0);
+  await expect(page.locator('[data-area="I6"]').getByTestId("area-occupant-hero-0")).toBeVisible();
   await expect(page.getByTestId("turn-status")).toHaveText("等待抽取先攻");
   await expect(hand).toHaveCount(0);
   await expect(dock.getByRole("button", { name: "抽取先攻", exact: true })).toBeVisible();
   expect(duplicateKeys).toEqual([]);
   // 按真实动作耗尽四轮；跨阶段只淘汰失效详情，保留仍在队伍中的英雄。
+  let pickedPawn = false;
+  await quick.check();
+  let fastMonster = false;
   const finishBattle = async () => {
     for (let step = 0; step < 240; step++) {
+      if (
+        !fastMonster &&
+        (await page.locator(".quick-summary").filter({ hasText: "选招" }).count())
+      )
+        fastMonster = true;
       if (await page.getByRole("button", { name: "返回地牢地图", exact: true }).count()) break;
       const choice = page.locator("fieldset.choice button").first();
       if (await choice.count()) {
         await choice.click();
         continue;
+      }
+      if (!pickedPawn && (await hand.isVisible())) {
+        const ready = page.locator('.tactical-pieces [data-pick="ready"]').first();
+        if (await ready.count()) {
+          const pawn = page.getByTestId((await ready.getAttribute("data-testid"))!);
+          await pawn.click();
+          await expect(pawn).toHaveAttribute("data-pick", "chosen");
+          await expect(dock.getByRole("button", { name: "使用技能", exact: true })).toBeEnabled();
+          await expect(page.getByRole("region", { name: "目标试算" })).toContainText("含暴击");
+          await page.screenshot({ path: testInfo.outputPath("skill-preview.png") });
+          await page.keyboard.press("Escape");
+          await expect(pawn).toHaveAttribute("data-pick", "ready");
+          pickedPawn = true;
+        }
       }
       const stance = dock.getByRole("tab", { name: "换姿态", exact: true });
       if ((await stance.isVisible()) && (await stance.isEnabled())) await stance.click();
@@ -210,12 +304,15 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
     }
   };
   await finishBattle();
+  expect(fastMonster).toBe(true);
   await page.getByTestId("tabletop-hero-row-hero-0").click();
   await click("返回地牢地图");
   await expect(page.getByTestId("tabletop-detail-hero")).toBeVisible();
   await capture("battle-exit");
   await page.keyboard.press("Escape");
+  page.once("dialog", (dialog) => dialog.accept());
   await click("读取本机存档");
+  await expect(saveStatus).toContainText("已读取本机快捷档");
   await page.getByTestId("tabletop-current-room-card").click();
   await expect(page.getByTestId("tabletop-detail-room")).toBeVisible();
   await click("进入房间战斗");
@@ -224,7 +321,11 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await click("返回地牢地图");
   for (
     let step = 0;
-    step < 30 && !(await page.getByRole("button", { name: "离开地牢", exact: true }).isEnabled());
+    step < 30 &&
+    !(await page
+      .getByRole("button", { name: "离开地牢", exact: true })
+      .and(page.locator(":enabled"))
+      .count());
     step++
   ) {
     const choice = page.getByTestId("dungeon-pending-choice").getByRole("button");
@@ -239,15 +340,19 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await click("离开地牢");
   await click("全员同意离开");
   await capture("return");
+  expect(await page.locator("body").innerText()).not.toMatch(/(?:hero|replacement)-\d+/);
   await expect.soft(page.getByTestId("tabletop-detail")).toHaveCount(0);
-  await click("生成任务结算摘要");
+  await click("核对本次任务收益");
   await click("返回村庄");
   await click("兑换剩余补给并完成回村");
   await click("抽村庄事件");
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-phase", "hamlet");
   await capture("hamlet");
+  expect(pickedPawn).toBe(true);
   await expect(page.getByTestId("tabletop-detail")).toHaveCount(0);
+  page.once("dialog", (dialog) => dialog.accept());
   await click("读取本机存档");
+  await expect(saveStatus).toContainText("已读取本机快捷档");
   await expect(page.getByTestId("tabletop-detail")).toHaveCount(0);
   await page.getByTestId("tabletop-hero-row-hero-0").click();
   await page.getByRole("button", { name: "关闭详情", exact: true }).click();

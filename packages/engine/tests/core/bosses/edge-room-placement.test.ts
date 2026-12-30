@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { coreQuestMapLayouts } from "../../../../data/src/shared/quests/quest-map-pairing";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
-import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-objective";
+import { prepareObjectiveRoomBattle } from "../../../src/shared/dungeon/dungeon-battle-preparation";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import {
   edgeRoomNodeIds,

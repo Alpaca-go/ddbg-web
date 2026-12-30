@@ -1,4 +1,8 @@
-import { useState, type ReactNode } from "react";
+import type { BattleEntity } from "@ddbg/engine";
+import { TokenFace } from "../../battle/battle-insight";
+import { stanceLabelZh } from "../tabletop-stance-label";
+import { CampaignIcon } from "../../card-art/campaign-art";
+import { type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTabletopFormalUi } from "../tabletop-formal-ui-context";
 
@@ -6,28 +10,35 @@ const tabs = [
   ["skills", "技能"],
   ["move", "移动"],
   ["stance", "换姿态"],
+  ["room", "房间与任务"],
   ["loot", "战利品"],
   ["provisions", "补给"],
 ] as const;
-type Tab = (typeof tabs)[number][0];
+export type BattleTab = (typeof tabs)[number][0];
 
 /** 控件仍由 BattleView 持有，仅将正式流程的表现放入底栏。 */
 export function BattleActionsSurface({
   formal,
-  actorKey,
+  tab,
+  onTab,
   heroTurn,
+  actor,
+  actions,
+  supplies,
   caption,
   children,
 }: {
   readonly formal: boolean;
-  readonly actorKey: string;
+  readonly tab: BattleTab;
+  readonly onTab: (tab: BattleTab) => void;
   readonly heroTurn: boolean;
+  readonly actor: BattleEntity | undefined;
+  readonly actions: number | undefined;
+  readonly supplies: number;
   readonly caption: string;
   readonly children: ReactNode;
 }) {
   const ui = useTabletopFormalUi();
-  const [selection, setSelection] = useState<{ actorKey: string; tab: Tab } | null>(null);
-  const tab = selection?.actorKey === actorKey ? selection.tab : heroTurn ? "skills" : "provisions";
   if (!formal)
     return (
       <aside className="panel actions" aria-label="行动面板">
@@ -38,7 +49,33 @@ export function BattleActionsSurface({
   return createPortal(
     <aside className="actions tt-battle-actions" aria-label="行动面板" data-active-tab={tab}>
       <div className="tt-battle-actions__header">
-        <strong>{caption}</strong>
+        <div className="action-owner" data-side={actor?.side}>
+          {actor && (
+            <button
+              type="button"
+              className="actor-portrait"
+              aria-label="查看当前行动者"
+              onClick={() => ui.selectBattleEntity?.(actor.side, actor.id)}
+            >
+              <TokenFace e={actor} fallback={caption.slice(0, 1)} />
+            </button>
+          )}
+          <strong data-testid="turn-status">
+            <span data-testid="tabletop-turn-actor">{caption}</span>
+            {actor && (
+              <small>
+                {actor.stance && stanceLabelZh(actor.stance)} · 区域 {actor.areaId}
+              </small>
+            )}
+          </strong>
+          {actions !== undefined && (
+            <span className="actions-left" aria-hidden="true">
+              {Array.from({ length: actions }, (_, i) => (
+                <i key={i} />
+              ))}
+            </span>
+          )}
+        </div>
         <div role="tablist" aria-label="战斗行动分页">
           {tabs.map(([id, label]) => (
             <button
@@ -67,9 +104,15 @@ export function BattleActionsSurface({
                 next.focus();
                 next.click();
               }}
-              onClick={() => setSelection({ actorKey, tab: id })}
+              onClick={() => onTab(id)}
             >
+              {(id === "provisions" || id === "move" || id === "room") && (
+                <CampaignIcon
+                  name={id === "provisions" ? "supplies" : id === "move" ? "statusmove" : "map"}
+                />
+              )}
               {label}
+              {id === "provisions" && <small aria-hidden="true"> {supplies}</small>}
             </button>
           ))}
         </div>

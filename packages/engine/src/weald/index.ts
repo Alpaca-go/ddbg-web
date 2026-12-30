@@ -36,10 +36,6 @@ import {
 } from "./quests/p003-disinfection-quest";
 import { selectWealdRoomTile, wealdRoomCardFromUnknown } from "./tiles/room-tile-selection";
 import { wealdPackSelected } from "./mechanics";
-import { ensureShriekerHigherScriptsRegistered } from "./bosses/shrieker/shrieker-higher";
-import { ensurePounderHigherScriptsRegistered } from "./bosses/pounder/pounder-higher";
-import { ensureHagIBossScriptRegistered } from "./bosses/hag/hag-i";
-import { ensureHagHigherScriptsRegistered } from "./bosses/hag/hag-higher";
 import {
   applyHagICauldronBattleStart,
   beginHagIRelease,
@@ -82,12 +78,7 @@ import {
 } from "./rooms/weald-09-the-clearing-battle";
 import { enableOurs } from "./rooms/weald-09-the-clearing-ours";
 
-export function registerWealdBosses() {
-  ensureShriekerHigherScriptsRegistered();
-  ensureHagIBossScriptRegistered();
-  ensureHagHigherScriptsRegistered();
-  ensurePounderHigherScriptsRegistered();
-}
+export { registerWealdBosses } from "./bosses/register";
 
 export function registerWealdPackHooks(): void {
   registerBattlePackHooks({

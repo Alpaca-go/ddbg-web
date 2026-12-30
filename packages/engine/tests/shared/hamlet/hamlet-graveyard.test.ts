@@ -5,7 +5,7 @@ import { naturalGraveyardQuest } from "../../helpers/abbey-quest";
 import { coreQuestSources } from "../../helpers/core-quest";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { hamletActionOptions } from "../../../src/shared/hamlet/hamlet-actions";
-import { resolveDungeonPressure } from "../../../src/shared/dungeon/dungeon-pressure";
+import { resolveDungeonPressure } from "../../../src/shared/dungeon/dungeon-resolution";
 
 let baseline: ReturnType<typeof naturalGraveyardQuest>;
 beforeAll(() => {

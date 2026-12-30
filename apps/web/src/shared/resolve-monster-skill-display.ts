@@ -1,3 +1,4 @@
+import { lookupPrintMonsterFace } from "../card-art/resolve-print-monster-art";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { battleData } from "virtual:battle-data";
 import {
@@ -31,9 +32,15 @@ export function monsterCardName(
   monsterCardId: string,
   extraMonsters?: readonly MonsterDisplayEntry[],
 ): string {
+  // 部分首领的战斗投影只含规则字段。卡面索引可提供印刷名称和等级。
+  const printed = lookupPrintMonsterFace(monsterCardId);
+  const label = printed
+    ? [printed.name, ["I", "II", "III"][printed.level - 1]].filter(Boolean).join(" ")
+    : undefined;
   return (
     extraMonsters?.find((m) => m.id === monsterCardId && m.name)?.name ??
     defaultMonsterDisplayCards.find((m) => m.id === monsterCardId && m.name)?.name ??
+    label ??
     monsterCardId
   );
 }

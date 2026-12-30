@@ -1,8 +1,8 @@
-import { verifiedMonsterSpeeds } from "./verified-monster-speeds.build";
-import { verifiedMonsterStances } from "./verified-monster-stances.build";
+import approved from "./approved-monster-catalog";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
-import { verifiedLargeMonsterFields } from "./verified-large-monster-fields.build";
-import { verifiedMonsterProtection } from "./verified-monster-protection.build";
+
+const speeds = [...approved.verifiedMonsterSpeeds, ...approved.verifiedLargeMonsterFields];
+const stances = [...approved.verifiedMonsterStances, ...approved.verifiedLargeMonsterFields];
 
 /** 高等级入场只读取具体卡的限定批准，不能靠同名/有数字/整卡verified绕过。 */
 export function hasApprovedHigherMonsterFields(card: {
@@ -14,13 +14,9 @@ export function hasApprovedHigherMonsterFields(card: {
   readonly stanceGroups?: unknown;
   readonly innateProtection?: boolean;
 }): boolean {
-  const speed = [...verifiedMonsterSpeeds, ...verifiedLargeMonsterFields].find(
-    (e) => e.id === card.id && e.level > 1,
-  );
-  const stance = [...verifiedMonsterStances, ...verifiedLargeMonsterFields].find(
-    (e) => e.id === card.id && e.level > 1,
-  );
-  const protection = verifiedMonsterProtection.find((e) => e.id === card.id);
+  const speed = speeds.find((e) => e.id === card.id && e.level > 1);
+  const stance = stances.find((e) => e.id === card.id && e.level > 1);
+  const protection = approved.verifiedMonsterProtection.find((e) => e.id === card.id);
   const groups = monsterStanceGroupsSchema.safeParse(card.stanceGroups);
   return (
     !!speed &&

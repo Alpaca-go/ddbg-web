@@ -1,7 +1,18 @@
-import { QuestThumb } from "../quest-thumb";
+import { CampaignIcon } from "../../card-art/campaign-art";
+import type { QuestThumb } from "../quest-thumb";
 import { FLOW_PHASE_BREADCRUMB, flowPhaseLabel, type FlowPhaseId } from "../phase/flow-phase";
 import type { TabletopQuestMeta, TabletopBattleMeta } from "../tabletop-types";
 
+const tips: Record<FlowPhaseId, string> = {
+  questSetup: "用队伍战术检查当前站位。锁定技能后，仍可拖动头像调整阵型。",
+  expeditionPrep: "核对出征地点、地图与经验条件。进入地牢后再处理威胁和补给。",
+  dungeonExploration:
+    "红框是已揭示的危险，金旗是队伍。选路线时点绿框，或用 Tab 定位、回车选定。点已揭示房间可查详情。",
+  battle:
+    "选移动后沿亮框逐步规划。感叹号提示地形风险，弯箭头代表只能经过。点棋子选择目标，按 Esc 取消预选。待选决定点选即提交。",
+  questReturn: "先核对任务收益，再处理意志与替补。兑换前可以使用补给，确认后发放经验。",
+  hamlet: "查看今日可行动英雄，点建筑筛选可用服务。再次点同一建筑可恢复全部行动。",
+};
 function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText: string): string {
   const phaseName = flowPhaseLabel(phase);
   switch (phase) {
@@ -23,6 +34,8 @@ function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText
 }
 
 export function TabletopTopBar({
+  settings,
+  handoff,
   formalResources,
   phase,
   stepText,
@@ -30,13 +43,17 @@ export function TabletopTopBar({
   battle,
   explorationObjective,
   onToggleLog,
+  logOpen,
   onToggleAtmosphere,
   atmosphereEnabled,
   onToggleRules,
   rulesOpen = false,
+  questThumb: Thumb,
   onSelectQuest,
   questDetailSelected,
 }: {
+  readonly settings?: React.ReactNode;
+  readonly handoff?: string | undefined;
   readonly formalResources?: {
     gold: number | undefined;
     light: number | undefined;
@@ -51,10 +68,12 @@ export function TabletopTopBar({
   readonly battle: TabletopBattleMeta;
   readonly explorationObjective?: string | null;
   readonly onToggleLog: () => void;
+  readonly logOpen?: boolean;
   readonly onToggleAtmosphere: () => void;
   readonly atmosphereEnabled: boolean;
   readonly onToggleRules?: () => void;
   readonly rulesOpen?: boolean;
+  readonly questThumb?: typeof QuestThumb;
   readonly onSelectQuest?: () => void;
   readonly questDetailSelected?: boolean;
 }) {
@@ -65,12 +84,28 @@ export function TabletopTopBar({
 
   return (
     <header className="tt-top" data-testid="tabletop-top-bar">
+      {formalResources && (
+        <div className="campaign-brand">
+          <CampaignIcon name="mark" />
+          <div>
+            暗黑地牢<small>Darkest Dungeon</small>
+          </div>
+        </div>
+      )}
       {formalResources ? (
-        <details className="tt-top__goal">
+        <details key={phase} className="tt-top__goal">
           <summary data-testid="tabletop-flow-step" title={stepText}>
+            {handoff && (
+              <span className="handoff" aria-live="polite" data-testid="player-handoff">
+                {handoff}
+              </span>
+            )}
             {contextLine}
           </summary>
-          <p>{stepText}</p>
+          <p>
+            {stepText}
+            <span className="phase-tip">操作提示 {tips[phase]}</span>
+          </p>
         </details>
       ) : (
         <p className="tt-top__context" data-testid="tabletop-flow-step" title={contextLine}>
@@ -78,7 +113,7 @@ export function TabletopTopBar({
         </p>
       )}
 
-      <nav className="tt-phase-nav" aria-label="阶段导航（仅显示）" data-testid="phase-breadcrumb">
+      <nav className="tt-phase-nav" aria-label="战役阶段" data-testid="phase-breadcrumb">
         <ol>
           {FLOW_PHASE_BREADCRUMB.map((item, index) => {
             const current = item.id === phase;
@@ -105,6 +140,7 @@ export function TabletopTopBar({
 
       <div className="tt-top__resources">
         <div className="tt-resource" data-asset-type="punchboard_token">
+          {formalResources && <CampaignIcon name="gold" />}
           <span className="tt-resource__label">金币</span>
           <strong data-testid="tabletop-gold">
             {formalResources ? (formalResources.gold ?? "—") : battle.gold}
@@ -143,11 +179,16 @@ export function TabletopTopBar({
         {phase === "dungeonExploration" && explorationObjective && (
           <div className="tt-resource tt-top__quest-progress" data-testid="tabletop-quest-progress">
             <span className="tt-resource__label">任务进度</span>
-            <strong title={explorationObjective}>{explorationObjective}</strong>
+            <strong title={explorationObjective}>
+              {quest.xpProgress && quest.xpProgress !== "—"
+                ? quest.xpProgress
+                : explorationObjective}
+            </strong>
           </div>
         )}
         {phase === "dungeonExploration" && formalResources?.provisionCount !== undefined && (
           <div className="tt-resource" data-testid="tabletop-provision-count">
+            <CampaignIcon name="supplies" />
             <span className="tt-resource__label">补给</span>
             <strong>{formalResources.provisionCount}/16</strong>
           </div>
@@ -158,13 +199,16 @@ export function TabletopTopBar({
             <strong>{formalResources.firewoodLabel}</strong>
           </div>
         )}
-        {(phase === "dungeonExploration" || phase === "battle") && (
-          <QuestThumb
+        {Thumb && (phase === "dungeonExploration" || phase === "battle") && (
+          <Thumb
             cardId={quest.questCardId}
             caption={quest.questLabel}
             {...(onSelectQuest ? { onSelect: onSelectQuest, selected: questDetailSelected } : {})}
           />
         )}
+      </div>
+      <div className="campaign-tools">
+        {settings}
         {onToggleRules && (
           <button
             type="button"
@@ -172,21 +216,22 @@ export function TabletopTopBar({
             aria-expanded={rulesOpen}
             onClick={onToggleRules}
             data-testid="tabletop-rules-btn"
-            title="打开规则与图标速查抽屉"
+            title="查找卡面图标和各阶段新手指引"
           >
-            规则速查
+            {formalResources && <CampaignIcon name="rules" />}规则速查
           </button>
         )}
-        <button type="button" className="tt-top__btn" onClick={onToggleLog}>
-          日志
+        <button type="button" className="tt-top__btn" aria-expanded={logOpen} onClick={onToggleLog}>
+          {formalResources && <CampaignIcon name="journal" />}日志
         </button>
         <button
           type="button"
           className="tt-top__btn"
+          aria-pressed={atmosphereEnabled}
           onClick={onToggleAtmosphere}
           title={formalResources ? "切换桌面氛围" : "V-06：切换木桌烛光氛围（纯 CSS）"}
         >
-          氛围{atmosphereEnabled ? "开" : "关"}
+          {formalResources && <CampaignIcon name="torch" />}氛围{atmosphereEnabled ? "开" : "关"}
         </button>
       </div>
     </header>

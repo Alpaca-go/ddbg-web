@@ -1,4 +1,4 @@
-import { rejectBattleCommand } from "./battle";
+import { rejectBattleCommand } from "./reject-battle-command";
 import type { BattleState } from "./battle";
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import {
@@ -7,15 +7,13 @@ import {
   chooseTrinket,
   trinketOptions,
 } from "../trinkets/trinket-acquisition";
-import { finishTurn } from "../dungeon/encounter";
-import { triggerBattlePassive } from "./battle-passive";
-import { pressureCasualties, resolveBattlePressure } from "../core/pressure";
-import { endAfterCasualties, removeCasualties } from "../dungeon/encounter";
+import { finishTurn } from "../dungeon/encounter-turn-end";
+import { endAfterCasualties } from "../dungeon/encounter-casualties";
+import { payRoomTrinketCost } from "./room-trinket-cost";
 import { resolveEldritchVaultChoice } from "../../core/rooms/darkest-03-eldritch-vault-battle";
 import { familyTrinketsLair } from "../../warrens/quests/p003-family-trinkets";
 import { familyTrinketsQuest } from "../../../../data/src/warrens/quests/p003-family-trinkets";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
-import trinketFile from "../../../../data/normalized/corebox/trinket.json";
+import { coreTrinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import type { LootToken } from "../trinkets/loot";
 
 const heroes = (battle: BattleState) =>
@@ -65,40 +63,6 @@ function pendingTrinket(
   prompt = "Loot the Chest",
 ): ApplyResult {
   return openBattleTrinketChoice(state, actorId, prompt, events);
-}
-
-/** Stygian 宝箱与秘库先支付两行动及压力。调用方只给存活使用者开启抽牌。 */
-export function payRoomTrinketCost(
-  state: GameState,
-  actorId: string,
-  amount: number,
-  room: string,
-): ApplyResult {
-  const b = state.battle!;
-  const turn = b.encounter!.turn;
-  if (turn.type !== "hero") return rejectBattleCommand(state, "房间饰品需要当前英雄回合");
-  const passive = triggerBattlePassive(b, state.seed, [actorId], { type: "stress", amount });
-  if (passive.status === "refused") return rejectBattleCommand(state, passive.reason);
-  const pressure = resolveBattlePressure({
-    state: {
-      ...state,
-      battle: {
-        ...passive.battle,
-        encounter: { ...b.encounter!, turn: { ...turn, actions: turn.actions - 2 } },
-      },
-    },
-    events: [
-      ...passive.events,
-      {
-        type: "roomInteractionResolved",
-        actorId,
-        message: `${room}：支付2行动和压力 +${amount}`,
-      },
-    ],
-  });
-  const refused = pressure.events.find((event) => event.type === "commandRefused");
-  if (refused) return rejectBattleCommand(state, refused.message);
-  return removeCasualties(pressure, pressureCasualties(b, pressure));
 }
 
 /** T5的两个行动在成功抽牌时只扣一次，每场只允许一次。 */
@@ -188,7 +152,7 @@ export function openFamilyTrinketsChest(
     familyTrinketsQuest.trinketLevel,
     state.seed,
     battle.rngCursor,
-    normalizedTrinketFileSchema.parse(trinketFile).cards,
+    coreTrinkets,
   );
   if (drawn.status === "refused") return rejectBattleCommand(state, drawn.reason);
   const result = openBattleTrinketChoice(

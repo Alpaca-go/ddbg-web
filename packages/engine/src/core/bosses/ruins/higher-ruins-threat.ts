@@ -1,13 +1,10 @@
-import {
-  newlyDefeatedIds,
-  removeCasualties,
-  endAfterCasualties,
-} from "../../../shared/dungeon/encounter";
+import { newlyDefeatedIds } from "../../../shared/dungeon/encounter-state";
+import type { CasualtySteps } from "../../../shared/core/command";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import type { BattleEntity } from "../../../shared/battle/battle";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
-import { readActiveBossThreatScript, readDungeonBossThreatScript } from "../threat-passive-runtime";
+import { readActiveBossThreatScript, readDungeonBossThreatScript } from "../threat-script";
 import { runBossHook } from "../hooks";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import { readHeroPassiveDefence } from "../../../shared/battle/battle-skill-status";
@@ -48,7 +45,11 @@ export function curioRewardTheft(d: DungeonState, seed: number): DungeonState {
 }
 
 /** 初始部署与后续召唤都属于 spawned；每个 Unholy 分别触发一次压力事件。 */
-export function applyHigherRuinsBattleSpawn(before: GameState, result: ApplyResult): ApplyResult {
+export function applyHigherRuinsBattleSpawn(
+  { removeCasualties, endAfterCasualties }: CasualtySteps,
+  before: GameState,
+  result: ApplyResult,
+): ApplyResult {
   if (result.events.some((e) => e.type === "commandRefused")) return result;
   let b = result.state.battle;
   if (!b?.encounter) return result;

@@ -24,15 +24,16 @@ const refuse = (state: GameState, message: string): ApplyResult => ({
 export function prepareCurioRoomGuardMonsters(
   state: GameState,
   deployment: Readonly<Record<SkillStance, string>>,
+  printedCurioGuard = true,
 ): ApplyResult {
   const d = state.dungeon!;
-  const mode = readCurioRoomAlwaysGuarded(d);
+  const mode = readCurioRoomAlwaysGuarded(d, printedCurioGuard);
   const pool = d.monsterPool;
   const active = d.roomCards?.active;
   const room = d.rooms.find((r) => r.id === d.position);
   const level = d.explorationSetup?.dungeonLevel;
   if (
-    !mode ||
+    !mode?.level ||
     !level ||
     ![1, 2, 3].includes(level) ||
     d.phase !== "awaitingRoom" ||

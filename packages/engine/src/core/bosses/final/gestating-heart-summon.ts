@@ -1,4 +1,4 @@
-import { ANCESTOR_FIRST_FORM } from "../../../../../data/src/core/bosses/ancestor/ancestor";
+export { clearFinalFormCompanions } from "../darkest/darkest-companions";
 import { GESTATING_HEART_DISPERSION } from "../../../../../data/src/core/bosses/final/gestating-heart";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
 import { planSummonCrowding } from "../../../shared/core/summon-crowding";
@@ -11,12 +11,12 @@ import {
   type BattleState,
 } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
-import { finishTurn } from "../../../shared/dungeon/encounter";
+import { finishTurn } from "../../../shared/dungeon/encounter-turn-end";
 import { insertMonsterInitiative } from "../monster-initiative";
 import type { SkillStance } from "../../heroes/hero-skill";
 import { readCoreMonsterNoAcc, type MonsterCardView } from "../../../shared/core/monster-skill";
 import { createRng } from "../../../shared/core/rng";
-import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "./final-battle-deploy";
+import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "./final-battle-areas";
 import { GESTATING_HEART_MONSTER_CARD_ID } from "./gestating-heart-ichor";
 import { readFinalFormSequence } from "./final-form-sequence";
 
@@ -35,48 +35,6 @@ function summonActive(state: GameState): boolean {
 
 function livingMonsters(battle: BattleState): BattleEntity[] {
   return battle.entities.filter((entity) => entity.side === "monster" && !entity.dead);
-}
-
-/** 最终战 Ancestor 1 或 Gestating Heart 主体被击败时，同形态伴随怪一同退场。 */
-export function clearFinalFormCompanions(result: ApplyResult, ids: readonly string[]) {
-  const { state } = result;
-  const sequence = readFinalFormSequence(state);
-  if (!sequence?.current || sequence.progress.status !== "fighting") return { result, ids };
-  const bossCardId =
-    sequence.current.id === "ancestor1"
-      ? ANCESTOR_FIRST_FORM.cardId
-      : sequence.current.id === "gestatingHeart"
-        ? GESTATING_HEART_MONSTER_CARD_ID
-        : null;
-  if (!bossCardId) return { result, ids };
-  const battle = state.battle!;
-  if (
-    !battle.entities.some(
-      (entity) =>
-        entity.side === "monster" &&
-        entity.monsterCardId === bossCardId &&
-        entity.dead &&
-        ids.includes(entity.id),
-    )
-  )
-    return { result, ids };
-  const companions = livingMonsters(battle);
-  if (!companions.length) return { result, ids };
-  return {
-    ids: [...ids, ...companions.map((entity) => entity.id)],
-    result: {
-      ...result,
-      state: {
-        ...state,
-        battle: {
-          ...battle,
-          entities: battle.entities.map((entity) =>
-            companions.includes(entity) ? { ...entity, dead: true } : entity,
-          ),
-        },
-      },
-    },
-  };
 }
 
 function gestatingHeartActor(

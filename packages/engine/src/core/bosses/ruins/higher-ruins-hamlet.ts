@@ -5,7 +5,7 @@ import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { higherRuinsThreat } from "./higher-ruins-threat";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
-import { caretakerBuilding } from "../../../shared/hamlet/hamlet-event";
+import { caretakerBuilding } from "../../../shared/hamlet/caretaker-building";
 import {
   graveyardServices,
   recoveryServices,
@@ -15,7 +15,7 @@ import {
   applyHamletThreatDebuff,
   triggerDungeonPassive,
 } from "../../../shared/dungeon/dungeon-passive";
-import { resolveDungeonPressure } from "../../../shared/dungeon/dungeon-pressure";
+import { resolveDungeonPressure } from "../../../shared/dungeon/dungeon-resolution";
 
 export function hamletBuildingForCommand(state: GameState, command: Command): string | undefined {
   if (command.type === "visitGuild") return "guild";

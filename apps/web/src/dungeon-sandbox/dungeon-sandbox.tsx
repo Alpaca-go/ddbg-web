@@ -1,7 +1,13 @@
 import type { GameState } from "@ddbg/engine";
-import { BattleView } from "../battle/battle-view";
+import { lazy, Suspense } from "react";
+import { AppErrorBoundary } from "../shared/error-boundary";
+import { CampaignRecovery } from "./save/campaign-recovery";
+import { playerText } from "../shared/hero-name";
+import { useFormalTools } from "../tabletop/formal-frame";
 import { TabletopFormalShell } from "../tabletop/tabletop-formal-shell";
-import { QuestSaveControls } from "./save/quest-save-controls";
+import { saveQuest } from "./save/quest-save-runtime";
+import { downloadQuestFile, gzipQuestText } from "./save/quest-save-storage";
+import { CampaignSaveControls } from "./save/campaign-save-controls";
 import { useDungeonStore } from "./store";
 import { DungeonHeader } from "./expedition/dungeon-header";
 import { QuestMapPanel } from "./dungeon-map/quest-map-panel";
@@ -10,6 +16,10 @@ import { FormalDungeonExplorationView } from "./formal/formal-dungeon-exploratio
 import { CampaignVictoryPanel, campaignRestartUrl } from "./quest-return/campaign-victory-panel";
 import { CampaignDefeatPanel } from "./quest-return/campaign-defeat-panel";
 
+const BattleView = lazy(() =>
+  import("../battle/battle-view").then(({ BattleView }) => ({ default: BattleView })),
+);
+
 /** Formal non-battle dungeon phases share the tabletop center shell (exploration, return, hamlet, prep). */
 function isFormalDungeonTabletopExploration(game: GameState, formal: boolean): boolean {
   if (!formal || game.battle) return false;
@@ -17,25 +27,46 @@ function isFormalDungeonTabletopExploration(game: GameState, formal: boolean): b
 }
 
 export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
-  const { game, events, commands, dispatch, reset, select, page, fixture, preview } =
-    useDungeonStore();
+  const {
+    game,
+    events,
+    eventLog,
+    commands,
+    questStart,
+    quickBattle,
+    dispatch,
+    reset,
+    select,
+    page,
+    fixture,
+    preview,
+  } = useDungeonStore();
+  const tools = useFormalTools();
   const d = game.dungeon!;
-  /** R9 战役胜利是终局：替换战斗/探索台面，避免停在无命令可用的战场。 */
-  if (d.campaignVictory)
+  if (d.campaignVictory || d.campaignFailure) {
+    const Panel = d.campaignVictory ? CampaignVictoryPanel : CampaignDefeatPanel;
     return (
-      <CampaignVictoryPanel
+      <Panel
         game={game}
+        recent={eventLog.slice(-5).map((e) => playerText(game, e.message))}
+        archive={
+          questStart
+            ? {
+                steps: commands.length,
+                download: async (compressed) => {
+                  const save = await saveQuest(questStart, commands, game);
+                  downloadQuestFile(
+                    save,
+                    compressed ? await gzipQuestText(JSON.stringify(save)) : undefined,
+                  );
+                },
+              }
+            : undefined
+        }
         onNewCampaign={() => window.location.assign(campaignRestartUrl(window.location.href))}
       />
     );
-  /** R9 战役失败也是终局：与胜利面板对称，给「开新战役」。 */
-  if (d.campaignFailure)
-    return (
-      <CampaignDefeatPanel
-        game={game}
-        onNewCampaign={() => window.location.assign(campaignRestartUrl(window.location.href))}
-      />
-    );
+  }
   const pendingChoice = d.deathTrinketChoice ?? d.replacementPreparation?.choice ?? d.pending;
   const hamletPhase = Boolean(d.hamlet);
   const questReturnPhase = Boolean(d.hamletReturn || d.phase === "exited");
@@ -45,7 +76,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     return (
       <>
         <div className="shell">
-          <QuestSaveControls />
+          <CampaignSaveControls />
         </div>
         <BattleView
           game={game}
@@ -58,22 +89,38 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
       </>
     );
   }
+  const last = events.at(-1);
   const body = game.battle ? (
     <>
-      <QuestSaveControls />
-      <BattleView
-        formal={formal}
-        game={game}
-        dispatch={dispatch}
-        events={events}
-        commands={commands}
-        layout="dungeon"
-        notice={events.at(-1)?.message ?? ""}
-      />
+      <div className="battle-messages">
+        <div className="battle-notice" role="status">
+          {game.battle.infectedOakDisinfected && (
+            <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
+          )}
+          {playerText(game, last?.message ?? "")}
+          {questStart && last?.type === "commandRefused" && last.blockedDisplacement && (
+            <span> 可在「存档文件」另存本战开局。</span>
+          )}
+        </div>
+        <CampaignSaveControls />
+      </div>
+      <AppErrorBoundary fallback={<CampaignRecovery view="战斗" />}>
+        <Suspense fallback={<p role="status">正在加载战斗版图…</p>}>
+          <BattleView
+            formal={formal}
+            quickBattle={quickBattle && !!questStart}
+            game={game}
+            dispatch={dispatch}
+            events={events}
+            commands={commands}
+            layout="dungeon"
+          />
+        </Suspense>
+      </AppErrorBoundary>
     </>
   ) : formalTabletopExploration && !preview ? (
     <main className="shell shell--formal-exploration">
-      <QuestSaveControls />
+      <CampaignSaveControls />
       <FormalDungeonExplorationView
         game={game}
         dispatch={dispatch}
@@ -86,7 +133,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     </main>
   ) : (
     <main className="shell">
-      {formal && <QuestSaveControls />}
+      {formal && <CampaignSaveControls />}
       {showDungeonMap && (
         <DungeonHeader
           game={game}
@@ -119,5 +166,5 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
       )}
     </main>
   );
-  return formal ? <TabletopFormalShell>{body}</TabletopFormalShell> : body;
+  return formal ? <TabletopFormalShell tools={tools}>{body}</TabletopFormalShell> : body;
 }

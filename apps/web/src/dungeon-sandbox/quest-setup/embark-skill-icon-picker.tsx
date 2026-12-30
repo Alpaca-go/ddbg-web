@@ -1,22 +1,19 @@
 import { useCallback, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { FormalHeroName, HeroSkillCardView } from "@ddbg/engine";
+import { art } from "../../card-art/private-art";
+import type { FormalHeroName } from "@ddbg/engine";
 import { HeroSkillCardFace } from "../../card-art/hero-skill-card-face";
 import {
-  HERO_ACTIVITY_CANCEL_BUTTON_HEIGHT_PX,
-  HERO_ACTIVITY_CANCEL_BUTTON_WIDTH_PX,
-  HERO_ACTIVITY_CONFIRM_BUTTON_HEIGHT_PX,
-  HERO_ACTIVITY_CONFIRM_BUTTON_WIDTH_PX,
-  heroActivityCancelButtonUrl,
-  heroActivityConfirmButtonUrl,
-  selectedAbilityFrameUrl,
-} from "../../card-art/resolve-assets-plus-art";
+  cachedPrintHeroSkillUrl,
+  lookupPrintHeroSkillFace,
+} from "../../card-art/resolve-print-hero-skill-art";
+import { selectedAbilityFrameUrl } from "../../card-art/resolve-assets-plus-art";
 import { heroSkillIconUrl } from "../../card-art/resolve-hero-skill-icon-art";
+import { stanceLabels, type EmbarkSkill } from "./formal-party";
 import { EmbarkSkillStanceSummary } from "./embark-skill-stance-summary";
+import { heroTitles } from "../../shared/hero-name";
 
-type EmbarkSkillOption = Pick<HeroSkillCardView, "id" | "top_row_icons"> & {
-  readonly name: string;
-};
+type Stance = keyof typeof stanceLabels;
 
 export function EmbarkSkillIconPicker({
   seatIndex,
@@ -24,13 +21,21 @@ export function EmbarkSkillIconPicker({
   skills,
   selectedSkillIds,
   skillsConfirmed,
+  stance,
+  counts,
+  onMove,
+  onAuto,
   onSkillsConfirmedChange,
   onToggleSkill,
 }: {
   readonly seatIndex: number;
   readonly heroName: FormalHeroName;
-  readonly skills: readonly EmbarkSkillOption[];
+  readonly skills: readonly EmbarkSkill[];
   readonly selectedSkillIds: readonly string[];
+  stance: Stance;
+  counts: Record<Stance, number>;
+  onMove: (stance: Stance) => void;
+  onAuto: () => void;
   readonly skillsConfirmed: boolean;
   readonly onSkillsConfirmedChange: (confirmed: boolean) => void;
   readonly onToggleSkill: (skillId: string) => void;
@@ -43,33 +48,20 @@ export function EmbarkSkillIconPicker({
       ].join(" ")}
     >
       <div className="embark-skill-position-row">
-        <EmbarkSkillStanceSummary skills={skills} selectedSkillIds={selectedSkillIds} />
+        <span>
+          技能 <b>{selectedSkillIds.length} / 3</b>
+        </span>
         <button
           type="button"
           className="embark-skill-activity-btn"
           data-testid={`embark-skill-activity-btn-${seatIndex}`}
-          aria-label={skillsConfirmed ? "取消确认，重新选择技能" : "确认技能选择"}
+          aria-label={skillsConfirmed ? "解锁技能" : "锁定技能"}
+          aria-pressed={skillsConfirmed}
+          disabled={selectedSkillIds.length !== 3}
+          title={skillsConfirmed ? "重新选择英雄和技能" : "锁定英雄与技能，保持站位"}
           onClick={() => onSkillsConfirmedChange(!skillsConfirmed)}
         >
-          <span className="embark-skill-activity-btn__stack">
-            <img
-              src={heroActivityCancelButtonUrl()}
-              alt=""
-              width={HERO_ACTIVITY_CANCEL_BUTTON_WIDTH_PX}
-              height={HERO_ACTIVITY_CANCEL_BUTTON_HEIGHT_PX}
-              className="embark-skill-activity-btn__cancel"
-            />
-            <img
-              src={heroActivityConfirmButtonUrl()}
-              alt=""
-              width={HERO_ACTIVITY_CONFIRM_BUTTON_WIDTH_PX}
-              height={HERO_ACTIVITY_CONFIRM_BUTTON_HEIGHT_PX}
-              className={[
-                "embark-skill-activity-btn__confirm",
-                skillsConfirmed ? "embark-skill-activity-btn__confirm--hidden" : "",
-              ].join(" ")}
-            />
-          </span>
+          {skillsConfirmed ? "解锁技能" : "锁定技能"}
         </button>
       </div>
       <div className="embark-skill-icons-row">
@@ -83,7 +75,10 @@ export function EmbarkSkillIconPicker({
                   heroName={heroName}
                   skillId={skill.id}
                   skillName={skill.name}
+                  positions={skill.stances.map((s) => stanceLabels[s]).join("、")}
+                  inPosition={skill.stances.includes(stance)}
                   selected={selected}
+                  full={selectedSkillIds.length === 3}
                   locked={skillsConfirmed}
                   onToggle={() => onToggleSkill(skill.id)}
                 />
@@ -91,6 +86,20 @@ export function EmbarkSkillIconPicker({
             })}
           </div>
         </div>
+      </div>
+      <EmbarkSkillStanceSummary
+        title={heroTitles[heroName]!}
+        stance={stance}
+        counts={counts}
+        onMove={onMove}
+      />
+      <div className="preferred-stances">
+        <strong>
+          此位可用 {counts[stance]}/{selectedSkillIds.length}
+        </strong>{" "}
+        <button type="button" onClick={onAuto} disabled={selectedSkillIds.length !== 3}>
+          自动站位
+        </button>
       </div>
     </div>
   );
@@ -100,41 +109,62 @@ function EmbarkSkillIcon({
   heroName,
   skillId,
   skillName,
+  positions,
+  inPosition,
   selected,
+  full,
   locked,
   onToggle,
 }: {
   readonly heroName: FormalHeroName;
   readonly skillId: string;
+  positions: string;
+  inPosition: boolean;
   readonly skillName: string;
   readonly selected: boolean;
+  readonly full: boolean;
   readonly locked: boolean;
   readonly onToggle: () => void;
 }) {
   const iconUrl = heroSkillIconUrl(heroName, skillName);
   const [iconMissing, setIconMissing] = useState(false);
-  const [hovered, setHovered] = useState(false);
+  const [cardMissing, setCardMissing] = useState(false);
+  const printed = art.print && !cardMissing && lookupPrintHeroSkillFace(skillId);
+  // 破盾者在当前游戏素材库中没有独立目录。缺其他独立图标时也可用本张卡面。
+  const preferPrint = printed && (heroName === "SHIELDBREAKER" || !art.icons || iconMissing);
+
   const wrapRef = useRef<HTMLDivElement>(null);
-  const [previewAnchor, setPreviewAnchor] = useState<{ x: number; y: number } | null>(null);
+  const [previewAnchor, setPreviewAnchor] = useState<{
+    x: number;
+    y: number;
+    above: boolean;
+  } | null>(null);
 
   const syncPreviewAnchor = useCallback(() => {
     const el = wrapRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    setPreviewAnchor({ x: rect.left + rect.width / 2, y: rect.bottom });
+    const above = rect.top > window.innerHeight - rect.bottom;
+    setPreviewAnchor({
+      x: Math.max(152, Math.min(window.innerWidth - 152, rect.left + rect.width / 2)),
+      y: above ? rect.top - 8 : rect.bottom + 8,
+      above,
+    });
   }, []);
 
   return (
     <div
       ref={wrapRef}
       className="embark-skill-icon-wrap"
+      onFocus={syncPreviewAnchor}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setPreviewAnchor(null);
+      }}
+      onBlur={() => setPreviewAnchor(null)}
       onMouseEnter={() => {
-        if (locked) return;
-        setHovered(true);
         syncPreviewAnchor();
       }}
       onMouseLeave={() => {
-        setHovered(false);
         setPreviewAnchor(null);
       }}
     >
@@ -143,49 +173,73 @@ function EmbarkSkillIcon({
         className={["embark-skill-icon", selected ? "embark-skill-icon--selected" : ""].join(" ")}
         data-testid={`embark-skill-icon-${skillId}`}
         aria-pressed={selected}
+        data-in-position={inPosition}
         aria-label={skillName}
-        disabled={locked}
+        aria-disabled={locked || (full && !selected)}
+        aria-description={
+          (inPosition ? "当前姿态可用。" : "需要换位。") +
+          positions +
+          (locked ? "，技能已锁定" : full && !selected ? "，先取消一项已选技能" : "")
+        }
         onClick={(e) => {
           if (locked) return;
           onToggle();
-          e.currentTarget.blur();
+          if (e.detail) e.currentTarget.blur();
         }}
       >
         <span className="embark-skill-icon__frame-slot">
-          {selected && (
+          {selected && art.extras && (
             <img
               src={selectedAbilityFrameUrl()}
               alt=""
               className="embark-skill-icon__selected-frame"
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+              }}
               aria-hidden="true"
             />
           )}
           <span className="embark-skill-icon__art">
-            {!iconMissing ? (
+            {preferPrint ? (
               <img
-                src={iconUrl}
+                className="embark-skill-icon__img printed-skill-icon"
+                alt=""
+                src={cachedPrintHeroSkillUrl(printed) + "?thumb=skill"}
+                onError={() => setCardMissing(true)}
+              />
+            ) : art.icons && !iconMissing ? (
+              <img
+                src={iconUrl + "?thumb=icon"}
                 alt=""
                 className="embark-skill-icon__img"
                 onError={() => setIconMissing(true)}
               />
             ) : (
               <span className="embark-skill-icon__fallback" aria-hidden="true">
-                {skillName.slice(0, 1)}
+                {skillName
+                  .split(/\s+/)
+                  .slice(0, 2)
+                  .map((word) => word[0])
+                  .join("")}
               </span>
             )}
           </span>
         </span>
       </button>
-      {!locked &&
-        hovered &&
-        previewAnchor &&
+      {previewAnchor &&
         createPortal(
           <div
             className="embark-skill-icon-preview embark-skill-icon-preview--fixed"
+            data-above={previewAnchor.above}
             style={{ left: previewAnchor.x, top: previewAnchor.y }}
-            aria-hidden={false}
+            aria-hidden="true"
           >
+            <p>
+              <strong>{inPosition ? "当前姿态可用" : "需要换位"}</strong> ·{" "}
+              {positions || "查阅卡面"}
+            </p>
             <HeroSkillCardFace skillId={skillId} size="md" />
+            {full && !selected && !locked && <p>技能已满，先取消一项已选技能。</p>}
           </div>,
           document.body,
         )}

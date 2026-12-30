@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { runPackAfterMonsterSummon } from "../../../../src/shared/core/pack-hooks";
+import { ensurePackHooksRegistered } from "../../../../src/shared/core/registry";
 import {
   canVvulfSummonBrigand,
   vvulfIContent,
@@ -128,8 +130,14 @@ it("Brigand Ambush 接受所有核心包 Brigand，同批只标记一次，并�
   const state = { ...game, dungeon };
   const result = { state, events: [] };
   expect(applyVvulfBrigandThreat(result, ["monster_medium:p031"])).toBe(result);
+  ensurePackHooksRegistered(dungeon.contentPacks);
+  expect(runPackAfterMonsterSummon({ state: game, events: [] }, brigands)).toEqual({
+    state: game,
+    events: [],
+  });
   for (const batch of [...brigands.map((id) => [id]), [...brigands, brigands[1]!]]) {
     const marked = applyVvulfBrigandThreat(result, batch);
+    expect(runPackAfterMonsterSummon(result, batch)).toEqual(marked);
     for (const hero of marked.state.battle!.entities.filter(({ side }) => side === "hero")) {
       expect(hero.statusStacks?.filter(({ kind }) => kind === "mark")).toEqual([
         expect.objectContaining({ remaining: 1 }),

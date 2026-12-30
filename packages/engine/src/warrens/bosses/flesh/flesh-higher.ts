@@ -1,3 +1,5 @@
+import { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID } from "./script-ids";
+export { FLESH_II_SCRIPT_ID, FLESH_III_SCRIPT_ID } from "./script-ids";
 import {
   fleshIIContent,
   fleshIIIContent,
@@ -11,8 +13,6 @@ import {
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
 import { fleshOneBodyPartStance } from "./flesh-i";
 
-export const FLESH_II_SCRIPT_ID = "boss:warrens:flesh:2" as const;
-export const FLESH_III_SCRIPT_ID = "boss:warrens:flesh:3" as const;
 export const FLESH_II_DESCRIPTION_CARD_ID = fleshIIContent.abilities.descriptionCardId;
 export const FLESH_III_DESCRIPTION_CARD_ID = fleshIIIContent.abilities.descriptionCardId;
 

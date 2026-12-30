@@ -1,3 +1,4 @@
+import { initialTabletopUi } from "./tabletop-ui-state";
 import {
   resolveMonsterSkillId,
   resolveMonsterSkillName,
@@ -180,20 +181,6 @@ export function createTabletopInitialState(): TabletopState {
       { id: "l1", text: "第 2 轮 · 先攻：英雄 · 回合：HELLION" },
       { id: "l2", text: "（mock）选技能 → 选目标 → 确认后仅展示写死 d10，不做规则结算" },
     ],
-    ui: {
-      phase: "battle",
-      demoPhaseOverride: null,
-      engineBridge: { game: null, questSetupActive: false },
-      activeHeroId: "hero-1",
-      detailTargetId: null,
-      detailTargetKind: "hero",
-      selectedSkillId: null,
-      selectedTargetId: null,
-      bottomTab: "skills",
-      mockDice: null,
-      logOpen: false,
-      atmosphereEnabled: true,
-      usedSkillIds: [],
-    },
+    ui: initialTabletopUi(),
   };
 }

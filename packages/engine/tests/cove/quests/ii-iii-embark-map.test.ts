@@ -155,7 +155,9 @@ describe("Cove II/III 出征开图（包隔离）", () => {
       const objective = d.rooms.find((room) => room.kind === "objective")!;
       const pool = d.monsterPool!;
       const instances = dungeonMonsterPoolThrough(pool, level);
-      const drawn = instances.find((entry) => entry.stanceSlots === slots)!;
+      const drawn = instances.find((entry) =>
+        slots === 2 ? entry.cardId === "monster_large:cove:p002" : entry.stanceSlots === slots,
+      )!;
       const ids = instances.map((entry) => entry.instanceId);
       const aside = readSetAsideRoomCardIds(d);
       const room = applyCommand(
@@ -209,12 +211,19 @@ describe("Cove II/III 出征开图（包隔离）", () => {
       ).toEqual(placed.map((entry) => entry.instanceId));
       const combat = applyCommand(started.state, { type: "startBattle" });
       expect(combat.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      const deep = questId === "quest:cove:p003" || questId === "quest:cove:p008";
       const returned = applyCommand(
         {
           ...combat.state,
           // 从第四轮撤退停点验证交接，抽牌和开战使用正常命令。
           battle: {
             ...combat.state.battle!,
+            // 留下另一只怪物，分别覆盖击杀指定生成和额外抽到的两种战斗面后撤退。
+            entities: combat.state.battle!.entities.map((e) =>
+              deep && e.id === (slots === 2 ? drawn.instanceId : forcedIds[0])
+                ? { ...e, dead: true, wounds: e.life! }
+                : e,
+            ),
             loot: closeBattleLoot(combat.state.battle!.loot),
             encounter: {
               round: 4,
@@ -227,6 +236,34 @@ describe("Cove II/III 出征开图（包隔离）", () => {
         { type: "finishDungeonBattle" },
       );
       expect(returned.events.filter((event) => event.type === "commandRefused")).toEqual([]);
+      expect(returned.state.dungeon!.coveUcaMajorKills).toBe(deep ? 1 : undefined);
+      if (slots === 2) {
+        const victory = applyCommand(
+          {
+            ...combat.state,
+            dungeon: { ...combat.state.dungeon!, coveUcaMajorKills: 2 },
+            battle: {
+              ...combat.state.battle!,
+              loot: closeBattleLoot(combat.state.battle!.loot),
+              entities: combat.state.battle!.entities.map((e) =>
+                e.side === "monster" ? { ...e, dead: true, wounds: e.life! } : e,
+              ),
+              encounter: {
+                round: 2,
+                deck: [],
+                actedIds: [],
+                turn: { type: "finished", outcome: "victory" },
+              },
+            },
+          },
+          { type: "finishDungeonBattle" },
+        );
+        expect(victory.state.dungeon!.coveUcaMajorKills).toBe(4);
+        expect(
+          applyCommand(victory.state, { type: "finishDungeonBattle" }).state.dungeon!
+            .coveUcaMajorKills,
+        ).toBe(4);
+      }
       const returnedPool = returned.state.dungeon!.monsterPool!;
       expect([...returnedPool.remaining!].sort()).toEqual([...ids].sort());
       expect(returnedPool.active).toBeNull();

@@ -1,9 +1,9 @@
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonState } from "../dungeon/dungeon";
-import { rejectBattleCommand } from "../battle/battle";
+import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { createLootState, type LootState } from "../trinkets/loot";
 import { createRng } from "../core/rng";
-import { finishHamletAction } from "./hamlet-actions";
+import { finishHamletAction } from "./hamlet-day";
 
 type Hero = DungeonState["heroes"][number];
 

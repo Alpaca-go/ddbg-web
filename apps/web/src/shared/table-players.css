@@ -1,0 +1,196 @@
+.setup-owner {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  max-width: 90%;
+  top: 0;
+  left: 5%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-bottom: 1px solid #d2a157;
+  background: #1d130de8;
+  padding: 3px 7px;
+  color: #f9d999;
+  font-size: 13px;
+}
+.players-dialog {
+  margin: auto;
+  width: min(650px, 94vw);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 24px;
+  color: #e9d5b5;
+  border: 1px solid #b68745;
+  background: linear-gradient(125deg, #271913, #150f0c 56%, #171310);
+  box-shadow:
+    inset 0 0 0 4px #100c0b,
+    inset 0 0 0 5px #5b4429,
+    0 16px 80px #000;
+  font: 14px/1.5 system-ui;
+}
+.players-dialog::backdrop {
+  background: #040303d9;
+}
+.players-dialog :is(header, footer, .player-count, .seat-row, .seat-row > div) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+}
+.players-dialog h2 {
+  font: bold 28px var(--display);
+  color: #f6cd80;
+}
+.players-dialog h3 {
+  font: bold 17px var(--display);
+  color: #f6cd80;
+  margin: 18px 0 5px;
+}
+.players-dialog p {
+  margin: 12px 0;
+}
+.players-dialog :is(input, button),
+.table-players-open {
+  font: inherit;
+  color: #f1dcb7;
+  background: #281f16;
+  border: 1px solid #83673f;
+  padding: 6px 10px;
+  cursor: pointer;
+}
+.players-dialog button:enabled:hover,
+.table-players-open:hover {
+  border-color: #edbd70;
+  color: #fff;
+}
+.players-dialog [aria-pressed="true"] {
+  background: linear-gradient(#67321e, #441d13);
+  border-color: #e8ab54;
+  color: #ffe19b;
+  box-shadow: inset 0 -2px #c07b37;
+}
+.players-dialog .player-count button {
+  flex: 1;
+}
+.players-dialog .player-names {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  margin-top: 16px;
+}
+.players-dialog input {
+  cursor: text;
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  background: #100c09;
+  padding: 5px 10px;
+}
+.players-dialog .seat-row {
+  padding: 6px 0;
+  margin: 0;
+  border: none;
+  border-top: 1px solid #614327;
+  min-width: 0;
+}
+.players-dialog .seat-row legend {
+  float: left;
+  width: 145px;
+  color: #e8b967;
+  font-weight: bold;
+}
+.players-dialog .seat-row > div {
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+.players-dialog .seat-row button {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.players-dialog footer {
+  margin-top: 14px;
+  color: #bda988;
+}
+.players-dialog [type="submit"] {
+  background: #671f10;
+  border-color: #c79452;
+  color: #ffde98;
+  font-size: 16px;
+  padding: 8px 24px;
+}
+.players-dialog [role="alert"] {
+  color: #ffad80;
+}
+.players-dialog button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.training-link:has(.table-players-open) {
+  gap: 9px;
+}
+.training-link .table-players-open {
+  font-size: 14px;
+  padding: 7px;
+  white-space: nowrap;
+}
+@media (max-width: 1250px) {
+  .training-link:has(.table-players-open) {
+    gap: 6px;
+  }
+  .training-link a .campaign-icon {
+    display: none;
+  }
+}
+.players-setting {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+  color: #c9b79a;
+}
+.players-setting .table-players-open {
+  font-size: 14px;
+  padding: 4px 12px;
+}
+.tt-root--formal .tt-hero-row__art {
+  position: relative;
+}
+.owner-chip {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  z-index: 1;
+  max-width: calc(100% + 8px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 18px;
+  padding: 0 4px;
+  font-weight: 600;
+  color: #eed6ac;
+  background: #16100cf5;
+  box-shadow: 0 0 0 1px #8b7049;
+}
+.owner-chip[data-now="true"] {
+  color: #22170c;
+  background: #f4c66f;
+}
+.tt-root--formal .tt-hero-row[data-decision="true"] {
+  border-color: #f6c66f;
+  box-shadow:
+    inset 3px 0 #f6c66f,
+    inset 0 0 15px #a34d1a66;
+}
+.handoff {
+  color: #ffdb8e;
+  font-weight: 700;
+  padding-right: 9px;
+}

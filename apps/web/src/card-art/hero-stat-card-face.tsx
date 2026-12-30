@@ -36,7 +36,7 @@ export function HeroStatCardFace({
   const body =
     printUrl && !failed ? (
       <img
-        src={printUrl}
+        src={size === "sm" ? printUrl + "?thumb=stat" : printUrl}
         alt={caption}
         className="card-face__print"
         onError={() => setFailedUrl(printUrl)}

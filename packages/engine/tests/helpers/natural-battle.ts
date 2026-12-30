@@ -1,6 +1,7 @@
-import { distance, playHeroSkill } from "../../src/shared/battle/battle";
+import { playHeroSkill } from "../../src/shared/battle/battle-skill-flow";
+import { distance } from "../../src/shared/battle/battle";
 import { moveHero } from "../../src/shared/battle/battle-hero-movement";
-import { playHeroSkillTargets } from "../../src/shared/battle/battle-hero-targets";
+import { playHeroSkillTargets } from "../../src/shared/battle/battle-skill-flow";
 import type { PlayHeroSkillCommand } from "../../src/shared/battle/battle";
 import type { PlayHeroSkillTargetsCommand } from "../../src/shared/battle/battle-hero-targets";
 import type { ApplyResult, Command, GameState } from "../../src/shared/core/command";
@@ -21,6 +22,8 @@ export type NaturalBattleDriver = {
 export function playNaturalBattle(
   driver: NaturalBattleDriver,
   options: {
+    /** 最终战的网页按钮会合并部署与开战。 */
+    readonly alreadyStarted?: boolean;
     readonly preferWipeout?: boolean;
     readonly survival?: boolean;
     readonly emergencyHeal?: boolean;
@@ -151,7 +154,7 @@ export function playNaturalBattle(
     return candidates.sort((a, b) => b.score - a.score);
   };
 
-  driver.step({ type: "startBattle" });
+  if (!options.alreadyStarted) driver.step({ type: "startBattle" });
   for (let count = 0; count < 500; count++) {
     driver.settle();
     const state = driver.state();

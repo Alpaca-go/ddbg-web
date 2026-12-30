@@ -5,13 +5,13 @@ import { passiveDamageWounds } from "../../../shared/core/passive";
 import { addStatusStack, statusProjection, type StatusStack } from "../../../shared/core/status";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";
 import { triggerDungeonPassive } from "../../../shared/dungeon/dungeon-passive";
-import { resolveDungeonPressure } from "../../../shared/dungeon/dungeon-pressure";
+import { resolveDungeonPressure } from "../../../shared/dungeon/dungeon-resolution";
 import {
   buildingLevelsProblem,
   recoveryBuildingLevel,
   upgradableBuildings,
 } from "../../../shared/hamlet/hamlet-buildings";
-import { caretakerBuilding } from "../../../shared/hamlet/hamlet-event";
+import { caretakerBuilding } from "../../../shared/hamlet/caretaker-building";
 import { hamletBuildingForCommand } from "../../../core/bosses/ruins/higher-ruins-hamlet";
 import {
   activeBossThreatMatchesDungeonLocation,

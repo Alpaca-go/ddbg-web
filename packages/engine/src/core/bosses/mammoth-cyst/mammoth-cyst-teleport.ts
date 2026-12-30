@@ -3,7 +3,7 @@ import { MAMMOTH_TELEPORT_AREAS } from "../../../../../data/src/core/tiles/darke
 import { rejectBattleCommand } from "../../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import type { MonsterSkillResolvedEvent } from "../../../shared/core/command";
-import { nextBattleRoll } from "../../../shared/dungeon/encounter";
+import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import { MAMMOTH_CYST_WHITE_CELL_SUMMON_CARD_ID } from "./darkest-mammoth-cyst-combat-runtime";
 import { mammothCystProductionCombatActive } from "./mammoth-cyst-i-deploy";
 

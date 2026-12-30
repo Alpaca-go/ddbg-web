@@ -1,5 +1,5 @@
 import monsterSource from "../../../../data/normalized/corebox/monster_pool.json";
-import trinketSource from "../../../../data/normalized/corebox/trinket.json";
+import { coreTrinkets as trinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import {
   basicQuests,
   CURRENT_WARRENS_LEVEL_ONE_QUESTS,
@@ -15,7 +15,6 @@ import {
   monsterPoolFileSchema,
   ruinsMonsterPool,
 } from "../../../../data/src/core/monsters/monster-pool";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import {
   RUINS_BOSS_IDENTITIES,
   imminentThreatPoolForCampaign,
@@ -35,7 +34,6 @@ import {
 } from "../../warrens/bosses/boss-act-entry";
 
 const monsters = monsterPoolFileSchema.parse(monsterSource).cards;
-const trinkets = normalizedTrinketFileSchema.parse(trinketSource).cards;
 
 /** 仅计算池切换数据，不宣告Boss胜利、不抽牌或写入状态。 */
 export function buildRuinsActTransitionPlan(

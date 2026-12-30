@@ -7,8 +7,10 @@ import {
   HAG_I_CAULDRON_EMPTY_MONSTER_CARD_ID,
   HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
 } from "./hag-i";
-import { buildHagICombatCatalog } from "./hag-i-projection";
-import { hagHigherContext } from "./hag-higher";
+import { buildHagICombatCatalog, projectHagCombatFaces } from "./hag-i-projection";
+import { bossEnabledForPacks } from "../../../../../data/src/shared/content-packs";
+import { FACE_THE_THREAT_QUEST_ID } from "../../../core/bosses/quest-script";
+import { WEALD_HAG_HIGHER_CONTENT as content } from "./hag-higher-content";
 
 export interface HagCaptiveContext {
   readonly scriptId: string;
@@ -27,6 +29,31 @@ export const hagIContext = (): HagCaptiveContext => ({
   fullId: HAG_I_CAULDRON_FULL_MONSTER_CARD_ID,
   catalog: buildHagICombatCatalog(),
 });
+
+export function hagHigherContext(level: 2 | 3) {
+  const card = content.cards.find((c) => c.level === level)!;
+  const hagId = card.faces[0]!.rawId;
+  const emptyId = card.faces[1]!.rawId;
+  const fullId = `${emptyId}:back`;
+  return {
+    scriptId: `boss:weald:hag:${level}` as const,
+    matchesEncounter: (state: GameState) => {
+      const d = state.dungeon;
+      const scriptId = `boss:weald:hag:${level}` as const;
+      return (
+        d?.activeBossThreatScriptId === scriptId &&
+        bossEnabledForPacks(d.contentPacks, scriptId) &&
+        d.questDistribution?.questId === FACE_THE_THREAT_QUEST_ID &&
+        d.campaignLevel === level &&
+        d.imminentThreatDescriptionCardId === card.abilities.descriptionCardId
+      );
+    },
+    hagId,
+    emptyId,
+    fullId,
+    catalog: projectHagCombatFaces(card.faces, { hag: hagId, empty: emptyId, full: fullId }),
+  };
+}
 
 /** 独立高等级战斗接线；不放宽 Face the Threat 正式出征准入。 */
 export function readHagRuntimeContext(state: GameState): HagCaptiveContext | null {

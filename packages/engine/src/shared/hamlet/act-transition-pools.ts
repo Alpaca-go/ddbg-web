@@ -1,10 +1,9 @@
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { monsterPoolCatalogValidForLocation } from "../core/monster-pool-validation";
-import trinketSource from "../../../../data/normalized/corebox/trinket.json";
+import { coreTrinkets as trinkets } from "../../../../data/src/core/trinkets/trinket-catalog";
 import wealdMediumSource from "../../../../data/normalized/extension/weald/monster_medium.json";
 import wealdLargeSource from "../../../../data/normalized/extension/weald/monster_large.json";
 import { ruinsMonsterPoolThrough } from "../../../../data/src/core/monsters/monster-pool";
-import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import type { DungeonState } from "../dungeon/dungeon";
 import { dungeonMonsterPoolThrough } from "../core/monster-pool-runtime";
 import { createWealdHigherMonsterPoolState } from "../../weald/monsters/higher-monster-pool";
@@ -17,7 +16,6 @@ import {
   type TrinketPool,
 } from "../trinkets/trinket-acquisition";
 
-const trinkets = normalizedTrinketFileSchema.parse(trinketSource).cards;
 type MonsterPool = NonNullable<DungeonState["monsterPool"]>;
 export type ActPoolSwitch =
   | { readonly kind: "blocked"; readonly reason: string }

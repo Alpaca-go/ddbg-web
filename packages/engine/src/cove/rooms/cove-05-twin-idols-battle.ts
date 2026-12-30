@@ -1,12 +1,9 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import { gainNegativeQuirk, gainPositiveQuirk } from "../../shared/core/conditions";
-import {
-  endAfterCasualties,
-  finishTurn,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveMechanicsActive } from "../mechanics";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
@@ -85,7 +82,11 @@ export function endTurnCoveTwinIdols(
 }
 
 /** Stygian：Blessed Idol 花费 1 行动获得正面怪癖。 */
-export function coveBlessedIdol(state: GameState, actorId: string): ApplyResult {
+export function coveBlessedIdol(
+  state: GameState,
+  actorId: string,
+  mode: "resolve" | "validate" = "resolve",
+): ApplyResult {
   if (!coveRoomEffectActive(state, "twinIdols"))
     return rejectBattleCommand(state, "当前房间无 Twin Idols 效果");
   const effect = twinEffect(state);
@@ -100,6 +101,7 @@ export function coveBlessedIdol(state: GameState, actorId: string): ApplyResult 
   if (problem) return rejectBattleCommand(state, problem);
   const turn = state.battle!.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
+  if (mode === "validate") return { state, events: [] };
   const result = gainIdolQuirk(state, actorId, [], true);
   if (!result || result.events.some((e) => e.type === "commandRefused")) return result!;
   const ended = endAfterCasualties(result);

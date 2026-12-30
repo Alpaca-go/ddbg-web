@@ -17,7 +17,7 @@ import type {
   GameState,
   MonsterSkillResolvedEvent,
 } from "../../../shared/core/command";
-import { recordMonsterSkill } from "../../../shared/dungeon/encounter";
+import { recordMonsterSkill } from "../../../shared/dungeon/encounter-skills";
 
 const GET_THEM = "Get Them!";
 

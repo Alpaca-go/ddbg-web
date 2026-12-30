@@ -1,9 +1,10 @@
 import type { ContentPackId } from "../../../../data/src/shared/content-packs";
 import { packEnabled } from "../../../../data/src/shared/content-packs";
-import { ensureCoreBossScriptsRegistered } from "../../core/bosses/boss-scripts";
-import { registerWealdBosses, registerWealdPackHooks } from "../../weald";
-import { registerWarrensBosses, registerWarrensPackHooks } from "../../warrens";
-import { registerCoveBosses, registerCovePackHooks } from "../../cove";
+import type { WealdBossRules } from "../../weald/bosses/register";
+import { ensureBossScriptsForPacks } from "./boss-registration";
+import { registerWealdPackHooks } from "../../weald";
+import { registerWarrensPackHooks } from "../../warrens";
+import { registerCovePackHooks } from "../../cove";
 
 const registeredHookPacks = new Set<ContentPackId>();
 
@@ -29,11 +30,11 @@ export function ensurePackHooksRegistered(packs?: readonly ContentPackId[]) {
   }
 }
 
-/** 注册表是代码缓存，不能充当战役权限；每个状态仍须检查 contentPacks。 */
-export function ensureCampaignBossScriptsRegistered(packs?: readonly ContentPackId[]) {
+/** 公共入口同时登记战斗钩子。仅解析首领身份时无需加载战斗流程。 */
+export function ensureCampaignBossScriptsRegistered(
+  packs?: readonly ContentPackId[],
+  rules?: WealdBossRules,
+) {
   ensurePackHooksRegistered(packs);
-  ensureCoreBossScriptsRegistered();
-  if (packEnabled(packs, "weald")) registerWealdBosses();
-  if (packEnabled(packs, "warrens")) registerWarrensBosses();
-  if (packEnabled(packs, "cove")) registerCoveBosses();
+  ensureBossScriptsForPacks(packs, rules);
 }

@@ -1,5 +1,5 @@
 import type { HamletEventCard } from "../../../../data/src/core/hamlet/hamlet-event";
-import { readActiveBossThreatScript } from "../../core/bosses/threat-passive-runtime";
+import { readActiveBossThreatScript } from "../../core/bosses/threat-script";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";

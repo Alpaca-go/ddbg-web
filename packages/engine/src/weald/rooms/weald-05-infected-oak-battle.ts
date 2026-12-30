@@ -8,12 +8,9 @@ import {
 } from "../quests/p003-disinfection-quest";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
-import {
-  endAfterCasualties,
-  finishTurn,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 import { wealdStygianEffect } from "./stygian-room-effects";
 
 function disinfectionBattleContext(state: GameState): string | null {

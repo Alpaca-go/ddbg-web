@@ -1,3 +1,9 @@
+import * as battleRoll from "../../../src/shared/battle/battle-roll";
+import {
+  checkHeroAction,
+  heroSkillForecast,
+  heroTargetsAfterMove,
+} from "../../../src/shared/battle/skill-forecast";
 import {
   matchesBracerFrontStance,
   matchesCoreTrinketPrint,
@@ -6,7 +12,7 @@ import {
 import type { CoreTrinketId } from "../../../../data/src/core/trinkets/trinket-bindings";
 import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import type { PlayMonsterSkillCommand } from "../../../src/shared/battle/battle-monster";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import rawTrinkets from "../../../../data/normalized/corebox/trinket.json";
 import { normalizedTrinketFileSchema } from "../../../../data/src/shared/schema";
 import { HERO_SKILL_TRINKET_IDS } from "../../../../data/src/core/heroes/hero-skill-trinkets";
@@ -144,6 +150,55 @@ const choose = (window: ApplyResult, optionId: string) =>
 const outcome = (result: ApplyResult) => result.events.find((e) => e.type === "heroSkillResolved");
 
 const armlet = "trinket:p025" as const;
+it("移动试算只列出落点可选择的角色，不改变当前回合", () => {
+  const { state, command } = fixture([]);
+  const before = {
+    ...state,
+    battle: {
+      ...state.battle,
+      entities: state.battle.entities.map((e) =>
+        e.side === "monster" ? { ...e, areaId: "b" } : e,
+      ),
+    },
+  };
+  const original = structuredClone(before);
+  const rows = heroTargetsAfterMove(before, { type: "moveHero", actorId: "h0", path: ["b"] });
+  expect(rows?.find((row) => row.skillId === command.skillId)?.targetIds).toEqual(["m", "m2"]);
+  expect(before).toEqual(original);
+});
+
+it("单目标试算枚举十面，排除待选饰品加成，不消费下一次掷骰", () => {
+  const { state, command } = fixture([armlet]);
+  const original = structuredClone(state);
+  expect(heroSkillForecast(state, command)).toMatchObject([
+    { targetId: "m", hits: 9, criticals: 0 },
+  ]);
+  const f = heroSkillForecast(state, command)[0]!;
+  const target = state.battle.entities.find((e) => e.id === "m")!;
+  expect(f.remaining.hit).toEqual(
+    f.hit.map((amount) => Math.max(0, target.life! - target.wounds - amount)),
+  );
+  expect(state).toEqual(original);
+  expect(applyCommand(state, command)).toEqual(applyCommand(original, command));
+});
+it("行动资格检查不窥看下一次战斗骰，非法目标与正式命令给出相同原因", () => {
+  const { state, command } = fixture([armlet]);
+  const invalid = { ...command, targetId: "missing" };
+  const roll = vi.spyOn(battleRoll, "nextBattleRoll");
+  try {
+    expect(checkHeroAction(state, command).reason).toBeUndefined();
+    const problem = checkHeroAction(state, invalid).reason;
+    expect(problem).toBeTruthy();
+    expect(roll).not.toHaveBeenCalled();
+    expect(applyCommand(state, invalid).events).toContainEqual(
+      expect.objectContaining({ type: "commandRefused", message: problem }),
+    );
+    ok(applyCommand(state, command));
+    expect(roll).toHaveBeenCalled();
+  } finally {
+    roll.mockRestore();
+  }
+});
 const useArmlet = { type: "useTrinket", actorId: "h0", cardId: armlet } as const;
 it.each([
   [4, "miss", "hit"], // d10=10：Smite Acc9，+1才命中。

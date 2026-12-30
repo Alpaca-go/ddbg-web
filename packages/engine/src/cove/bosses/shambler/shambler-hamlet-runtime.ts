@@ -1,3 +1,4 @@
+import { MILITIA_TRAINING } from "../../../../../data/src/core/hamlet/hamlet-event-rules";
 import rawEvents from "../../../../../data/normalized/corebox/hamlet_event.json";
 import { hamletEventFileSchema } from "../../../../../data/src/core/hamlet/hamlet-event";
 import type { HamletEventCard } from "../../../../../data/src/core/hamlet/hamlet-event";
@@ -6,10 +7,8 @@ import { rejectBattleCommand } from "../../../shared/battle/battle";
 import { conditionPoolProblem } from "../../../shared/core/conditions";
 import { createRng } from "../../../shared/core/rng";
 import { runBossHook } from "../../../core/bosses/hooks";
-import {
-  applyBossThreatBlackSheepBeforeHamletEvent,
-  readActiveBossThreatScript,
-} from "../../../core/bosses/threat-passive-runtime";
+import { readActiveBossThreatScript } from "../../../core/bosses/threat-script";
+import { applyBossThreatBlackSheepBeforeHamletEvent } from "../../../core/bosses/threat-passive-runtime";
 import { shamblerHamletEventDrawCountFromBossThreat } from "../../../core/bosses/threat-passive";
 import type { BossScriptDefinition } from "../../../core/bosses/types";
 import type { HamletEventState } from "../../../shared/hamlet/hamlet-event";
@@ -229,6 +228,13 @@ function finalizeHamletDraw(
   };
 }
 
+// 问号只在比较阶段按放弃训练的天数计算。若选中训练效果，再由全队决定是否跳过准备。
+function comparisonDays(card: HamletEventCard) {
+  return card.id === MILITIA_TRAINING.id && card.runtime === "militiaTraining"
+    ? MILITIA_TRAINING.declinedDays
+    : card.days;
+}
+
 export function tryShamblerUnfortunateEventsDraw(
   state: GameState,
   legacyCardReview: boolean,
@@ -270,7 +276,9 @@ export function tryShamblerUnfortunateEventsDraw(
   const idB = drawn.deck.shift()!;
   const cardA = catalog.find((c) => c.id === idA)!;
   const cardB = catalog.find((c) => c.id === idB)!;
-  if (!cardA.days || !cardB.days) {
+  const daysA = comparisonDays(cardA);
+  const daysB = comparisonDays(cardB);
+  if (!daysA || !daysB) {
     return rejectBattleCommand(state, "Unfortunate Events：抽到的卡缺少已确认准备日");
   }
 
@@ -278,15 +286,17 @@ export function tryShamblerUnfortunateEventsDraw(
     ...blackSheep.events,
     {
       type: "dungeonUpdated",
-      message: `Shambler · Unfortunate Events：抽 ${cardA.id}（${cardA.days}d）与 ${cardB.id}（${cardB.days}d）`,
+      message: `Shambler · Unfortunate Events：抽 ${cardA.id}（${daysA}d）与 ${cardB.id}（${daysB}d）`,
     },
   ];
-  if (cardA.days === cardB.days) {
+  if (daysA === daysB) {
     const pendingId = `shambler-unfortunate:${state.dungeon!.decision}`;
     const pending = {
       id: pendingId,
       actorId: "party",
-      prompt: "Unfortunate Events：准备日相同，选择要生效的事件（准备日不变）",
+      prompt: [idA, idB].includes(MILITIA_TRAINING.id)
+        ? `Unfortunate Events：民兵训练按 ${daysA} 天比较。选择一张事件生效，若接受全员训练则跳过准备。`
+        : "Unfortunate Events：准备日相同，选择要生效的事件（准备日不变）",
       options: [
         { id: cardA.id, label: `${cardA.name}` },
         { id: cardB.id, label: `${cardB.name}` },
@@ -302,7 +312,7 @@ export function tryShamblerUnfortunateEventsDraw(
           pending,
           shamblerUnfortunateTie: {
             cardIds: [idA, idB],
-            preparationDays: cardA.days,
+            preparationDays: daysA,
             deck: drawn.deck,
             cursor: drawn.cursor,
           },
@@ -313,8 +323,8 @@ export function tryShamblerUnfortunateEventsDraw(
     };
   }
 
-  const prepDays = Math.min(cardA.days, cardB.days);
-  const effectCard = cardA.days < cardB.days ? cardB : cardA;
+  const prepDays = Math.min(daysA, daysB);
+  const effectCard = daysA < daysB ? cardB : cardA;
   const otherId = effectCard.id === idA ? idB : idA;
   return finalizeHamletDraw(
     state,

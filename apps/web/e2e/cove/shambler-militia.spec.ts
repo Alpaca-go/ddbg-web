@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test";
+import { loadQuestAndWait, saveQuestAndWait } from "../helpers/local-quest-save";
+
+test("Shambler I 双抽民兵训练和 Busy Week，读档后放弃训练保留两天", async ({ page }) => {
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await page.goto("/?seed=40");
+  await page.getByTestId("content-pack-cove").check();
+  await click("前往出征准备");
+  await page.getByLabel("首趟任务抽法").selectOption("hamlet-quest-draw:cove-two");
+  await click("抽取首趟任务");
+  await page.locator('button[data-quest="quest:cove:p002"]').click();
+  await click("进入地牢");
+  await click("抽取迫近威胁");
+  await click("掷开局补给骰");
+  await page.getByTestId("dungeon-pending-choice").getByRole("button").first().click();
+  await click("离开地牢");
+  await click("全员同意离开");
+  await click("核对本次任务收益");
+  await click("返回村庄");
+  await click("兑换剩余补给并完成回村");
+  await click("抽村庄事件");
+  const panel = page.getByTestId("hamlet-event");
+  await expect(panel).toContainText("Militia Training");
+  await expect(panel).toContainText("保留2天准备");
+  await saveQuestAndWait(page);
+  await page.reload();
+  await loadQuestAndWait(page);
+  await expect(page.getByRole("button", { name: "全员升级，0天准备" })).toBeEnabled();
+  await click("不升级，2天准备");
+  await expect(panel).toContainText("本次准备 2 天");
+  await expect(page.getByRole("button", { name: "开始首日看守人" })).toBeEnabled();
+});

@@ -4,7 +4,7 @@ import { rejectBattleCommand } from "../../shared/battle/battle";
 import { conditionPoolProblem } from "../../shared/core/conditions";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { pressureCasualties, resolveBattlePressure } from "../../shared/core/pressure";
-import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
 import { passiveHeal } from "../../shared/core/passive";
 import { resolveHeroHealth } from "../heroes/hero-health";
 import { healingForbidden } from "../../shared/battle/battle-healing";

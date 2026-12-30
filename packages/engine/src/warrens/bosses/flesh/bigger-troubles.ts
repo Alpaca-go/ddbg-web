@@ -1,4 +1,4 @@
-import { readDungeonBossThreatScript } from "../../../core/bosses/threat-passive-runtime";
+import { readDungeonBossThreatScript } from "../../../core/bosses/threat-script";
 import { spawnMonsters, type SpawnCard } from "../../../shared/core/spawn";
 import type { Rng } from "../../../shared/core/rng";
 import type { DungeonState } from "../../../shared/dungeon/dungeon";

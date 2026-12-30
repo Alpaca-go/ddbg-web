@@ -1,13 +1,10 @@
 import { distance, rejectBattleCommand, writeResolution } from "./battle";
 import { applySkillHealth } from "./battle-health";
-import { cancelSkillAfterRoll } from "./battle-passive";
+import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
-import {
-  encounterSkillProblem,
-  nextBattleRoll,
-  newlyDefeatedIds,
-  recordEncounterSkill,
-} from "../dungeon/encounter";
+import { encounterSkillProblem, newlyDefeatedIds } from "../dungeon/encounter-state";
+import { nextBattleRoll } from "./battle-roll";
+import { recordEncounterSkill } from "../dungeon/encounter";
 import {
   hasHeroSkillRoll,
   resolveHeroSkillEmptyAreaEffects,
@@ -28,6 +25,7 @@ export type PlayHeroSkillEmptyAreaCommand = {
 export function playHeroSkillEmptyArea(
   state: GameState,
   command: PlayHeroSkillEmptyAreaCommand,
+  mode: "resolve" | "validate" = "resolve",
 ): ApplyResult {
   const battle = state.battle;
   if (!battle) return rejectBattleCommand(state, "尚未创建战斗沙盒");
@@ -83,6 +81,7 @@ export function playHeroSkillEmptyArea(
     const shuffle = resolveShuffle(battle, intent);
     if (shuffle.status === "refused") return rejectBattleCommand(state, shuffle.reason);
   }
+  if (mode === "validate") return { state, events: [] };
   // 卡面有 Acc 才掷骰；没有目标时不把骰面判成命中 / 暴击。
   const roll = hasHeroSkillRoll(skill, "Acc") ? nextBattleRoll(state.seed, battle.rngCursor) : null;
   const effects = roll === null ? probe : resolveHeroSkillEmptyAreaEffects(skill, combat, roll);

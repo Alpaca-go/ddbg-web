@@ -7,7 +7,7 @@ import { statusProjection } from "../../shared/core/status";
 import {
   applyTemporarySkillUpgrades,
   restoreTemporarySkillUpgrades,
-} from "../../shared/hamlet/hamlet-embark";
+} from "../../shared/hamlet/temporary-skill-upgrades";
 
 export function ownsBossLoadout(
   hero: DungeonState["heroes"][number],

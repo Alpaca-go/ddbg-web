@@ -1,5 +1,5 @@
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { rejectBattleCommand } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import { recordLocationBossDefeatsOnThreatCleared } from "./imminent-threat";
 import { clearedBossThreatScriptIdAfterVictory } from "./threat-campaign";
 import type { BossScriptId } from "./types";

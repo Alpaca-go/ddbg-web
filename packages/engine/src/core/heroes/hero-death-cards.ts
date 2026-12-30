@@ -1,5 +1,5 @@
 import type { ApplyResult } from "../../shared/core/command";
-import { rejectBattleCommand } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import { conditionPoolProblem } from "../../shared/core/conditions";
 import { createRng } from "../../shared/core/rng";
 import { resolveHolders } from "../../shared/hamlet/stagecoach-holdings";

@@ -1,4 +1,5 @@
 import { expect } from "@playwright/test";
+import { loadQuestAndWait, saveQuestAndWait } from "../helpers/local-quest-save";
 import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
@@ -91,8 +92,11 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
     const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
     await writeLocalQuestSave(JSON.stringify(save));
   }, save);
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
+  const restoreBattle = async () => {
+    await loadQuestAndWait(page);
+    await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
+  };
+  await restoreBattle();
   if (defeated) {
     const readStop = () =>
       page.evaluate(async () => {
@@ -108,11 +112,9 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
       });
     const before = await readStop();
     expect(before.turn).toMatchObject({ type: "halted", reason: "heroesDefeated" });
-    await page.getByRole("button", { name: "保存进度", exact: true }).click();
-    await expect(page.getByText("已保存到本机，可刷新后读取继续。", { exact: true })).toBeVisible();
+    await saveQuestAndWait(page);
     await page.reload();
-    await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-    await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
+    await restoreBattle();
     expect(await readStop()).toEqual(before);
     expect(errors).toEqual([]);
     return;
@@ -136,11 +138,9 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
     last: "startBattle",
     refused: [],
   });
-  await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  await expect(page.getByText("已保存到本机，可刷新后读取继续。", { exact: true })).toBeVisible();
+  await saveQuestAndWait(page);
   await page.reload();
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
+  await restoreBattle();
   await expect(page.getByRole("button", { name: "开始战斗", exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

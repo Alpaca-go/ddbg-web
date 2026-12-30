@@ -7,7 +7,7 @@ import {
   finishHamletAction,
 } from "./hamlet-actions";
 import { buildingLevelsProblem, recoveryBuildingLevel } from "./hamlet-buildings";
-import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
+import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-hamlet";
 
 export type BlacksmithCommand = {
   readonly type: "visitBlacksmith";
@@ -63,6 +63,9 @@ export function blacksmithOptions(state: GameState) {
   const level = recoveryBuildingLevel(d, "blacksmith");
   const cost = 1 + hamletServiceGoldDeltaFromActiveBossThreat(d);
   return options(state).map(({ original, upgraded }) => ({
+    original,
+    upgraded,
+    cost,
     label: `铁匠 ${["I", "II", "III"][level - 1]}：${original.name} → ${upgraded.level === 2 ? "II" : "III"}（${cost}金${level === 3 ? "，奖励补给骰+1" : ""}）`,
     command: {
       type: "visitBlacksmith",

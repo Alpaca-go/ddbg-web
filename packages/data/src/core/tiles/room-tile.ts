@@ -14,8 +14,8 @@ import { toxicChamberSchema } from "./darkest-04-toxic-chamber-room-tile";
 import { eldritchVaultSchema } from "./darkest-03-eldritch-vault-room-tile";
 import { hallOfAscensionSchema } from "./darkest-02-hall-of-ascension-room-tile";
 import { z } from "zod";
-import { tortureChamberSchema } from "./ruins-02-torture-chamber-room-tile.build";
-import { approvedExtraRuinsTileSchema } from "./approved-ruins-tiles.build";
+import { tortureChamberSchema } from "./ruins-02-torture-chamber-room-tile";
+import { approvedExtraRuinsTileSchema } from "./approved-ruins-tiles";
 import { poolOfRebirthSchema } from "./darkest-01-pool-of-rebirth-room-tile";
 import { ritualChamberSchema } from "./ruins-01-ritual-chamber-room-tile";
 

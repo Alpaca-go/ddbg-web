@@ -1,12 +1,12 @@
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { finishTurn } from "../../shared/dungeon/encounter";
+import { finishTurn } from "../../shared/dungeon/encounter-turn-end";
 import { nextBattleRoll } from "../../shared/battle/battle-roll";
 import { triggerBattlePassive } from "../../shared/battle/battle-passive";
 import { resolveBattlePressure } from "../../shared/core/pressure";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
-import { PROVISION_FACES, PROVISION_LABELS, type ProvisionFace } from "../../shared/trinkets/loot";
+import { PROVISION_FACES, PROVISION_LABELS } from "../../shared/trinkets/loot";
 import type { CoveRoomReviewedEffect } from "../../../../data/src/cove/rooms/room-effect-catalog";
 import { coveRoomEffectActive, readActiveCoveRoomEffect } from "./room-active-effect";
 import { coveHeroInteractProblem } from "./room-interact";
@@ -18,7 +18,11 @@ function storageEffect(
   return e?.kind === "oldStorage" ? e : undefined;
 }
 
-export function coveOldStorageSearch(state: GameState, actorId: string): ApplyResult {
+export function coveOldStorageSearch(
+  state: GameState,
+  actorId: string,
+  mode: "resolve" | "validate" = "resolve",
+): ApplyResult {
   if (!coveRoomEffectActive(state, "oldStorage"))
     return rejectBattleCommand(state, "当前房间无 Old Storage 效果");
   const effect = storageEffect(state);
@@ -33,6 +37,7 @@ export function coveOldStorageSearch(state: GameState, actorId: string): ApplyRe
   const b = state.battle!;
   const turn = b.encounter!.turn;
   if (turn.type !== "hero") return rejectBattleCommand(state, "需要英雄回合");
+  if (mode === "validate") return { state, events: [] };
   let base: ApplyResult = {
     state: {
       ...state,
@@ -160,37 +165,4 @@ function finishSearchTurn(
   actionsLeft: number,
 ): ApplyResult {
   return actionsLeft <= 0 ? finishTurn(state, actorId, events) : { state, events };
-}
-
-export function resolveCoveOldStorageProvision(state: GameState, optionId: string): ApplyResult {
-  const b = state.battle!;
-  const pending = b.pending;
-  if (pending?.type !== "coveOldStorageProvision")
-    return rejectBattleCommand(state, "Old Storage 选择已失效");
-  if (!PROVISION_FACES.includes(optionId as ProvisionFace))
-    return rejectBattleCommand(state, "补给面无效");
-  if (!b.provisions || b.provisions.length >= 16) return rejectBattleCommand(state, "补给池已满");
-  const face = optionId as ProvisionFace;
-  const turn = b.encounter!.turn;
-  const next = {
-    ...state,
-    battle: {
-      ...b,
-      pending: null,
-      provisions: [
-        ...b.provisions,
-        { id: `cove-storage:${b.loot?.provisionCursor ?? b.provisions.length}`, face },
-      ],
-    },
-  };
-  const events = [
-    {
-      type: "roomInteractionResolved" as const,
-      actorId: pending.actorId,
-      message: `Old Storage：获得 ${PROVISION_LABELS[face]}`,
-    },
-  ];
-  return turn.type === "hero" && turn.actions <= 0
-    ? finishTurn(next, pending.actorId, events)
-    : { state: next, events };
 }

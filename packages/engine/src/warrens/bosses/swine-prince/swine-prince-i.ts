@@ -1,3 +1,5 @@
+import { SWINE_PRINCE_I_SCRIPT_ID } from "./script-ids";
+export { SWINE_PRINCE_I_SCRIPT_ID } from "./script-ids";
 import { swinePrinceIContent } from "../../../../../data/src/warrens/bosses/swine-prince/swine-prince-attacks";
 import { getBossScript, registerBossScript } from "../../../core/bosses/registry";
 import { DEFAULT_BOSS_BATTLE_RULES } from "../../../core/bosses/rules";
@@ -13,9 +15,6 @@ import type {
   BossThreatPassiveHamletOk,
   BossWilburMarkOk,
 } from "../../../core/bosses/types";
-
-/** 引擎脚本 id；与印刷卡 id 分离。 */
-export const SWINE_PRINCE_I_SCRIPT_ID = "boss:warrens:swine_prince:1" as const;
 
 /**
  * Boss Description I（风味面）。

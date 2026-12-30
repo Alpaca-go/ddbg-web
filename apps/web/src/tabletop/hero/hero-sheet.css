@@ -1,0 +1,407 @@
+/* 有待决选择时让两栏共享相同的预留宽度。宽屏详情使用正式外壳的第三列。 */
+.tt-root--formal:has(.tt-detail[data-hero-open="true"]) {
+  --tt-reserved-detail: clamp(363px, calc(42vw - 60px), 680px);
+}
+.tt-root--formal .tt-detail[data-hero-open="true"] {
+  width: min(744px, calc(100vw - 267px));
+  min-width: 0;
+  container: hero-panel / inline-size;
+  padding: 0 14px 12px;
+  border: 1px solid #a57a43;
+  box-shadow:
+    inset 0 0 0 4px #0f0b08,
+    0 18px 60px #000b;
+  background: radial-gradient(ellipse at 20% 25%, #3a291b, transparent 55%), #120e0a;
+}
+.tt-root--formal .tt-detail[data-hero-open="true"] .tt-detail__header {
+  position: static;
+  margin: 0 3px;
+  padding: 6px 0;
+  background: none;
+}
+.tt-detail[data-hero-open="true"] .tt-detail__title {
+  font: 20px var(--display);
+  color: #ffd994;
+}
+.tt-detail[data-hero-open="true"] .tt-detail__scroll {
+  scrollbar-gutter: stable;
+  padding: 0 5px;
+}
+.hero-sheet {
+  color: #e0cdb2;
+  font-size: 14px;
+  line-height: 1.5;
+  display: grid;
+  gap: 10px;
+}
+.hero-sheet__banner {
+  display: grid;
+  grid-template-columns: clamp(80px, 10vw, 131px) minmax(0, 1fr) 145px;
+  align-items: center;
+  gap: 16px;
+  min-height: 130px;
+}
+.hero-sheet__banner > .hero-figure {
+  width: 100%;
+  height: clamp(120px, 18vh, 180px);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 6px #000);
+}
+.hero-sheet__banner .tt-detail__card-slot {
+  margin: 0;
+  max-height: 168px;
+}
+.hero-sheet__banner .tt-detail__zoom-btn {
+  width: 100%;
+  max-height: 168px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.tt-root--formal .hero-sheet__banner .tt-detail__hero-stat img {
+  max-height: 142px;
+  object-fit: contain;
+}
+.hero-sheet__banner .tt-detail__hero-stat {
+  max-height: 164px;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+.hero-sheet__banner .tt-detail__hero-stat figcaption {
+  display: none;
+}
+.sheet-name h3 {
+  font: bold clamp(21px, 2.1vw, 29px)/1.2 var(--display);
+  color: #ffc975;
+}
+.sheet-name h3 small {
+  margin-left: 8px;
+  color: #e5c08b;
+  font: 16px/1.2 var(--display);
+}
+.sheet-name > p {
+  color: #c6ad8d;
+}
+.sheet-name dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 9px 0 2px;
+}
+.sheet-name dl > div {
+  background: #0e0b08;
+  border: 1px solid #503b25;
+  text-align: center;
+  padding: 4px 1px;
+}
+.sheet-name dt {
+  font-size: 12px;
+  color: #bca87e;
+}
+.sheet-name dd {
+  font: bold 18px var(--display);
+  color: #ffe2ab;
+  margin: 0;
+}
+.sheet-name dl > div:first-child dd {
+  color: #ff8c71;
+}
+.hero-sheet .sheet-warn {
+  color: #ff967e;
+}
+.hero-sheet nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  padding-block: 4px;
+  background: #16100bea;
+  z-index: 1;
+}
+.hero-sheet button:not(.tt-detail__zoom-btn) {
+  border: 1px solid #705231;
+  color: #dec395;
+  padding: 6px 9px;
+  font-size: 14px;
+}
+.hero-sheet nav button[aria-pressed="true"],
+.hero-sheet button.campaign-primary {
+  background: linear-gradient(#71311e, #42170d);
+  border-color: #bd8848;
+  color: #ffdd9d;
+}
+.sheet-overview {
+  display: grid;
+  grid-template-columns: 0.93fr 1.1fr;
+  gap: 18px;
+}
+.sheet-overview > div + div {
+  border-left: 1px solid #634623;
+  padding-left: 14px;
+}
+.hero-sheet h4,
+.tt-root--formal .hero-sheet h4.tt-detail__section {
+  color: #eabc72;
+  font: 17px/1.4 var(--display);
+  margin: 0 0 5px;
+}
+.hero-sheet :is(p, div) + h4 {
+  margin-top: 12px;
+}
+.sheet-overview p {
+  margin: 3px 0;
+}
+.sheet-overview .tt-detail__status-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.tt-root--formal .hero-sheet .tt-detail__status-list .tt-condition-chip {
+  padding: 3px 5px;
+  font-size: 13px;
+}
+.hero-sheet .tt-rule-box {
+  margin: 3px 0;
+  padding: 8px;
+  background: #100c0a80;
+  border: 1px solid #533a21;
+  border-radius: 0;
+}
+.hero-sheet .tt-rule-box__title {
+  color: #efd5a0;
+}
+.sheet-traits .tt-detail__rule-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.sheet-trinkets .tt-rule-box {
+  display: flex;
+  flex-direction: row;
+  gap: 14px;
+  align-items: center;
+}
+.sheet-trinkets .tt-detail__zoom-btn {
+  width: 145px;
+  flex: none;
+}
+.sheet-trinkets .tt-detail__zoom-btn .card-face__caption {
+  display: none;
+}
+.sheet-trinkets .tt-detail__zoom-btn .card-face {
+  max-width: 140px;
+  width: 140px;
+}
+.tt-root--formal.tt-root--phase-battle .tt-detail[data-hero-open="true"] {
+  bottom: calc(clamp(224px, 27vh, 275px) + 2 * var(--gutter));
+}
+.tt-root--formal.tt-root--phase-battle .hero-sheet__banner {
+  min-height: 100px;
+  grid-template-columns: 96px minmax(0, 1fr) 125px;
+}
+.tt-root--formal.tt-root--phase-battle .hero-sheet__banner :is(.tt-detail__hero-stat img) {
+  height: 110px;
+}
+.tt-root--formal.tt-root--phase-battle .hero-sheet__banner > .hero-figure {
+  height: 114px;
+}
+.tt-root--formal.tt-root--phase-battle .hero-sheet {
+  gap: 6px;
+}
+.tt-root--formal.tt-root--phase-battle .hero-sheet :is(p, li) {
+  line-height: 1.4;
+}
+.hero-sheet__banner > .hero-figure {
+  border-radius: 50% 50% 0 0 / 32% 32% 0 0;
+}
+.sheet-accessory {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.sheet-accessory span {
+  color: #efbea2;
+}
+.skill-slots,
+.skill-edit {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.skill-slots strong {
+  font-size: 15px;
+  color: #ffce78;
+}
+.owned-skills {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin: 6px 0;
+}
+.hero-sheet .owned-skills button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 2px;
+  background: #120f0b;
+  font: 12px/1.25 system-ui;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  white-space: normal;
+}
+.hero-sheet .owned-skills [data-equipped="true"] {
+  background: linear-gradient(#4a2916, #21150f);
+  border-color: #a1733d;
+}
+.hero-sheet .owned-skills [aria-pressed="true"] {
+  outline: 2px solid #fbc669;
+  outline-offset: -2px;
+  color: #ffe09c;
+}
+.owned-skills .skill-emblem {
+  display: block;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  line-height: 46px;
+}
+.owned-skills small {
+  margin-top: auto;
+  font-size: 11px;
+  color: #cab699;
+}
+.owned-skills [data-equipped="true"] small {
+  color: #f1bf7d;
+}
+.skill-edit {
+  gap: 6px;
+  margin: 6px 0 12px;
+}
+.hero-sheet .skill-edit button {
+  font-size: 13px;
+}
+.skill-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 10px;
+}
+.skill-comparison {
+  min-width: 0;
+}
+.skill-comparison h4 {
+  font-size: 15px;
+}
+.skill-comparison > button {
+  width: 100%;
+  background: transparent;
+  padding: 2px;
+}
+.skill-comparison .card-face {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  max-width: 100%;
+  background: transparent;
+}
+.skill-comparison .card-face__print {
+  height: auto;
+  width: 100%;
+  max-height: 25vh;
+  object-fit: contain;
+}
+.skill-comparison .card-face__caption {
+  display: none;
+}
+@media (max-width: 1050px), (max-height: 790px) {
+  .hero-sheet__banner {
+    grid-template-columns: 92px minmax(0, 1fr) 120px;
+    min-height: 103px;
+    gap: 10px;
+  }
+  .hero-sheet__banner > .hero-figure,
+  .tt-root--formal .hero-sheet__banner .tt-detail__hero-stat img {
+    height: 110px;
+  }
+  .hero-sheet {
+    gap: 6px;
+  }
+  .hero-sheet nav button {
+    font-size: 13px;
+    padding: 5px;
+  }
+}
+@media (max-width: 1439px) {
+  .tt-root--formal:not(.tt-root--phase-battle):has([data-testid="dungeon-pending-choice"])
+    .tt-detail[data-hero-open="true"] {
+    width: var(--tt-reserved-detail);
+  }
+}
+@media (min-width: 1440px) {
+  .tt-root--formal .tt-detail[data-hero-open="true"] {
+    width: auto;
+  }
+}
+@container hero-panel (max-width:545px) {
+  .tt-root--formal .hero-sheet__banner {
+    grid-template-columns: 74px minmax(0, 1fr) 96px;
+    gap: 8px;
+    min-height: 104px;
+  }
+  .tt-root--formal .hero-sheet__banner > .hero-figure,
+  .tt-root--formal .hero-sheet__banner .tt-detail__hero-stat img {
+    height: 112px;
+  }
+  .sheet-name dd {
+    font-size: 15px;
+  }
+  .hero-sheet nav button:not(.tt-detail__zoom-btn) {
+    font-size: 13px;
+    padding: 4px;
+  }
+  .owned-skills {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .sheet-overview {
+    gap: 8px;
+  }
+  .sheet-overview > div + div {
+    padding-left: 8px;
+  }
+  .hero-sheet {
+    font-size: 13px;
+  }
+}
+@container hero-panel (max-width:417px) {
+  .tt-root--formal .hero-sheet__banner {
+    grid-template-columns: 57px minmax(0, 1fr) 72px;
+  }
+  .sheet-name dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sheet-name h3 {
+    font-size: 19px;
+  }
+  .sheet-name h3 small {
+    font-size: 14px;
+  }
+  .sheet-name dl > div {
+    padding: 0;
+  }
+  .hero-sheet nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-sheet .tt-rule-box {
+    overflow-wrap: anywhere;
+  }
+  .sheet-trinkets .tt-detail__zoom-btn,
+  .sheet-trinkets .tt-detail__zoom-btn .card-face {
+    width: 100px;
+  }
+}

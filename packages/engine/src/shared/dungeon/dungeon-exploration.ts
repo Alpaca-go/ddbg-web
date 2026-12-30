@@ -1,11 +1,15 @@
+import { rejectDungeonCommand as refuse, dungeonUpdated as finish } from "./dungeon-result";
 import { explorationTrinketReaction } from "../trinkets/trinket-exploration-reactions";
 import die from "../../../../data/normalized/corebox/exploration_die.json";
 import { explorationDieSchema } from "../../../../data/src/shared/exploration";
 import type { ApplyResult, GameState } from "../core/command";
 import type { DungeonCommand, DungeonState } from "./dungeon";
 import { createRng } from "../core/rng";
-import { resolveDungeonPressure } from "./dungeon-pressure";
-import { drawDungeonCurio } from "./dungeon-curio";
+import {
+  resolveDungeonPressure,
+  drawDungeonCurio,
+  continueDungeonExploration,
+} from "./dungeon-resolution";
 import { triggerDungeonPassive } from "./dungeon-passive";
 import { applyBossThreatStressOnProvisionUse } from "../../core/bosses/threat-passive-runtime";
 import { resolveDungeonTrap } from "./dungeon-trap";
@@ -15,104 +19,23 @@ import {
   resolveCoveExplorationReroll,
 } from "../../cove/bosses/siren/siren-exploration";
 import { PROVISION_FACES } from "../trinkets/loot";
-import { readBasicQuest } from "../../../../data/src/shared/quests/basic-quests";
+import { faceLabels } from "./dungeon-exploration-progress";
+export { continueDungeonExploration } from "./dungeon-resolution";
 
 const faces = explorationDieSchema.parse(die).faces;
 const stances = ["aggressive", "defensive", "ranged", "support"] as const;
-const faceLabels = {
-  curio: "Curio",
-  rubble: "Rubble",
-  hunger: "Hunger",
-  blank: "空白",
-  trap: "Trap",
-  darkness: "Stressful Darkness",
-};
-const finish = (state: GameState, dungeon: DungeonState, message: string): ApplyResult => ({
-  state: { ...state, dungeon },
-  events: [{ type: "dungeonUpdated", message }],
-  ...(dungeon.pending ? { pendingChoice: dungeon.pending } : {}),
-});
-const refuse = (state: GameState, message: string): ApplyResult => ({
-  state,
-  events: [{ type: "commandRefused", message }],
-});
-
-/** 已完成骰面不会因压力恢复而重掷；只在剩余骰面为空后移动。 */
-export function continueDungeonExploration(result: ApplyResult): ApplyResult {
-  const d = result.state.dungeon;
-  if (!d || d.phase !== "awaitingHazards" || !d.exploration?.rolls || d.pending) return result;
-  if (d.pendingCurioDraw && !d.heroes.some((h) => h.dead)) {
-    const drawn = drawDungeonCurio(
-      result.state,
-      d.pendingCurioDraw.rollId,
-      d.pendingCurioDraw.optionId,
-    );
-    return { ...drawn, events: [...result.events, ...drawn.events] };
-  }
-  let next: ApplyResult;
-  if (d.heroes.some((h) => h.dead)) {
-    next = finish(
-      result.state,
-      { ...d, phase: "awaitingReplacement", replacementResume: "exploration" },
-      "英雄死亡：等待替换接口，队伍尚未移动",
-    );
-  } else {
-    const remaining = d.exploration.rolls.filter((r) => !r.resolved);
-    const first = remaining[0];
-    if (first) {
-      next = finish(
-        result.state,
-        {
-          ...d,
-          decision: d.decision + 1,
-          pending: {
-            id: `dungeon-die:${d.decision}`,
-            prompt: `${first.heroId}：选择自己的探索骰结算先后`,
-            options: remaining
-              .filter((r) => r.heroId === first.heroId)
-              .map((r) => ({ id: r.id, label: `${r.id} · ${faceLabels[r.face]}` })),
-          },
-        },
-        "按 Aggressive → Defensive → Ranged → Support 结算",
-      );
-    } else {
-      const to = d.exploration.to;
-      const room = d.rooms.find((r) => r.id === to);
-      const cleared = room?.cleared || (room?.kind === "empty" && !d.darkest);
-      const forwardCamps = readBasicQuest(d.questDistribution)?.id === "quest:p012";
-      next = finish(
-        result.state,
-        {
-          ...d,
-          position: to,
-          mustLeaveRoomId: undefined,
-          pending: null,
-          visited: [...new Set([...(d.visited ?? [d.exploration.from]), to])],
-          traversedCorridors: [...(d.traversedCorridors ?? []), [d.exploration.from, to]],
-          rooms: d.rooms.map((r) =>
-            r.id === to ? { ...r, revealed: true, ...(cleared ? { cleared: true } : {}) } : r,
-          ),
-          phase: !room || cleared ? "ready" : "awaitingRoom",
-        },
-        cleared
-          ? forwardCamps && room?.kind === "empty"
-            ? `进入 ${to}：Empty 已清理，保留代币供设营`
-            : `进入 ${to}：Empty 自动清理，移除房间代币`
-          : room
-            ? `进入 ${to}：等待 ${room.kind} 房间效果，未清理代币`
-            : `停在灰点 ${to}，下一段须再次探索，不能侦察`,
-      );
-    }
-  }
-  return { ...next, events: [...result.events, ...next.events] };
-}
 
 /** 所有合法光照下按当前骰面结算，未裁定组合保持停点。 */
 export function applyDungeonExploration(
   state: GameState,
   command:
     | DungeonCommand
-    | { readonly type: "resolveChoice"; readonly choiceId: string; readonly optionId: string },
+    | {
+        readonly type: "resolveChoice";
+        readonly choiceId: string;
+        readonly optionId: string;
+        readonly keepDrawnCurio?: true | undefined;
+      },
 ): ApplyResult {
   const d = state.dungeon!;
   const e = d.exploration;
@@ -258,8 +181,10 @@ export function applyDungeonExploration(
   }
   const roll = rolls.find((r) => d.pending!.id.endsWith(`:${r.id}`) && !r.resolved);
   if (!roll) return refuse(state, "危险结算状态无效");
-  if (roll.face === "curio") return drawDungeonCurio(state, roll.id, command.optionId);
-  if (command.optionId === "attack") return resolveDungeonTrap(state, roll.id, roll.heroId);
+  if (roll.face === "curio")
+    return drawDungeonCurio(state, roll.id, command.optionId, command.keepDrawnCurio);
+  if (command.optionId === "attack")
+    return resolveDungeonTrap(completeDungeonHazard, state, roll.id, roll.heroId);
   if (command.optionId === "light") {
     if (d.explorationSetup!.light <= 0) return refuse(state, "当前光照已为 0，不能选择光照 −1");
     const changed = changeDungeonLight(state, Math.max(0, d.explorationSetup!.light - 1));

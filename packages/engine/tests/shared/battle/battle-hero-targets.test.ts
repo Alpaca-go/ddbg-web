@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { applyCommand, createBattleState } from "../../../src/index";
+import { applyCommand, heroSkillForecast, createBattleState } from "../../../src/index";
 import type {
   BattleEntity,
   GameState,
@@ -227,6 +227,17 @@ describe("英雄多目标命令", () => {
     const moved = applyCommand(played.state, { type: "resolveShuffles" });
     expect(entity(moved.state, "actor")).toMatchObject({ areaId: "a", stance: "defensive" });
     expect(moved.events.filter((e) => e.type === "battleFinished")).toHaveLength(1);
+  });
+  it("多目标试算按各自闪避展示骰面，不读取种子或改变后续回放", () => {
+    const state = change(setup(), "m2", { dodge: 7 }),
+      before = structuredClone(state);
+    const rows = heroSkillForecast(state, command());
+    expect(rows).toMatchObject([{ targetId: "m1", hit: [3] }, { targetId: "m2" }]);
+    expect(rows[0]!.hits).toBeGreaterThan(rows[1]!.hits);
+    expect(heroSkillForecast({ ...state, seed: 1 }, command())).toEqual(rows);
+    expect(state).toEqual(before);
+    expect(applyCommand(state, command())).toEqual(applyCommand(before, command()));
+    expect(heroSkillForecast(state, command(daggers, ["m1", "m1"]))).toEqual([]);
   });
   it("同一颗 7 对不同 Dodge 分别命中 / 落空，只扣一行动且可确定性回放", () => {
     const state = change(setup(), "m2", { dodge: 7 });

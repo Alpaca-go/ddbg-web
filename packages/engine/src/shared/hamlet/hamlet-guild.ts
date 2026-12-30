@@ -6,10 +6,20 @@ import {
   enterBuildingWithCreepingSickness,
   finishHamletAction,
 } from "./hamlet-actions";
-import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-passive-runtime";
+import { hamletServiceGoldDeltaFromActiveBossThreat } from "../../core/bosses/threat-hamlet";
 import { buildingLevelsProblem } from "./hamlet-buildings";
 import { ownedHeroSkills } from "../../core/heroes/hero-loadout";
 import { trinketPoolProblem } from "../trinkets/trinket-acquisition";
+
+/** 只读价格与正式升级共用，村庄付费服务叠加当前首领威胁。 */
+export function guildPrices(d: NonNullable<GameState["dungeon"]>) {
+  const surcharge = hamletServiceGoldDeltaFromActiveBossThreat(d);
+  return {
+    surcharge,
+    hero: { xp: 4, gold: 2 + surcharge },
+    skill: { xp: 2, gold: 1 + surcharge },
+  };
+}
 
 function problem(state: GameState) {
   const d = state.dungeon,
@@ -75,8 +85,8 @@ function problem(state: GameState) {
 function skillUpgrades(state: GameState) {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
-    cost = 1 + hamletServiceGoldDeltaFromActiveBossThreat(d);
-  if (d.gold < cost || (hero.xp ?? 0) < 2) return [];
+    cost = guildPrices(d).skill;
+  if (d.gold < cost.gold || (hero.xp ?? 0) < cost.xp) return [];
   const owned = ownedHeroSkills(hero, d.battleCatalog!)!;
   return owned.flatMap((old) => {
     const next = d.battleCatalog!.skills.filter(
@@ -97,8 +107,8 @@ function heroUpgrade(state: GameState) {
   const d = state.dungeon!,
     hero = currentHamletHero(state)!,
     stat = d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)!,
-    cost = 2 + hamletServiceGoldDeltaFromActiveBossThreat(d);
-  if (d.gold < cost || (hero.xp ?? 0) < 4 || hero.level! >= 3) return null;
+    cost = guildPrices(d).hero;
+  if (d.gold < cost.gold || (hero.xp ?? 0) < cost.xp || hero.level! >= 3) return null;
   const next = d.battleCatalog!.heroStats.filter(
     (s) =>
       s.name === stat.name &&
@@ -114,9 +124,9 @@ function pending(state: GameState): ApplyResult {
     hero = currentHamletHero(state)!,
     remaining = 2 - d.hamlet!.guildUpgrades!,
     nextHero = heroUpgrade(state),
-    repay = hamletServiceGoldDeltaFromActiveBossThreat(d),
-    heroCost = 2 + repay,
-    skillCost = 1 + repay;
+    prices = guildPrices(d),
+    heroCost = prices.hero.gold,
+    skillCost = prices.skill.gold;
   const choice = {
     id: `hamlet-guild:${d.decision}`,
     actorId: hero.id,
@@ -238,7 +248,7 @@ function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
     : hero.skillIds!;
   const updated = {
     ...hero,
-    xp: (hero.xp ?? 0) - 2,
+    xp: (hero.xp ?? 0) - guildPrices(d).skill.xp,
     skillIds,
     permanentlyRemovedSkillIds: [...(hero.permanentlyRemovedSkillIds ?? []), selected.old.id],
     ...(hero.combat ? { combat: { ...hero.combat, skillIds } } : {}),
@@ -260,7 +270,7 @@ function applySkillUpgrade(state: GameState, optionId: string): ApplyResult {
       : {}),
   };
   const count = d.hamlet!.guildUpgrades! + 1;
-  const cost = 1 + hamletServiceGoldDeltaFromActiveBossThreat(d);
+  const cost = guildPrices(d).skill.gold;
   const next = {
     ...state,
     dungeon: {
@@ -292,7 +302,7 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
   const diseaseId = hero.diseaseId;
   const updated = {
     ...hero,
-    xp: (hero.xp ?? 0) - 4,
+    xp: (hero.xp ?? 0) - guildPrices(d).hero.xp,
     heroStatId: nextStat.id,
     level: nextStat.level,
     life: nextStat.life,
@@ -317,7 +327,7 @@ function applyHeroUpgrade(state: GameState): ApplyResult {
   if (d.trinkets && trinketPoolProblem(d.trinkets, heroes))
     return rejectBattleCommand(state, "饰品容量与新英雄等级不一致，未付款");
   const count = d.hamlet!.guildUpgrades! + 1;
-  const cost = 2 + hamletServiceGoldDeltaFromActiveBossThreat(d);
+  const cost = guildPrices(d).hero.gold;
   const next = {
     ...state,
     dungeon: {

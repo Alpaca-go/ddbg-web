@@ -44,7 +44,7 @@ import {
   embarkSkillAllowed,
   isFormalHeroRosterPendingAttributes,
 } from "../core/formal-roster-catalog";
-import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-bridge";
+import { FACE_THE_THREAT_QUEST_ID } from "../../core/bosses/quest-script";
 import {
   FACE_EMBARK_LAYOUT_PLACED,
   requireFaceTheThreatEmbarkPlanForSandbox,

@@ -1,4 +1,4 @@
-import { rejectBattleCommand } from "../../shared/battle/battle";
+import { rejectBattleCommand } from "../../shared/battle/reject-battle-command";
 import type { ApplyResult, GameEvent, GameState } from "../../shared/core/command";
 import type { HeroSkillResolution } from "../../core/heroes/hero-skill";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";

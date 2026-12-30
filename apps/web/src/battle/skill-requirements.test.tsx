@@ -32,7 +32,7 @@ describe("SkillRequirements", () => {
     expect(html).toContain("进攻站位");
     expect(html).toContain("防御站位");
     expect(html).toContain("防护 无视");
-    expect(html).toContain("眩晕 1t");
+    expect(html).toContain("眩晕 1 回合");
     expect(html).toContain("位移 Push 1");
     expect(html).toContain("卡面射程：区域距离 1");
     expect(html).toContain("卡面目标：同一区域内最多 1 个目标");
@@ -60,6 +60,6 @@ describe("SkillRequirements", () => {
     const html = renderToStaticMarkup(<SkillRequirements skill={selfSkill} />);
     expect(html).toContain("卡面目标：自身");
     expect(html).not.toContain("卡面射程");
-    expect(html).toContain("防护 3t（自身）");
+    expect(html).toContain("防护 3 回合（自身）");
   });
 });

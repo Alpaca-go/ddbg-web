@@ -17,7 +17,7 @@ import {
 } from "../../core/bosses/quest-bridge";
 import { createBattleState, rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { ensureBossScriptsForPacks } from "../../shared/core/boss-registration";
 import { sameJsonValue } from "../../shared/core/stable-json";
 import { isCampaignExpeditionMode } from "../../shared/hamlet/campaign-expedition-mode";
 import { createLootState } from "../../shared/trinkets/loot";
@@ -168,7 +168,7 @@ function warrensBossObjectiveMatches(
   const d = state.dungeon;
   const plan = d?.faceTheThreatEmbarkPlan;
   const objective = d?.rooms.find((entry) => entry.id === d.position);
-  ensureCampaignBossScriptsRegistered(d?.contentPacks);
+  ensureBossScriptsForPacks(d?.contentPacks);
   return Boolean(
     d &&
     !state.battle &&

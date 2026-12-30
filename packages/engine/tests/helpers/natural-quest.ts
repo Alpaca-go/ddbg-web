@@ -1,3 +1,5 @@
+import { hasUnfinishedObjectiveHere } from "../../src/shared/dungeon/objective-recovery";
+import { protectingCurioRoll } from "../../src/shared/dungeon/dungeon-curio";
 import { applyCommand } from "../../src/shared/core/command";
 import type { Command, GameEvent, GameState, PendingChoice } from "../../src/shared/core/command";
 import { createCoreDungeonQuest } from "../../src/shared/dungeon/dungeon-quest-entry";
@@ -126,6 +128,13 @@ export function naturalQuest(
       command = { ...command, coveShanties: options.coveShanties };
     if (options.bossEdgeRooms && command.type === "resolveChoice")
       command = { ...command, bossEdgeRooms: true };
+    if (command.type === "joinPreparedReplacements" && hasUnfinishedObjectiveHere(state.dungeon))
+      command = { ...command, resumeObjective: true };
+    if (
+      command.type === "resolveChoice" &&
+      protectingCurioRoll(state.dungeon, command.choiceId, command.optionId)
+    )
+      command = { ...command, keepDrawnCurio: true };
     if (options.allTrinkets) command = { ...command, allTrinkets: true };
     const r = applyCommand(state, command);
     const refused = r.events.find((e) => e.type === "commandRefused");
@@ -269,6 +278,16 @@ export function naturalQuest(
       }
       if (phase !== "awaitingRoom") throw new Error(`dungeon halted ${phase}`);
       const kind = state.dungeon!.rooms.find((r) => r.id === state.dungeon!.position)!.kind;
+      const objective = state.dungeon!.roomResolution;
+      if (
+        kind === "objective" &&
+        objective?.kind === "objective" &&
+        objective.roomId === state.dungeon!.position &&
+        !objective.completed
+      ) {
+        step({ type: "resolveDungeonRoom" });
+        continue;
+      }
       if (
         kind === "lair" ||
         kind === "treasure" ||
@@ -500,6 +519,12 @@ export function naturalQuest(
     if (dungeonPhase() === "awaitingProvisions") {
       step({ type: "rollDungeonProvisions" });
       settle();
+      // 入场威胁也可能触发死亡，须在选择第一条路线前完成替补。
+      if (handleDeaths && !options.preferWipeout && dungeonPhase() === "awaitingReplacement") {
+        room();
+        if (state.dungeon!.campaignFailure)
+          return { initial, state, commands, events, stopReason: null };
+      }
     } else if (dungeonPhase() !== "ready") {
       throw new Error(`unexpected dungeon phase ${dungeonPhase()}`);
     }

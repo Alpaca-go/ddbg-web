@@ -1,5 +1,5 @@
 import { bossEnabledForPacks } from "../../../../data/src/shared/content-packs";
-import { ensureCampaignBossScriptsRegistered } from "../../shared/core/registry";
+import { ensureBossScriptsForPacks } from "../../shared/core/boss-registration";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import { applyActiveBossThreatToDungeon } from "./active-boss-threat";
@@ -28,7 +28,7 @@ export function setActiveBossThreat(
   if (command.scriptId !== null) {
     if (!bossEnabledForPacks(d.contentPacks, command.scriptId))
       return rejectBattleCommand(state, "该 Boss 所属扩展包未启用");
-    ensureCampaignBossScriptsRegistered(d.contentPacks);
+    ensureBossScriptsForPacks(d.contentPacks);
     if (!getBossScript(command.scriptId))
       return rejectBattleCommand(state, `未知或未注册的 Boss 脚本：${command.scriptId}`);
   }

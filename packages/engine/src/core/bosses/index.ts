@@ -132,8 +132,8 @@ export type {
   CoveBossIdentity,
 } from "./threat-description-catalog";
 export { applyActiveBossThreatToDungeon } from "./active-boss-threat";
+export { ensureCoreBossScriptsRegistered } from "./boss-scripts";
 export {
-  ensureCoreBossScriptsRegistered,
   ensureNecromancerIBossScriptRegistered,
   NECROMANCER_I_COMBAT_ABILITY_CARD_ID,
   NECROMANCER_I_COMBAT_MONSTER_CARD_ID,
@@ -570,7 +570,7 @@ export {
   type ApplyTemplarWarlordStingerShotCommand,
   type ApplyTemplarWarlordTormentCommand,
 } from "./templars/darkest-templars-skills-acc";
-export { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "./final/final-battle-deploy";
+export { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "./final/final-battle-areas";
 
 export {
   ensureNecromancerIIIBossScriptRegistered,

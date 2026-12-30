@@ -6,11 +6,8 @@ import { fixedDamageResolution } from "../../shared/battle/battle-fixed-damage";
 import { applySkillHealth } from "../../shared/battle/battle-health";
 import { applyBattleSkillStatuses } from "../../shared/battle/battle-skill-status";
 import { resolveBattlePressure } from "../../shared/core/pressure";
-import {
-  endAfterCasualties,
-  newlyDefeatedIds,
-  removeCasualties,
-} from "../../shared/dungeon/encounter";
+import { endAfterCasualties, removeCasualties } from "../../shared/dungeon/encounter-casualties";
+import { newlyDefeatedIds } from "../../shared/dungeon/encounter-state";
 
 /** 实际落点／回合结束站立；完整坑效果先于Vertigo。 */
 export function applySpikedPit(state: GameState, entityId: string): ApplyResult | null {

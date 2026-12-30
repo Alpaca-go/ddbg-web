@@ -50,8 +50,10 @@ describe("SemanticIconBadge 与 SemanticTextLines", () => {
     expect(html).toContain(">流血</span>");
     expect(html).toContain("抗性：持续时间 -1t（最低 1t）");
 
-    expect(formatStatusStackLabel({ kind: "bleed", remaining: 3, amount: 2 })).toBe("流血 2·3t");
-    expect(formatStatusStackLabel({ kind: "guard", remaining: 2 })).toBe("守护 2t");
+    expect(formatStatusStackLabel({ kind: "bleed", remaining: 3, amount: 2 })).toBe(
+      "流血 2 · 3 回合",
+    );
+    expect(formatStatusStackLabel({ kind: "guard", remaining: 2 })).toBe("守护 2 回合");
     expect(statusStackTooltip({ kind: "blight", remaining: 2, amount: 3 })).toContain(
       "腐蚀 (Blight) 3点 · 剩余 2 回合",
     );

@@ -1820,13 +1820,6 @@
 .shell--formal-battle > .topbar[hidden] {
   display: none;
 }
-.tt-formal-center__scroll:has(.shell--formal-battle) > [aria-label="任务存档"] {
-  padding: 0.25rem 0.5rem;
-}
-.tt-formal-center__scroll:has(.shell--formal-battle) > [aria-label="任务存档"] button {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.72rem;
-}
 .tt-root--formal .shell--formal-battle {
   padding: 0.45rem;
   margin: 0;
@@ -2028,9 +2021,13 @@
 .tt-battle-actions[data-active-tab="skills"] [data-action-group="skills"],
 .tt-battle-actions[data-active-tab="move"] [data-action-group="move"],
 .tt-battle-actions[data-active-tab="stance"] [data-action-group="stance"],
+.tt-battle-actions[data-active-tab="room"] [data-action-group="room"],
 .tt-battle-actions[data-active-tab="loot"] [data-action-group="loot"],
 .tt-battle-actions[data-active-tab="provisions"] [data-action-group="provisions"] {
   display: block;
+}
+.tt-battle-actions .room-actions:empty::after {
+  content: "当前区域没有可用的房间或任务操作。";
 }
 .tt-battle-actions fieldset {
   min-width: 0;
@@ -2246,12 +2243,15 @@
       [data-testid="dungeon-pending-choice"]
     )
     .tt-formal-center {
-    margin-right: calc(min(20rem, 45vw) + 0.55rem);
+    margin-right: calc(var(--tt-reserved-detail, min(20rem, 45vw)) + var(--gutter, 0.55rem));
   }
 }
 @media (min-width: 1440px) {
   .tt-root--formal.tt-root--detail-open {
-    grid-template-columns: minmax(13.5rem, 15rem) minmax(0, 1fr) minmax(17rem, 20rem);
+    grid-template-columns: minmax(13.5rem, 15rem) minmax(0, 1fr) var(
+        --tt-reserved-detail,
+        minmax(17rem, 20rem)
+      );
     grid-template-areas: "top top top" "party center detail" "init dock dock";
   }
   .tt-root--formal.tt-root--detail-open:not(.tt-root--phase-battle) {

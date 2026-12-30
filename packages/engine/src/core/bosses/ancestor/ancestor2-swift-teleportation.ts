@@ -7,7 +7,7 @@ import {
 } from "../../../shared/battle/battle";
 import { nextBattleRoll } from "../../../shared/battle/battle-roll";
 import type { SkillStance } from "../../heroes/hero-skill";
-import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-deploy";
+import { FINAL_BATTLE_MONSTER_STANCE_AREAS } from "../final/final-battle-areas";
 import { readFinalFormSequence } from "../final/final-form-sequence";
 import { isAbsoluteNothingnessEntity } from "./ancestor2-absolute-nothingness";
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { FLOW_PHASE_BREADCRUMB, type FlowPhaseId } from "./phase/flow-phase";
 import { resolveEffectiveFlowPhase, resolveFlowStepText } from "./phase/engine-bridge";
+import { QuestThumb } from "./quest-thumb";
 import { TabletopTopBar } from "./sections/tabletop-top-bar";
 import { TabletopPartyColumn } from "./sections/tabletop-party-column";
 import { TabletopInitiativePanel } from "./sections/tabletop-initiative-panel";
@@ -76,6 +77,7 @@ export function TabletopView() {
         data-phase={flowPhase}
       >
         <TabletopTopBar
+          questThumb={QuestThumb}
           phase={flowPhase}
           stepText={flowStepText}
           quest={state.quest}

@@ -1,7 +1,7 @@
 import { normalizedTrinketCardSchema } from "../../../../data/src/shared/schema";
 import type { NormalizedTrinketCard } from "../../../../data/src/shared/schema";
 import { createRng } from "../core/rng";
-import { validCard } from "../core/card-validation";
+import { replayCatalog, validCard } from "../core/card-validation";
 
 type Hero = { readonly id: string; readonly level?: number; readonly dead?: boolean };
 export type TrinketPool = {
@@ -64,10 +64,9 @@ export function createTrinketPool(
   return pool;
 }
 
-function trinketCardOk(card: NormalizedTrinketCard, expectedLevel?: number) {
+function trinketCardOk(card: NormalizedTrinketCard) {
   return (
     validCard(normalizedTrinketCardSchema, card) &&
-    (expectedLevel === undefined || card.level === expectedLevel) &&
     card.back_level === card.level &&
     card.copies === 1 &&
     idsFor(card.level).includes(card.id) &&
@@ -75,6 +74,15 @@ function trinketCardOk(card: NormalizedTrinketCard, expectedLevel?: number) {
     card.id === `trinket:p${String(card.pages[0]).padStart(3, "0")}`
   );
 }
+
+const trinketCatalog = replayCatalog((cards: TrinketPool["cards"]) => {
+  const byId = new Map<string, NormalizedTrinketCard>();
+  for (const card of cards) {
+    if (!trinketCardOk(card) || byId.has(card.id)) return null;
+    byId.set(card.id, card);
+  }
+  return byId;
+});
 
 /** 只校验身份 / 持牌与容量；不解释卡面未知图标或执行饰品能力。 */
 export function trinketPoolProblem(pool: TrinketPool, heroes: readonly Hero[]): string | null {
@@ -111,17 +119,12 @@ export function trinketPoolProblem(pool: TrinketPool, heroes: readonly Hero[]): 
     ),
   ];
   const foreignIds = [...archivedIds, ...foreignHeldIds];
-  const dungeonCards = pool.cards.filter((c) => c.level === pool.level);
-  const foreignCards = pool.cards.filter((c) => c.level !== pool.level);
+  const byId = trinketCatalog(pool.cards);
   if (
-    dungeonCards.length !== canonical.length ||
-    new Set(dungeonCards.map((c) => c.id)).size !== canonical.length ||
-    canonical.some(
-      (id) => !dungeonCards.some((c) => c.id === id && trinketCardOk(c, pool.level)),
-    ) ||
-    foreignCards.length !== foreignIds.length ||
-    new Set(foreignCards.map((c) => c.id)).size !== foreignIds.length ||
-    foreignIds.some((id) => !foreignCards.some((c) => c.id === id && trinketCardOk(c)))
+    !byId ||
+    byId.size !== canonical.length + foreignIds.length ||
+    canonical.some((id) => byId.get(id)?.level !== pool.level) ||
+    foreignIds.some((id) => !byId.has(id) || byId.get(id)!.level === pool.level)
   )
     return "饰品需要完整等级牌堆及获批身份，不能修改概率";
   const holders = [...heroes, ...(pool.reservedHeroes ?? [])];
@@ -135,7 +138,7 @@ export function trinketPoolProblem(pool: TrinketPool, heroes: readonly Hero[]): 
         !c ||
         !holders.some((h) => h.id === c.heroId) ||
         !["upright", "inverted"].includes(c.face) ||
-        !pool.cards.some((card) => card.id === c.cardId && !card.verification.unverified),
+        byId.get(c.cardId)?.verification.unverified !== false,
     ) ||
     holders.some((h) => pool.held.filter((c) => c.heroId === h.id).length > h.level!) ||
     (pool.incoming &&

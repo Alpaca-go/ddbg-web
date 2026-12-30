@@ -8,6 +8,9 @@ import {
 } from "../../../src/shared/quest/rule-state-projection";
 import {
   createCompactQuestSave,
+  prepareCompactQuestSave,
+  verifyCompactQuestSave,
+  createQuestRecoveryCopy,
   createQuestSave,
   loadQuestSave,
 } from "../../../src/shared/quest/quest-save";
@@ -15,6 +18,7 @@ import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-ques
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import type { QuestStart } from "../../../../data/src/shared/quest-save";
+import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 import { coreParty, coreQuestSources } from "../../helpers/core-quest";
 
 const start: QuestStart = {
@@ -86,6 +90,18 @@ describe("QuestSave v2 compact rule-state projection", () => {
 
     const restored = loadQuestSave(JSON.parse(JSON.stringify(v2)), coreQuestSources);
     expect(restored.game).toEqual(offered.state);
+    let cursor = initial();
+    const eventLog = fullCommands.flatMap((command) => {
+      const next = applyCommand(cursor, command);
+      cursor = next.state;
+      return next.events;
+    });
+    expect(eventLog.length).toBeGreaterThan(offered.events.length);
+    for (const loaded of [restored, loadQuestSave(v1, coreQuestSources)]) {
+      expect(loaded.events).toEqual(offered.events);
+      expect(loaded.eventLog).toEqual(eventLog);
+    }
+    expect(v2).not.toHaveProperty("eventLog");
   });
 
   it("keeps rule-state digest invariant under cosmetic UI copy and static catalog metadata edits", () => {
@@ -180,4 +196,70 @@ describe("QuestSave v2 compact rule-state projection", () => {
     tamperedDigest.stateDigest = `sha256:${"0".repeat(64)}`;
     expect(() => loadQuestSave(tamperedDigest, coreQuestSources)).toThrow(/快照与回放不一致/);
   });
+});
+
+it("可传输的保存输入不携带目录，错误规则态、缺少命令与无效参数不能写入", () => {
+  const command: Command = { type: "rollDungeonProvisions" };
+  const game = applyCommand(initial(), command).state;
+  const input = structuredClone(prepareCompactQuestSave(start, [command], game));
+  expect(JSON.stringify(input)).not.toContain("battleCatalog");
+  expect(verifyCompactQuestSave(input, coreQuestSources)).toEqual(
+    createCompactQuestSave(start, [command], game, coreQuestSources),
+  );
+  expect(() => verifyCompactQuestSave({ ...input, commands: [] }, coreQuestSources)).toThrow();
+  expect(() =>
+    verifyCompactQuestSave({ ...input, projectedGame: "{}" }, coreQuestSources),
+  ).toThrow();
+  const extra = Object.assign({}, command, { unexpected: true });
+  expect(() => verifyCompactQuestSave({ ...input, commands: [extra] }, coreQuestSources)).toThrow();
+});
+
+it("本战开局副本严格重放完整原档和独立前缀，不能用副本绕过后缀校验", () => {
+  const run = naturalQuest(1, "quest:p001");
+  const entry = { ...start, party: naturalParty };
+  const battle = run.commands.findIndex((c) => c.type === "startBattle") + 1;
+  expect(battle).toBeGreaterThan(1);
+  const log = run.commands.slice(0, battle + 1);
+  expect(log.at(-1)?.type).toBe("drawInitiative");
+  const play = (commands: readonly Command[]) =>
+    commands.reduce((game, c) => applyCommand(game, c).state, run.initial);
+  const atDraw = play(log);
+  const input = prepareCompactQuestSave(entry, log, atDraw);
+  const original = structuredClone(input);
+  const copy = createQuestRecoveryCopy(input, coreQuestSources, "battle");
+  const before = loadQuestSave(copy, coreQuestSources);
+  expect(before.commands).toEqual(log.slice(0, battle));
+  expect(copy.stateDigest).toBe(computeRuleStateDigest(play(before.commands)));
+  expect(computeRuleStateDigest(applyCommand(before.game, log.at(-1)!).state)).toBe(
+    computeRuleStateDigest(atDraw),
+  );
+  expect(input).toEqual(original);
+  expect(() => createQuestRecoveryCopy(input, coreQuestSources, "beforeQuest")).toThrow(/没有可/);
+  expect(() =>
+    createQuestRecoveryCopy({ ...input, projectedGame: "{}" }, coreQuestSources, "battle"),
+  ).toThrow(/不一致/);
+  expect(() =>
+    createQuestRecoveryCopy(
+      { ...input, commands: [...log, { type: "startBattle" }] },
+      coreQuestSources,
+      "battle",
+    ),
+  ).toThrow(/无法回放/);
+  expect(() =>
+    createQuestRecoveryCopy(
+      prepareCompactQuestSave(entry, run.commands, run.state),
+      coreQuestSources,
+      "battle",
+    ),
+  ).toThrow(/没有可/);
+  // 已迁移档的兼容范围只裁到副本终点，超出原档的范围仍拒绝。
+  const old = {
+    ...input,
+    start: { ...input.start, collectorPlacementRules: { legacyCommandCount: log.length } },
+  };
+  const historical = createQuestRecoveryCopy(old, coreQuestSources, "battle");
+  expect(historical.start.collectorPlacementRules).toEqual({ legacyCommandCount: battle });
+  expect(loadQuestSave(historical, coreQuestSources).commands).toEqual(before.commands);
+  old.start.collectorPlacementRules.legacyCommandCount++;
+  expect(() => createQuestRecoveryCopy(old, coreQuestSources, "battle")).toThrow(/范围超出日志/);
 });

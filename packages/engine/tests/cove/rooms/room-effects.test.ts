@@ -1,3 +1,5 @@
+import { readCoveRoomAction } from "../../../src/cove/rooms/command";
+import { nextBattleRoll } from "../../../src/shared/battle/battle-roll";
 import { describe, expect, it } from "vitest";
 import {
   coveOrdinaryRoomEffects,
@@ -161,6 +163,77 @@ describe.each([1, 2, 3, 4, 5, 6, 7, 8, 9] as const)("Cove 房间 %i 区域标记
     expect(coveStygianRoomsSchema.parse(coveStygian).cards[page - 1]!.reviewedEffect).toEqual(
       stygian,
     );
+  });
+});
+
+describe("Cove 房间行动", () => {
+  it("按当前房间、难度和补给显示操作与禁用原因", () => {
+    const areas = baseAreas(["B", "C"]);
+    const stash = readCoveRoomAction(battleState("room:cove:03", areas));
+    expect(stash?.command).toEqual({ type: "coveStashSearch", actorId: "h0" });
+    const unearth = battleState(
+      "room:cove:04",
+      applyCoveRoomEffectToAreas(areas, coveOrdinaryRoomEffects[4]!),
+    );
+    const action = readCoveRoomAction(unearth)!;
+    expect(action.command.type).toBe("coveUnearth");
+    expect(action.disabledReason).toContain("铲子");
+    expect(applyCommand(unearth, action.command).events).toContainEqual(
+      expect.objectContaining({ type: "commandRefused", message: action.disabledReason }),
+    );
+    expect(readCoveRoomAction(battleState("room:cove:05", areas))).toBeUndefined();
+    expect(readCoveRoomAction(battleState("room:cove:05", areas, "stygian"))).toMatchObject({
+      command: { type: "coveBlessedIdol" },
+      areas: ["B"],
+    });
+  });
+
+  it.each([
+    ["room:cove:06", "C", "coveHideout"],
+    ["room:cove:07", "D", "coveOldStorageSearch"],
+  ] as const)("%s 最后一行动取得第 17 颗补给，弃置后继续结束回合", (room, area, command) => {
+    const base = battleState(room, baseAreas([area, "B"]));
+    const battle = base.battle!;
+    const turn = battle.encounter!.turn;
+    if (turn.type !== "hero") throw Error("expected hero");
+    let seed = 1;
+    while (nextBattleRoll(seed, battle.rngCursor) < 4 || nextBattleRoll(seed, battle.rngCursor) > 8)
+      seed++;
+    const state: GameState = {
+      ...base,
+      seed,
+      inventoryOverflow: true,
+      battle: {
+        ...battle,
+        provisions: Array.from({ length: 16 }, (_, i) => ({
+          id: "item" + i,
+          face: "food" as const,
+        })),
+        encounter: { ...battle.encounter!, turn: { ...turn, actions: 1 } },
+      },
+    };
+    const action = readCoveRoomAction(state)!;
+    expect(action.command.type).toBe(command);
+    expect(action.disabledReason).toBeUndefined();
+    const first = applyCommand(state, action.command);
+    expect(first.pendingChoice?.options.map((o) => o.id)).toContain("tool");
+    const second = applyCommand(first.state, {
+      type: "resolveChoice",
+      choiceId: first.pendingChoice!.id,
+      optionId: "tool",
+    });
+    expect(second.state.battle!.provisions).toHaveLength(17);
+    expect(second.pendingChoice?.options).toHaveLength(17);
+    expect(second.state.battle!.encounter!.turn).toMatchObject({ type: "hero", actions: 0 });
+    const done = applyCommand(second.state, {
+      type: "resolveChoice",
+      choiceId: second.pendingChoice!.id,
+      optionId: "item0",
+    });
+    expect(done.state.battle!.provisions).toHaveLength(16);
+    expect(done.state.battle!.provisions!.at(-1)?.face).toBe("tool");
+    expect(done.state.battle!.encounter!.turn.type).toBe("awaitingInitiative");
+    expect(done.state.inventoryOverflowHold).toBeUndefined();
   });
 });
 

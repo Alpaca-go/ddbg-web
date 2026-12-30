@@ -1,4 +1,10 @@
 import { expect } from "@playwright/test";
+import {
+  loadQuestAndWait,
+  saveQuestAndWait,
+  seedLocalQuestSave,
+} from "../helpers/local-quest-save";
+import type { QuestSave } from "../../../../packages/data/src/shared/quest-save";
 import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
@@ -12,7 +18,7 @@ test("真实公开日志停点：点击消毒、保存刷新恢复，资源只�
     optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true },
   });
-  let save: unknown;
+  let save: QuestSave;
   try {
     const load = (path: string) =>
       server.ssrLoadModule(fileURLToPath(new URL(path, import.meta.url)));
@@ -34,13 +40,9 @@ test("真实公开日志停点：点击消毒、保存刷新恢复，资源只�
     await server.close();
   }
   await page.goto("/");
-  await page.evaluate(async (data) => {
-    const path = "/src/dungeon-sandbox/save/quest-save-storage.ts";
-    const { writeLocalQuestSave } = await import(/* @vite-ignore */ path);
-    await writeLocalQuestSave(JSON.stringify(data));
-  }, save);
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
-  await page.getByRole("tab", { name: "战利品", exact: true }).click();
+  await seedLocalQuestSave(page, save);
+  await loadQuestAndWait(page);
+  await page.getByRole("tab", { name: "房间与任务", exact: true }).click();
   const button = page.getByRole("button", { name: "消毒橡树（1行动＋1药水）", exact: true });
   await expect(button).toBeEnabled();
   const read = () =>
@@ -60,10 +62,9 @@ test("真实公开日志停点：点击消毒、保存刷新恢复，资源只�
   const after = await read();
   expect(after).toEqual({ potions: before.potions - 1, done: true, count: before.count + 1 });
   await page.screenshot({ path: testInfo.outputPath("disinfected-oak.png"), fullPage: true });
-  await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "已保存" })).toBeVisible();
+  await saveQuestAndWait(page);
   await page.reload();
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  await loadQuestAndWait(page);
   await expect(page.getByTestId("infected-oak-completed")).toBeVisible();
   expect(await read()).toEqual(after);
 });
