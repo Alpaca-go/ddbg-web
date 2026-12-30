@@ -53,6 +53,8 @@
 - Cove 与 Weald 使用同一顶层结构：`catalog.ts`、`index.ts`、`mechanics.ts`，以及 `battle/`、`bosses/`、`monsters/`、`quests/`、`rooms/`、`tiles/`。三包（含 Core）的完整骨架、允许的目录与命名规则见下文[扩展包结构标准](#扩展包结构标准)；`pnpm lint` 会用 `check-package-structure.mjs` 校验。两包的 `bosses/` 均采用包根统一门面（`boss-deploy.ts`、`encounter.ts`、`monster-action.ts`、`hamlet.ts`、`boss-act-entry.ts`、`higher-boss-entries.ts`）加逐 Boss 子目录；牌堆重建各自放在 `<pack>/quests/quest-sources.ts`，共享入口只按地点分派。只在一包存在的机制不预建空目录，新增时按同一命名补在对应类型目录，不为了目录对称引入空壳模块。
 - Boss 专属脚本、部署和结算集中在 `<pack>/bosses/<boss>/`。多个 Boss 共用的接口与调度保留在 `bosses/`。
 - 可复用的状态结算原语留在 `shared/`。测试专用脚本和夹具放在 `packages/engine/tests/helpers/`。
+- 遭遇命令从 `shared/dungeon/encounter.ts` 进入。轮次、回合起止、伤亡、技能记账分别在同目录的 `encounter-*` 模块。共享技能由 `shared/battle/battle-skill-flow.ts` 续接。地牢压力、探索骰和奇物行由 `shared/dungeon/dungeon-resolution.ts` 续接。需要继续上层操作时由调用方传入函数，状态和存档只保留数据。
+- [模块依赖测试](../packages/engine/tests/shared/core/module-dependencies.test.ts)检查引擎内部相对路径的静态值导入和转出。纯类型依赖及动态加载不参与此检查。
 
 ### 英雄注解层（2026-11-26 定稿）
 

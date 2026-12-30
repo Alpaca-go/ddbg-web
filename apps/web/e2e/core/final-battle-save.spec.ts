@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { loadQuestAndWait } from "../helpers/local-quest-save";
+import { loadQuestAndWait, saveQuestAndWait } from "../helpers/local-quest-save";
 import { ssrTest } from "../helpers/ssr-test";
 import { createServer } from "vite";
 import { fileURLToPath } from "node:url";
@@ -112,8 +112,7 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
       });
     const before = await readStop();
     expect(before.turn).toMatchObject({ type: "halted", reason: "heroesDefeated" });
-    await page.getByRole("button", { name: "保存进度", exact: true }).click();
-    await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
+    await saveQuestAndWait(page);
     await page.reload();
     await restoreBattle();
     expect(await readStop()).toEqual(before);
@@ -139,8 +138,7 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
     last: "startBattle",
     refused: [],
   });
-  await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
+  await saveQuestAndWait(page);
   await page.reload();
   await restoreBattle();
   await expect(page.getByRole("button", { name: "开始战斗", exact: true })).toHaveCount(0);

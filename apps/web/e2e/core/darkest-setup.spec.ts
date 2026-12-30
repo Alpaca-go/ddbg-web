@@ -1,5 +1,6 @@
 import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test } from "@playwright/test";
+import { loadQuestAndWait, saveQuestAndWait, waitForQuestFile } from "../helpers/local-quest-save";
 import { readFile } from "node:fs/promises";
 
 test("最暗任务：16房建局、开局补给及本机存档恢复", async ({ page }) => {
@@ -19,10 +20,9 @@ test("最暗任务：16房建局、开局补给及本机存档恢复", async ({ 
   await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
   for (const id of "ABCDEFGHIJKLMNOP")
     await expect(page.getByTestId(`dungeon-node-${id}`)).toHaveCount(1);
-  await page.getByRole("button", { name: "保存进度", exact: true }).click();
-  await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
+  await saveQuestAndWait(page);
   await page.reload();
-  await page.getByRole("button", { name: "读取本机存档", exact: true }).click();
+  await loadQuestAndWait(page);
   await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
   await expect(page.getByTestId("dungeon-node-P")).toHaveCount(1);
   await page.getByText("存档文件", { exact: true }).click();
@@ -56,6 +56,7 @@ test("最暗任务：16房建局、开局补给及本机存档恢复", async ({ 
     mimeType: "application/json",
     buffer: exported,
   });
+  await waitForQuestFile(page, json.commands.length);
   await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
   await expect(page.getByTestId("dungeon-node-P")).toHaveCount(1);
   expect(await page.evaluate(() => localStorage.getItem("ddbg.core-quest.save.v1"))).toBe(

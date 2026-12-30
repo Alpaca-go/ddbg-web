@@ -2,13 +2,9 @@ import { heroName, partyName } from "../../shared/hero-name";
 import { provisionTallyLine } from "../expedition/provision-tally";
 import { CampaignIcon } from "../../card-art/campaign-art";
 import { useRef } from "react";
-import { WARRENS_STYGIAN_ROOM_RULES } from "../../../../../packages/data/src/warrens/rooms/stygian-rooms";
+import { advanceActCommand } from "../campaign-options";
 import type { PendingChoice } from "@ddbg/engine";
-import {
-  CURRENT_WARRENS_LEVEL_TWO_QUESTS,
-  CURRENT_WARRENS_LEVEL_THREE_QUESTS,
-  readBasicQuest,
-} from "../../../../../packages/data/src/shared/quests/basic-quests";
+import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import {
   upgradableBuildings,
   recoveryBuildingLevel,
@@ -266,47 +262,7 @@ export function QuestSummaryPanel({
                     <div data-testid="ruins-act-advance">
                       <button
                         disabled={!!pendingChoice || readiness?.kind !== "ready"}
-                        onClick={() =>
-                          dispatch({
-                            type: "advanceRuinsAct",
-                            ...(d.campaignLevel === 1 &&
-                            d.warrensLevelOneBosses &&
-                            d.bossLocationSources &&
-                            d.locationBossThreats &&
-                            d.contentPacks?.includes("warrens")
-                              ? {
-                                  warrensSwinePrinceII: true,
-                                  warrensFleshII: true,
-                                  warrensVvulfII: true,
-                                }
-                              : {}),
-                            ...(d.campaignLevel === 1 &&
-                            d.warrensLevelOneQuests &&
-                            d.contentPacks?.includes("warrens") &&
-                            (d.mode !== "stygian" ||
-                              d.warrensStygianRoomRules === WARRENS_STYGIAN_ROOM_RULES)
-                              ? { warrensLevelTwoQuests: CURRENT_WARRENS_LEVEL_TWO_QUESTS }
-                              : {}),
-                            ...(d.campaignLevel === 2 &&
-                            d.warrensLevelOneBosses &&
-                            d.bossLocationSources &&
-                            d.locationBossThreats &&
-                            d.contentPacks?.includes("warrens")
-                              ? {
-                                  warrensSwinePrinceIII: true,
-                                  warrensFleshIII: true,
-                                  warrensVvulfIII: true,
-                                }
-                              : {}),
-                            ...(d.campaignLevel === 2 &&
-                            d.warrensLevelOneQuests &&
-                            d.contentPacks?.includes("warrens") &&
-                            (d.mode !== "stygian" ||
-                              d.warrensStygianRoomRules === WARRENS_STYGIAN_ROOM_RULES)
-                              ? { warrensLevelThreeQuests: CURRENT_WARRENS_LEVEL_THREE_QUESTS }
-                              : {}),
-                          })
-                        }
+                        onClick={() => dispatch(advanceActCommand(d))}
                       >
                         推进战役至{(d.campaignLevel ?? 1) + 1}级
                       </button>
