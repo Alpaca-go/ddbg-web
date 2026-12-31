@@ -1,112 +1,28 @@
 import "../web-catalogs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import {
   computeRuleStateDigest,
-  createCampaignQuest,
   createCompactQuestSave,
+  prepareCompactQuestSave,
+  canLeaveDungeon,
+  applyCommand,
   createQuestSave,
-  drawInitialQuestOffers,
   stagecoachWaitingTokens,
+  type GameEvent,
   type QuestStart,
 } from "@ddbg/engine";
 import { taskSources } from "../../../src/dungeon-sandbox/task-sources";
 import { campaignAction } from "../../../src/dungeon-sandbox/campaign-action";
+import { playerEvent } from "../../../src/dungeon-sandbox/player-event";
+import { FormalDungeonExplorationView } from "../../../src/dungeon-sandbox/formal/formal-dungeon-exploration-view";
+import { endingHighlight } from "../../../src/dungeon-sandbox/quest-return/ending-highlight";
 import { replayQuest } from "../../../src/dungeon-sandbox/save/quest-replay";
 import { coreMissions } from "./core";
 import { mixedMissions } from "./mixed";
 import { playMissions, pending, type Progress } from "./player";
-
-const hellion = {
-  heroStatId: "hero_stat:core:h02:p003:front",
-  stance: "aggressive" as const,
-  skillIds: ["hero_skill:core:h02:p025", "hero_skill:core:h02:p031", "hero_skill:core:h02:p022"],
-};
-const vestal = {
-  heroStatId: "hero_stat:core:h05:p009:front",
-  stance: "support" as const,
-  skillIds: ["hero_skill:core:h05:p088", "hero_skill:core:h05:p094", "hero_skill:core:h05:p097"],
-};
-const core: QuestStart = {
-  seed: 15,
-  mode: "radiant",
-  contentPacks: ["core"],
-  initialQuestDrawMode: "hamlet-quest-draw:ruins-two",
-  questId: "quest:p001",
-  bossEdgeRooms: true,
-  party: [
-    hellion,
-    {
-      heroStatId: "hero_stat:core:h01:p001:front",
-      stance: "defensive",
-      skillIds: [
-        "hero_skill:core:h01:p001",
-        "hero_skill:core:h01:p004",
-        "hero_skill:core:h01:p016",
-      ],
-    },
-    {
-      heroStatId: "hero_stat:core:h04:p007:front",
-      stance: "ranged",
-      skillIds: [
-        "hero_skill:core:h04:p064",
-        "hero_skill:core:h04:p067",
-        "hero_skill:core:h04:p073",
-      ],
-    },
-    vestal,
-  ],
-};
-const mixed: QuestStart = {
-  seed: 27,
-  mode: "stygian",
-  contentPacks: ["core", "weald", "warrens", "cove"],
-  initialQuestDrawMode: "hamlet-quest-draw:split-weald-cove",
-  questId: "quest:weald:p002",
-  bossEdgeRooms: true,
-  wealdHigherQuestOffers: "tasks-v1",
-  party: [
-    hellion,
-    {
-      heroStatId: "hero_stat:warrens:h14:p028:front",
-      stance: "defensive",
-      skillIds: [
-        "hero_skill:warrens:h14:p274",
-        "hero_skill:warrens:h14:p277",
-        "hero_skill:warrens:h14:p289",
-      ],
-    },
-    {
-      heroStatId: "hero_stat:core:h07:p013:front",
-      stance: "ranged",
-      skillIds: [
-        "hero_skill:core:h07:p127",
-        "hero_skill:core:h07:p130",
-        "hero_skill:core:h07:p139",
-      ],
-    },
-    vestal,
-  ],
-};
-
-function open(s: QuestStart) {
-  expect(drawInitialQuestOffers(s.seed, s.contentPacks!, s.initialQuestDrawMode!).offers).toContain(
-    s.questId,
-  );
-  const game = createCampaignQuest(
-    s.seed,
-    s.questId,
-    s.mode,
-    s.party,
-    taskSources,
-    s.contentPacks,
-    s.initialQuestDrawMode,
-    s.wealdHigherQuestOffers,
-  );
-  const save = createCompactQuestSave(s, [], game, taskSources);
-  const reply = replayQuest({ kind: "load", json: JSON.stringify(save) });
-  if (reply.kind !== "load") throw new Error("开局存档无法读取");
-  return reply.loaded;
-}
+import { core, mixed, openCampaign } from "./starts";
 
 function storage(start: QuestStart) {
   return (player: Progress, version: 1 | 2 = 2): Progress => {
@@ -138,16 +54,48 @@ function campaign(
   const acts: number[] = [];
   let bossWins = 0;
   let awarded = false;
-  const final = playMissions(open(start), missions, quick, (p) => {
+  let previous: Progress = openCampaign(start);
+  let routes = 0,
+    exits = 0;
+  const returns = new Set<string>();
+  const final = playMissions(previous, missions, quick, (p) => {
     const d = p.game.dungeon!;
+    const command = p.commands.at(-1)!;
+    if (
+      !quick &&
+      command.type === "resolveChoice" &&
+      command.choiceId.startsWith("dungeon-route:") &&
+      d.phase === "awaitingHazards" &&
+      !pending(p.game) &&
+      d.exploration &&
+      !d.exploration.rolls
+    ) {
+      routes++;
+      if (checkRoute(p)) exits++;
+    }
+    if (!quick && command.type === "summarizeDungeonQuest") {
+      const combined = campaignAction(previous, command, false, "returnIfReady");
+      const stopped = pending(p.game) || d.heroes.some((h) => h.resolveCardId || h.dead);
+      const manual = stopped ? p : campaignAction(p, { type: "beginReturnToHamlet" }, false);
+      expect(combined.commands).toHaveLength(previous.commands.length + (stopped ? 1 : 2));
+      expect(combined.commands).toEqual(manual.commands);
+      expect(combined.eventLog).toEqual(manual.eventLog);
+      expect(computeRuleStateDigest(combined.game)).toEqual(computeRuleStateDigest(manual.game));
+      returns.add(stopped ? "等待选择" : "续接回村");
+    }
     const paid = d.questSummary?.awarded === true;
     if (paid && !awarded) {
       acts.push(d.darkest ? 4 : (d.campaignLevel ?? 1));
       if (d.bossQuestVictory) bossWins++;
     }
     awarded = paid;
-    return observe(p);
+    previous = observe(p);
+    return previous;
   });
+  if (!quick) {
+    expect([routes, exits]).toEqual(start === core ? [31, 12] : [25, 8]);
+    if (start === core) expect(returns).toEqual(new Set(["等待选择", "续接回村"]));
+  }
   expect(acts).toEqual([1, 1, 1, 2, 2, 2, 3, 3, 3, 4]);
   expect(bossWins).toBe(4);
   return final;
@@ -169,7 +117,12 @@ function victory({ game, commands }: Progress, count: number) {
 it("核心盒从首趟任务跨三幕，读回 v1 后可通关，耗尽替补的分支保留失败终局", () => {
   const restore = storage(core);
   let fork: Progress | undefined;
+  const tavern: string[] = [];
   const won = campaign(core, coreMissions, false, (p) => {
+    if (p.commands.length === 1031 || p.commands.length === 1032) {
+      const lines = p.eventLog.map((e) => playerEvent(p.game, e));
+      tavern.push(lines.find((s) => s.includes("酒馆 I：压力 −6")) ?? "");
+    }
     if (p.commands.length !== 1280) return p;
     expect(stagecoachWaitingTokens(p.game.dungeon!)).toBe(0);
     expect(p.game.dungeon?.position).toBe("D");
@@ -177,6 +130,10 @@ it("核心盒从首趟任务跨三幕，读回 v1 后可通关，耗尽替补的
     return fork;
   });
   victory(restore(won), 2468);
+  expect(tavern).toEqual([
+    "恶女 · 酒馆 I：压力 −6 · 实付 3 金",
+    "恶女 · 酒馆 I：压力 −6 · 实付 3 金",
+  ]);
   if (!fork) throw new Error("没有抵达两次替补后的岔路");
   // 经已走过的走廊在 D 与起点间往返，每段按规则支付压力，直至需要第三次替补。
   let lost = fork;
@@ -198,7 +155,9 @@ it("核心盒从首趟任务跨三幕，读回 v1 后可通关，耗尽替补的
   expect(lost.game.dungeon?.campaignFailure).toBeUndefined();
   lost = campaignAction(lost, { type: "prepareReplacementHero" }, false);
   expect(lost.commands).toHaveLength(1309);
-  expect(restore(lost).game.dungeon?.campaignFailure).toBe("noWaitingHeroes");
+  const read = restore(lost);
+  expect(read.game.dungeon?.campaignFailure).toBe("noWaitingHeroes");
+  expect(endingHighlight(read.game, read.eventLog)?.text).toContain("强盗压力达到 10，心脏病阵亡");
   expect(won.game.dungeon?.campaignVictory).toBe(true);
 }, 120_000);
 
@@ -231,5 +190,73 @@ it("四包 Stygian 同步核对手动与快速日志，形态交接和确认前�
   expect(quick.commands).toEqual(manual.commands);
   expect(quick.journal).toEqual(manual.journal);
   expect(computeRuleStateDigest(quick.game)).toBe(computeRuleStateDigest(manual.game));
-  victory(restore(quick), 3063);
+  const end = restore(quick);
+  victory(end, 3063);
+  expect(endingHighlight(end.game, end.eventLog)).toEqual({
+    label: "致胜一击",
+    text: "麻风剑客用 Chop 造成 18 点伤害，击败 Heart of Darkness。",
+  });
+  expect(endingHighlight(end.game, [])).toBeUndefined();
+  // 另一条历史路线由回合开始的持续伤口结束，上一名英雄的技能不能获得击杀归属。
+  const death = [...end.eventLog].reverse().find((e) => e.type === "casualtyRemoved");
+  const target = death?.battleLog?.units[0];
+  if (!death || !target) throw new Error("缺少末形态离场记录");
+  const dot: GameEvent[] = [
+    { type: "turnStarted", actorId: target.id, round: 6, message: "开始回合" },
+    {
+      type: "statusTurnStarted",
+      entityId: target.id,
+      woundAmounts: [4],
+      stunned: false,
+      message: "状态结算",
+      battleLog: { round: 6, units: [{ ...target, from: 3, to: 0 }] },
+    },
+    death,
+  ];
+  expect(endingHighlight(end.game, [...end.eventLog, ...dot])).toEqual({
+    label: "致胜结算",
+    text: "Heart of Darkness 在回合开始时因状态效果受到 4 点伤口，生命 3 → 0。",
+  });
+  expect(endingHighlight(end.game, dot.slice(0, -1))).toBeUndefined();
+  const history = replayQuest({
+    kind: "history",
+    input: prepareCompactQuestSave(mixed, quick.commands, quick.game),
+  });
+  if (history.kind !== "history") throw new Error("无法读取战役历史");
+  expect(history.history.slice(-200).map((e) => e.event)).toEqual(end.eventLog);
+  expect(history.history.at(-1)?.step).toBe(3063);
+  const first = history.history[0]!;
+  expect(first.step).toBe(1);
+  expect(playerEvent(end.game, first.event)).toMatch(/迫近威胁.*Brigand Pounder/);
 }, 120_000);
+
+// 对每个已定路线、尚未掷骰的真实场景核对正式界面。仅在副本中试发撤离并取消。
+function checkRoute({ game, events, commands }: Progress) {
+  const canLeave = canLeaveDungeon(game);
+  const html = renderToStaticMarkup(
+    createElement(FormalDungeonExplorationView, {
+      game,
+      events,
+      commands,
+      formal: true,
+      dispatch: () => {},
+      reset: () => {},
+      pendingChoice: pending(game),
+    }),
+  );
+  expect(html).toContain("掷探索骰并开始结算");
+  expect(html).toContain(
+    `<title>已选目的地 ${game.dungeon!.exploration!.to} · 队伍尚未抵达</title>`,
+  );
+  expect(/<button[^>]*>离开地牢<\/button>/.test(html)).toBe(canLeave);
+  if (!canLeave) return false;
+  const leaving = applyCommand(game, { type: "leaveDungeon" });
+  const cancel = applyCommand(leaving.state, {
+    type: "resolveChoice",
+    choiceId: leaving.pendingChoice!.id,
+    optionId: "decline",
+  });
+  expect(cancel.state.dungeon?.exploration).toEqual(game.dungeon?.exploration);
+  expect(cancel.state.dungeon?.cursor).toBe(game.dungeon?.cursor);
+  return true;
+}

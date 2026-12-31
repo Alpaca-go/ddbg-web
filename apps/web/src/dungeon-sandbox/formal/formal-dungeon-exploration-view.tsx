@@ -22,7 +22,7 @@ import { DungeonQuestMapFrame } from "../dungeon-map/dungeon-quest-map-frame";
 import { roomKindLabels } from "../labels";
 import { ScoutingPanel } from "../expedition/scouting-panel";
 import type { DungeonViewProps } from "../view-props";
-import { readActiveStygianRoom, type PendingChoice } from "@ddbg/engine";
+import { canLeaveDungeon, readActiveStygianRoom, type PendingChoice } from "@ddbg/engine";
 
 export function FormalDungeonExplorationView({
   game,
@@ -93,6 +93,7 @@ export function FormalDungeonExplorationView({
             </h2>
             <span className="map-key">
               队伍位于 {d.position} {destinations.length > 0 && " · 绿线可选"}
+              {d.exploration?.from === d.position && <b> → {d.exploration.to}（未抵达）</b>}
             </span>
           </header>
           {quest && (
@@ -192,9 +193,17 @@ export function FormalDungeonExplorationView({
               dispatch={dispatch}
             />
             {d.phase === "awaitingHazards" && !pendingChoice && !d.exploration?.rolls && (
-              <button onClick={() => dispatch({ type: "rollDungeonExploration" })}>
-                掷探索骰并开始结算
-              </button>
+              <>
+                <button
+                  className="map-primary"
+                  onClick={() => dispatch({ type: "rollDungeonExploration" })}
+                >
+                  掷探索骰并开始结算
+                </button>
+                {canLeaveDungeon(game) && (
+                  <button onClick={() => dispatch({ type: "leaveDungeon" })}>离开地牢</button>
+                )}
+              </>
             )}
           </div>
         </div>

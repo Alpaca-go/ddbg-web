@@ -1,6 +1,7 @@
 import {
   createQuestRecoveryCopy,
   verifyCompactQuestSave,
+  readQuestEventHistory,
   loadQuestSave,
   createQuestReplaySession,
 } from "@ddbg/engine";
@@ -31,7 +32,8 @@ export type ReplayRequest =
       input: Parameters<typeof verifyCompactQuestSave>[0];
       copy?: Parameters<typeof createQuestRecoveryCopy>[2];
     }
-  | { kind: "load"; json: string };
+  | { kind: "load"; json: string }
+  | { kind: "history"; input: Parameters<typeof readQuestEventHistory>[0] };
 
 export type ReplayProgress = { kind: "progress"; completed: number; total: number };
 export function replayQuest(
@@ -39,6 +41,11 @@ export function replayQuest(
   session?: ReturnType<typeof createQuestReplaySession>,
   progress?: (completed: number, total: number) => void,
 ) {
+  if (request.kind === "history")
+    return {
+      kind: request.kind,
+      history: readQuestEventHistory(request.input, taskSources, progress),
+    };
   if (request.kind === "save")
     return {
       kind: request.kind,

@@ -195,7 +195,13 @@ export function prepareDarkestObjectiveBossRoom(state: GameState): ApplyResult |
         },
       },
     },
-    events: [{ type: "dungeonUpdated", message: blockedReason }],
+    events: [
+      {
+        type: "dungeonUpdated",
+        report: { kind: "bossRoom", room: card.name, boss: script.displayName },
+        message: blockedReason,
+      },
+    ],
   };
 }
 

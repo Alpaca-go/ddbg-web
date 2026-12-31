@@ -265,7 +265,7 @@ button:enabled:active {
   color: #ffab86;
 }
 .tt-root--formal .tt-detail,
-.tt-root--formal .tt-log__panel {
+.tt-log--campaign .tt-log__panel {
   background: linear-gradient(130deg, #211b15, #0d0b09);
   border: 1px solid #987043;
   border-radius: 0;
@@ -292,14 +292,14 @@ button:enabled:active {
   padding: 6px 0;
   border-bottom: 1px solid #53402b;
 }
-.tt-root--formal .tt-log__panel {
-  top: calc(var(--head) + 10px);
+.tt-log--campaign .tt-log__panel {
+  top: calc(var(--head, 8px) + 10px);
   bottom: auto;
   max-height: 65vh;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
-.tt-root--formal .tt-log__panel header {
+.tt-log--campaign .tt-log__panel header {
   display: flex;
   gap: 8px;
   position: sticky;
@@ -311,6 +311,26 @@ button:enabled:active {
   flex: 1;
   min-width: 0;
   padding: 4px 8px;
+}
+.tt-log__panel .log-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  color: #d4bb94;
+  padding-bottom: 6px;
+}
+.tt-log__panel li small {
+  color: #d4bb94;
+}
+.tt-log--campaign .tt-log__panel .log-range button {
+  font-size: 13px;
+  padding: 4px 8px;
+}
+.tt-log__panel .log-range button[aria-busy="true"] {
+  color: #d4bb94;
+  cursor: progress;
 }
 .tt-log__panel details {
   margin-top: 4px;
@@ -1631,6 +1651,27 @@ button:enabled:active {
   color: #c7b495;
   font-size: 14px;
 }
+.end-highlight {
+  background: linear-gradient(90deg, transparent, #432c1899, transparent);
+  color: #f8dfb9;
+  font-size: 15px;
+  line-height: 1.5;
+  padding: 7px 4px;
+  margin-top: 6px;
+}
+.end-highlight b {
+  color: #ffcc77;
+  margin-right: 6px;
+}
+@media (max-height: 780px) {
+  .campaign-end:has(.end-highlight) .hero-figure {
+    height: clamp(75px, 13vh, 108px);
+  }
+  .campaign-end:has(.end-highlight) ul {
+    margin: 8px auto;
+    padding-block: 9px;
+  }
+}
 .campaign-end ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
@@ -1729,6 +1770,22 @@ button:enabled:active {
   }
   .campaign-end .end-actions {
     margin-top: 12px;
+    gap: 8px;
+  }
+  .campaign-end .end-actions button {
+    min-width: 0;
+    padding: 7px 12px;
+    font-size: 15px;
+  }
+}
+@media (max-height: 660px) {
+  .campaign-end > section {
+    margin-block: 8px;
+    padding-block: 12px;
+  }
+  .campaign-end h1 {
+    font-size: 32px;
+    margin-bottom: 6px;
   }
 }
 .campaign-end .end-note {
@@ -1786,7 +1843,7 @@ button:enabled:active {
   font-size: 13px;
   padding: 7px 9px;
 }
-.map-actions button:nth-child(2):enabled,
+.map-actions .map-primary:enabled,
 .map-actions button:only-child {
   background: #731f16;
   border-color: var(--brass);

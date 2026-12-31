@@ -1,11 +1,12 @@
-import type { GameState } from "@ddbg/engine";
+import { QUEST_EVENT_LOG_LIMIT, type GameState } from "@ddbg/engine";
 import { lazy, Suspense } from "react";
 import { AppErrorBoundary } from "../shared/error-boundary";
 import { CampaignRecovery } from "./save/campaign-recovery";
 import { useFormalTools } from "../tabletop/formal-frame";
+import { CampaignLog } from "../tabletop/sections/campaign-log";
 import { TabletopFormalShell } from "../tabletop/tabletop-formal-shell";
 import { playerEvent } from "./player-event";
-import { saveQuest } from "./save/quest-save-runtime";
+import { loadCampaignHistory, saveQuest } from "./save/quest-save-runtime";
 import { downloadQuestFile, gzipQuestText } from "./save/quest-save-storage";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
 import { CampaignOverview } from "./campaign-overview";
@@ -16,6 +17,7 @@ import { ScoutingPanel } from "./expedition/scouting-panel";
 import { FormalDungeonExplorationView } from "./formal/formal-dungeon-exploration-view";
 import { CampaignVictoryPanel, campaignRestartUrl } from "./quest-return/campaign-victory-panel";
 import { CampaignDefeatPanel } from "./quest-return/campaign-defeat-panel";
+import { endingHighlight } from "./quest-return/ending-highlight";
 
 const BattleView = lazy(() =>
   import("../battle/battle-view").then(({ BattleView }) => ({ default: BattleView })),
@@ -47,26 +49,50 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   if (d.campaignVictory || d.campaignFailure) {
     const Panel = d.campaignVictory ? CampaignVictoryPanel : CampaignDefeatPanel;
     return (
-      <Panel
-        overview={questStart && <CampaignOverview />}
-        game={game}
-        recent={eventLog.slice(-5).map((e) => playerEvent(game, e))}
-        archive={
-          questStart
-            ? {
-                steps: commands.length,
-                download: async (compressed) => {
-                  const save = await saveQuest(questStart, commands, game);
-                  downloadQuestFile(
-                    save,
-                    compressed ? await gzipQuestText(JSON.stringify(save)) : undefined,
-                  );
-                },
-              }
-            : undefined
-        }
-        onNewCampaign={() => window.location.assign(campaignRestartUrl(window.location.href))}
-      />
+      <>
+        <Panel
+          overview={
+            questStart && (
+              <>
+                <CampaignOverview />
+                <button type="button" aria-expanded={tools.logOpen} onClick={tools.onToggleLog}>
+                  战役日志
+                </button>
+              </>
+            )
+          }
+          game={game}
+          highlight={endingHighlight(game, eventLog)}
+          recent={eventLog
+            .filter((e) => e.type !== "commandRefused")
+            .slice(-5)
+            .map((e) => playerEvent(game, e))}
+          archive={
+            questStart
+              ? {
+                  steps: commands.length,
+                  download: async (compressed) => {
+                    const save = await saveQuest(questStart, commands, game);
+                    downloadQuestFile(
+                      save,
+                      compressed ? await gzipQuestText(JSON.stringify(save)) : undefined,
+                    );
+                  },
+                }
+              : undefined
+          }
+          onNewCampaign={() => window.location.assign(campaignRestartUrl(window.location.href))}
+        />
+        {questStart && tools.logOpen && (
+          <CampaignLog
+            events={eventLog}
+            describe={(event) => playerEvent(game, event)}
+            limit={QUEST_EVENT_LOG_LIMIT}
+            load={loadCampaignHistory}
+            onClose={tools.onToggleLog}
+          />
+        )}
+      </>
     );
   }
   const pendingChoice = d.deathTrinketChoice ?? d.replacementPreparation?.choice ?? d.pending;
@@ -99,7 +125,16 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
           {game.battle.infectedOakDisinfected && (
             <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
           )}
-          {formal && last?.battleLog
+          {formal &&
+          last?.battleLog &&
+          ![
+            "turnStarted",
+            "turnEnded",
+            "statusTurnStarted",
+            "passiveTriggered",
+            "casualtyRemoved",
+            "dungeonUpdated",
+          ].includes(last.type)
             ? [
                 game.battle.roomName ?? "房间战斗",
                 last.battleLog.round && "第 " + last.battleLog.round + " 轮",

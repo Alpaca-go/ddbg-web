@@ -12,6 +12,7 @@ import { heroName, partyName } from "../../shared/hero-name";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import { lookupDiseaseRule } from "../../shared/card-rule-catalog";
 import { campaignParty } from "../campaign-party";
+import { BuildingUpgrade } from "./building-upgrade";
 
 export function Stagecoach({ game }: { game: GameState }) {
   const pool = stagecoachRoster(game);
@@ -121,12 +122,9 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
       {!d.hamlet?.finalPreparation &&
         pool?.waiting === 0 &&
         canUpgradeHamletBuilding(game, "stagecoach") && (
-          <button
-            type="button"
-            onClick={() => send({ type: "upgradeHamletBuilding", building: "stagecoach" })}
-          >
+          <BuildingUpgrade game={game} send={send} building="stagecoach">
             支付 {hamletUpgradeCost("stagecoach", d)} 金升级驿站 · 增加 1 枚等待代币
-          </button>
+          </BuildingUpgrade>
         )}
       <p>可查看英雄详情、调整技能或使用可用饰品。风险提示不限制出征。</p>
     </section>

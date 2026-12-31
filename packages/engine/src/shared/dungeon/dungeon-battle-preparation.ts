@@ -101,6 +101,7 @@ export function prepareDungeonBattle(
   const cardId = deck.splice(index, 1)[0]!;
   const card = pool.find((card) => card.id === cardId)!;
   const selected = readExpeditionRoomTile(card, d);
+  // v1 存档会逐字校验旧停点说明。玩家实际读到的事件不写死地点牌堆。
   const blockedReason =
     selected.status === "matched"
       ? `${selected.tile.name} 板块已获批；下一步从完整 Common + Ruins 怪物牌堆抽牌，再校验并进入房间战斗。房间未清理，未发奖励。`
@@ -123,7 +124,15 @@ export function prepareDungeonBattle(
         },
       },
     },
-    events: [{ type: "dungeonUpdated", message: `已抽 ${card.name}：${blockedReason}` }],
+    events: [
+      {
+        type: "dungeonUpdated",
+        message:
+          selected.status === "matched"
+            ? `已抽 ${card.name} · 房间板块已就位，等待部署怪物`
+            : `已抽 ${card.name}：${blockedReason}`,
+      },
+    ],
   };
 }
 

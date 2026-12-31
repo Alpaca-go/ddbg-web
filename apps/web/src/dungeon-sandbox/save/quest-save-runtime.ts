@@ -10,6 +10,18 @@ import { useDungeonStore } from "../store";
 import type { LoadOptions, SaveTarget } from "./save-mark";
 import { runReplay } from "./replay-client";
 
+export async function loadCampaignHistory(report: (completed: number, total: number) => void) {
+  const { questStart, commands, game } = useDungeonStore.getState();
+  if (!questStart) throw new Error("当前不是可回放的战役。");
+  const reply = await runReplay(
+    { kind: "history", input: prepareCompactQuestSave(questStart, commands, game) },
+    ({ completed, total }) => report(completed, total),
+  );
+  if (reply.kind !== "history" || useDungeonStore.getState().game !== game)
+    throw new Error("战役进度已变化，请重新加载记录。");
+  return reply.history;
+}
+
 export async function saveQuest(
   start: QuestStart,
   commands: readonly Command[],

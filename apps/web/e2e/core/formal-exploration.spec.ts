@@ -65,4 +65,17 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await route.press("Enter");
   await expect(page.getByRole("status")).toContainText("步后有未保存操作");
   await expect(page.getByRole("button", { name: "掷探索骰并开始结算" })).toBeVisible();
+  const routeSummary = page.getByTestId("formal-dungeon-actions").getByText(/S → .*结算危险后抵达/);
+  const selected = await routeSummary.innerText();
+  const marker = page.locator('.quest-map-frame g[data-planned="true"]');
+  await expect(marker).toHaveCount(1);
+  await expect(marker).toHaveAttribute("data-party", "false");
+  const destination = await marker.getAttribute("data-testid");
+  await click("离开地牢");
+  await expect(page.getByRole("button", { name: "掷探索骰并开始结算" })).toHaveCount(0);
+  await click("取消离开");
+  await expect(routeSummary).toHaveText(selected);
+  await expect(marker).toHaveAttribute("data-testid", destination!);
+  await click("掷探索骰并开始结算");
+  await expect(page.getByRole("button", { name: "离开地牢", exact: true })).toHaveCount(0);
 });

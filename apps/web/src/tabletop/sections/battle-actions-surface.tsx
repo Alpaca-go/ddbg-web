@@ -27,6 +27,7 @@ export function BattleActionsSurface({
   actions,
   supplies,
   caption,
+  concluding,
   children,
 }: {
   readonly formal: boolean;
@@ -38,13 +39,22 @@ export function BattleActionsSurface({
   readonly actions: number | undefined;
   readonly supplies: number;
   readonly caption: string;
+  readonly concluding?: boolean;
   readonly children: ReactNode;
 }) {
   const ui = useTabletopFormalUi();
   const body = useRef<HTMLDivElement>(null);
+  const host = ui?.battleActionHost;
   useLayoutEffect(() => {
-    if (body.current) body.current.scrollTop = 0;
-  }, [tab, actor?.id, actions, caption, supplyInspection?.open]);
+    if (!host || !body.current) return;
+    body.current.scrollTop = 0;
+    const active = document.activeElement;
+    if (
+      (!active || active === document.body || active.matches(":disabled")) &&
+      !document.querySelector("dialog:modal,.tt-root--detail-open,.tt-log__panel")
+    )
+      body.current.focus({ preventScroll: true });
+  }, [host, tab, actor?.id, actions, caption, supplyInspection?.open]);
   if (!formal)
     return (
       <aside className="panel actions" aria-label="行动面板">
@@ -82,7 +92,9 @@ export function BattleActionsSurface({
             </span>
           )}
         </div>
-        {supplyInspection ? (
+        {concluding ? (
+          <span className="remaining-supplies">剩余补给 {supplies}</span>
+        ) : supplyInspection ? (
           <button
             type="button"
             aria-expanded={supplyInspection.open}
@@ -138,10 +150,11 @@ export function BattleActionsSurface({
       <div
         ref={body}
         id="battle-action-panel"
+        tabIndex={-1}
         className="tt-battle-actions__body"
-        role={supplyInspection ? "group" : "tabpanel"}
-        aria-label={supplyInspection ? "怪物行动" : undefined}
-        aria-labelledby={supplyInspection ? undefined : `battle-tab-${tab}`}
+        role={concluding || supplyInspection ? "group" : "tabpanel"}
+        aria-label={concluding ? "战斗收尾" : supplyInspection ? "怪物行动" : undefined}
+        aria-labelledby={concluding || supplyInspection ? undefined : `battle-tab-${tab}`}
       >
         {children}
       </div>

@@ -54,6 +54,25 @@ export type EncounterCommand =
   /** 沙盒手动确认回合边界，不代替尚未接入的怪物 AI。 */
   | { readonly type: "finishMonsterTurn"; readonly actorId: string };
 
+/** 换姿态只移动姿态轨。减员后相邻格可以为空。 */
+export function readStanceChange(battle: BattleState, direction: "forward" | "backward") {
+  const turn = battle.encounter?.turn;
+  if (
+    turn?.type !== "hero" ||
+    turn.mustMove ||
+    turn.actions < 1 ||
+    battle.pending ||
+    battle.shuffleIntents.length
+  )
+    return;
+  const actor = battle.entities.find((e) => e.id === turn.actorId && !e.dead);
+  if (!actor?.stance) return;
+  const stance = STANCES[STANCES.indexOf(actor.stance) + (direction === "forward" ? -1 : 1)];
+  if (!stance) return;
+  const other = battle.entities.find((e) => e.side === "hero" && !e.dead && e.stance === stance);
+  return { actor, from: actor.stance, stance, other };
+}
+
 export type EncounterEvent = {
   readonly type:
     | "roundStarted"
@@ -67,6 +86,11 @@ export type EncounterEvent = {
   readonly message: string;
   readonly round: number;
   readonly actorId?: string;
+  readonly stanceChange?: {
+    readonly from: SkillStance;
+    readonly to: SkillStance;
+    readonly otherId?: string;
+  };
   readonly side?: SkillTargetSide;
   readonly outcome?: "victory" | "retreat";
   readonly monstersDefeated?: boolean;

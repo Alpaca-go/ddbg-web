@@ -110,7 +110,8 @@ test("村庄抽选 Warrens 普通任务，清理巢穴并回村重载 XP", async
     await page.getByRole("button", { name: "离开地牢", exact: true }).click();
     await page.getByRole("button", { name: "全员同意离开", exact: true }).click();
     await page.getByRole("button", { name: "核对本次任务收益" }).click();
-    await page.getByRole("button", { name: "开始回村结算", exact: true }).click();
+    const begin = page.getByRole("button", { name: "开始回村结算", exact: true });
+    if (await begin.count()) await begin.click();
     await page.getByRole("button", { name: "兑换剩余补给并完成回村" }).click();
     await expect(page.getByTestId("dungeon-quest-summary")).toContainText("已发 1 XP");
     await saveQuestAndWait(page);

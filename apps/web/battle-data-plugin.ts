@@ -475,12 +475,21 @@ export function buildEmbarkRoster(catalog: Pick<BattleData, "heroStats" | "skill
         const marks = readHeroSkillStanceMarks(skill);
         const range = readPrintedRange(skill);
         const { statuses, shuffles } = collectVerifiedSkillBadges(skill);
+        const support = skill.rules?.healSupport;
         return {
           id: skill.id,
           name: skill.name,
           stances: HERO_SKILL_STANCE_DISPLAY_ORDER.filter((stance) => marks?.[stance] === "lit"),
           attack: Boolean(skill.rules?.directAttack),
-          heal: Boolean(skill.rules?.healSupport?.hit?.heal),
+          heal: Boolean(support?.hit?.heal),
+          ...(support?.hit?.heal && {
+            healing: {
+              amount: support.hit.heal,
+              targets: support.heroTargets,
+              critical: support.critical?.heal,
+              self: support.selfRange === true,
+            },
+          }),
           control:
             statuses.some((s) => s.scope === "target" && s.kind === "stun") ||
             shuffles.some((s) => s.scope === "target"),

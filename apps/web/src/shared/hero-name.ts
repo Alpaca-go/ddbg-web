@@ -37,6 +37,14 @@ export function partyName(game: Pick<GameState, "dungeon" | "battle">, id: strin
         ? "英雄"
         : id;
 }
-export function playerText(game: GameState, text: string) {
-  return text.replace(/\b(?:hero|replacement)-\d+\b/g, (id) => partyName(game, id));
+export function playerText(game: GameState, text: string, monsterName?: (id: string) => string) {
+  // 挤占及饰品待选带实例号。按完整标识匹配，避免把召唤物误认成同名前缀的首领。
+  const entities = game.battle?.entities;
+  const named =
+    monsterName && entities
+      ? text.replace(/[\w.-]+(?::[\w.-]+)*/g, (id) =>
+          entities.some((e) => e.side === "monster" && e.id === id) ? monsterName(id) : id,
+        )
+      : text;
+  return named.replace(/\b(?:hero|replacement)-\d+\b/g, (id) => partyName(game, id));
 }

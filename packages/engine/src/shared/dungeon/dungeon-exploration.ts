@@ -229,6 +229,7 @@ export function applyDungeonExploration(
       paid,
       roll.id,
       `${roll.heroId} 使用补给抵消 ${faceLabels[roll.face]}；弃掉 ${id}`,
+      { kind: "hazard", actorId: roll.heroId, face: roll.face, paid: consumed.face },
     );
     const merged = { ...completed, events: [...events, ...completed.events] };
     const threat = applyBossThreatStressOnProvisionUse(
@@ -279,6 +280,7 @@ export function completeDungeonHazard(
   d: DungeonState,
   rollId: string,
   message: string,
+  report?: import("./dungeon-result").DungeonReport,
 ): ApplyResult {
   const dungeon: DungeonState = {
     ...d,
@@ -288,7 +290,7 @@ export function completeDungeonHazard(
       rolls: d.exploration!.rolls!.map((r) => (r.id === rollId ? { ...r, resolved: true } : r)),
     },
   };
-  let result = finish(state, dungeon, message);
+  let result = finish(state, dungeon, message, undefined, report);
   if (dungeon.heroes.some((h) => h.stress === 10 && !h.dead)) {
     const pressure = resolveDungeonPressure({
       ...result.state,

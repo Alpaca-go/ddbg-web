@@ -235,13 +235,15 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
       );
     expect(heroesFit).toBe(true);
     await expect(page.getByTestId("area-I10")).toBeInViewport({ ratio: 1 });
-    await expect(dock.getByRole("button", { name: "使用技能", exact: true })).toBeInViewport({
+    await expect(
+      dock.getByRole("button", { name: "原地移动 · 结束回合", exact: true }),
+    ).toBeInViewport({
       ratio: 1,
     });
     await page.screenshot({ path: testInfo.outputPath(`s3-battle-${width}.png`) });
   }
-  await dock.getByRole("tab", { name: "移动", exact: true }).click();
-  await page.getByTestId("area-I6").click();
+  await dock.getByRole("button", { name: "预览移动至 I6" }).click();
+  await expect(dock.getByRole("tab", { name: "移动" })).toHaveAttribute("aria-selected", "true");
   await expect(dock.getByRole("tabpanel")).toContainText("I9 → I6");
   const route = page.locator('.tactical-overlay [data-selected="true"]');
   await expect(route).toHaveCount(1);
@@ -370,7 +372,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   expect(await page.locator("body").innerText()).not.toMatch(/(?:hero|replacement)-\d+/);
   await expect.soft(page.getByTestId("tabletop-detail")).toHaveCount(0);
   await click("核对本次任务收益");
-  await click("开始回村结算");
+  if (await page.getByRole("button", { name: "开始回村结算" }).count()) await click("开始回村结算");
   await click("兑换剩余补给并完成回村");
   await overview.click();
   await expect(page.locator(".act-path li div")).toHaveCount(1);

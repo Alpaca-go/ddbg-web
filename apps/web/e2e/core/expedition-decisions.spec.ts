@@ -65,7 +65,20 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await expect(button("放大查看奇物卡 Display Cabinet")).toBeFocused();
   await click("结算当前奇物");
   await expect(step).toContainText("投掷奇物房守卫骰");
-  await click("投掷奇物房守卫骰", "抽房间牌并匹配战斗板块");
+  const outcome = page.getByLabel("上一步探索结果");
+  await expect(outcome).toContainText(/修女 · Display Cabinet.*金币 20 → 30/);
+  await expect(outcome).toContainText("火把抵消 3 项");
+  await click("投掷奇物房守卫骰");
+  await expect(outcome).toContainText("守卫骰 3 · 遭遇守卫");
+  await click("日志");
+  await log.getByRole("searchbox").fill("饥饿");
+  await expect(log).toContainText("强盗 · 消耗 1 份食物抵消饥饿");
+  await log.getByRole("searchbox").fill("Hunger");
+  await expect(log).toContainText("强盗 · 消耗 1 份食物抵消饥饿");
+  await log.getByRole("searchbox").fill("火把");
+  await expect(log).toContainText("修女 · 消耗 1 份火把防护");
+  await page.keyboard.press("Escape");
+  await click("抽房间牌并匹配战斗板块");
   const effect = page.locator(".room-danger").filter({ hasText: "Healing Waters" });
   await expect(effect).toContainText(/G 区.*英雄结束回合治疗 3/);
   await viewport(effect);
@@ -74,7 +87,11 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await click("抽取怪物并记录部署");
   await viewport(effect);
   await viewport(button("进入房间战斗"));
-  await click("进入房间战斗", "开始战斗", "抽取先攻", "结算回合开始效果", "怪物选招与选目标");
+  await click("进入房间战斗");
+  await expect(page.locator("#battle-action-panel")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(button("开始战斗")).toBeFocused();
+  await click("开始战斗", "抽取先攻", "结算回合开始效果", "怪物选招与选目标");
   const dock = page.locator(".tt-battle-actions__body");
   await viewport(button("怪物移动到射程"));
   const reference = page.getByText("查看怪物原卡与技能", { exact: true });
@@ -118,9 +135,23 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     ).toBe(true);
   }
   const rabble = button("1 · Bone Rabble · 区域 F");
-  await rabble.click();
+  await expect(dock.getByLabel("空区域", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole("group", { name: "棋盘区域与棋子" }).locator("button[tabindex='0']"),
+  ).toHaveCount(1);
+  await expect(
+    page.getByRole("group", { name: "角色与详情" }).locator("button[tabindex='0']"),
+  ).toHaveCount(1);
+  await rabble.press("ArrowLeft");
+  await expect(page.getByTestId("area-F")).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(rabble).toBeFocused();
+  await page.keyboard.press("Enter");
   const use = button("使用技能");
   await expect(use).toBeEnabled();
+  await expect(dock).toContainText("本区无其他可选目标");
+  await page.keyboard.press("Tab");
+  await expect(use).toBeFocused();
   await button("Smite I").hover();
   if (await preview.count()) {
     await expect(preview).toBeVisible();
@@ -145,8 +176,16 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     await expect(use).toBeEnabled();
   }
   await page.mouse.move(1, 1);
+  await click("试算明细");
+  const full = page.getByRole("dialog", { name: "试算明细" });
+  await expect(full).toContainText(/Bone Rabble.*普通命中.*暴击/);
+  await page.keyboard.press("Escape");
+  await expect(button("试算明细")).toBeFocused();
+  await expect(use).toBeEnabled();
   for (const [width, height] of [
+    [1024, 640],
     [1093, 614],
+    [1280, 720],
     [1366, 768],
     [1920, 1080],
     [1280, 800],
@@ -155,7 +194,36 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     await viewport(button("十字军 · 区域 I"));
     await viewport(rabble);
     await viewport(use);
-    await viewport(page.locator(".target-forecast"));
+    await viewport(dock.locator(".target-forecast"));
+    await expect(rabble).toBeInViewport({ ratio: 1 });
+    expect((await rabble.boundingBox())!.height).toBeGreaterThanOrEqual(24);
+    // 不仅检查按钮尺寸，还检查右下角 J 区的棋子没有被放大控件盖住。
+    const obscured = await page
+      .getByRole("group", { name: "棋盘区域与棋子" })
+      .getByRole("button")
+      .evaluateAll((buttons) =>
+        buttons
+          .filter((b) => {
+            const r = b.getBoundingClientRect();
+            return (
+              r.width < 24 ||
+              r.height < 24 ||
+              [0.2, 0.5, 0.8].some((dx) =>
+                [0.2, 0.5, 0.8].some(
+                  (dy) =>
+                    !b.contains(
+                      document.elementFromPoint(r.left + r.width * dx, r.top + r.height * dy),
+                    ),
+                ),
+              )
+            );
+          })
+          .map((b) => b.getAttribute("aria-label")),
+      );
+    expect(obscured, `棋盘遮挡 ${width}×${height}`).toEqual([]);
+    await expect(
+      page.getByRole("group", { name: "角色与详情" }).locator("button[tabindex='0']"),
+    ).toBeVisible();
     expect(
       await page.locator(".area-grid").evaluate((e) => e.scrollHeight - e.clientHeight),
     ).toBeLessThanOrEqual(1);
@@ -175,7 +243,11 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await search.fill("NaN");
   await expect(log).toContainText("0 条记录");
   await search.fill("Bone Rabble");
-  await expect(log).toContainText("3 条记录");
+  await expect(log).toContainText(/Bone Rabble · 先攻确定/);
+  await expect(log).toContainText("5 条记录");
+  await expect(log).toContainText("Bone Rabble · 选用 Bump in the Night");
+  await expect(log).toContainText("Bone Rabble · D → F");
+  await expect(log).toContainText(/Bone Rabble · 回合结束/);
   await expect(log).toContainText(hit);
   await search.fill("zealous");
   await expect(log).toContainText("1 条记录");
@@ -194,4 +266,18 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await click("日志");
   await search.fill("Zealous");
   await expect(log).toContainText(hit);
+  await page.keyboard.press("Escape");
+  await viewport(button("原地移动 · 结束回合"));
+  await click("预览换姿态 · 恶女");
+  await expect(dock).toContainText("与恶女交换 · 结束回合");
+  await expect(dock).toContainText("十字军 · I 区 · 进攻 → 防御");
+  await expect(dock).toContainText("恶女 · J 区 · 防御 → 进攻");
+  await expect(dock).toContainText(/恶女 · J 区.*新增/);
+  await expect(button("向前换姿态")).toBeDisabled();
+  await expect(save).toContainText("第 31 步");
+  await click("向后换姿态");
+  await expect(page.getByLabel("上一步结算")).toContainText(
+    "十字军 · 进攻 → 防御 · 恶女 → 进攻 · 区域不变",
+  );
+  await expect(page.getByTestId("turn-status")).toHaveText("等待抽取先攻");
 });

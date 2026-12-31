@@ -1,16 +1,10 @@
-import { rejectDungeonCommand as refuse } from "./dungeon-result";
+import { rejectDungeonCommand as refuse, dungeonUpdated as finish } from "./dungeon-result";
 import type { DungeonFlow } from "./dungeon-resolution";
 import { applyProvisionThreat } from "../../core/bosses/threat-stress";
 import { dungeonCurioCatalogValid } from "./dungeon-curio-catalog";
 import type { ApplyResult, GameState } from "../core/command";
-import type { DungeonState } from "./dungeon";
 import { createRng } from "../core/rng";
 import { triggerDungeonPassive } from "./dungeon-passive";
-
-const finish = (state: GameState, dungeon: DungeonState, message: string): ApplyResult => ({
-  state: { ...state, dungeon },
-  events: [{ type: "dungeonUpdated", message }],
-});
 
 /** 完整牌池只洗一次；Torch 先弃，随后才揭示顶牌，抽空不擅自洗回。 */
 export function drawCurio(
@@ -135,6 +129,8 @@ export function drawCurio(
       },
     },
     `${fromRoom ? "房间 Curio" : heroId} ${protectedCard ? `先弃 ${tokenId}，忽略已核实负面效果；` : "未用 Torch；"}抽到 ${cardId} ${card.name}（印刷 p${card.source.page}）`,
+    undefined,
+    { kind: "curioDraw", actorId: heroId!, card: card.name, protected: protectedCard },
   );
   if (fromRoom) {
     const pending = {

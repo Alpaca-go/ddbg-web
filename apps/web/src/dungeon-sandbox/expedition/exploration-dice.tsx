@@ -10,19 +10,12 @@ import {
 } from "@ddbg/engine";
 import { ExplorationIcon, ProvisionIcon } from "../../card-art/provision-icon";
 import { partyName } from "../../shared/hero-name";
+import { explorationFaces as faceNames } from "../labels";
 import { provisionLabels } from "../../shared/provision-labels";
 import { humanizeChoiceOptionLabel } from "../../shared/choice-display-label";
 import "./exploration-dice.css";
 
 type Roll = NonNullable<NonNullable<DungeonState["exploration"]>["rolls"]>[number];
-const faceNames: Record<Roll["face"], string> = {
-  blank: "空白",
-  curio: "奇物",
-  darkness: "黑暗",
-  hunger: "饥饿",
-  trap: "陷阱",
-  rubble: "碎石",
-};
 export const rollLabel = (game: GameState, roll: Roll) =>
   partyName(game, roll.heroId) + " · " + faceNames[roll.face];
 

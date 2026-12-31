@@ -5,6 +5,7 @@ import type { EncounterState } from "@ddbg/engine";
 export function FormalBattleInitiative({
   encounter,
   fourRoundLimit = true,
+  intermission,
   entityName,
   revealed,
   candidateIds,
@@ -12,11 +13,27 @@ export function FormalBattleInitiative({
 }: {
   readonly quick?: { enabled: boolean; summary: string; change: (enabled: boolean) => void };
   readonly fourRoundLimit?: boolean;
+  readonly intermission?: { completed: number; total: number };
   readonly encounter: EncounterState | undefined;
   readonly revealed: readonly ("hero" | "monster")[];
   readonly candidateIds: Readonly<Partial<Record<"hero" | "monster", string>>>;
   readonly entityName: (id: string) => string;
 }) {
+  if (intermission) {
+    return (
+      <section
+        className="tt-init tt-init--formal"
+        aria-label="最终战形态交接"
+        data-testid="tabletop-initiative"
+      >
+        <h3 className="tt-init__title">最终战</h3>
+        <p className="tt-init__round" role="status">
+          已击败 {intermission.completed} / {intermission.total} 个形态
+        </p>
+        <p>等待部署下一形态</p>
+      </section>
+    );
+  }
   const turn = encounter?.turn;
   const heroCount = encounter?.deck.filter((side) => side === "hero").length;
   const status =

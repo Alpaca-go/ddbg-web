@@ -4,7 +4,7 @@ import type { ApplyResult, Command, GameState } from "./command";
 import { rejectBattleCommand } from "../battle/battle";
 import { finishTurn } from "../dungeon/encounter";
 import { finishQuestProvisionFlow } from "../dungeon/dungeon-starting-provisions";
-import { PROVISION_LABELS } from "../trinkets/loot";
+import { discardedProvisionEvent } from "../dungeon/dungeon-result";
 import { settleInventoryOverflow } from "./inventory-overflow";
 
 export function chooseInventoryOverflow(state: GameState, command: Command): ApplyResult {
@@ -19,7 +19,8 @@ export function chooseInventoryOverflow(state: GameState, command: Command): App
     hold.location === "battle"
       ? state.battle?.provisions
       : state.dungeon?.explorationSetup?.provisions;
-  if (!pool || pool.length <= 16 || !pool.some((p) => p.id === command.optionId))
+  const discarded = pool?.find((p) => p.id === command.optionId);
+  if (!pool || pool.length <= 16 || !discarded)
     return rejectBattleCommand(state, "超额补给选择已失效");
   const provisions = pool.filter((p) => p.id !== command.optionId);
   const { inventoryOverflowHold: _hold, ...base } = state;
@@ -37,12 +38,7 @@ export function chooseInventoryOverflow(state: GameState, command: Command): App
         };
   const result: ApplyResult = {
     state: next,
-    events: [
-      {
-        type: "dungeonUpdated",
-        message: `补给超额：丢弃 ${PROVISION_LABELS[pool.find((p) => p.id === command.optionId)!.face]}`,
-      },
-    ],
+    events: [discardedProvisionEvent("补给超额", discarded)],
     ...(hold.pendingChoice ? { pendingChoice: hold.pendingChoice } : {}),
   };
   if (provisions.length > 16) return settleInventoryOverflow(result, hold.resume);

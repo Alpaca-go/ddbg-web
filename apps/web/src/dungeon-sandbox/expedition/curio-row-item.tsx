@@ -26,13 +26,13 @@ export function CurioRowItem({
         <SemanticTextLine text={row.printed} />
       </span>
       <span className="curio-row-item__summary">
-        {summary}
+        {torchProtected ? <s>{summary}</s> : summary}
         {torchProtected && (
           <>
             {" "}
             <SemanticIconBadge
               iconKey="torch_provision"
-              suffix="保护"
+              suffix="保护 · 已抵消"
               bracketed={false}
               extraHint="抽卡前已使用火把：此负面行将被抵消"
             />

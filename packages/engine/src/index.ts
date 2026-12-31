@@ -59,6 +59,7 @@ export type {
   MonsterPositionedEvent,
 } from "./shared/battle/battle-monster-movement";
 export { readInitiativeActor, readRevealedInitiative } from "./shared/dungeon/encounter";
+export { readStanceChange } from "./shared/dungeon/encounter-state";
 export type { EncounterCommand, EncounterEvent, EncounterState } from "./shared/dungeon/encounter";
 export type { PlayMonsterSkillCommand } from "./shared/battle/battle-monster";
 export type {
@@ -205,6 +206,7 @@ export {
   createQuestReplaySession,
   captureQuestRecoveryDraft,
   prepareCompactQuestSave,
+  readQuestEventHistory,
   verifyCompactQuestSave,
   createQuestRecoveryCopy,
   createQuestSave,
@@ -369,6 +371,8 @@ export {
   applyBossThreatAfterBattleToPool,
   clearedBossThreatScriptIdAfterVictory,
   syncHamletBlockedBuildingsForBossThreat,
+  isAbsoluteNothingnessMonsterCardId,
+  isAbsoluteNothingnessEntity,
 } from "./core/bosses/index";
 export type {
   BossBattleRules,

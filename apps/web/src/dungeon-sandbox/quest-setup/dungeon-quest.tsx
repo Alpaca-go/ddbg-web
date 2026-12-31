@@ -343,12 +343,12 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 </p>
               ) : null}
               <div className="formation-brief">
-                <span aria-live="polite">
-                  当前姿态 {ready.length}/12 · 治疗 {healing} 项
-                </span>
+                <span aria-live="polite">当前姿态 {ready.length}/12</span>
                 <PartyTactics
                   party={party}
                   names={partyNames}
+                  healing={healing}
+                  locked={skillsConfirmedBySeat}
                   onApply={(next) => {
                     pick(null);
                     setParty(next);

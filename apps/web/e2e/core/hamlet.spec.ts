@@ -267,6 +267,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await seedLocalQuestSave(page, journey.save);
   await loadQuestAndWait(page);
   await page.getByRole("button", { name: "升级生存专家（20 金）", exact: true }).click();
+  await page.getByRole("button", { name: "确认支付 20 金" }).click();
   await expect(page.getByTestId("hamlet-buildings")).toContainText("生存专家 II");
   const gold = journey.game.dungeon!.gold - 20;
   const abbey = page.locator('.town-map [data-building="abbey"]');
@@ -488,6 +489,7 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
     .filter({ hasText: "当前行动英雄：" });
   const currentActor = await actorLabel.innerText();
   await page.getByRole("button", { name: "升级驿站（20 金）", exact: true }).click();
+  await page.getByRole("button", { name: "确认支付 20 金" }).click();
   await expect(page.getByTestId("hamlet-buildings")).toContainText("驿站 II");
   await expect(page.getByTestId("stagecoach-tokens")).toContainText("驿站等待英雄代币：3 枚");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(

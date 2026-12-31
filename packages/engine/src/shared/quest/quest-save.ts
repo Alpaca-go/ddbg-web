@@ -128,6 +128,7 @@ export const QUEST_EVENT_LOG_LIMIT = 200;
 
 type ReplayOptions = {
   readonly progress?: ReplayProgress | undefined;
+  readonly collect?: (step: number, events: readonly GameEvent[]) => void;
   readonly legacyFaceSetup?: boolean;
   readonly legacyFacePlan?: boolean;
   readonly legacyEntryPressure?: boolean;
@@ -222,6 +223,7 @@ function replayCommandsFromStart(
     legacyEntryPressure,
     observe,
     progress,
+    collect,
   }: ReplayOptions,
   prefix?: ReplayPrefix,
 ): ReplayResult {
@@ -301,6 +303,7 @@ function replayCommandsFromStart(
       entryResolveTest = true;
     journal = updateCampaignJournal(journal, game, result.state, command, result.events, index + 1);
     events = campaignEvents(game, result);
+    collect?.(index + 1, events);
     game = result.state;
     if (oldPotion) {
       const { legacyQuestPotionUse: _oldPotion, ...current } = game;
@@ -578,6 +581,24 @@ export function verifyCompactQuestSave(
   sources: CoreQuestSources,
 ): QuestSaveV2 {
   return checkedCompactSave(input, sources).save;
+}
+
+/** 搜索历史时才另行回放。复用完整校验，不更换进度或增加普通读写的缓存量。 */
+export function readQuestEventHistory(
+  input: CompactInput,
+  sources: CoreQuestSources,
+  progress?: ReplayProgress,
+) {
+  const history: { step: number; event: GameEvent }[] = [];
+  checkedCompactSave(input, sources, undefined, (start, commands, catalog) =>
+    replayQuestLog(start, commands, catalog, {
+      progress,
+      collect(step, events) {
+        for (const event of events) history.push({ step, event });
+      },
+    }),
+  );
+  return history;
 }
 
 function checkedCompactSave(

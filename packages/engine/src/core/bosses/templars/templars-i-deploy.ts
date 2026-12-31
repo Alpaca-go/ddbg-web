@@ -224,7 +224,8 @@ export function deployTemplarsI(state: GameState): ApplyResult {
       lootPool: { ...(d.lootPool ?? createLootState()), gold: d.gold },
       provisionWindows: true,
     }).battle!;
-    const message =
+    // 旧快照包含该字段，显示文字只在事件中调整。
+    const blockedReason =
       "Templars 已在专属房间部署：Impaler 进攻/M、Warlord 远程/C，四英雄按姿态区；等待显式 startBattle 洗先攻（combatReady: true）。";
     return {
       state: {
@@ -234,7 +235,7 @@ export function deployTemplarsI(state: GameState): ApplyResult {
           phase: "inBattle",
           roomCards: {
             ...d.roomCards!,
-            active: { ...active, tileId: TILE_ID, blockedReason: message },
+            active: { ...active, tileId: TILE_ID, blockedReason },
           },
         },
         battle: {
@@ -244,7 +245,13 @@ export function deployTemplarsI(state: GameState): ApplyResult {
           resolveDecks: d.resolveDecks,
         },
       },
-      events: [{ type: "dungeonUpdated", message }],
+      events: [
+        {
+          type: "dungeonUpdated",
+          message:
+            "Templars 已部署 · Impaler 进攻/M、Warlord 远程/C · 英雄按姿态就位，开始战斗后洗先攻牌",
+        },
+      ],
     };
   } catch (error) {
     return refuse(`Templars 部署无效：${error instanceof Error ? error.message : String(error)}`);

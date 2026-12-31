@@ -159,6 +159,16 @@ export function prepareBossObjectiveRoom(
         roomCards: { ...catalog, active: { roomId: room.id, cardId: card.id, blockedReason } },
       },
     },
-    events: [{ type: "dungeonUpdated", message: blockedReason }],
+    events: [
+      {
+        type: "dungeonUpdated",
+        report: {
+          kind: "bossRoom",
+          room: card.name,
+          boss: getBossScript(scriptId)?.displayName ?? "首领",
+        },
+        message: blockedReason,
+      },
+    ],
   };
 }

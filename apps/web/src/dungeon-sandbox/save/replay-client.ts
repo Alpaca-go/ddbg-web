@@ -55,7 +55,7 @@ function inWorker(request: ReplayRequest, report?: ProgressHandler): Promise<Rep
 // 只对很小的开局档做调度判断，正文仍须接受与长档完全相同的严格校验。
 // 避免为几步回放再下载、解析一套引擎。长档不在页面上做任何预解析。
 function openingReplay(request: ReplayRequest) {
-  if (request.kind === "save") return request.input.commands.length <= 8;
+  if (request.kind !== "load") return request.input.commands.length <= 8;
   if (request.json.length > 32 * 1024) return false;
   const commands = JSON.parse(request.json)?.commands;
   return Array.isArray(commands) && commands.length <= 8;

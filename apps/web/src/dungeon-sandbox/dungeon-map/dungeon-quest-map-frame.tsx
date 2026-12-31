@@ -23,6 +23,7 @@ export function DungeonQuestMapFrame({
 }) {
   const d = game.dungeon!;
   const questMapArt = lookupQuestMapArt(map.id);
+  const planned = !preview && d.exploration?.from === d.position ? d.exploration.to : undefined;
 
   return (
     <div className="quest-map-frame" data-testid="quest-map-frame">
@@ -59,6 +60,9 @@ export function DungeonQuestMapFrame({
               }
               stroke="#827d72"
               strokeWidth="0.7"
+              data-planned={
+                (a === d.position && b === planned) || (b === d.position && a === planned)
+              }
               data-travelled={
                 !preview &&
                 d.traversedCorridors?.some(([u, v]) => (a === u && b === v) || (a === v && b === u))
@@ -86,7 +90,12 @@ export function DungeonQuestMapFrame({
               }
               data-visibility={site?.state}
               data-party={isPartyHere}
-              aria-description={site ? site.label + " · " + site.hint : undefined}
+              data-planned={planned === n.id}
+              aria-description={
+                site
+                  ? (planned === n.id ? "已选目的地 · " : "") + site.label + " · " + site.hint
+                  : undefined
+              }
               data-site={room?.revealed ? (room.cleared ? "cleared" : room.kind) : undefined}
               data-route={destination}
               data-testid={`dungeon-node-${n.id}`}
@@ -115,6 +124,19 @@ export function DungeonQuestMapFrame({
               role={selectable ? "button" : undefined}
               tabIndex={selectable ? 0 : undefined}
             >
+              {planned === n.id && (
+                <rect
+                  x={n.x - 7.1}
+                  y={n.y - 7.1}
+                  width="14.2"
+                  height="14.2"
+                  rx="1.6"
+                  className="route-destination"
+                  fill="none"
+                >
+                  <title>{`已选目的地 ${n.id} · 队伍尚未抵达`}</title>
+                </rect>
+              )}
               {isPartyHere && (
                 <rect
                   x={n.x - 7.2}

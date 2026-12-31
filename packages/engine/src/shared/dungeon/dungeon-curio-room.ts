@@ -90,6 +90,7 @@ export function beginDungeonCurioRoom(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
+        report: { kind: "guard", room: d.position, roll: guardRoll, guarded },
         message: forced
           ? forced.level
             ? "Rising Threat：奇物房不掷守卫骰，先抽一只 II 级怪物，再补满姿态。"

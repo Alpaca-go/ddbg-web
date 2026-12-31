@@ -1,4 +1,5 @@
 import type { GameEvent, HeroSkillResolution } from "@ddbg/engine";
+import { stanceLabelZh } from "../tabletop/tabletop-stance-label";
 
 const outcome = { crit: "暴击", hit: "命中", miss: "落空" };
 function resultLine(
@@ -38,6 +39,20 @@ export function battleResultLine(
   const lines: string[] = [];
   for (const e of events) {
     switch (e.type) {
+      case "stanceChanged": {
+        if (!e.actorId || !e.stanceChange) break;
+        const { from, to, otherId } = e.stanceChange;
+        lines.push(
+          name(e.actorId) +
+            " · " +
+            stanceLabelZh(from) +
+            " → " +
+            stanceLabelZh(to) +
+            (otherId ? " · " + name(otherId) + " → " + stanceLabelZh(from) : "（空位）") +
+            " · 区域不变",
+        );
+        break;
+      }
       case "heroSkillResolved":
       case "heroSkillTargetsResolved":
       case "monsterSkillResolved":

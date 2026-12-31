@@ -45,6 +45,7 @@ import { readCollectorIRoomLootPlacement } from "../../core/bosses/collector/col
 import { readProphetIRoomD10Binding } from "../../core/bosses/prophet/prophet-i-room-runtime";
 import {
   STANCES,
+  readStanceChange,
   type EncounterState,
   type EncounterCommand,
   currentFinalActor,
@@ -405,14 +406,9 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
   if (turn.type !== "hero" || turn.actorId !== command.actorId || turn.actions <= 0)
     return rejectBattleCommand(state, "当前不是这名英雄的行动回合");
   if (turn.mustMove) return rejectBattleCommand(state, "必须用下一行动离开无空间区域");
-  const actor = battle.entities.find((entity) => entity.id === command.actorId)!;
-  const position = STANCES.indexOf(actor.stance!);
-  const nextPosition = position + (command.direction === "forward" ? -1 : 1);
-  const stance = STANCES[nextPosition];
-  if (!stance) return rejectBattleCommand(state, "换姿态超出姿态轨边界");
-  const other = battle.entities.find(
-    (entity) => entity.side === "hero" && !entity.dead && entity.stance === stance,
-  );
+  const change = readStanceChange(battle, command.direction);
+  if (!change) return rejectBattleCommand(state, "换姿态超出姿态轨边界");
+  const { actor, from, stance, other } = change;
   const next: GameState = {
     ...state,
     battle: {
@@ -421,7 +417,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         entity.id === actor.id
           ? { ...entity, stance }
           : other && entity.id === other.id
-            ? { ...entity, stance: actor.stance! }
+            ? { ...entity, stance: from }
             : entity,
       ),
       encounter: { ...encounter, turn: { ...turn, actions: turn.actions - 1 } },
@@ -435,6 +431,7 @@ export function applyEncounterCommand(state: GameState, command: EncounterComman
         other ? "与相邻英雄交换姿态，棋子区域不变" : "移入相邻空姿态格，棋子区域不变",
       ),
       actorId: actor.id,
+      stanceChange: { from, to: stance, ...(other && { otherId: other.id }) },
     },
   ];
   return turn.actions === 1 ? finishTurn(next, actor.id, events) : { state: next, events };

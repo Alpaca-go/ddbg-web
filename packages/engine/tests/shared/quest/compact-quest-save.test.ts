@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { campaignEvents } from "../../../src/shared/battle/battle-log";
 import { sha256Hex } from "../../../src/shared/core/sha256";
 import {
   canonicalJson,
@@ -93,8 +94,9 @@ describe("QuestSave v2 compact rule-state projection", () => {
     let cursor = initial();
     const eventLog = fullCommands.flatMap((command) => {
       const next = applyCommand(cursor, command);
+      const events = campaignEvents(cursor, next);
       cursor = next.state;
-      return next.events;
+      return events;
     });
     expect(eventLog.length).toBeGreaterThan(offered.events.length);
     for (const loaded of [restored, loadQuestSave(v1, coreQuestSources)]) {

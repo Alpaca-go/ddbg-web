@@ -1,7 +1,9 @@
 import { lookupPrintMonsterFace } from "../card-art/resolve-print-monster-art";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { battleData } from "virtual:battle-data";
+import { ABSOLUTE_NOTHINGNESS_PRINTED_NAME } from "../../../../packages/data/src/core/bosses/ancestor/absolute-nothingness-support";
 import {
+  isAbsoluteNothingnessMonsterCardId,
   buildShamblerCombatCatalog,
   buildDrownedCrewICombatCatalog,
   buildDrownedCrewHigherCombatCatalog,
@@ -32,6 +34,7 @@ export function monsterCardName(
   monsterCardId: string,
   extraMonsters?: readonly MonsterDisplayEntry[],
 ): string {
+  if (isAbsoluteNothingnessMonsterCardId(monsterCardId)) return ABSOLUTE_NOTHINGNESS_PRINTED_NAME;
   // 部分首领的战斗投影只含规则字段。卡面索引可提供印刷名称和等级。
   const printed = lookupPrintMonsterFace(monsterCardId);
   const label = printed

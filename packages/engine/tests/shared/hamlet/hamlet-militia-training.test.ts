@@ -165,7 +165,9 @@ it("全员逐名免费升I→II，可选未装备技能；中途/完成正式存
   let game = base.game;
   const step = (c: Command) => {
     commands.push(c);
-    game = ok(game, c).state;
+    const result = ok(game, c);
+    game = result.state;
+    return result;
   };
   step({ type: "drawHamletEvent" });
   expect(roundTrip(game, commands)).toEqual(game);
@@ -183,7 +185,11 @@ it("全员逐名免费升I→II，可选未装备技能；中途/完成正式存
     const oldId = option.id.replace("upgrade:", ""),
       oldSkills = hero.skillIds;
     const cursor = game.dungeon!.cursor;
-    step(choose(game, option.id));
+    const trained = step(choose(game, option.id));
+    const title = game.dungeon!.battleCatalog!.skills.find((s) => s.id === oldId)!.name;
+    expect(trained.events[0]!.message).toContain(`免费永久升级 ${title} I → II`);
+    expect(trained.events[0]!.message).not.toContain("hero_skill:");
+    expect(trained.events[0]!.detail).toContain(option.id);
     const upgraded = game.dungeon!.heroes.find((h) => h.id === hero.id)!;
     expect(upgraded.permanentlyRemovedSkillIds).toContain(oldId);
     expect(

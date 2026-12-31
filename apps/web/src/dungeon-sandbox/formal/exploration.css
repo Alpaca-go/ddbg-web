@@ -48,6 +48,19 @@
   stroke-width: 0.9;
   stroke-dasharray: 1.6 0.5;
 }
+.tt-formal-exploration .quest-map-frame line[data-planned="true"] {
+  stroke: #f5ce74;
+  stroke-width: 1.2;
+  stroke-dasharray: 2 0.8;
+}
+.quest-map-frame .route-destination {
+  stroke: #f5ce74;
+  stroke-width: 0.75;
+  filter: drop-shadow(0 0 1px #e8a64c99);
+}
+.map-key b {
+  color: #f5ce74;
+}
 .map-heading .region-label {
   font:
     600 14px/1.4 "Microsoft YaHei UI",
@@ -186,13 +199,36 @@
 .curio-choice b {
   color: #ffcf68;
 }
+.exploration-result {
+  border-left: 3px solid #deac62;
+  padding: 6px 10px;
+  background: linear-gradient(100deg, #39271b, #17130f);
+  color: #ffe4b3;
+  margin: 6px 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.exploration-result b {
+  color: #eac486;
+  margin-right: 5px;
+}
 .curio-row-item[data-protected="true"] {
-  background: #153429;
-  border-inline-start: 3px solid #7fbd99;
+  background: #211e1a;
+  border-inline-start: 3px solid #786a50;
   padding: 6px;
 }
 .curio-row-item[data-protected="true"] .curio-row-item__summary {
-  color: #b0f1c4;
+  color: #c7bcaa;
+}
+.curio-row-item[data-protected="true"] .curio-row-item__printed {
+  filter: grayscale(0.8);
+}
+.curio-row-list:has([data-protected="true"]) .curio-row-item[data-protected="false"] {
+  border-left: 3px solid #d4a257;
+  color: #ffe3a5;
+  background: #35271a;
+  font-weight: 600;
 }
 .camp-choice header,
 .camp-choice > div > div {

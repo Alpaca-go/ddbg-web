@@ -8,12 +8,14 @@ export function BattleRoomTileBoard({
   tileLabel,
   inspectable = false,
   children,
+  header,
   overlay,
   zoomDetails,
 }: {
   readonly roomTileId?: string;
   readonly tileLabel: string;
   readonly inspectable?: boolean;
+  readonly header?: ReactNode;
   readonly zoomDetails?: ReactNode;
   readonly overlay?: ReactNode;
   readonly children: ReactNode;
@@ -23,6 +25,20 @@ export function BattleRoomTileBoard({
   const [missingUrl, setMissingUrl] = useState<string>();
   const [expanded, setExpanded] = useState(false);
   const canZoom = inspectable && faceUrl && faceUrl !== missingUrl;
+  const zoomButton = canZoom && (
+    <button
+      type="button"
+      className="tile-zoom"
+      aria-label={`放大房间板块 ${tileLabel}`}
+      title="放大房间板块"
+      onClick={() => {
+        setExpanded(true);
+        zoom.current?.showModal();
+      }}
+    >
+      <span>放大板块</span>
+    </button>
+  );
 
   return (
     <div className="battle-room-tile-board" data-testid="battle-room-tile-board">
@@ -40,17 +56,7 @@ export function BattleRoomTileBoard({
         {!expanded && overlay}
         {canZoom && (
           <>
-            <button
-              type="button"
-              className="tile-zoom"
-              aria-label={`放大房间板块 ${tileLabel}`}
-              onClick={() => {
-                setExpanded(true);
-                zoom.current?.showModal();
-              }}
-            >
-              <span>放大板块</span>
-            </button>
+            {!header && zoomButton}
             <dialog
               ref={zoom}
               onClose={() => setExpanded(false)}
@@ -75,7 +81,15 @@ export function BattleRoomTileBoard({
           </>
         )}
       </div>
-      <div className="area-grid battle-room-tile-board__grid">{children}</div>
+      <div className="area-grid battle-room-tile-board__grid">
+        {header && (
+          <header>
+            {header}
+            {zoomButton}
+          </header>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

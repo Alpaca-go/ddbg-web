@@ -61,7 +61,8 @@ export function applyAncestor1ImperfectReflectionDeath(
         ...result.events,
         {
           type: "dungeonUpdated" as const,
-          message: `Reflections：Imperfect Reflection 被消灭，Ancestor 1 承受 ${damage} 伤口（boss_ability:p034）`,
+          message: `Reflections：Imperfect Reflection 被消灭，Ancestor 1 承受 ${damage} 伤口`,
+          detail: "boss_ability:p034",
         },
       ],
     },

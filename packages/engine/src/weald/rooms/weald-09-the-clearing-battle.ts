@@ -83,7 +83,8 @@ export function endTurnClearingMonster(
         type: "passiveTriggered",
         entityId: actorId,
         trigger: "clearing",
-        message: `Clearing：随机移除宝箱 ${chosen.id}，归还本次地牢可用池`,
+        message: `Clearing：移除 ${chosen.areaId} 区的宝箱，归还本次地牢可用池`,
+        detail: chosen.id,
       },
     ],
   };

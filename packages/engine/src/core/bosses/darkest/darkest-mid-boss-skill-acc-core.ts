@@ -141,6 +141,12 @@ export function runDarkestMidBossSkillAcc(
     events: [
       {
         type: "dungeonUpdated",
+        report: {
+          kind: "bossSkill",
+          boss: ctx.bossLabel,
+          skill: skillLabel,
+          targetId: targetPick.targetId,
+        },
         message: `${ctx.bossLabel} · ${skillLabel}：Acc 最小结算（slot ${skillSlot}；目标 ${targetPick.targetId}；${effectNote}；${ctx.abilityRef}）`,
       },
       ...played.events,

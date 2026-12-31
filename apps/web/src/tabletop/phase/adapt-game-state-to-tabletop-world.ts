@@ -1,4 +1,4 @@
-import { battleHeroCardHolders } from "@ddbg/engine";
+import { battleHeroCardHolders, isAbsoluteNothingnessEntity } from "@ddbg/engine";
 import type { BattleEntity, GameState, SkillStance, TrinketPool } from "@ddbg/engine";
 import {
   monsterCardName,
@@ -290,7 +290,9 @@ function projectBattleMonsters(game: GameState): TabletopMonsterState[] {
     .map((entity) => {
       const cardId = entity.monsterCardId ?? "";
       const card = battle.monsters?.find((entry) => entry.id === cardId);
-      const life = card?.life ?? entity.life;
+      // R-218 的区域棋子没有战斗卡，历史存档的占位属性不能作为阵容数值。
+      const areaPiece = isAbsoluteNothingnessEntity(entity);
+      const life = areaPiece ? undefined : (card?.life ?? entity.life);
       const wounds = entity.wounds ?? 0;
       const skillForActor =
         prepared && prepared.actorId === entity.id
@@ -315,7 +317,7 @@ function projectBattleMonsters(game: GameState): TabletopMonsterState[] {
           )
           .map((r) => r.key!) ??
         [];
-      const dodge = entity.dodge ?? card?.dodge;
+      const dodge = areaPiece ? undefined : (entity.dodge ?? card?.dodge);
       const speed = card?.speed;
       const innateProtection = Boolean(entity.innateProtection ?? card?.innateProtection);
       return {
@@ -326,7 +328,7 @@ function projectBattleMonsters(game: GameState): TabletopMonsterState[] {
         life: life ?? 0,
         lifeKnown: life !== undefined,
         areaId: entity.areaId,
-        ...(entity.stance ? { stance: entity.stance } : {}),
+        ...(!areaPiece && entity.stance ? { stance: entity.stance } : {}),
         statusStacks: projectStatusStacks(entity.statusStacks),
         ...(dodge !== undefined ? { dodge } : {}),
         ...(speed !== undefined ? { speed } : {}),

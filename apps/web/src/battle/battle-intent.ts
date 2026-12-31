@@ -88,6 +88,37 @@ export function currentSkillTargets(game: GameState) {
   return available;
 }
 
+/** 路径栏和无可用技能时的快捷入口共用同一次落点检查。 */
+export function movementOptions(
+  game: GameState,
+  actor: { id: string; areaId: string },
+  path: string[],
+) {
+  const limit = heroMovePathLimit(game, actor.id);
+  const move = (steps: string[]) =>
+    previewAction(game, { type: "moveHero", actorId: actor.id, path: steps });
+  const exits = (steps: string[]) =>
+    game.battle!.areas.find((a) => a.id === (steps.at(-1) ?? actor.areaId))?.adjacent ?? [];
+  // 容量只限制落点，允许穿过不能停留的区域。
+  const canContinue = (steps: string[]): boolean =>
+    steps.length < limit &&
+    exits(steps).some((id) => {
+      const extended = [...steps, id];
+      return !move(extended).reason || canContinue(extended);
+    });
+  const next = exits(path).map((id) => {
+    const steps = [...path, id];
+    const probe = steps.length <= limit ? move(steps) : undefined;
+    const reason = !probe
+      ? "已达移动上限"
+      : probe.reason && !canContinue(steps)
+        ? probe.reason
+        : undefined;
+    return { id, reason, through: !!probe?.reason && !reason, mustLeave: probe?.mustMove ?? false };
+  });
+  return { limit, next, planned: move(path) };
+}
+
 export function battleIntent(
   game: GameState,
   tab: BattleTab,
@@ -165,35 +196,12 @@ export function battleIntent(
   const actorId = turn.actorId,
     actor = b.entities.find((e) => e.id === actorId)!;
   if (tab === "move") {
-    const limit = heroMovePathLimit(game, actorId);
-    const move = (steps: string[]) =>
-      previewAction(game, { type: "moveHero", actorId, path: steps });
-    const exits = (steps: string[]) =>
-      b.areas.find((a) => a.id === (steps.at(-1) ?? actor.areaId))?.adjacent ?? [];
-    // 容量只限制落点，允许穿过不能停留的区域。
-    const canFinish = (steps: string[]): boolean =>
-      !move(steps).reason ||
-      (steps.length < limit && exits(steps).some((id) => canFinish([...steps, id])));
-    const next = exits(path);
+    const { limit, next, planned } = movementOptions(game, actor, path);
     const options = new Map(
-      next.map((id) => {
-        const steps = [...path, id];
-        const probe = steps.length <= limit ? move(steps) : undefined;
-        const reason = !probe
-          ? "已达移动上限"
-          : probe.reason && !canFinish(steps)
-            ? probe.reason
-            : undefined;
-        return [
-          id,
-          {
-            reason,
-            through: !!probe?.reason && !reason,
-            mustLeave: probe?.mustMove ?? false,
-            choose: reason ? undefined : () => setPath(steps),
-          },
-        ];
-      }),
+      next.map(({ id, ...option }) => [
+        id,
+        { ...option, choose: option.reason ? undefined : () => setPath([...path, id]) },
+      ]),
     );
     const area = (id: string): Pick =>
       options.get(id) ?? {
@@ -208,7 +216,6 @@ export function battleIntent(
       area,
       entity: (id) => area(b.entities.find((e) => e.id === id)!.areaId),
     };
-    const planned = move(path);
     const projected =
       !planned.reason && path.length && turn.actions > 1 && !planned.mustMove
         ? heroTargetsAfterMove(game, campaignCommand(game, { type: "moveHero", actorId, path }))
@@ -288,6 +295,33 @@ export function battleIntent(
       });
     }
   }
+  const emptyAreaIds = b.areas
+    .filter((a) => !occupants.some((e) => e.areaId === a.id) && areas.get(a.id)?.choose)
+    .map((a) => a.id);
+  const canPickUnit = occupants.some((e) => options.get(e.id)?.choose);
+  const canAdd =
+    ids.length > 0 &&
+    ids.length < max &&
+    occupants.some(
+      (e) =>
+        !ids.includes(e.id) &&
+        options.get(e.id)?.choose &&
+        occupants.some((p) => ids.includes(p.id) && e.areaId === p.areaId),
+    );
+  const problem = blockedTargetHint(options, areas);
+  const hint = self
+    ? "作用于自身"
+    : chosen && !chosen.reason
+      ? canAdd
+        ? "可继续选择同区目标，或确认施放"
+        : "已选定 · 确认后生效"
+      : canPickUnit
+        ? emptyAreaIds.length
+          ? "点选亮框棋子或空区 · 确认后生效"
+          : "点选亮框角色 · 确认后生效"
+        : emptyAreaIds.length
+          ? "没有可选角色，可对亮框空区使用"
+          : "暂无目标 · 查看行动栏";
   const board: BoardInput = {
     ...idle,
     forecast:
@@ -297,14 +331,14 @@ export function battleIntent(
         ? heroSkillForecast(game, chosen.command)
         : [],
     confirmAfterZoom: true,
-    hint: self ? "作用于自身" : "点选亮框棋子或空区 ＋ · 确认后生效",
+    hint,
     path: [],
     area: (id) => areas.get(id) ?? {},
     entity: (id) => options.get(id) ?? {},
   };
   return {
     board,
-    skill: { chosen, options, areas, max, self, problem: blockedTargetHint(options, areas) },
+    skill: { chosen, options, areas, max, self, problem, emptyAreaIds, canPickUnit, canAdd },
   };
 }
 

@@ -330,6 +330,14 @@ registerQuests(coveHigherQuests.cards as readonly RawQuestCard[]);
 registerQuests(warrensQuests.cards as readonly RawQuestCard[]);
 registerQuests(warrensHigherQuests.cards as readonly RawQuestCard[]);
 
+/** 选择窗口、战役概览与历史记录共用卡面名称。 */
+export function conditionCardNames(text: string): string {
+  return text
+    .replace(/\bquirk:p\d+\b/g, (id) => lookupQuirkRule(id)?.name ?? "怪癖")
+    .replace(/\bdisease:p\d+\b/g, (id) => lookupDiseaseRule(id)?.name ?? "疾病")
+    .replace(/\bvirtue_affliction:p\d+\b/g, (id) => lookupResolveCardRule(id)?.name ?? "意志卡");
+}
+
 export function lookupQuirkRule(quirkId: string): QuirkRuleInfo | undefined {
   return quirkMap.get(quirkId);
 }

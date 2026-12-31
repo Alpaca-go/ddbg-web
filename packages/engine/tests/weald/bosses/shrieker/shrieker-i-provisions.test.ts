@@ -60,6 +60,11 @@ it("多枚取得逐枚加入／弃置，不能预先丢弃队列后项；原待�
     optionId: "a",
   });
   expect(second.pendingChoice!.options.map((o) => o.id)).toEqual(["b"]);
+  expect(second.events[0]).toMatchObject({
+    type: "dungeonUpdated",
+    report: { kind: "discard", source: "Shrieker", face: "food" },
+    detail: "a",
+  });
   const restored = JSON.parse(JSON.stringify(second.state)) as GameState;
   const finish = applyCommand(restored, {
     type: "resolveChoice",
@@ -67,6 +72,10 @@ it("多枚取得逐枚加入／弃置，不能预先丢弃队列后项；原待�
     optionId: "b",
   });
   expect(finish.state.dungeon!.explorationSetup!.provisions).toEqual([]);
+  expect(finish.events[0]).toMatchObject({
+    report: { kind: "discard", face: "torch" },
+    detail: "b",
+  });
   expect(finish.pendingChoice).toEqual(original);
   expect(finish.state.dungeon!.cursor).toBe(state.dungeon!.cursor);
 });

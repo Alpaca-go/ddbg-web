@@ -34,6 +34,11 @@ function complete(
 ): ApplyResult {
   const active = d.curio!.active!,
     fromRoom = active.roomId !== undefined;
+  const card = d.curio!.cards.find((c) => c.id === active.cardId);
+  const prevented =
+    active.protected && card
+      ? card.rows.filter((row) => row.effect && isNegativeCurioEffect(row.effect)).length
+      : 0;
   const dead = d.heroes.some((h) => h.dead);
   const next: DungeonState = {
     ...d,
@@ -68,7 +73,15 @@ function complete(
       ...events,
       {
         type: "dungeonUpdated",
-        message: `奇物 ${d.curio!.cards.find((c) => c.id === active.cardId)?.name ?? ""} 已结算${dead ? "，英雄死亡，取消剩余效果及未发奖励" : fromRoom ? "，房间已清理" : "，继续探索"}`,
+        report: {
+          kind: "curioEnd",
+          actorId: active.heroId,
+          card: card?.name ?? "",
+          prevented,
+          interrupted: dead,
+          inRoom: fromRoom,
+        },
+        message: `奇物 ${card?.name ?? ""} 已结算${dead ? "，英雄死亡，取消剩余效果及未发奖励" : fromRoom ? "，房间已清理" : "，继续探索"}`,
         detail: active.cardId + " · 弃牌一次",
       },
     ],
@@ -214,6 +227,7 @@ export function applyCurioRows(flow: DungeonFlow, state: GameState): ApplyResult
       d = { ...d, gold, ...(d.lootPool ? { lootPool: { ...d.lootPool, gold } } : {}) };
       events.push({
         type: "dungeonUpdated",
+        report: { kind: "curioGold", actorId: hero.id, from: gold - effect.amount, to: gold },
         message: `${hero.id} Curio：金币 +${effect.amount}`,
       });
     } else if (effect.type === "stress") {

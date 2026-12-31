@@ -2,6 +2,7 @@ import { HeroSheet } from "../hero/hero-sheet";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   hamletUpgradeCost,
+  isAbsoluteNothingnessMonsterCardId,
   recoveryBuildingLevel,
   upgradableBuildings,
   type GameState,
@@ -347,6 +348,15 @@ function MonsterDetail({
   readonly entityName: (id: string) => string;
   readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
+  if (isAbsoluteNothingnessMonsterCardId(monster.monsterCardId)) {
+    return (
+      <div className="tt-detail__body" data-testid="tabletop-detail-monster">
+        <h4 className="tt-detail__section">{monster.name}</h4>
+        <p className="tt-detail__stat">区域 {monster.areaId} · 占 1 格</p>
+        <p className="tt-rule-box">这枚棋子不能被选为技能目标。它没有先攻，也不执行怪物行动。</p>
+      </div>
+    );
+  }
   const prepared = monster.preparedSkill;
   const attrParts: string[] = [];
   if (monster.dodge !== undefined) attrParts.push(`闪避 ${monster.dodge}`);

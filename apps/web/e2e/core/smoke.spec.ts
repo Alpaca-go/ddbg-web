@@ -337,7 +337,6 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await page.getByRole("button", { name: "离开地牢", exact: true }).click();
   await page.getByRole("button", { name: "全员同意离开", exact: true }).click();
   await page.getByRole("button", { name: "核对本次任务收益", exact: true }).click();
-  await page.getByRole("button", { name: "开始回村结算", exact: true }).click();
   await page.getByRole("button", { name: "兑换剩余补给并完成回村", exact: true }).click();
   await expect(moveOther).toBeEnabled();
   await moveOther.click();

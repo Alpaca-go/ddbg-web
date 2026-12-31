@@ -8,87 +8,13 @@ import {
 } from "react";
 import type { GameEvent, GameState } from "@ddbg/engine";
 import { RulesReferenceDrawer } from "../shared/rules-reference-drawer";
+import { CampaignLog, type HistoryLoader } from "./sections/campaign-log";
 import type { FlowPhaseId } from "./phase/flow-phase";
 import { sceneArt } from "../card-art/campaign-art";
 import { useTabletopFormalUi } from "./tabletop-formal-ui-context";
 import "./tabletop.css";
 import "./campaign.css";
 import "../battle/tactical.css";
-
-function CampaignLog({
-  events,
-  onClose,
-  describe,
-}: {
-  describe: ((event: GameEvent) => string) | undefined;
-  events: readonly GameEvent[];
-  onClose: () => void;
-}) {
-  const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  let round: number | undefined;
-  const lines = events
-    .map((event, index) => {
-      if ("round" in event) round = event.round;
-      if (event.battleLog?.round) round = event.battleLog.round;
-      const group =
-        round !== undefined
-          ? "战斗 · 第 " + round + " 轮"
-          : event.type === "lootResolved" || event.type === "lootRevealed"
-            ? "战利品"
-            : "战役";
-      if (event.type === "battleFinished" || event.type === "battleHalted") round = undefined;
-      return {
-        group,
-        index,
-        refused: event.type === "commandRefused",
-        text: describe?.(event) ?? event.message,
-        detail: event.detail,
-      };
-    })
-    .reverse()
-    .filter((line) => line.text.toLowerCase().includes(needle));
-  return (
-    <div className="tt-log tt-log--open">
-      <div className="tt-log__panel" role="region" aria-label="日志抽屉">
-        {!events.length ? (
-          <p>暂无事件记录</p>
-        ) : (
-          <>
-            <header>
-              <input
-                autoFocus
-                type="search"
-                placeholder="搜索战役日志"
-                aria-label="搜索战役日志"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-              />
-              <button type="button" onClick={onClose}>
-                关闭
-              </button>
-            </header>
-            <p aria-live="polite">{lines.length} 条记录 · 最新在前</p>
-            <ul>
-              {lines.map((line, i) => (
-                <li key={line.index} data-refused={line.refused}>
-                  {lines[i - 1]?.group !== line.group && <h4>{line.group}</h4>}
-                  {line.text}
-                  {line.detail && (
-                    <details>
-                      <summary>查看记录详情</summary>
-                      {line.detail}
-                    </details>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
-    </div>
-  );
-}
 
 export function useFormalTools() {
   const [atmosphereEnabled, setAtmosphereEnabled] = useState(true);
@@ -144,6 +70,8 @@ export function FormalFrame({
   flowPhase,
   engineGame = null,
   events = [],
+  logLimit,
+  loadHistory,
   describeEvent,
   detailOpen = false,
   children,
@@ -153,6 +81,8 @@ export function FormalFrame({
   flowPhase: FlowPhaseId;
   engineGame?: GameState | null;
   events?: readonly GameEvent[];
+  logLimit?: number;
+  loadHistory?: HistoryLoader | undefined;
   describeEvent?: (event: GameEvent) => string;
   detailOpen?: boolean;
   children: ReactNode;
@@ -204,7 +134,13 @@ export function FormalFrame({
     >
       {children}
       {tools.logOpen && (
-        <CampaignLog describe={describeEvent} events={events} onClose={tools.onToggleLog} />
+        <CampaignLog
+          describe={describeEvent}
+          events={events}
+          limit={logLimit}
+          load={loadHistory}
+          onClose={tools.onToggleLog}
+        />
       )}
       <RulesReferenceDrawer
         open={tools.rulesOpen}

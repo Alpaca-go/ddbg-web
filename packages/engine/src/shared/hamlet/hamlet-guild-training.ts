@@ -191,8 +191,11 @@ export function chooseGuildTraining(
   )
     return rejectBattleCommand(state, "请按事件顺序为当前英雄选择一项免费技能升级，或放弃");
   let heroes = d.heroes;
+  let action = "放弃免费技能升级";
   if (optionId !== "skip") {
     const selected = upgrades.find(({ old }) => `upgrade:${old.id}` === optionId)!;
+    const { old, next: upgraded } = selected;
+    action = `免费永久升级 ${old.name} ${old.level === 1 ? "I" : "II"} → ${upgraded.level === 2 ? "II" : "III"}`;
     const plans = hero.nextQuestSkillUpgrades;
     if (
       plans !== undefined &&
@@ -258,7 +261,8 @@ export function chooseGuildTraining(
     events: [
       {
         type: "dungeonUpdated",
-        message: `${hero.id}：${optionId === "skip" ? "放弃免费技能升级" : `免费永久升级 ${optionId}`}（${h.active === MILITIA_TRAINING.id ? "Militia Training、卡面p16" : "Guild Training、卡面p15"}）`,
+        message: `${hero.id} · ${h.active === MILITIA_TRAINING.id ? "Militia Training" : "Guild Training"} · ${action}`,
+        detail: `${optionId} · 卡面 p${h.active === MILITIA_TRAINING.id ? 16 : 15}`,
       },
       ...next.events,
     ],

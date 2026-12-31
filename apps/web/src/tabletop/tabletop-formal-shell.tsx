@@ -2,6 +2,7 @@ import { dungeonChoiceActor } from "../shared/dungeon-choice-actor";
 import { QuestThumb } from "./quest-thumb";
 import { CampaignOverview } from "../dungeon-sandbox/campaign-overview";
 import { playerEvent } from "../dungeon-sandbox/player-event";
+import { loadCampaignHistory } from "../dungeon-sandbox/save/quest-save-runtime";
 import { FormalFrame, FormalCenter, type FormalTools } from "./formal-frame";
 import { readBasicQuest } from "../../../../packages/data/src/shared/quests/basic-quests";
 import {
@@ -15,6 +16,8 @@ import {
 } from "react";
 import {
   encounterForcesRetreatAfterRound,
+  QUEST_EVENT_LOG_LIMIT,
+  readFinalFormSequence,
   readInitiativeActor,
   type GameState,
 } from "@ddbg/engine";
@@ -271,6 +274,7 @@ export function TabletopFormalShell({
   }, [detailOpen, closeDetail, tools.rulesOpen, tools.logOpen]);
   const revealedInitiative = useDungeonStore((s) => s.revealedInitiative);
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
+  const canReplay = useDungeonStore((s) => !!s.questStart);
 
   const formalUiApi = useMemo(
     () => ({
@@ -332,6 +336,10 @@ export function TabletopFormalShell({
       ? { label: "挤出受阻", hint: "可保留进度并重试本战" }
       : battleStep(engineGame.battle));
   const dungeon = engineGame?.dungeon;
+  const intermission =
+    engineGame && dungeon?.finalFormSequence?.status === "awaitingDeployment"
+      ? readFinalFormSequence(engineGame)
+      : undefined;
   const region =
     dungeon?.bossExpeditionRegion ??
     (dungeon && readBasicQuest(dungeon.questDistribution)?.expeditionRegion);
@@ -355,6 +363,8 @@ export function TabletopFormalShell({
         flowPhase={flowPhase}
         engineGame={engineGame}
         events={engineGame ? storeEvents : []}
+        logLimit={QUEST_EVENT_LOG_LIMIT}
+        loadHistory={canReplay ? loadCampaignHistory : undefined}
         describeEvent={(event) => (engineGame ? playerEvent(engineGame, event) : event.message)}
         detailOpen={detailOpen}
       >
@@ -363,7 +373,13 @@ export function TabletopFormalShell({
           overview={engineGame && !beforeEmbark && <CampaignOverview />}
           formalResources={formalResources}
           phase={flowPhase}
-          stepText={step ? `${step.label} · ${step.hint}` : flowStepText}
+          stepText={
+            intermission && engineGame?.battle
+              ? "形态交接 · 部署下一形态后重新抽取先攻"
+              : step
+                ? `${step.label} · ${step.hint}`
+                : flowStepText
+          }
           quest={state.quest}
           battle={state.battle}
           explorationObjective={explorationObjective}
@@ -425,7 +441,13 @@ export function TabletopFormalShell({
               change: (enabled) =>
                 useDungeonStore.setState({ quickBattle: enabled, quickSummary: "" }),
             }}
-            fourRoundLimit={encounterForcesRetreatAfterRound(engineGame, 4)}
+            {...(intermission && {
+              intermission: {
+                completed: intermission.progress.completedForms.length,
+                total: intermission.forms.length,
+              },
+            })}
+            fourRoundLimit={!intermission && encounterForcesRetreatAfterRound(engineGame, 4)}
             encounter={engineGame.battle.encounter}
             revealed={revealedInitiative}
             candidateIds={Object.fromEntries(

@@ -362,7 +362,8 @@ export function ScoutingPanel({
               )}
               {!ruinsBossRoomEntryVisible(d) &&
                 !darkestBossRoomEntryVisible(d) &&
-                active.blockedReason && <p role="status">{active.blockedReason}</p>}
+                active.blockedReason &&
+                !active.tileId && <p role="status">{active.blockedReason}</p>}
               <RuinsBossRoomActions dungeon={d} dispatch={dispatch} />
               <DarkestBossRoomActions dungeon={d} dispatch={dispatch} />
               {!roomCard.boss &&

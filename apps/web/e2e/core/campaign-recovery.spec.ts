@@ -203,6 +203,60 @@ test("四人补给双击和长按不能替下一位选择，修女仍可连续�
   await expect(page.getByTestId("tabletop-provision-count")).toContainText("8/16");
 });
 
+test("提前回村后双击或长按不能连续升级，支付一次只升一级", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?seed=15");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  for (const action of [
+    "Radiant",
+    "前往出征准备",
+    "抽取首趟任务",
+    "进入地牢",
+    "抽取迫近威胁",
+    "掷开局补给骰",
+    "火把",
+    "药水",
+    "工具（铲子）",
+    "火把",
+    "食物",
+    "离开地牢",
+    "全员同意离开",
+    "核对本次任务收益",
+    "兑换剩余补给并完成回村",
+  ])
+    await button(action).click();
+  const shop = button("升级铁匠（10 金）");
+  const quote = page.getByRole("dialog", { name: "升级铁匠" });
+  const buildings = page.getByTestId("hamlet-buildings");
+  await shop.dblclick();
+  await expect(quote).toContainText("铁匠 I → II");
+  await expect(quote).toContainText("28 → 18");
+  await page.keyboard.press("Escape");
+  await expect(shop).toBeFocused();
+  await expect(buildings).toContainText("铁匠 I");
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(quote).toContainText("28 → 18");
+  await button("取消").click();
+  await shop.click();
+  await button("确认支付 10 金").dblclick();
+  await expect(quote).toHaveCount(0);
+  await expect(buildings.getByText("铁匠 II", { exact: true })).toBeVisible();
+  await shop.click();
+  await expect(quote).toContainText("18 → 8");
+  await button("确认支付 10 金").click();
+  await expect(buildings).toContainText("铁匠 III");
+  await expect(shop).toBeDisabled();
+  await button("日志").click();
+  await page.getByRole("searchbox").fill("铁匠");
+  const log = page.getByRole("region", { name: "日志抽屉" });
+  await expect(log).toContainText("2 条记录");
+  await expect(log).toContainText("铁匠升至 III 级 · 支付 10 金 · 余额 8 金");
+  await page.getByRole("searchbox").fill("blacksmith");
+  await expect(log).toContainText("2 条记录");
+});
+
 test("读回入口后提前离开，村庄无收益消费可取消，跨日与自动备份跟随新进度", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/?seed=15");
@@ -250,7 +304,8 @@ test("读回入口后提前离开，村庄无收益消费可取消，跨日与�
   await expect(preview).toContainText("任务 XP 0/3");
   await expect(preview).toContainText("每人 0 XP · 驿站 0 XP");
   await expect(preview).toContainText("现有 8 份补给");
-  for (const name of ["全员同意离开", "核对本次任务收益", "开始回村结算"]) await click(name);
+  for (const name of ["全员同意离开", "核对本次任务收益"]) await click(name);
+  await expect(button("开始回村结算")).toHaveCount(0);
   await expect(page.getByText("先使用补给", { exact: true })).toBeInViewport({ ratio: 1 });
   await expect(button("兑换剩余补给并完成回村")).toBeInViewport({ ratio: 1 });
   await page.getByText("先使用补给", { exact: true }).click();
@@ -277,7 +332,8 @@ test("读回入口后提前离开，村庄无收益消费可取消，跨日与�
   await expect(status).toHaveText("自动备份 · 第 18 步");
   await page.reload();
   await page.getByRole("button", { name: /继续上次.*村庄第 1 天结束.*第 18 步/ }).click();
-  await expect(status).toHaveText("已读取自动备份 · 第 18 步");
+  // 刷新后首次读取需冷启动回放 Worker，与 loadQuestAndWait 一样等待严格校验完成。
+  await expect(status).toHaveText("已读取自动备份 · 第 18 步", { timeout: 20_000 });
   await nextDay.click();
   await click("公会 暂无可升级项");
   const guild = "访问公会：永久升级英雄/技能";

@@ -1,6 +1,6 @@
 import type { Command, GameEvent, GameState } from "@ddbg/engine";
 
-export type DungeonDispatch = (command: Command) => void;
+export type DungeonDispatch = (command: Command, follow?: "returnIfReady") => void;
 
 export type DungeonViewProps = {
   game: GameState;

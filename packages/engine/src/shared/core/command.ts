@@ -560,7 +560,11 @@ type BaseCommand =
       readonly message: string;
     };
 
-export type GameEvent = RuleEvent & { readonly battleLog?: BattleLog; readonly detail?: string };
+export type GameEvent = RuleEvent & {
+  readonly battleLog?: BattleLog;
+  readonly heroNames?: Readonly<Record<string, string>>;
+  readonly detail?: string;
+};
 
 type RuleEvent =
   | MonsterSupportResolvedEvent
@@ -594,7 +598,11 @@ type RuleEvent =
       readonly to: string;
       readonly message: string;
     }
-  | { readonly type: "dungeonUpdated"; readonly message: string }
+  | {
+      readonly type: "dungeonUpdated";
+      readonly message: string;
+      readonly report?: import("../dungeon/dungeon-result").DungeonReport;
+    }
   | HeroSkillEmptyAreaResolvedEvent
   | {
       readonly type: "lootRevealed";
@@ -641,6 +649,8 @@ type RuleEvent =
       readonly provisionId: string;
       readonly face: import("../trinkets/loot").ProvisionFace;
       readonly effect: import("./provision-use").ProvisionEffect | "discard";
+      /** 只用于战役日志，记录本次操作后实际的生命、压力或光照。 */
+      readonly change?: { readonly from: number; readonly to: number };
       readonly message: string;
     }
   | { readonly type: "heartAttack"; readonly entityId: string; readonly message: string }

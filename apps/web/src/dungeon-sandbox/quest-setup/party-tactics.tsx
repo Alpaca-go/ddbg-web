@@ -3,6 +3,7 @@ import { EMBARK_ROSTER_SLOT_STANCES } from "../../../../../packages/engine/src/s
 import type { FormalHeroName, QuestParty } from "@ddbg/engine";
 import { heroTitles } from "../../shared/hero-name";
 import { stanceFit, stanceLabels } from "./formal-party";
+import { HealingReview } from "./healing-review";
 
 const order = [...EMBARK_ROSTER_SLOT_STANCES].reverse();
 type Stance = (typeof order)[number];
@@ -138,17 +139,33 @@ function FormationReview({ party, names, onApply }: Props) {
     </>
   );
 }
-export function PartyTactics(props: Props) {
+export function PartyTactics(props: Props & { locked: readonly boolean[]; healing: number }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"formation" | "healing" | null>(null);
+  const apply = (party: QuestParty) => {
+    props.onApply(party);
+    ref.current?.close();
+  };
   return (
     <>
+      <button
+        type="button"
+        className="tactics-trigger healing-trigger"
+        aria-haspopup="dialog"
+        title="查看符合当前姿态的治疗技能，预览替换"
+        onClick={() => {
+          setView("healing");
+          ref.current?.showModal();
+        }}
+      >
+        治疗 {props.healing} 项
+      </button>
       <button
         type="button"
         className="tactics-trigger"
         aria-haspopup="dialog"
         onClick={() => {
-          setOpen(true);
+          setView("formation");
           ref.current?.showModal();
         }}
       >
@@ -158,20 +175,29 @@ export function PartyTactics(props: Props) {
         className="tactics-dialog"
         aria-label="队伍战术"
         ref={ref}
-        onClose={() => setOpen(false)}
+        onClose={() => setView(null)}
       >
         <button className="close-review" type="button" onClick={() => ref.current?.close()}>
           关闭
         </button>
-        {open && (
-          <FormationReview
-            {...props}
-            onApply={(p) => {
-              props.onApply(p);
-              ref.current?.close();
-            }}
-          />
-        )}
+        <div className="tactics-pages" role="group" aria-label="战术比较">
+          <button
+            type="button"
+            aria-pressed={view === "formation"}
+            onClick={() => setView("formation")}
+          >
+            阵型建议
+          </button>
+          <button
+            type="button"
+            aria-pressed={view === "healing"}
+            onClick={() => setView("healing")}
+          >
+            治疗配置
+          </button>
+        </div>
+        {view === "formation" && <FormationReview {...props} onApply={apply} />}
+        {view === "healing" && <HealingReview {...props} onApply={apply} />}
       </dialog>
     </>
   );

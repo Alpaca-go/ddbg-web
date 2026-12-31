@@ -1,6 +1,5 @@
 import { useId, useState } from "react";
 import {
-  canUpgradeHamletBuilding,
   hamletUpgradeCost,
   currentHamletHero,
   readHeroProfile,
@@ -22,26 +21,12 @@ import { CardInspectModal, type CardInspectPayload } from "../../shared/card-ins
 import { SkillComparison, type Profile } from "../../tabletop/hero/hero-skills";
 import { buildingLabels } from "../labels";
 import { Stagecoach } from "./party-readiness";
+import { BuildingUpgrade, buildingBenefit } from "./building-upgrade";
 
 type SmithOption = ReturnType<typeof blacksmithOptions>[number];
 type Action = ReturnType<typeof hamletActionOptions>[number];
 type Send = (c: Command) => void;
 const level = (n: number) => ["I", "II", "III"][n - 1] ?? "—";
-
-/** 核心规格 §4.5（规则书 33–34 页）。只提示解锁项，结算价格和效果读当前服务。 */
-export function buildingBenefit(building: (typeof upgradableBuildings)[number], rank: number) {
-  if (rank >= 3) return;
-  const benefits = {
-    abbey: ["新增获得正面怪癖", "移除怪癖降价，新增减压服务"],
-    sanitarium: ["基础治疗提高至 7 或 14", "基础治疗提高至 9 或 18"],
-    tavern: ["新增减压 9", "新增治疗和移除疾病"],
-    survivalist: ["可选 2 颗补给骰", "可选 3 颗，1 颗免费"],
-    blacksmith: ["临时强化至 III 级", "强化时额外获得 1 颗补给骰"],
-    nomadWagon: ["陈列新增 II 级饰品", "陈列新增 III 级饰品"],
-    stagecoach: ["增加 1 枚等待英雄代币", "增加 1 枚等待英雄代币"],
-  };
-  return benefits[building][rank - 1];
-}
 
 type Preview = NonNullable<ReturnType<typeof hamletServicePreview>>;
 
@@ -397,17 +382,12 @@ export function BuildingService({
         </p>
       )}
       {upgradable && rank && rank < 3 && cost !== undefined && (
-        <button
-          type="button"
-          className="service-upgrade"
-          disabled={!canUpgradeHamletBuilding(game, upgradable)}
-          onClick={() => send({ type: "upgradeHamletBuilding", building: upgradable })}
-        >
+        <BuildingUpgrade game={game} send={send} building={upgradable} className="service-upgrade">
           升至 {level(rank + 1)} 级 · {cost} 金 ·{" "}
           {d.gold >= cost ? "余额 " + (d.gold - cost) + " 金" : "金币不足"} · 不消耗英雄行动
           <br />
           {buildingBenefit(upgradable, rank)}
-        </button>
+        </BuildingUpgrade>
       )}
     </div>
   );

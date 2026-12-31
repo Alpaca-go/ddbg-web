@@ -87,6 +87,7 @@ export function runDarkestMidBossSkillSelf(
     events: [
       {
         type: "dungeonUpdated",
+        report: { kind: "bossSkill", boss: ctx.bossLabel, skill: skillLabel, targetId: null },
         message: `${ctx.bossLabel} · ${skillLabel}：Self 效果最小结算（slot ${skillSlot}；${effectNote}；${ctx.abilityRef}）`,
       },
       ...played.events,

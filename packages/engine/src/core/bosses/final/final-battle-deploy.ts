@@ -276,6 +276,13 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
       nothingnessDeployMessage = `；Absolute Nothingness ${appended.placed.length}/${ABSOLUTE_NOTHINGNESS_PLACEMENTS.length}（${appended.placed.join("、")}）`;
   }
 
+  const report = {
+    kind: "formDeployed",
+    cardId: sequence.current.actor.cardId,
+    ordinal: sequence.progress.completedForms.length + 1,
+    total: sequence.forms.length,
+    monsterCount: spawnedMonsters.length,
+  } as const;
   if (!state.battle) {
     const heroes = buildHeroEntities(state, refuse);
     if (!Array.isArray(heroes)) return heroes;
@@ -314,6 +321,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
         events: [
           {
             type: "dungeonUpdated",
+            report,
             message: `${geometryNote}；已登记 ${sequence.current.id} Boss 实体${nothingnessDeployMessage}，等待 startBattle，不宣称形态技能已可玩`,
           },
         ],
@@ -359,6 +367,7 @@ export function deployFinalBattleForm(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
+        report,
         message: `${geometryNote}；同一 BattleState 续接 ${sequence.current.id}${nothingnessDeployMessage}，清除上一形态怪物并等待 startBattle`,
       },
     ],

@@ -20,12 +20,24 @@ function life(battle: BattleState | undefined, id: string) {
 
 function participants(event: GameEvent) {
   switch (event.type) {
+    case "turnStarted":
+    case "turnEnded":
+    case "casualtyRemoved":
+      return event.actorId ? [event.actorId] : undefined;
+    case "passiveTriggered":
+    case "statusTurnStarted":
+      return [event.entityId];
+    case "stanceChanged":
+      return event.actorId
+        ? [event.actorId, ...(event.stanceChange?.otherId ? [event.stanceChange.otherId] : [])]
+        : undefined;
     case "heroSkillResolved":
     case "monsterSkillResolved":
       return [event.actorId, event.resolution.targetId];
     case "heroSkillTargetsResolved":
     case "monsterSkillTargetsResolved":
       return [event.actorId, ...event.resolutions.map((r) => r.targetId)];
+    case "monsterSupportResolved":
     case "monsterActionPrepared":
       return [event.actorId, event.targetId];
     case "heroSkillEmptyAreaResolved":
@@ -57,16 +69,79 @@ function describe(before: BattleState, after: BattleState | undefined, ids: stri
 }
 export type BattleLog = ReturnType<typeof describe>;
 
+function heroAt(state: GameState, id: string) {
+  const d = state.dungeon;
+  if (!d) return;
+  const hero =
+    d.heroes.find((h) => h.id === id) ?? d.fallenHeroes?.find((f) => f.hero.id === id)?.hero;
+  return (
+    hero &&
+    (hero.combat?.hero ?? d.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId)?.name)
+  );
+}
+
+function heroNames(before: GameState, after: GameState, event: GameEvent) {
+  const ids = new Set(event.message.match(/\b(?:hero|replacement)-\d+\b/g) ?? []);
+  if ("entityId" in event) ids.add(event.entityId);
+  if ("actorId" in event && event.actorId) ids.add(event.actorId);
+  if (event.type === "dungeonUpdated" && event.report && "actorId" in event.report)
+    ids.add(event.report.actorId);
+  if (
+    event.type === "dungeonUpdated" &&
+    event.report?.kind === "bossSkill" &&
+    event.report.targetId
+  )
+    ids.add(event.report.targetId);
+  let names: Record<string, string> | undefined;
+  for (const id of ids) {
+    const name = heroAt(before, id) ?? heroAt(after, id);
+    if (name) (names ??= {})[id] = name;
+  }
+  return names;
+}
+
+function provisionValue(
+  state: GameState,
+  event: Extract<GameEvent, { type: "provisionConsumed" }>,
+) {
+  if (event.effect === "raiseLight")
+    return state.battle?.light ?? state.dungeon?.explorationSetup?.light;
+  const hero = state.battle
+    ? unit(state.battle, event.entityId)
+    : state.dungeon?.heroes.find((h) => h.id === event.entityId);
+  if (event.effect === "reduceStress") return hero?.stress;
+  if (event.effect === "heal" && hero?.life !== undefined && hero.wounds !== undefined)
+    return Math.max(0, hero.life - hero.wounds);
+}
+
 /** 仅为实时战役日志和回放生成展示副本，不修改规则事件、待选或存档。 */
 export function campaignEvents(state: GameState, result: ApplyResult): readonly GameEvent[] {
-  const b = state.battle;
-  if (!state.dungeon || !b || !result.events.length) return result.events;
+  const b = state.battle ?? result.state.battle;
+  if (!state.dungeon || !result.events.length) return result.events;
   let enriched: GameEvent[] | undefined;
   result.events.forEach((event, i) => {
-    const ids = participants(event);
-    if (!ids) return;
+    let ids = b && participants(event);
+    if (b && !ids && /[:-]/.test(event.message)) {
+      // 被动和入场事件有时只在文字中提到单位。按完整标识符匹配，避免 1 命中 10。
+      const tokens = event.message.match(/[\w.-]+(?::[\w.-]+)*/g);
+      if (tokens)
+        ids = b.entities
+          .filter((e) => e.side === "monster" && tokens.includes(e.id))
+          .map((e) => e.id);
+    }
+    const battleLog = b && ids?.length ? describe(b, result.state.battle, ids) : undefined;
+    const names = heroNames(state, result.state, event);
+    const from = event.type === "provisionConsumed" ? provisionValue(state, event) : undefined;
+    const to = event.type === "provisionConsumed" ? provisionValue(result.state, event) : undefined;
+    const change = from !== undefined && to !== undefined ? { from, to } : undefined;
+    if (!battleLog && !names && !change) return;
     enriched ??= result.events.slice();
-    enriched[i] = { ...event, battleLog: describe(b, result.state.battle, ids) };
+    enriched[i] = {
+      ...event,
+      ...(battleLog && { battleLog }),
+      ...(names && { heroNames: names }),
+      ...(change && { change }),
+    };
   });
   return enriched ?? result.events;
 }

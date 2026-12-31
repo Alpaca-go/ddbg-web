@@ -5,6 +5,7 @@ import { areaTerrain, terrainNotes } from "../../battle/terrain";
 import { focusNewDecision } from "./focus-new-decision";
 import { roomLayoutPreview } from "../../battle/resolve-battle-room-tile-id";
 import { playerText, partyName } from "../../shared/hero-name";
+import { explorationResult, playerEvent } from "../player-event";
 import {
   RuinsBossRoomActions,
   ruinsBossRoomEntryVisible,
@@ -47,7 +48,6 @@ import {
   ScoutingProvisionFieldset,
   ScoutingRoomResolutionNotice,
   formatConditionsLine,
-  formatScoutingEventsLine,
   formatStatusStacksLine,
 } from "./scouting-shared-blocks";
 
@@ -196,7 +196,8 @@ export function FormalTabletopScoutingPanel({
     />
   );
 
-  const eventLine = formatScoutingEventsLine(d, events);
+  const eventLine = events.map((event) => playerEvent(game, event)).join("；");
+  const result = explorationResult(game, events);
 
   return (
     <div className="tt-scouting-tabletop panel">
@@ -210,6 +211,11 @@ export function FormalTabletopScoutingPanel({
                 ? "待选决策"
                 : "探索行动"}
         </h2>
+        {result && (
+          <aside className="exploration-result" aria-label="上一步探索结果" aria-live="polite">
+            <b>上一步</b> {result}
+          </aside>
+        )}
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
             战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
@@ -488,7 +494,7 @@ export function FormalTabletopScoutingPanel({
           </p>
         )}
         {eventLine ? (
-          <p data-testid="dungeon-events">{playerText(game, eventLine)}</p>
+          <p data-testid="dungeon-events">{eventLine}</p>
         ) : (
           <p data-testid="dungeon-events" className="muted">
             暂无本回合事件文本（完整记录见顶栏「日志」）。

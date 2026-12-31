@@ -1,4 +1,5 @@
 import { expeditionModes } from "./expedition-mode";
+import { discardedProvisionEvent } from "./dungeon-result";
 import { LOST_SHIPMENT, SUPPLY_RUN } from "../../../../data/src/core/hamlet/hamlet-event-rules";
 import { settleInventoryOverflow } from "../core/inventory-overflow";
 import { wealdTaskActive } from "../../weald/quests/higher-task-effects";
@@ -100,11 +101,9 @@ export function chooseProvisionDiscard(
     !d.pending.options.some((option) => option.id === optionId)
   )
     return rejectBattleCommand(state, "丢弃补给的选择无效");
-  const provisions = d.explorationSetup!.provisions.filter(
-    (provision) => provision.id !== optionId,
-  );
-  if (provisions.length === d.explorationSetup!.provisions.length)
-    return rejectBattleCommand(state, "选择的补给不在公共池中");
+  const discarded = d.explorationSetup!.provisions.find((p) => p.id === optionId);
+  if (!discarded) return rejectBattleCommand(state, "选择的补给不在公共池中");
+  const provisions = d.explorationSetup!.provisions.filter((p) => p.id !== optionId);
   const remaining = info.remaining - 1;
   const nextDungeon = {
     ...d,
@@ -112,10 +111,7 @@ export function chooseProvisionDiscard(
     provisionDiscard: { ...info, remaining },
   };
   const nextState: GameState = { ...state, dungeon: nextDungeon };
-  const discardedEvent: GameEvent = {
-    type: "dungeonUpdated",
-    message: `补给池超过 16：丢弃既有补给 ${optionId}`,
-  };
+  const discardedEvent = discardedProvisionEvent("补给池超过 16", discarded);
   if (remaining > 0) return beginProvisionDiscard(nextState, [discardedEvent]);
   const { provisionDiscard: _finishedDiscard, ...finishedDungeon } = nextDungeon;
   void _finishedDiscard;

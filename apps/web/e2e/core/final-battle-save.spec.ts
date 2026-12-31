@@ -6,16 +6,20 @@ import { fileURLToPath } from "node:url";
 
 const test = ssrTest(import.meta.url);
 
-test("自然最暗路线存档：真实停止点或最终战首形态可读取与重存", async ({ page }) => {
-  test.setTimeout(180_000);
-  const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  const server = await createServer({
+function createFixtureServer() {
+  return createServer({
     configFile: fileURLToPath(new URL("../../vite.config.ts", import.meta.url)),
     configLoader: "runner",
     optimizeDeps: { noDiscovery: true },
     server: { middlewareMode: true },
   });
+}
+
+test("自然最暗路线存档：真实停止点或最终战首形态可读取与重存", async ({ page }) => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const server = await createFixtureServer();
   let save: unknown;
   let defeated = false;
   try {
@@ -143,4 +147,75 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
   await restoreBattle();
   await expect(page.getByRole("button", { name: "开始战斗", exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("四包长档两次交接均替换回合轨，胜利后仍可搜索首幕战斗", async ({ page }) => {
+  test.setTimeout(180_000);
+  const server = await createFixtureServer();
+  let saves: string[];
+  try {
+    const { finalBattleSaves } = await server.ssrLoadModule(
+      fileURLToPath(
+        new URL("../../tests/dungeon-sandbox/campaign/final-saves.ts", import.meta.url),
+      ),
+    );
+    saves = finalBattleSaves();
+  } finally {
+    await server.close();
+  }
+  expect(saves).toHaveLength(4);
+  await page.setViewportSize({ width: 1024, height: 640 });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  for (const [index, save] of saves.entries()) {
+    await page.goto("/");
+    await page.getByLabel("导入存档文件", { exact: true }).setInputFiles({
+      name: "final.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(save),
+    });
+    const initiative = page.getByTestId("tabletop-initiative");
+    await expect(initiative).toBeVisible({ timeout: 30_000 });
+    await expect(initiative.getByLabel("回合轨")).toHaveCount(0);
+    const dock = page.getByTestId("tabletop-action-dock");
+    if (index === 0) {
+      const ranks = page.getByRole("group", { name: "角色与详情" });
+      const pieces = ranks.getByRole("button", { name: /查看 .*Absolute Nothingness 详情/ });
+      await expect(pieces).toHaveCount(3);
+      await expect(ranks).not.toContainText("999");
+      await pieces.first().click();
+      const detail = page.getByTestId("tabletop-detail-monster");
+      await expect(detail).toContainText("占 1 格");
+      await expect(detail).toContainText("没有先攻");
+      await expect(detail).not.toContainText("999");
+      await expect(detail.getByRole("button", { name: /放大/ })).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(pieces.first()).toBeFocused();
+    } else if (index < 3) {
+      await expect(initiative).toContainText(`已击败 ${index} / 3 个形态`);
+      const next = dock.getByRole("button", { name: "部署并迎战下一形态" });
+      await expect(next).toBeInViewport({ ratio: 1 });
+      await next.click();
+      await expect(button("抽取先攻")).toBeEnabled();
+      await expect(initiative).toContainText("第 1 轮");
+      await expect(initiative.getByLabel("回合轨")).toHaveCount(0);
+    } else {
+      await expect(dock.getByRole("button", { name: "确认最终战胜利" })).toBeInViewport({
+        ratio: 1,
+      });
+      await button("确认最终战胜利").click();
+    }
+  }
+  await expect(page.getByTestId("campaign-victory")).toContainText(/致胜一击.*Chop.*18 点伤害/);
+  await button("战役日志").click();
+  const log = page.getByRole("region", { name: "日志抽屉" });
+  await log.getByRole("searchbox").fill("Brigand Pounder");
+  await expect(log).toContainText("尚未搜索更早的记录");
+  await button("加载整局记录").click();
+  await expect(log).toContainText(/第 1 步 · 迫近威胁 · Brigand Pounder/, { timeout: 30_000 });
+  await expect(button("返回近期记录")).toBeFocused();
+  await button("返回近期记录").click();
+  await expect(log).toContainText("尚未搜索更早的记录");
+  await page.keyboard.press("Escape");
+  await expect(button("战役日志")).toBeFocused();
+  await expect(page.getByTestId("campaign-victory")).toContainText("第 3063 步");
 });

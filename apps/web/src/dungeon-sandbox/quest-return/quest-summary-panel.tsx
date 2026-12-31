@@ -20,7 +20,7 @@ import {
 } from "@ddbg/engine";
 import { buildingLabels } from "../labels";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";
-import { buildingBenefit } from "../hamlet/building-services";
+import { BuildingUpgrade, buildingBenefit } from "../hamlet/building-upgrade";
 import type { DungeonViewProps } from "../view-props";
 import { ReplacementHeroActions } from "../expedition/replacement-hero-actions";
 
@@ -236,7 +236,9 @@ export function QuestSummaryPanel({
               );
             })}
           </div>
-          {!d.questSummary && <p>先核对任务经验，处理意志与替补，再兑换补给并发放经验。</p>}
+          {!d.questSummary && (
+            <p>核对收益后，若无其他选择，将直接进入补给兑换预览。确认兑换后发放经验。</p>
+          )}
         </section>
       )}
       <section className="return-report">
@@ -306,7 +308,9 @@ export function QuestSummaryPanel({
           ) : (
             <button
               disabled={!!pendingChoice}
-              onClick={() => dispatch({ type: "summarizeDungeonQuest" })}
+              onClick={() =>
+                dispatch({ type: "summarizeDungeonQuest" }, formal ? "returnIfReady" : undefined)
+              }
             >
               核对本次任务收益
             </button>
@@ -385,7 +389,6 @@ export function QuestSummaryPanel({
               <p>团队共同支付，升级不消耗英雄行动。</p>
               {upgradableBuildings.map((building) => {
                 const level = recoveryBuildingLevel(d, building);
-                const command = { type: "upgradeHamletBuilding", building } as const;
                 const allowed = canUpgradeHamletBuilding(game, building);
                 const cost = hamletUpgradeCost(building, d);
                 return (
@@ -409,9 +412,9 @@ export function QuestSummaryPanel({
                             : "先完成当前决定"}
                       </small>
                     )}
-                    <button disabled={!allowed} onClick={() => dispatch(command)}>
+                    <BuildingUpgrade game={game} send={dispatch} building={building}>
                       升级{buildingLabels[building]}（{cost} 金）
-                    </button>
+                    </BuildingUpgrade>
                   </div>
                 );
               })}

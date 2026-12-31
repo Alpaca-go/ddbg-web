@@ -17,6 +17,7 @@ import { GuildChoice, NomadChoice } from "../hamlet/hamlet-choice";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { NextQuestChoice } from "../quest-setup/quest-card-field";
 import { partyName, playerText, heroName } from "../../shared/hero-name";
+import { conditionCardNames } from "../../shared/card-rule-catalog";
 import { exitConsequences } from "../../shared/quest-objective-line";
 import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
 import {
@@ -134,7 +135,9 @@ export function ScoutingPendingChoice({
   const exchange = supplies && supplyExchange(pendingChoice, supplies, choose);
   const shipment = lostShipment(game, pendingChoice, choose);
   const discard =
-    /^(inventory-overflow|dungeon-provision-discard|shrieker-theft):/.test(pendingChoice.id) &&
+    /^(inventory-overflow|dungeon-provision-discard|shrieker-theft|dungeon-deep-in-the-warrens):/.test(
+      pendingChoice.id,
+    ) &&
     supplies &&
     pendingChoice.options.every((o) =>
       supplies.some((p) => p.id === o.id && !isQuestProvisionId(p.id)),
@@ -152,7 +155,7 @@ export function ScoutingPendingChoice({
             ? guildChoiceSummary(pendingChoice.options, game.dungeon?.hamlet?.guildUpgrades)
             : pendingChoice.id.startsWith("cove-provision-flip:")
               ? "净化异界印记 · 可把任意补给改为药水"
-              : pendingChoice.prompt,
+              : conditionCardNames(pendingChoice.prompt),
         )}
       </p>
       {leaving && (
@@ -377,6 +380,7 @@ export function ScoutingNavigationButtons({
         </button>
       )}{" "}
       <button
+        className="map-primary"
         disabled={!!pendingChoice || d.phase !== "ready" || !forwardDestinations(d).length}
         title={forwardDestinations(d).length ? undefined : "没有可探索的新走廊"}
         onClick={() => dispatch({ type: "beginDungeonExploration" })}

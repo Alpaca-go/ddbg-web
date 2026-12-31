@@ -255,6 +255,7 @@ function applyImminentThreatDraw(
     events: [
       {
         type: "dungeonUpdated",
+        ...(registered && { report: { kind: "threat" as const, name: registered.displayName } }),
         message: `迫近威胁：抽 ${cardId}（${rulesRef}）${scriptNote}`,
       },
     ],

@@ -1,7 +1,8 @@
+import "./web-catalogs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { GameState } from "@ddbg/engine";
-import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";
+import { FormalTabletopScoutingPanel } from "../../src/dungeon-sandbox/expedition/formal-tabletop-scouting-panel";
 
 function curioGame(overrides: { activeCurioId?: string; lastCurioId?: string }): GameState {
   return {

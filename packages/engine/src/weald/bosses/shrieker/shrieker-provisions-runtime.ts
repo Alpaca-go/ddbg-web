@@ -3,6 +3,7 @@ import {
   type InventoryOverflowResume,
 } from "../../../shared/core/inventory-overflow";
 import { finishTurn } from "../../../shared/dungeon/encounter";
+import { discardedProvisionEvent } from "../../../shared/dungeon/dungeon-result";
 import type { ApplyResult, GameState, PendingChoice } from "../../../shared/core/command";
 import type { BattleState } from "../../../shared/battle/battle";
 import { rejectBattleCommand } from "../../../shared/battle/battle";
@@ -197,11 +198,12 @@ export function chooseShriekerTheft(
     isQuestProvisionId(optionId)
   )
     return rejectBattleCommand(state, "Shrieker 弃补给选择失效");
-  const provisions = pool(state, theft.side).filter((p) => p.id !== optionId);
-  if (provisions.length === pool(state, theft.side).length)
-    return rejectBattleCommand(state, "补给不在公共池");
+  const before = pool(state, theft.side);
+  const discarded = before.find((p) => p.id === optionId);
+  if (!discarded) return rejectBattleCommand(state, "补给不在公共池");
+  const provisions = before.filter((p) => p.id !== optionId);
   let next = writePool(state, theft.side, provisions);
-  const events = [{ type: "dungeonUpdated" as const, message: `Shrieker：玩家弃置 ${optionId}` }];
+  const events = [discardedProvisionEvent("Shrieker", discarded)];
   if ((theft.remainingDiscards ?? 1) > 1 && provisions.some((p) => !isQuestProvisionId(p.id)))
     return present(
       { state: next, events },

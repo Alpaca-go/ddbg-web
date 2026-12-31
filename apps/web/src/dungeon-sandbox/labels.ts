@@ -1,3 +1,12 @@
+export const explorationFaces = {
+  blank: "空白",
+  curio: "奇物",
+  darkness: "黑暗",
+  hunger: "饥饿",
+  trap: "陷阱",
+  rubble: "碎石",
+};
+
 export const roomKindLabels = {
   empty: "空房",
   dark: "黑暗",

@@ -100,6 +100,13 @@ export function upgradeHamletBuilding(
     events: [
       {
         type: "dungeonUpdated",
+        report: {
+          kind: "upgrade",
+          building: command.building,
+          level,
+          cost,
+          balance: d.gold - cost,
+        },
         message: `团队支付${cost}金，将${command.building}升至${level === 2 ? "II" : "III"}级${command.building === "stagecoach" ? "，增加1枚等待英雄代币" : ""}；不消耗英雄行动`,
       },
     ],

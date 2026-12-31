@@ -57,7 +57,7 @@ export function prepareFinalBattleForms(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
-        message: "最终战形态流程已建立；等待已核实Boss与房间部署，不开始战斗",
+        message: "最终战准备就绪，等待部署首个形态",
       },
     ],
   };

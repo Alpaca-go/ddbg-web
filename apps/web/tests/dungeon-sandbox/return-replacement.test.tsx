@@ -1,3 +1,4 @@
+import "./web-catalogs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { ghoulCampaign } from "../../../../packages/engine/tests/helpers/ghoul-campaign";

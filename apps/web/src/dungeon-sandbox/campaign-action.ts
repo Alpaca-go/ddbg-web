@@ -28,8 +28,31 @@ const steps: Partial<Record<Command["type"], string>> = {
   playMonsterSkill: "结算",
 };
 
-/** 一次点击至多续接同一角色的四个步骤。每步先落日志再向引擎询问下一步。 */
-export function campaignAction(initial: Progress, input: Command, quick: boolean) {
+/** 仅在玩家主动核对收益且没有需要处理的分支时续接。读档仍停在原命令。 */
+function readyForExchange(game: GameState) {
+  const d = game.dungeon;
+  return (
+    d?.phase === "exited" &&
+    d.questSummary &&
+    !d.questSummary.awarded &&
+    !d.hamletReturn &&
+    !d.pending &&
+    !d.deathTrinketChoice &&
+    !d.replacementPreparation &&
+    !game.inventoryOverflowHold &&
+    !game.trinketChoice &&
+    !game.battle &&
+    !d.heroes.some((h) => h.dead || h.resolveCardId)
+  );
+}
+
+/** 每步先落日志再向引擎询问下一步，快速战斗至多续接同一角色的四个步骤。 */
+export function campaignAction(
+  initial: Progress,
+  input: Command,
+  quick: boolean,
+  follow?: "returnIfReady",
+) {
   let progress = initial;
   let command: Command | undefined = input;
   const followed: string[] = [];
@@ -57,7 +80,17 @@ export function campaignAction(initial: Progress, input: Command, quick: boolean
           : [],
         commands: refused ? commands : [...commands, recorded],
       };
-      if (refused || !quick) break;
+      if (refused) break;
+      if (
+        follow === "returnIfReady" &&
+        recorded.type === "summarizeDungeonQuest" &&
+        !result.pendingChoice &&
+        readyForExchange(result.state)
+      ) {
+        command = { type: "beginReturnToHamlet" };
+        continue;
+      }
+      if (!quick || recorded.type === "beginReturnToHamlet") break;
       if (index > 0) followed.push(steps[recorded.type]!);
       command = nextQuickStep(game, recorded, result);
     } catch (error) {

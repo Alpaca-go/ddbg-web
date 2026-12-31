@@ -8,6 +8,7 @@ import { setup } from "./fixture-setup";
 import type { Fixture } from "./fixture-types";
 
 import { campaignAction } from "./campaign-action";
+import type { DungeonDispatch } from "./view-props";
 
 export const useDungeonStore = create<{
   session: number;
@@ -28,7 +29,7 @@ export const useDungeonStore = create<{
   revealedInitiative: ReturnType<typeof readRevealedInitiative>;
   commands: readonly Command[];
   questStart: QuestStart | null;
-  dispatch: (command: Command) => void;
+  dispatch: DungeonDispatch;
   beginTask: (game: GameState, start: QuestStart) => void;
   restoreTask: (
     loaded: ReturnType<typeof loadQuestSave>,
@@ -52,7 +53,8 @@ export const useDungeonStore = create<{
   eventLog: [],
   questStart: null,
   revealedInitiative: [],
-  dispatch: (command) => set((s) => campaignAction(s, command, !!s.questStart && s.quickBattle)),
+  dispatch: (command, follow) =>
+    set((s) => campaignAction(s, command, !!s.questStart && s.quickBattle, follow)),
   beginTask: (game, questStart) =>
     set((s) => ({
       journal: { quests: [] },

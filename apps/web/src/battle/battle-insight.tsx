@@ -74,17 +74,28 @@ export function TargetForecast({
   forecast,
   battle,
   name,
+  compact = false,
 }: {
   forecast: Forecast;
   battle: BattleState;
   name: (e: Entity) => string;
+  compact?: boolean;
 }) {
   if (!forecast.length) return null;
+  const compare = compact && forecast.length > 1;
   return (
-    <section className="target-forecast" aria-label="目标试算" aria-live="polite">
-      <h3>
-        目标试算 <small>未计可选饰品与后续结算</small>
-      </h3>
+    <section
+      className="target-forecast"
+      aria-label="目标试算"
+      aria-description="未计可选饰品与后续结算"
+      aria-live="polite"
+      data-compare={compare}
+    >
+      {!compact && (
+        <h3>
+          目标试算 <small>未计可选饰品与后续结算</small>
+        </h3>
+      )}
       {forecast.map((f) => {
         const e = battle.entities.find((e) => e.id === f.targetId);
         if (!e) return null;
@@ -120,6 +131,31 @@ export function TargetForecast({
           impact("critical"),
           f.riposte > 0 && "反击最高 " + f.riposte,
         ].filter(Boolean);
+        if (compare) {
+          const effect = [
+            f.fixed.join("/"),
+            f.hit.join("/"),
+            f.critical.length && "暴击 " + f.critical.join("/"),
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          return (
+            <div key={e.id} className="forecast-row" title={name(e)}>
+              <b>{name(e)}</b>
+              <small>
+                {distance !== null && <span className="forecast-distance">距离 {distance} · </span>}
+                {f.rolled
+                  ? "命中 " + f.hits * 10 + "%（含暴击 " + f.criticals * 10 + "%）"
+                  : "无需命中骰"}
+              </small>
+              {effect && (
+                <span>
+                  {label} {effect}
+                </span>
+              )}
+            </div>
+          );
+        }
         return (
           <div key={e.id}>
             <b>{name(e)}</b> · 生命 {vitality(e, battle).text}
@@ -157,7 +193,7 @@ export function TargetForecast({
                 {values.join(" · ")}
               </span>
             )}
-            {f.possibleStatuses.length > 0 && (
+            {!compact && f.possibleStatuses.length > 0 && (
               <small className="possible-effects">
                 {" "}
                 卡面可能附加{" "}
@@ -165,7 +201,14 @@ export function TargetForecast({
                 以抗性及免疫结算为准
               </small>
             )}
-            {unitConditions(e) && <small> 当前 {unitConditions(e)}</small>}
+            {!compact && unitConditions(e) && <small> 当前 {unitConditions(e)}</small>}
+            {compact && f.possibleStatuses.length > 0 && (
+              <small>
+                {" "}
+                · 可能附加
+                {f.possibleStatuses.map((kind) => ICON_EFFECT_MAP[kind]?.zh ?? kind).join("、")}
+              </small>
+            )}
           </div>
         );
       })}

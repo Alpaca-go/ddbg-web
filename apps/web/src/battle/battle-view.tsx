@@ -4,6 +4,8 @@ import { useBattleShortcuts } from "../shared/battle-shortcuts";
 import { unitChanges, type UnitChanges } from "./unit-changes";
 import { SkillEmblem } from "../card-art/skill-emblem";
 import { BattleSkillButton } from "./battle-skill-button";
+import { SkillAim } from "./skill-aim";
+import { OtherHeroActions, StanceActions } from "./hero-actions";
 import "./battle-command-bar.css";
 import { heroSkillOptions, startBattleCommand } from "./battle-command-options";
 import { CoreTrinketActions } from "../shared/core-trinket-actions";
@@ -25,7 +27,7 @@ import {
   readFinalFormSequence,
   readPrintedTargets,
 } from "@ddbg/engine";
-import type { Command, SkillStance, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
+import type { Command, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
 import { battleData } from "virtual:battle-data";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import type { SandboxLayout } from "./battle-store";
@@ -52,7 +54,6 @@ import {
   type MonsterDisplayEntry,
 } from "../shared/resolve-monster-skill-display";
 
-const stances: SkillStance[] = ["aggressive", "defensive", "ranged", "support"];
 export function BattleView({
   game,
   dispatch,
@@ -172,6 +173,7 @@ export function BattleView({
   const actorSkills = displayData.skills
     .filter((s) => actor?.skillIds.includes(s.id) && battle.skills.some((c) => c.id === s.id))
     .map((s) => ({ ...s, ...battle.skills.find((c) => c.id === s.id)! }));
+  const noSkill = opportunities && [...opportunities.values()].every((value) => value === "未找到");
   const skill =
     formal && skillId === null
       ? undefined
@@ -179,7 +181,8 @@ export function BattleView({
         (formal && turn?.type === "hero"
           ? (actorSkills.find(
               (s) => opportunities?.has(s.id) && opportunities.get(s.id) !== "未找到",
-            ) ?? actorSkills.find((s) => !turn.usedSkillIds.includes(s.id)))
+            ) ??
+            (!noSkill ? actorSkills.find((s) => !turn.usedSkillIds.includes(s.id)) : undefined))
           : actorSkills[0]));
   const skillBack =
     actor?.form === "beast" &&
@@ -208,14 +211,6 @@ export function BattleView({
       ? selection.ids.filter((id) => areaTargets.some((e) => e.id === id))
       : [];
   const heroTurn = turn?.type === "hero" && !frozen;
-  const canChangeStance = (direction: "forward" | "backward") => {
-    const index = stances.indexOf(actor?.stance as SkillStance);
-    const neighbor = stances[index + (direction === "forward" ? -1 : 1)];
-    return (
-      !!neighbor &&
-      battle.entities.some((e) => e.side === "hero" && !e.dead && e.stance === neighbor)
-    );
-  };
   const action = battle.monsterAction;
   const monsterCard =
     displayMonsters.find((m) => m.id === actor?.monsterCardId && m.name) ??
@@ -234,7 +229,11 @@ export function BattleView({
           : playerText(game, id)
         : id);
     const number = enemyNumbers.get(id);
-    if (formal) return number ? number + " · " + label : label;
+    if (formal) {
+      if (!number) return label;
+      const title = label === entity?.monsterCardId || label === id ? "怪物" : label;
+      return number + " · " + title;
+    }
     const duplicates = battle.entities.filter(
       (e) => e.monsterCardId && e.monsterCardId === entity?.monsterCardId,
     );
@@ -411,6 +410,31 @@ export function BattleView({
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [formal, frozen, cancel, tab, turn, actorSkills, pickSkill, shortcuts, changeTab, send]);
+  const nextForm = finalSequence?.progress.status === "awaitingDeployment";
+  const finishAction = layout === "dungeon" &&
+    (turn?.type === "finished" || (turn?.type === "halted" && turn.reason === "heroesDefeated")) &&
+    !game.dungeon?.campaignFailure && (
+      <button
+        type="button"
+        onClick={() =>
+          send(
+            nextForm
+              ? { type: "deployFinalBattleForm", startBattle: true }
+              : { type: "finishDungeonBattle" },
+          )
+        }
+      >
+        {nextForm
+          ? "部署并迎战下一形态"
+          : turn.type === "halted"
+            ? "结算英雄全灭"
+            : finalSequence?.progress.status === "fighting"
+              ? finalSequence.current?.id === "heartOfDarkness"
+                ? "确认最终战胜利"
+                : "确认击败当前形态"
+              : "返回地牢地图"}
+      </button>
+    );
   return (
     <main className={`shell ${formal ? "shell--formal-battle" : ""}`}>
       <header className="topbar" hidden={formal}>
@@ -477,30 +501,12 @@ export function BattleView({
           </form>
         )}
       </header>
-      {layout === "dungeon" &&
-        (!formal || turn?.type === "finished" || turn?.type === "halted") && (
-          <p className="sandbox-note">
-            {!formal && "真实房间部署 · 每名英雄装备三个 I 级技能；战后保留状态与补给。"}
-            {(turn?.type === "finished" ||
-              (turn?.type === "halted" && turn.reason === "heroesDefeated")) &&
-              !game.dungeon?.campaignFailure &&
-              (finalSequence?.progress.status === "awaitingDeployment" ? (
-                <button onClick={() => send({ type: "deployFinalBattleForm", startBattle: true })}>
-                  部署并迎战下一形态
-                </button>
-              ) : (
-                <button onClick={() => send({ type: "finishDungeonBattle" })}>
-                  {turn.type === "halted"
-                    ? "结算英雄全灭"
-                    : finalSequence?.progress.status === "fighting"
-                      ? finalSequence.current?.id === "heartOfDarkness"
-                        ? "确认最终战胜利"
-                        : "确认击败当前形态"
-                      : "返回地牢地图"}
-                </button>
-              ))}
-          </p>
-        )}
+      {layout === "dungeon" && !formal && (
+        <p className="sandbox-note">
+          真实房间部署 · 每名英雄装备三个 I 级技能；战后保留状态与补给。
+          {finishAction}
+        </p>
+      )}
       {layout !== "dungeon" && (
         <p className="sandbox-note">
           {layout.startsWith("formal")
@@ -528,7 +534,7 @@ export function BattleView({
             <span data-testid="infected-oak-completed">本场橡树已消毒</span>
           )}
           <span>
-            {encounterForcesRetreatAfterRound(game, 4)
+            {!nextForm && encounterForcesRetreatAfterRound(game, 4)
               ? `第 ${battle.encounter?.round ?? "—"} 轮 / 4`
               : `第 ${battle.encounter?.round ?? "—"} 轮`}
           </span>
@@ -586,12 +592,21 @@ export function BattleView({
               : null
           }
           heroTurn={turn?.type === "hero"}
+          concluding={!!finishAction && !pending && !canUseProvision}
           actor={actor}
           actions={turn?.type === "hero" ? turn.actions : undefined}
           supplies={battle.provisions?.length ?? 0}
-          caption={actor?.hero ? turnText.replace(actor.hero, heroName(actor.hero)) : turnText}
+          caption={
+            nextForm
+              ? "形态交接"
+              : actor?.hero
+                ? turnText.replace(actor.hero, heroName(actor.hero))
+                : turnText
+          }
         >
           <h2>行动面板</h2>
+          {formal && !pending && finishAction}
+          {formal && nextForm && <p>保留伤口、压力、姿态与剩余补给，直接进入下一形态。</p>}
           {(!formal || !turn || canUseProvision || checkingSupplies) && (
             <fieldset data-action-group="provisions" disabled={!canUseProvision}>
               <legend>免费补给 · {battle.provisions?.length ?? 0}/16</legend>
@@ -727,7 +742,9 @@ export function BattleView({
               )}
             </fieldset>
           )}
-          <CoreTrinketActions game={game} send={send} />
+          {(!formal || !finishAction || coreTrinketFreeActions(game).some((a) => !a.problem)) && (
+            <CoreTrinketActions game={game} send={send} />
+          )}
           {!turn && (
             <button disabled={frozen} onClick={() => send(startBattleCommand)}>
               开始战斗
@@ -782,7 +799,9 @@ export function BattleView({
                     ? actorName(actor.id)
                     : "当前玩家"}
               </legend>
-              {(!formal || !provisionWindow) && <p>{playerText(game, pending.prompt)}</p>}
+              {(!formal || !provisionWindow) && (
+                <p>{playerText(game, pending.prompt, actorName)}</p>
+              )}
               {battle.pending?.type === "shuffleArea" && shuffled && (
                 <p>
                   被位移：{actorName(shuffled.entityId)} · 当前区域{" "}
@@ -808,7 +827,11 @@ export function BattleView({
                       send({ type: "resolveChoice", choiceId: pending.id, optionId: option.id })
                     }
                   >
-                    {playerText(game, humanizeChoiceOptionLabel(option.label, option.id))}
+                    {playerText(
+                      game,
+                      humanizeChoiceOptionLabel(option.label, option.id),
+                      actorName,
+                    )}
                   </button>
                 ))
               )}
@@ -847,12 +870,14 @@ export function BattleView({
                   ))}
                 </div>
                 <div className="button-row">
-                  <button
-                    disabled={formal ? !!move?.reason : !!turn.mustMove && !path.length}
-                    onClick={() => send({ type: "moveHero", actorId: actor!.id, path })}
-                  >
-                    {path.length ? "确认移动" : "原地移动（花1行动）"}
-                  </button>
+                  {(!turn.mustMove || path.length > 0) && (
+                    <button
+                      disabled={formal && !!move?.reason}
+                      onClick={() => send({ type: "moveHero", actorId: actor!.id, path })}
+                    >
+                      {path.length ? "确认移动" : "原地移动（花1行动）"}
+                    </button>
+                  )}
                   {formal && (
                     <button disabled={!path.length} onClick={() => setPath(path.slice(0, -1))}>
                       退一步
@@ -937,25 +962,16 @@ export function BattleView({
               </fieldset>
               <RoomActions game={game} send={send} frozen={frozen} />
               <fieldset data-action-group="stance" disabled={!heroTurn || turn.mustMove}>
-                <legend>换姿态</legend>
-                <div className="button-row">
-                  <button
-                    disabled={!canChangeStance("forward")}
-                    onClick={() =>
-                      send({ type: "changeStance", actorId: actor!.id, direction: "forward" })
-                    }
-                  >
-                    向前换姿态
-                  </button>
-                  <button
-                    disabled={!canChangeStance("backward")}
-                    onClick={() =>
-                      send({ type: "changeStance", actorId: actor!.id, direction: "backward" })
-                    }
-                  >
-                    向后换姿态
-                  </button>
-                </div>
+                <legend>
+                  {formal ? "换姿态 · 消耗 1 行动，区域不变 · 点亮数仅按卡面姿态计算" : "换姿态"}
+                </legend>
+                <StanceActions
+                  battle={battle}
+                  formal={formal}
+                  send={send}
+                  name={actorName}
+                  skillName={skillName}
+                />
               </fieldset>
               <fieldset data-action-group="skills" disabled={!heroTurn || turn.mustMove}>
                 <legend>使用技能</legend>
@@ -1018,110 +1034,59 @@ export function BattleView({
                     ))}
                   </select>
                 </label>
-                {formal && !skill && (
+                {noSkill && tab === "skills" ? (
+                  <OtherHeroActions
+                    game={game}
+                    reason={skillId ? targeting?.problem : undefined}
+                    name={actorName}
+                    send={send}
+                    hasSupplies={
+                      canUseProvision &&
+                      supplies.some((item) => battleProvisionEffects(item).length > 0)
+                    }
+                    open={(next, route) => {
+                      changeTab(next);
+                      if (route) setPath(route);
+                    }}
+                  />
+                ) : formal && !skill ? (
                   <p>
                     {skillId === null ? "点选手牌查看可用目标和消耗" : "本回合没有未使用的技能"}
                   </p>
-                )}
-                {formal && targeting && skill && (
-                  <div className="skill-aim">
-                    <div className="skill-preview">
-                      1 行动 ·{" "}
-                      {turn?.type === "hero" &&
-                        (turn.actions === 1
-                          ? "用后结束回合"
-                          : "用后剩 " + (turn.actions - 1) + " 行动")}{" "}
-                      · {skillBack?.name ?? skill.name}
-                      {skillBack ? " · 详见背面效果" : " · 卡面 " + skillPreview(skill)}
-                    </div>
-                    <div className="aim-controls">
-                      {targeting.self ? (
-                        <span>目标为自身</span>
-                      ) : (
-                        <>
-                          <select
-                            aria-label="目标"
-                            value=""
-                            onChange={(e) => targeting.options.get(e.target.value)?.choose?.()}
+                ) : (
+                  formal &&
+                  targeting &&
+                  skill && (
+                    <SkillAim
+                      battle={battle}
+                      aim={aim}
+                      setAim={setAim}
+                      targeting={targeting}
+                      forecast={intent?.board.forecast}
+                      name={actorName}
+                      send={send}
+                      cancel={cancel}
+                      caption={
+                        `${skillBack?.name ?? skill.name} · 1 行动 · ${turn.actions === 1 ? "用后结束回合" : "用后剩 " + (turn.actions - 1) + " 行动"}` +
+                        (intent?.board.forecast?.length
+                          ? ""
+                          : skillBack
+                            ? " · 详见背面效果"
+                            : " · 卡面 " + skillPreview(skill))
+                      }
+                      alternative={
+                        alternative && (
+                          <button
+                            type="button"
+                            className="try-another-skill"
+                            onClick={() => pickSkill(alternative.id)}
                           >
-                            <option value="">
-                              选择角色 {targeting.max > 1 ? "（同区多选）" : ""}
-                            </option>
-                            {battle.entities
-                              .filter((e) => !e.dead)
-                              .map((e) => (
-                                <option
-                                  key={e.id}
-                                  disabled={!targeting.options.get(e.id)?.choose}
-                                  value={e.id}
-                                >
-                                  {targeting.options.get(e.id)?.selected ? "✓ " : ""}
-                                  {heroName(entityName(e.id))} · {e.areaId}
-                                </option>
-                              ))}
-                          </select>
-                          <select
-                            aria-label="空区域"
-                            value={aim.empty ?? ""}
-                            onChange={(e) =>
-                              setAim(
-                                e.target.value ? { ids: [], empty: e.target.value } : { ids: [] },
-                              )
-                            }
-                          >
-                            <option value="">选择空区域</option>
-                            {emptyAreas.map((a) => (
-                              <option
-                                key={a.id}
-                                disabled={!targeting.areas.get(a.id)?.choose}
-                                value={a.id}
-                              >
-                                {a.id}
-                              </option>
-                            ))}
-                          </select>
-                        </>
-                      )}
-                    </div>
-                    <p role="status">
-                      {targeting.chosen?.reason ??
-                        (targeting.self
-                          ? "自身"
-                          : aim.empty
-                            ? aim.empty + " · 空区无目标效果，仍消耗本次技能"
-                            : aim.ids.length
-                              ? aim.ids.map((id) => heroName(entityName(id))).join("、") +
-                                " · " +
-                                aim.ids.length +
-                                "/" +
-                                targeting.max
-                              : [...targeting.options.values()].some((o) => o.choose)
-                                ? "点选高亮角色，或选择合法空区"
-                                : [...targeting.areas.values()].some((o) => o.choose)
-                                  ? "没有可选角色，可对空区使用"
-                                  : targeting.problem)}{" "}
-                      {alternative && (
-                        <button
-                          className="try-another-skill"
-                          type="button"
-                          onClick={() => pickSkill(alternative.id)}
-                        >
-                          试选 {alternative.name}
-                        </button>
-                      )}
-                    </p>
-                    <div className="aim-controls">
-                      <button
-                        disabled={!targeting.chosen || !!targeting.chosen.reason}
-                        onClick={() => targeting.chosen && send(targeting.chosen.command)}
-                      >
-                        使用技能
-                      </button>
-                      <button type="button" onClick={cancel}>
-                        {hasAim ? "取消目标" : "取消技能"} Esc
-                      </button>
-                    </div>
-                  </div>
+                            试选 {alternative.name}
+                          </button>
+                        )
+                      }
+                    />
+                  )
                 )}
                 {!formal && (
                   <>

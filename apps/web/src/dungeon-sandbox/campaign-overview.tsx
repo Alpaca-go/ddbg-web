@@ -16,6 +16,7 @@ import { HeroPortrait } from "../card-art/hero-portrait";
 import { ProvisionIcon } from "../card-art/provision-icon";
 import { provisionGroups } from "../shared/provision-groups";
 import { heroName, playerText, partyName } from "../shared/hero-name";
+import { conditionCardNames } from "../shared/card-rule-catalog";
 import { dungeonFlowStep } from "../tabletop/phase/dungeon-flow-step";
 import { battleStep } from "../battle/battle-step";
 import { adaptQuestMetaFromGame } from "../tabletop/phase/adapt-quest-meta-from-game";
@@ -26,6 +27,7 @@ import { TablePlayersButton } from "../shared/table-players-button";
 import { usePlayers } from "../shared/table-players";
 import { partySeats } from "./handoff";
 import { playerEvent } from "./player-event";
+import { endingHighlight } from "./quest-return/ending-highlight";
 import "./campaign-overview.css";
 
 function nextAction(game: GameState, last?: GameEvent) {
@@ -48,7 +50,7 @@ function nextAction(game: GameState, last?: GameEvent) {
     return who + "自选补给骰面 · 尚有 " + (d.startingProvisionChoices?.length ?? 1) + " 颗待选";
   }
   if (choice?.id.startsWith("hamlet-guild:")) return dungeonFlowStep(game);
-  if (choice) return playerText(game, choice.prompt);
+  if (choice) return playerText(game, conditionCardNames(choice.prompt));
   if (d.finalFormSequence?.status === "awaitingDeployment")
     return "准备下一形态，确认部署后开始战斗";
   if (game.battle) {
@@ -194,6 +196,7 @@ function OverviewBody({
     .slice(-3)
     .reverse();
   const recap = journal.last && <LastBattle report={journal.last} game={game} />;
+  const highlight = endingHighlight(game, events);
   return (
     <div className="overview-content">
       <section className="current-plan">
@@ -203,6 +206,11 @@ function OverviewBody({
             (d.hamlet ? "村庄第 " + d.hamlet.day + " 天" : d.position + " 区")}
         </h3>
         <p>{nextAction(game, events.at(-1))}</p>
+        {highlight && (
+          <p className="end-highlight">
+            <b>{highlight.label}</b> {highlight.text}
+          </p>
+        )}
         <div>
           <CampaignIcon name="gold" /> {game.battle?.loot?.gold ?? d.gold} 金
           {groups.map((g) => (

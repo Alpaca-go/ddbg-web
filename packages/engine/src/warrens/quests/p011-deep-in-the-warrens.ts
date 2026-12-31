@@ -3,6 +3,7 @@ import { formalWarrensLevelThreeQuestIds } from "../../../../data/src/shared/que
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
+import { discardedProvisionEvent } from "../../shared/dungeon/dungeon-result";
 import { PROVISION_LABELS } from "../../shared/trinkets/loot";
 
 export const DEEP_IN_WARRENS_DISCARD_CHOICE = "dungeon-deep-in-the-warrens:";
@@ -83,11 +84,6 @@ export function chooseDeepInTheWarrensDiscard(
         },
       },
     },
-    events: [
-      {
-        type: "dungeonUpdated",
-        message: `Deep in the Warrens：弃掉 ${PROVISION_LABELS[provision.face]}（${optionId}）`,
-      },
-    ],
+    events: [discardedProvisionEvent("Deep in the Warrens", provision)],
   };
 }

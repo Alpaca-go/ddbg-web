@@ -5,12 +5,14 @@ import { basicQuests } from "../../../../../packages/data/src/shared/quests/basi
 import { CampaignIcon, HeroFigure, sceneArt } from "../../card-art/campaign-art";
 import { partyName } from "../../shared/hero-name";
 import { campaignParty } from "../campaign-party";
+import type { EndingHighlight } from "./ending-highlight";
 
 export type CampaignResultProps = {
   game: GameState;
   overview?: ReactNode;
   onNewCampaign?: () => void;
   recent?: readonly string[];
+  highlight?: EndingHighlight | undefined;
   archive?: { steps: number; download: (compressed?: boolean) => Promise<void> } | undefined;
 };
 
@@ -20,6 +22,7 @@ export function CampaignResult({
   victory,
   reason,
   recent,
+  highlight,
   archive,
   onNewCampaign,
 }: CampaignResultProps & { victory: boolean; reason: string }) {
@@ -55,7 +58,12 @@ export function CampaignResult({
           {archive && " · 第 " + archive.steps + " 步"}
         </p>
         <h1>{title}</h1>
-        <p>{reason}</p>
+        <p>{!victory && highlight ? "本次战役结束，不再回村。" : reason}</p>
+        {highlight && (
+          <p className="end-highlight">
+            <b>{highlight.label}</b> {highlight.text}
+          </p>
+        )}
         <ul aria-label="终局队伍">
           {campaignParty(game).map((hero) => {
             const { name, life, wounds, stress } = hero;
