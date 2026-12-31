@@ -3,9 +3,9 @@ import { slotInfo } from "./save-summary";
 import { useDungeonStore } from "../store";
 import { QuestSaveControls } from "./quest-save-controls";
 import { restoreQuest, saveQuest } from "./quest-save-runtime";
-import { preserveBeforeRetry } from "./automatic-save";
+import { preserveBeforeRetry, refreshSaveMarks, sessionKey } from "./automatic-save";
 
-export function CampaignSaveControls() {
+export function CampaignSaveControls({ onSaving }: { onSaving?: (busy: boolean) => void }) {
   const {
     game,
     commands,
@@ -52,13 +52,16 @@ export function CampaignSaveControls() {
           saveMark,
           backupStep,
           draftStep,
+          draftKey: sessionKey(questStart),
+          onDraftRemoved: refreshSaveMarks,
+          onSaving,
           backupWarning,
           info: () => slotInfo(game, questStart, commands.length),
           assertCurrent,
-          saved: (target) => {
+          saved: (target, origin) => {
             assertCurrent();
             useDungeonStore.setState({
-              saveMark: { target, action: "save", step: commands.length },
+              saveMark: { target, action: "save", step: commands.length, origin },
             });
           },
           save: () => saveQuest(questStart, commands, game),

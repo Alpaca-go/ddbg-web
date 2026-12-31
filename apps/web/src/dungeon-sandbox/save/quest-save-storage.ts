@@ -3,6 +3,17 @@ import type { QuestSaveV2 } from "@ddbg/engine";
 export const questSaveKey = "ddbg.core-quest.save.v1";
 const prefix = "ddbg-gzip-v1:";
 
+export function quotaExceeded(error: unknown) {
+  return (
+    !!error && typeof error === "object" && "name" in error && error.name === "QuotaExceededError"
+  );
+}
+
+export function saveFailureMessage(error: unknown) {
+  if (quotaExceeded(error)) return "本机空间不足。请先导出存档，再移除不需要的草稿。";
+  return error instanceof Error ? error.message : "存档操作失败，原进度保持不变";
+}
+
 /** 在开始校验时记录当前值，保存或压缩期间其他页面另存、删除都不能被旧结果覆盖。 */
 export function guardLocalSave(
   storage: Pick<Storage, "getItem">,
@@ -30,25 +41,24 @@ export async function writeLocalQuestSave(
     beforeWrite?.();
     try {
       storage.setItem(key, json);
-      return;
+      return json;
     } catch (error) {
-      if (
-        typeof CompressionStream === "undefined" ||
-        !error ||
-        typeof error !== "object" ||
-        !("name" in error) ||
-        error.name !== "QuotaExceededError"
-      )
-        throw error;
+      if (typeof CompressionStream === "undefined" || !quotaExceeded(error)) throw error;
     }
   }
+  const compressed = await compressLocalQuestSave(json);
+  beforeWrite?.();
+  storage.setItem(key, compressed);
+  return compressed;
+}
+
+export async function compressLocalQuestSave(json: string) {
   const buffer = await gzipQuestText(json);
   const bytes = new Uint8Array(buffer);
   let binary = "";
   for (let i = 0; i < bytes.length; i += 32768)
     binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
-  beforeWrite?.();
-  storage.setItem(key, prefix + btoa(binary));
+  return prefix + btoa(binary);
 }
 
 export async function decodeLocalQuestSave(raw: string): Promise<string> {

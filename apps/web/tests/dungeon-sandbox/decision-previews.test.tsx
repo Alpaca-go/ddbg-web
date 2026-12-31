@@ -13,7 +13,13 @@ const neverSend = () => {
   throw new Error("预览不得提交命令");
 };
 
-it("只有一张任务时仍能查看原卡和确认出征，不出现不存在的弃牌", () => {
+it.each([
+  ["boss:ruins:necromancer:1", 1, "遗迹"],
+  ["boss:weald:brigandPounder:1", 1, "荒野"],
+  ["boss:cove:siren:2", 2, "海湾"],
+  ["boss:cove:drowned-crew:3", 3, "海湾"],
+  ["boss:warrens:swine_prince:2", 2, "兽窟"],
+] as const)("单张首领任务按 %s 预览地点，保留查看原卡和确认出征", (script, level, region) => {
   const quest = basicQuests.find((q) => q.id === "quest:p019")!;
   const choice = {
     id: "hamlet-next-quest:1",
@@ -21,14 +27,34 @@ it("只有一张任务时仍能查看原卡和确认出征，不出现不存在�
     prompt: "确认出征",
     options: [{ id: quest.id, label: quest.name }],
   };
+  const state: GameState = {
+    ...game,
+    dungeon: {
+      ...dungeon,
+      activeBossThreatScriptId: script,
+      campaignLevel: level,
+      contentPacks: ["core", "weald", "cove", "warrens"],
+      bossLocationSources: true,
+      locationBossThreats: true,
+      pounderDungeonThreats: true,
+      pounderHamletThreats: true,
+      ...(script === "boss:warrens:swine_prince:2" && {
+        imminentThreatDescriptionCardId: "boss_ability:warrens:p008",
+        warrensSwinePrinceII: true,
+      }),
+    },
+  };
   const html = renderToStaticMarkup(
     <ScoutingPendingChoice
-      game={game}
+      game={state}
       pendingChoice={choice}
       gold={dungeon.gold}
       dispatch={neverSend}
     />,
   );
+  expect(html).toContain(region);
+  expect(state.dungeon!.cursor).toBe(dungeon.cursor);
+  expect(quest.expeditionRegion).toBe("ruins");
   expect(html).toContain("放大查看任务卡 " + quest.name);
   expect(html).toContain("保留 " + quest.name);
   expect(html).toContain(">确认出征</button>");

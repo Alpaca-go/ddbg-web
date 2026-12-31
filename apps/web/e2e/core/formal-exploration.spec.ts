@@ -5,7 +5,7 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   test.setTimeout(90_000);
   page.setDefaultTimeout(10_000);
 
-  await page.goto("/");
+  await page.goto("/?seed=1");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await page.getByTestId("embark-mode-radiant").click();
   await click("前往出征准备");

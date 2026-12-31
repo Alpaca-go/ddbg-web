@@ -3,8 +3,9 @@ import type { ApplyResult, GameEvent, GameState } from "../../shared/core/comman
 import { finishTurn } from "../../shared/dungeon/encounter";
 import { covePackSelected } from "../mechanics";
 import { coveQuestActive } from "./quest-active";
+import { testTheWatersQuest } from "../../../../data/src/cove/quests/p001-test-the-waters";
 
-const MAX_SAMPLES = 6;
+const MAX_SAMPLES = testTheWatersQuest.maxSamples;
 
 function sampleContext(state: GameState): string | null {
   const d = state.dungeon;
@@ -37,7 +38,7 @@ function sampleProblem(state: GameState, actorId: string): string | null {
   )
     return context ?? "取样须站在 Area A、至少 2 行动（Test the Waters）";
   if ((state.dungeon!.coveSampleWoundCount ?? 0) >= MAX_SAMPLES)
-    return "任务卡伤口标记已达 6 枚上限";
+    return `任务卡伤口标记已达 ${MAX_SAMPLES} 枚上限`;
   return null;
 }
 

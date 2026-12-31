@@ -8,6 +8,7 @@ import { roster } from "virtual:embark-roster";
 import { saveStatus, type Restore, type SaveMark, type SaveTarget } from "./save-mark";
 import {
   questSaveKey,
+  saveFailureMessage,
   guardLocalSave,
   writeLocalQuestSave,
   decodeLocalQuestSave,
@@ -32,9 +33,12 @@ export function QuestSaveControls({
     saveMark: SaveMark | null;
     backupStep: number | null;
     draftStep: number | null;
+    draftKey: string;
+    onDraftRemoved: () => void;
+    onSaving: ((busy: boolean) => void) | undefined;
     backupWarning: string;
     info: () => ReturnType<typeof slotInfo>;
-    saved: (target: SaveTarget) => void;
+    saved: (target: SaveTarget, origin?: SaveMark["origin"]) => void;
     assertCurrent: () => void;
   } | null;
   restore: Restore;
@@ -76,12 +80,14 @@ export function QuestSaveControls({
     if (busy) return;
     setNotice("");
     setBusy(true);
+    active?.onSaving?.(true);
     try {
       await action();
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "存档操作失败，原进度保持不变");
+      setNotice(saveFailureMessage(error));
     } finally {
       setBusy(false);
+      active?.onSaving?.(false);
     }
   };
   return (
@@ -147,11 +153,16 @@ export function QuestSaveControls({
               run(async () => {
                 const unchanged = guardLocalSave(localStorage, questSaveKey);
                 const save = await active.save();
-                await writeLocalQuestSave(JSON.stringify(save), localStorage, questSaveKey, () => {
-                  active.assertCurrent();
-                  unchanged();
-                });
-                active.saved("quick");
+                const raw = await writeLocalQuestSave(
+                  JSON.stringify(save),
+                  localStorage,
+                  questSaveKey,
+                  () => {
+                    active.assertCurrent();
+                    unchanged();
+                  },
+                );
+                active.saved("quick", { key: questSaveKey, raw });
               })
             }
           >
@@ -165,7 +176,7 @@ export function QuestSaveControls({
               const raw = localStorage.getItem(questSaveKey);
               if (!raw) throw new Error("本机还没有快捷档，可在存档位查看手动档与自动备份。");
               const json = await decodeLocalQuestSave(raw);
-              await restoreJson(json, "quick");
+              await restoreJson(json, "quick", { key: questSaveKey, raw });
             })
           }
         >
@@ -174,6 +185,9 @@ export function QuestSaveControls({
         <QuestSlots
           working={working}
           disabled={busy}
+          activeDraftKey={active?.draftKey}
+          onDraftRemoved={active?.onDraftRemoved}
+          onOpenChange={active?.onSaving}
           restore={restoreJson}
           resume={(json, source, origin) => void run(() => restoreJson(json, source, origin))}
           writeSlot={
@@ -184,12 +198,17 @@ export function QuestSaveControls({
                     name,
                     save: await active.save(),
                   };
-                  await writeLocalQuestSave(JSON.stringify(slot), localStorage, key, () => {
-                    active.assertCurrent();
-                    check();
-                  });
+                  const raw = await writeLocalQuestSave(
+                    JSON.stringify(slot),
+                    localStorage,
+                    key,
+                    () => {
+                      active.assertCurrent();
+                      check();
+                    },
+                  );
                   setNotice("");
-                  active.saved(n);
+                  active.saved(n, { key, raw });
                 }
               : undefined
           }
@@ -283,29 +302,35 @@ export function QuestSaveControls({
         </details>
       </div>
       {busy && <p role="status">{working}</p>}
-      {!busy && (notice || status || shared || active?.backupWarning) && (
-        <p role="status">
-          {notice ? (
-            <span className="save-notice">{notice}</span>
-          ) : (
-            <span
-              title={
-                active?.saveMark && active.saveMark.step !== active.commands.length
-                  ? "上次手动操作 · " + saveStatus(active.saveMark, active.saveMark.step)
-                  : undefined
-              }
-            >
-              {status}
-            </span>
-          )}
-          {shared && (
-            <strong className="backup-warning"> 同种子任务另有页面打开，快捷档共用。</strong>
-          )}
-          {active?.backupWarning && (
-            <strong className="backup-warning"> {active.backupWarning}</strong>
-          )}
-        </p>
-      )}
+      {!busy &&
+        (notice || status || shared || active?.backupWarning || active?.saveMark?.change) && (
+          <p role="status">
+            {notice ? (
+              <span className="save-notice">{notice}</span>
+            ) : (
+              <span
+                title={
+                  active?.saveMark &&
+                  !active.saveMark.change &&
+                  active.saveMark.step !== active.commands.length
+                    ? "上次手动操作 · " + saveStatus(active.saveMark, active.saveMark.step)
+                    : undefined
+                }
+              >
+                {status}
+              </span>
+            )}
+            {shared && (
+              <strong className="backup-warning"> 同种子任务另有页面打开，快捷档共用。</strong>
+            )}
+            {active?.saveMark?.change && (
+              <strong className="backup-warning"> {active.saveMark.change}</strong>
+            )}
+            {active?.backupWarning && (
+              <strong className="backup-warning"> {active.backupWarning}</strong>
+            )}
+          </p>
+        )}
     </section>
   );
 }

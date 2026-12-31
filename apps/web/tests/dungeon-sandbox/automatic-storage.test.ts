@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import {
   compactDraft,
+  compactStoredDrafts,
   localSaveUsage,
   newDraftKey,
   removeDraft,
@@ -8,6 +9,7 @@ import {
   recoveries,
   rotateAutomatic,
   writeDraft,
+  writeRecoveryDraft,
 } from "../../src/dungeon-sandbox/save/automatic-storage";
 import {
   guardLocalSave,
@@ -15,7 +17,7 @@ import {
   questSaveKey,
 } from "../../src/dungeon-sandbox/save/quest-save-storage";
 import { latestRecovery, readRows, slotTarget } from "../../src/dungeon-sandbox/save/slot-record";
-import { saveStatus } from "../../src/dungeon-sandbox/save/save-mark";
+import { localSaveChange, saveStatus } from "../../src/dungeon-sandbox/save/save-mark";
 
 function memory() {
   const map = new Map<string, string>();
@@ -34,6 +36,22 @@ function memory() {
   };
 }
 const slot = (n: number) => JSON.stringify({ title: "步骤 " + n, save: { commands: [n] } });
+
+it("只在快捷档或手动档的实际版本变化时失效，顶栏退回本页可读的恢复点", async () => {
+  const storage = memory();
+  for (const target of ["quick", 1] as const) {
+    const key = target === "quick" ? questSaveKey : questSaveKey + ".slot.1";
+    const raw = await writeLocalQuestSave(slot(3), storage, key);
+    const mark = { target, action: "save", step: 3, origin: { key, raw } } as const;
+    expect(localSaveChange(mark, storage)).toBeUndefined();
+    storage.setItem(key, slot(4));
+    const change = localSaveChange(mark, storage);
+    expect(change).toContain("其他页面更新");
+    expect(saveStatus({ ...mark, change }, 3, 1)).toBe("自动备份 · 第 1 步 · 当前 3 步");
+    storage.removeItem(key);
+    expect(localSaveChange(mark, storage)).toContain("移除");
+  }
+});
 
 it("旧来源与新恢复点分开，草稿追平后优先显示实际保留的节点", () => {
   const original = { step: 0, target: "auto", action: "load" } as const;
@@ -215,6 +233,7 @@ it("压缩不会复活已收起的草稿、覆盖后续进度或改变时间与�
   });
   const write = () => writeDraft(store, key, long, 14);
   const raw = write();
+  const loaded = { target: "draft", action: "load", step: 2000, origin: { key, raw } } as const;
   const stale = compactDraft(store, key, raw);
   writeDraft(store, key, slot(20), 20);
   await stale;
@@ -223,11 +242,81 @@ it("压缩不会复活已收起的草稿、覆盖后续进度或改变时间与�
   store.removeItem(key);
   await pending;
   expect(await latestRecovery(store)).toBeUndefined();
+  expect(localSaveChange(loaded, store)).toContain("移除");
   await compactDraft(store, key, write());
+  expect(localSaveChange(loaded, store)).toBeUndefined();
   expect(store.getItem(key)).toMatch(/^14\|ddbg-gzip-v1:/);
   expect(await latestRecovery(store)).toMatchObject({
     title: "夜行",
     progress: "种子 23 · 第 2000 步",
     save: JSON.stringify(JSON.parse(long).save),
   });
+});
+
+const longDraft = (branch: string) =>
+  JSON.stringify({
+    title: branch,
+    save: { start: { seed: 27 }, commands: Array(3001).fill(branch.repeat(10)) },
+  });
+
+it("退出前同步保留原文，下次空闲时补压缩。相同步数的分支、时间和保护副本均保留", async () => {
+  const store = memory();
+  const a = newDraftKey(),
+    b = newDraftKey(),
+    retained = newDraftKey();
+  const node = writeDraft(store, questSaveKey + ".auto.1", longDraft("节点"), 8);
+  store.setItem(retained, node);
+  const short = writeDraft(store, draftKey, slot(5), 9);
+  for (const [key, name, time] of [
+    [a, "进攻", 10],
+    [b, "后退", 11],
+  ] as const) {
+    const json = longDraft(name);
+    expect(writeRecoveryDraft(store, key, json, time, () => true, false)).toBe(true);
+    expect(store.getItem(key)).toBe(time + "|" + json);
+  }
+  await compactStoredDrafts(store, () => store.getItem(b)!.startsWith("11|{"));
+  expect(store.getItem(b)).toMatch(/^11\|ddbg-gzip-v1:/);
+  expect(store.getItem(a)).toMatch(/^10\|\{/);
+  await compactStoredDrafts(store, () => true);
+  expect(store.getItem(a)).toMatch(/^10\|ddbg-gzip-v1:/);
+  expect(store.getItem(retained)).toBe(node);
+  expect(store.getItem(draftKey)).toBe(short);
+  const rows = await readRows(true, store);
+  expect(rows.map((r) => r.title)).toEqual(["后退", "进攻", "步骤 5", "节点"]);
+  expect(rows[0]!.save).toEqual(JSON.stringify(JSON.parse(longDraft("后退")).save));
+});
+
+it("原文超额时压缩重试，进度变化、主动删除或跨页替换均取消迟到的写入", async () => {
+  const store = memory();
+  const key = newDraftKey();
+  const original = store.setItem;
+  store.setItem = (k, text) => {
+    if (text.length > 10000) throw new DOMException("quota", "QuotaExceededError");
+    original(k, text);
+  };
+  let current = true;
+  const write = () => writeRecoveryDraft(store, key, longDraft("长档"), 20, () => current, true);
+  expect(await write()).toBe(true);
+  expect(store.getItem(key)).toMatch(/^20\|ddbg-gzip-v1:/);
+  expect((await latestRecovery(store))?.title).toBe("长档");
+  const old = writeDraft(store, key, slot(5), 5);
+  const switched = write();
+  current = false;
+  expect(await switched).toBe(false);
+  expect(store.getItem(key)).toBe(old);
+  current = true;
+  const deleted = write();
+  removeDraft(store, key, old);
+  expect(await deleted).toBe(false);
+  expect(store.getItem(key)).toBeNull();
+  const changed = write();
+  const newer = writeDraft(store, key, slot(21), 21);
+  expect(await changed).toBe(false);
+  expect(store.getItem(key)).toBe(newer);
+  store.setItem = () => {
+    throw new DOMException("quota", "QuotaExceededError");
+  };
+  await expect(write()).rejects.toThrow("quota");
+  expect(store.getItem(key)).toBe(newer);
 });

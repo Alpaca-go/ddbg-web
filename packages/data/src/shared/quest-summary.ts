@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { basicQuests } from "./quests/basic-quests";
+import { coveSampleXpFromWounds, testTheWatersQuest } from "../cove/quests/p001-test-the-waters";
 import { familyTrinketsQuest } from "../warrens/quests/p003-family-trinkets";
 import { wormSquashQuest } from "../warrens/quests/p004-worm-squash";
 import { baitThemOutQuest } from "../warrens/quests/p008-bait-them-out";
@@ -278,14 +279,14 @@ export const coveTestTheWatersQuestSummarySchema = z
     questId: z.literal("quest:cove:p001"),
     name: z.literal("Test the Waters"),
     clearedRoomIds: z.array(z.string().min(1)),
-    sampleWoundCount: z.int().min(0).max(6),
+    sampleWoundCount: z.int().min(0).max(testTheWatersQuest.maxSamples),
     xpPerHero: z.int().min(0).max(3),
     stagecoachXp: z.int().min(0).max(3),
     awarded: z.boolean(),
   })
   .superRefine((s, ctx) => {
     if (
-      s.xpPerHero !== Math.min(3, Math.floor(s.sampleWoundCount / 2)) ||
+      s.xpPerHero !== coveSampleXpFromWounds(s.sampleWoundCount) ||
       s.stagecoachXp !== s.xpPerHero ||
       new Set(s.clearedRoomIds).size !== s.clearedRoomIds.length
     )

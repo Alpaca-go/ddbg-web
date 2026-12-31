@@ -376,9 +376,9 @@ export function summarizeDungeonQuest(state: GameState): ApplyResult {
       ],
     };
   }
-  if (quest.id === "quest:cove:p001") {
+  if ("maxSamples" in quest) {
     const wounds = d.coveSampleWoundCount ?? 0;
-    if (!Number.isSafeInteger(wounds) || wounds < 0 || wounds > 6)
+    if (!Number.isSafeInteger(wounds) || wounds < 0 || wounds > quest.maxSamples)
       return refuse("Test the Waters 样本伤口计数无效");
     const xpPerHero = coveSampleXpFromWounds(wounds, quest.roomsPerXp);
     const questSummary = coveTestTheWatersQuestSummarySchema.parse({

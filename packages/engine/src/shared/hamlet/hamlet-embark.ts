@@ -1,5 +1,4 @@
 import { UNSETTLING_DARKNESS } from "../../../../data/src/core/hamlet/hamlet-event-rules";
-import { WEALD_HIGHER_BOSS_ENTRIES } from "../../weald/bosses/higher-boss-entries";
 import { applyTemporarySkillUpgrades } from "./temporary-skill-upgrades";
 export {
   applyTemporarySkillUpgrades,
@@ -54,9 +53,7 @@ import { darkestActEntryPending } from "../../core/quests/darkest-entry";
 import { isDarkestQuest, setupDarkestDungeon } from "../../core/quests/darkest-setup";
 
 import { placeFaceTheThreatRooms } from "../../core/bosses/edge-room-placement";
-import { nextExpeditionLocationDecks } from "./hamlet-location-embark";
-import { coveBossExpeditionRegion } from "../../cove/quests/campaign-expedition";
-import { warrensBossExpeditionRegion } from "../../warrens/quests/campaign-expedition";
+import { nextBossExpeditionRegion, nextExpeditionLocationDecks } from "./hamlet-location-embark";
 
 function presentHamletNextQuestOffer(
   state: GameState,
@@ -599,6 +596,7 @@ function chooseNextQuestWithLayout(
   } catch (error) {
     return rejectBattleCommand(state, error instanceof Error ? error.message : "地点来源无法重建");
   }
+  const bossExpeditionRegion = nextBossExpeditionRegion(d, quest.id);
   const next = {
     ...(d.wealdHigherQuestOffers ? { wealdHigherQuestOffers: d.wealdHigherQuestOffers } : {}),
     ...(d.warrensLevelOneQuests ? { warrensLevelOneQuests: d.warrensLevelOneQuests } : {}),
@@ -643,19 +641,7 @@ function chooseNextQuestWithLayout(
         return fresh;
       return { ...loot, gold: d.gold, placed: [] };
     })(),
-    ...(quest.id === "quest:p019" &&
-    d.bossLocationSources &&
-    (["boss:weald:hag:1", "boss:weald:brigandPounder:1", "boss:weald:shrieker:1"].includes(
-      d.activeBossThreatScriptId ?? "",
-    ) ||
-      (d.wealdHigherBosses &&
-        WEALD_HIGHER_BOSS_ENTRIES.some((e) => e.scriptId === d.activeBossThreatScriptId)))
-      ? { bossExpeditionRegion: "weald" as const }
-      : {}),
-    ...(coveBossExpeditionRegion(d, quest.id) ? { bossExpeditionRegion: "cove" as const } : {}),
-    ...(warrensBossExpeditionRegion(d, quest.id)
-      ? { bossExpeditionRegion: "warrens" as const }
-      : {}),
+    ...(bossExpeditionRegion ? { bossExpeditionRegion } : {}),
     battleCatalog: locationDecks?.battleCatalog ?? d.battleCatalog!,
     conditions: d.conditions!,
     trinkets: washed.pool,

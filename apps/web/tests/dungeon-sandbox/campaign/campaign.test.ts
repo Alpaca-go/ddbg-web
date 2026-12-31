@@ -9,6 +9,7 @@ import {
   canLeaveDungeon,
   applyCommand,
   createQuestSave,
+  nextBossExpeditionRegion,
   stagecoachWaitingTokens,
   type GameEvent,
   type QuestStart,
@@ -85,6 +86,9 @@ function campaign(
     }
     const paid = d.questSummary?.awarded === true;
     if (paid && !awarded) {
+      const record = p.journal.quests.at(-1)!;
+      expect(record.cleared).toBe(d.rooms.filter((room) => room.cleared).length);
+      expect(record.xp).toBe(d.questSummary!.xpPerHero);
       acts.push(d.darkest ? 4 : (d.campaignLevel ?? 1));
       if (d.bossQuestVictory) bossWins++;
     }
@@ -165,9 +169,26 @@ it("四包 Stygian 同步核对手动与快速日志，形态交接和确认前�
   const restore = storage(mixed);
   const manual = campaign(mixed, mixedMissions, false, (p) => p);
   const checkpoints: number[] = [];
+  const bossRegions: string[] = [];
+  let confirmation: { step: number; region: string } | undefined;
   let actions = 0;
   const quick = campaign(mixed, mixedMissions, true, (p) => {
     actions++;
+    const dungeon = p.game.dungeon!;
+    if (confirmation) {
+      expect(p.commands.length).toBe(confirmation.step + 1);
+      expect(dungeon.bossExpeditionRegion).toBe(confirmation.region);
+      expect(dungeon.monsterPool?.location).toBe(confirmation.region);
+      confirmation = undefined;
+    }
+    if (
+      dungeon.pending?.id.startsWith("hamlet-next-quest:") &&
+      dungeon.nextQuestOffers?.[0] === "quest:p019"
+    ) {
+      const region = nextBossExpeditionRegion(dungeon, "quest:p019")!;
+      bossRegions.push(region);
+      confirmation = { step: p.commands.length, region };
+    }
     const form = p.game.dungeon?.finalFormSequence;
     const turn = p.game.battle?.encounter?.turn;
     if (
@@ -186,6 +207,11 @@ it("四包 Stygian 同步核对手动与快速日志，形态交接和确认前�
     return p;
   });
   expect(checkpoints).toEqual([2867, 2933, 3062]);
+  expect(bossRegions).toEqual(["weald", "cove", "cove"]);
+  expect(quick.journal.quests.slice(0, 2)).toMatchObject([
+    { name: "Circle of Witches", cleared: 1, xp: 0 },
+    { name: "Deep Horrors", cleared: 2, xp: 1 },
+  ]);
   expect(actions).toBe(2554);
   expect(quick.commands).toEqual(manual.commands);
   expect(quick.journal).toEqual(manual.journal);

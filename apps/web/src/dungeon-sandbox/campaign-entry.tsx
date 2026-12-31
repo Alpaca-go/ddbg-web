@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppErrorBoundary } from "../shared/error-boundary";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
 import { watchAutosaves } from "./save/automatic-save";
@@ -8,14 +8,26 @@ import { useDungeonStore } from "./store";
 export { QuestExpedition } from "./quest-setup/quest-expedition";
 export { restoreQuest } from "./save/quest-save-runtime";
 
-const DungeonSandbox = lazy(() =>
-  import("./dungeon-sandbox").then(({ DungeonSandbox }) => ({ default: DungeonSandbox })),
-);
-
 /** 出征和读档共用此入口。版图脚本尚未到达时，战役和存档操作已可用。 */
 export function CampaignSession({ sandbox = false }: { sandbox?: boolean }) {
   const session = useDungeonStore((s) => s.session);
   useEffect(() => (sandbox ? undefined : watchAutosaves()), [sandbox, session]);
+  const [board, setBoard] = useState<typeof import("./dungeon-sandbox") | "failed" | null>(null);
+  const [savingSession, setSavingSession] = useState<number>();
+  useEffect(() => {
+    let active = true;
+    void import("./dungeon-sandbox").then(
+      (module) => {
+        if (active) setBoard(module);
+      },
+      () => {
+        if (active) setBoard("failed");
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <AppErrorBoundary
       key={session}
@@ -26,16 +38,21 @@ export function CampaignSession({ sandbox = false }: { sandbox?: boolean }) {
         </main>
       }
     >
-      <Suspense
-        fallback={
-          <main className="shell">
-            <p aria-live="polite">正在加载地牢版图…</p>
-            <CampaignSaveControls />
-          </main>
-        }
-      >
-        <DungeonSandbox formal />
-      </Suspense>
+      {board && board !== "failed" && savingSession !== session ? (
+        <board.DungeonSandbox formal />
+      ) : (
+        <main className="shell">
+          {board === "failed" ? (
+            <CampaignRecovery view="地牢" />
+          ) : (
+            <p aria-live="polite">
+              {board ? "版图已就绪，完成存档操作后继续。" : "正在加载地牢版图…"}
+            </p>
+          )}
+          {/* 保留正在编辑的名称、预览版本和覆盖确认，关闭后再交给版图内的存档栏。 */}
+          <CampaignSaveControls onSaving={(busy) => setSavingSession(busy ? session : undefined)} />
+        </main>
+      )}
     </AppErrorBoundary>
   );
 }

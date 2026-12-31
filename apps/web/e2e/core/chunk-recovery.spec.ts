@@ -157,6 +157,40 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
   await expect(page.getByRole("button", { name: "抽取先攻", exact: true })).toBeEnabled();
 });
 
+test("读取快捷档时先打开存档位，版图就绪后仍保留名称和写入操作", async ({ page }) => {
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  await page.goto("/?seed=15");
+  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "保存进度"])
+    await click(name);
+  await expect(status).toContainText("已保存到本机快捷档");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/assets\/dungeon-sandbox-[\w-]+\.js$/, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  const dialog = page.getByRole("dialog", { name: "本机存档位" });
+  await page.reload();
+  await click("读取快捷档");
+  try {
+    await expect(status).toContainText("已读取本机快捷档");
+    await click("存档位");
+    await dialog.getByLabel("战役名称").fill("守卫战前");
+  } finally {
+    release();
+  }
+  await expect(page.getByText("版图已就绪，完成存档操作后继续。")).toBeVisible();
+  await expect(dialog.getByLabel("战役名称")).toHaveValue("守卫战前");
+  await click("写入 1");
+  await expect(dialog.getByText("守卫战前", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "关闭", exact: true }).click();
+  await expect(page.getByRole("button", { name: "掷开局补给骰" })).toBeEnabled();
+  await expect(status).toContainText("已保存到存档位 1 · 第 1 步");
+});
+
 test("压缩档可续玩，版图载入后文件菜单保持打开，损坏的文件不改变进度", async ({ page }) => {
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");

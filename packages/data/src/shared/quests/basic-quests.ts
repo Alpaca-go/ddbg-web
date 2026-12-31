@@ -10,6 +10,7 @@ import { warrensQuestDefinitions } from "../../warrens/quests/quest-definitions"
 import warrensQuestCards from "../../../normalized/extension/warrens/quest_cards.json";
 import warrensHigherQuestCards from "../../../normalized/extension/warrens/higher_quests.json";
 import { coveQuestDefinitions } from "../../cove/quests/quest-definitions";
+import { coveSampleXpFromWounds } from "../../cove/quests/p001-test-the-waters";
 import { COVE_QUEST_HIGHER_IDS } from "../../cove/quests/higher-quests";
 import coreQuestCards from "../../../normalized/corebox/quest_cards.json";
 import coveQuestCards from "../../../normalized/extension/cove/quest_cards.json";
@@ -312,6 +313,7 @@ export function questPrintedXpCap(
   if (quest.xpKind === "flat") return quest.flatXp;
   if (quest.xpKind === "returnedTrinkets") return quest.maxReturnedTrinkets;
   if (quest.xpKind === "gold" || quest.xpKind === "camp") return 3;
+  if ("maxSamples" in quest) return coveSampleXpFromWounds(quest.maxSamples, quest.roomsPerXp);
   if (quest.xpKind === "broughtBack") {
     const count = options?.broughtBackCount;
     if (count === undefined) {

@@ -22,6 +22,7 @@ import { exitConsequences } from "../../shared/quest-objective-line";
 import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
 import {
   hasUnfinishedObjectiveHere,
+  nextBossExpeditionRegion,
   guildChoiceSummary,
   missingObjectivePotion,
   readObjectiveRecoveryStepLabel,
@@ -143,7 +144,12 @@ export function ScoutingPendingChoice({
       supplies.some((p) => p.id === o.id && !isQuestProvisionId(p.id)),
     );
   const quests = pendingChoice.id.startsWith("hamlet-next-quest:")
-    ? pendingChoice.options.flatMap((o) => basicQuests.filter((q) => q.id === o.id))
+    ? pendingChoice.options.flatMap((option) => {
+        const quest = basicQuests.find((q) => q.id === option.id);
+        if (!quest) return [];
+        const region = game.dungeon && nextBossExpeditionRegion(game.dungeon, quest.id);
+        return [region ? { ...quest, expeditionRegion: region } : quest];
+      })
     : [];
   const leaving = pendingChoice.id.startsWith("dungeon-exit:") && exitConsequences(game, history);
   return (

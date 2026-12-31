@@ -29,7 +29,7 @@ import { WEALD_APPROVED_ROOM_CARDS } from "../../weald/rooms/room-catalog";
 import type { CoreQuestSources } from "../dungeon/dungeon-quest-entry";
 import type { DungeonState } from "../dungeon/dungeon";
 
-function wealdBossExpeditionRegion(d: DungeonState, questId: string): ExpeditionRoomRegion | null {
+function wealdBossExpeditionRegion(d: DungeonState, questId: string): "weald" | null {
   if (
     !d.bossLocationSources ||
     !d.locationBossThreats ||
@@ -46,6 +46,16 @@ function wealdBossExpeditionRegion(d: DungeonState, questId: string): Expedition
   )
     return null;
   return "weald";
+}
+
+/** 通用首领任务随本幕威胁确定地点。只读当前版本和已公开的威胁，不构建牌堆。 */
+export function nextBossExpeditionRegion(d: DungeonState, questId: string) {
+  if (questId !== "quest:p019") return null;
+  return (
+    coveBossExpeditionRegion(d, questId) ??
+    warrensBossExpeditionRegion(d, questId) ??
+    wealdBossExpeditionRegion(d, questId)
+  );
 }
 
 function expeditionCoreSources(d: DungeonState, region: ExpeditionRoomRegion): CoreQuestSources {
@@ -81,11 +91,7 @@ function expeditionCoreSources(d: DungeonState, region: ExpeditionRoomRegion): C
 /** W-02 / R9–10：地点来源来自随程序交付的数据；不把上一趟活动堆当新地点来源。 */
 export function nextExpeditionLocationDecks(d: DungeonState, questId: string) {
   const quest = basicQuests.find((q) => q.id === questId)!;
-  const region =
-    coveBossExpeditionRegion(d, questId) ??
-    warrensBossExpeditionRegion(d, questId) ??
-    wealdBossExpeditionRegion(d, questId) ??
-    expeditionRegionForQuestId(questId);
+  const region = nextBossExpeditionRegion(d, questId) ?? expeditionRegionForQuestId(questId);
   const currentRegion = readExpeditionRoomRegion(d);
   if (region === currentRegion && region === "ruins") return null;
   if (!d.battleCatalog || !d.monsterPool) throw new Error("地点切换需要完整目录（W-02）");

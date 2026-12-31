@@ -2,21 +2,40 @@ import { captureQuestRecoveryDraft } from "@ddbg/engine";
 import { checkpoint } from "./checkpoint";
 import { useDungeonStore } from "../store";
 import {
-  compactDraft,
   newDraftKey,
   rotateAutomatic,
   writeDraft,
+  writeRecoveryDraft,
   type SavedRecord,
 } from "./automatic-storage";
+import { quotaExceeded, saveFailureMessage } from "./quest-save-storage";
+import { localSaveChange } from "./save-mark";
 import { saveQuest } from "./quest-save-runtime";
 import { slotInfo } from "./save-summary";
 
 type Progress = ReturnType<typeof useDungeonStore.getState>;
 const draftKeys = new WeakMap<NonNullable<Progress["questStart"]>, string>();
-function sessionKey(start: NonNullable<Progress["questStart"]>) {
+export function sessionKey(start: NonNullable<Progress["questStart"]>) {
   const key = draftKeys.get(start) ?? newDraftKey();
   draftKeys.set(start, key);
   return key;
+}
+
+/** storage 不会通知写入页。手动移除后也要立即核对顶栏引用的记录。 */
+export function refreshSaveMarks() {
+  const { questStart, saveMark, draftStep } = useDungeonStore.getState();
+  if (!questStart) return;
+  try {
+    const lostDraft = draftStep !== null && localStorage.getItem(sessionKey(questStart)) === null;
+    const change = saveMark?.origin && localSaveChange(saveMark, localStorage);
+    if (lostDraft || change !== saveMark?.change)
+      useDungeonStore.setState({
+        ...(lostDraft && { draftStep: null }),
+        ...(saveMark && change !== saveMark.change && { saveMark: { ...saveMark, change } }),
+      });
+  } catch {
+    useDungeonStore.setState({ backupWarning: "无法核对本机存档，请导出存档文件。" });
+  }
 }
 
 /** 重试前同步保留此会话的原进度。写入失败必须停在原局。 */
@@ -52,8 +71,10 @@ export function watchAutosaves() {
     !stopped &&
     useDungeonStore.getState().session === initial.session &&
     useDungeonStore.getState().questStart === start;
-  const warn = (kind: string) => {
-    if (current()) useDungeonStore.setState({ backupWarning: kind + "失败，请导出存档文件。" });
+  const warn = (kind: string, error: unknown) => {
+    if (!current()) return;
+    const reason = quotaExceeded(error) ? saveFailureMessage(error) : "请导出存档文件。";
+    useDungeonStore.setState({ backupWarning: kind + "失败，" + reason });
   };
 
   // 节点与草稿写入完全相同的压缩文本。即使页面被冻结，别页轮换也不会删掉本局。
@@ -75,14 +96,27 @@ export function watchAutosaves() {
         drafted = verified;
       }
       checkpointRecord = undefined;
-      useDungeonStore.setState({ backupStep: null, draftStep: drafted });
-    } catch {
+      useDungeonStore.setState({
+        backupStep: null,
+        draftStep: localStorage.getItem(draftKey) === null ? null : drafted,
+      });
+    } catch (error) {
       useDungeonStore.setState({ backupStep: null, draftStep: null });
-      warn("轮换后保留草稿");
+      warn("轮换后保留草稿", error);
     }
   }
   function onStorage(event: StorageEvent) {
     if (event.key === checkpointRecord?.key || event.key === null) checkShared();
+    if (
+      event.key === draftKey ||
+      event.key === useDungeonStore.getState().saveMark?.origin?.key ||
+      event.key === null
+    )
+      refreshSaveMarks();
+  }
+  function checkSaves() {
+    checkShared();
+    refreshSaveMarks();
   }
 
   async function flush() {
@@ -122,8 +156,8 @@ export function watchAutosaves() {
             backupWarning: "",
           });
           checkShared();
-        } catch {
-          warn("自动备份");
+        } catch (error) {
+          warn("自动备份", error);
         }
       }
     } finally {
@@ -141,31 +175,38 @@ export function watchAutosaves() {
     clearTimeout(deadline);
     deadline = undefined;
   }
-  function draft() {
+  async function draft() {
     clearTimers();
     if (!current()) return;
     checkShared();
     const { game, commands } = useDungeonStore.getState();
     const step = commands.length;
     if (step <= verified || game.dungeon?.campaignVictory || game.dungeon?.campaignFailure) return;
+    const stillCurrent = () =>
+      current() && useDungeonStore.getState().commands === commands && step > verified;
     try {
-      if (step === drafted && localStorage.getItem(draftKey) !== null) return;
+      // 玩家明确移除了这一步的草稿。切后台和刷新不再补写，下一条命令恢复保存。
+      if (step === drafted) return;
       const save = captureQuestRecoveryDraft(start!, commands, game);
       const json = JSON.stringify({ ...slotInfo(game, start!, step), save });
-      const raw = writeDraft(localStorage, draftKey, json, timestamp());
-      if (raw.length > 64 * 1024 && document.visibilityState !== "hidden")
-        void compactDraft(localStorage, draftKey, raw).catch(() => {
-          // 已同步保留完整 JSON。压缩失败不影响读取。
-        });
+      const saved = writeRecoveryDraft(
+        localStorage,
+        draftKey,
+        json,
+        timestamp(),
+        stillCurrent,
+        document.visibilityState !== "hidden",
+      );
+      if (saved !== true && (!(await saved) || !stillCurrent())) return;
       drafted = step;
-      useDungeonStore.setState({ draftStep: step });
-    } catch {
-      warn("恢复草稿写入");
+      useDungeonStore.setState({ draftStep: step, backupWarning: "" });
+    } catch (error) {
+      if (stillCurrent()) warn("恢复草稿写入", error);
     }
   }
   const hide = () => {
     if (document.visibilityState === "hidden") draft();
-    else checkShared();
+    else checkSaves();
   };
   // 只有本页退出且备份仍在时，才回收完全重复的副本。重试前、更新的草稿均保留。
   function release() {
@@ -186,7 +227,9 @@ export function watchAutosaves() {
     if (!event.persisted) release();
   };
   const watch = useDungeonStore.subscribe((state, prev) => {
-    if (!current() || state.commands === prev.commands || !state.commands.length) return;
+    if (!current()) return;
+    if (state.saveMark?.origin !== prev.saveMark?.origin) refreshSaveMarks();
+    if (state.commands === prev.commands || !state.commands.length) return;
     const label = checkpoint(prev.game, state.game, state.commands.at(-1)!);
     if (label) enqueue(state, label);
     clearTimeout(quiet);
@@ -198,13 +241,14 @@ export function watchAutosaves() {
     try {
       retain(initial.saveMark.origin, verified);
       checkShared();
-    } catch {
-      warn("保留自动备份副本");
+    } catch (error) {
+      warn("保留自动备份副本", error);
     }
   }
+  refreshSaveMarks();
   window.addEventListener("storage", onStorage);
   window.addEventListener("pagehide", leave);
-  window.addEventListener("pageshow", checkShared);
+  window.addEventListener("pageshow", checkSaves);
   document.addEventListener("visibilitychange", hide);
   return () => {
     stopped = true;
@@ -214,7 +258,7 @@ export function watchAutosaves() {
     release();
     window.removeEventListener("storage", onStorage);
     window.removeEventListener("pagehide", leave);
-    window.removeEventListener("pageshow", checkShared);
+    window.removeEventListener("pageshow", checkSaves);
     document.removeEventListener("visibilitychange", hide);
   };
 }

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 test("new campaign threat is logged, saved, restored and followed by provisions", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?seed=1");
   await page.getByTestId("embark-mode-radiant").click();
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();

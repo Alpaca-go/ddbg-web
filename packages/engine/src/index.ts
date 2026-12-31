@@ -434,6 +434,7 @@ export {
 export { createCampaignQuest } from "./shared/hamlet/campaign-entry";
 export { initialQuestDrawModes, drawInitialQuestOffers } from "./shared/hamlet/initial-quest-draw";
 export type { HamletQuestDrawOptionId } from "./shared/hamlet/hamlet-location-quest-draw";
+export { nextBossExpeditionRegion } from "./shared/hamlet/hamlet-location-embark";
 export type { ContentPackId } from "./shared/core/content-packs";
 export {
   buildWealdLevelOneMonsterPool,

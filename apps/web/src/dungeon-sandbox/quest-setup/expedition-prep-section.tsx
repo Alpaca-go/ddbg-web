@@ -15,6 +15,7 @@ export function ExpeditionPrepSection({
   error,
   canEmbark,
   drawControls,
+  seed,
   seedControls,
   awaitingDraw = false,
 }: {
@@ -27,6 +28,7 @@ export function ExpeditionPrepSection({
   readonly error: string;
   readonly canEmbark: boolean;
   readonly drawControls?: ReactNode;
+  readonly seed?: number | null;
   readonly seedControls?: ReactNode;
   readonly awaitingDraw?: boolean;
 }) {
@@ -58,7 +60,7 @@ export function ExpeditionPrepSection({
       </header>
       <div className="expedition-plan__settings">
         <details>
-          <summary>高级选项 · 战役种子</summary>
+          <summary>高级选项 · 战役种子 {seed ?? "待填写"}</summary>
           {seedControls}
         </details>
         {drawControls}

@@ -1,6 +1,6 @@
 import type { ContentPackId, DungeonState, QuestParty } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
-import type { ExpeditionPlan } from "./quest-expedition";
+import type { ExpeditionPlan } from "./expedition-settings";
 import { stanceLabels } from "./formal-party";
 
 type EmbarkDraft = {

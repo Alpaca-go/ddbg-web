@@ -80,7 +80,7 @@ export const useDungeonStore = create<{
       session: s.session + 1,
       fileMenuOpen: false,
       quickSummary: "",
-      backupStep: null,
+      backupStep: source === "auto" && origin ? loaded.commands.length : null,
       draftStep: null,
       backupWarning: "",
       saveMark: { target: source, action: "load", step: loaded.commands.length, origin },

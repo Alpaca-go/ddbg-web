@@ -56,6 +56,63 @@ test("草稿被破坏时拒绝读档，原有节点仍可恢复", async ({ page 
   await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeEnabled();
 });
 
+test("不同种子的页面改写快捷档后，原页可核对目标、取消或确认读取", async ({ page, context }) => {
+  const click = await enter(page);
+  const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  await click("保存进度");
+  await expect(status).toContainText("已保存到本机快捷档");
+  const other = await context.newPage();
+  const next = await enter(other, 16);
+  await next("抽取迫近威胁");
+  await next("保存进度");
+  await expect(status).toContainText("快捷档已由其他页面更新");
+  await expect(status).not.toContainText("已保存到本机快捷档");
+  const read = async (accept: boolean) => {
+    const prompt = page.waitForEvent("dialog");
+    const action = click("读取快捷档");
+    const dialog = await prompt;
+    const message = dialog.message();
+    if (accept) await dialog.accept();
+    else await dialog.dismiss();
+    await action;
+    expect(message).toMatch(/种子 16 · 第 1 幕 · .+ · 第 1 步/);
+  };
+  await read(false);
+  await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeEnabled();
+  await read(true);
+  await expect(status).toContainText("已读取本机快捷档 · 第 1 步");
+  await expect(status).not.toContainText("已由其他页面更新");
+  await expect(page.getByRole("button", { name: "掷开局补给骰" })).toBeEnabled();
+});
+
+test("移除当前草稿后刷新不会补写，下一步仍可生成新草稿", async ({ page }) => {
+  const click = await enter(page);
+  const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+  const remove = async () => {
+    await click("抽取迫近威胁");
+    await expect(status).toContainText("恢复草稿 · 第 1 步");
+    await click("存档位");
+    await click("自动备份");
+    const dialog = page.getByRole("dialog", { name: "本机存档位" });
+    await expect(dialog.locator('[data-source="draft"]')).toContainText("本页使用中");
+    await click("移除草稿");
+    await click("确认移除");
+    await expect(dialog.locator('[data-source="draft"]')).toHaveCount(0);
+    await dialog.getByRole("button", { name: "关闭", exact: true }).click();
+    await expect(status).toContainText("自动备份 · 第 0 步 · 当前 1 步");
+  };
+  await expect(status).toContainText("自动备份 · 第 0 步");
+  await remove();
+  await page.reload();
+  await page.getByRole("button", { name: /继续上次.*第 0 步/ }).click();
+  await remove();
+  await click("掷开局补给骰");
+  await expect(status).toContainText("恢复草稿 · 第 2 步");
+  await page.reload();
+  await page.getByRole("button", { name: /继续上次.*第 2 步/ }).click();
+  await expect(status).toContainText("已读取恢复草稿 · 第 2 步");
+});
+
 test("两页分别恢复各自的草稿，同任务才提示共用快捷档", async ({ page, context }) => {
   const click = await enter(page);
   const other = await context.newPage();

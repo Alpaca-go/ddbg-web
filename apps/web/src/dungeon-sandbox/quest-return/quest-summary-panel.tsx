@@ -1,5 +1,6 @@
 import { AidIcon } from "../../card-art/player-aid-icon";
 import { provisionGroups } from "../../shared/provision-groups";
+import { questSettlementLine } from "../../shared/quest-objective-line";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { heroName, partyName } from "../../shared/hero-name";
 import { CampaignIcon } from "../../card-art/campaign-art";
@@ -258,52 +259,9 @@ export function QuestSummaryPanel({
           </summary>
           {d.questSummary ? (
             <p>
-              {d.questSummary.name} ·{" "}
-              {"sampleWoundCount" in d.questSummary
-                ? "水样 " + d.questSummary.sampleWoundCount + " 份（每 2 份 1 XP）"
-                : "signsPurified" in d.questSummary
-                  ? "已净化印记 " + d.questSummary.signsPurified + " 个"
-                  : "idolsFound" in d.questSummary
-                    ? "已找到神像 " + d.questSummary.idolsFound + " 个"
-                    : "trinketsCleansed" in d.questSummary
-                      ? "已净化饰品 " + d.questSummary.trinketsCleansed + " 件"
-                      : "taskProgress" in d.questSummary
-                        ? d.questSummary.questId === "quest:weald:p006"
-                          ? `击杀 Hateful Virago ${d.questSummary.taskProgress} 只`
-                          : d.questSummary.questId === "quest:weald:p010"
-                            ? `带回 ${d.questSummary.taskProgress} 颗补给（每2颗1XP）`
-                            : d.questSummary.questId === "quest:weald:p011"
-                              ? `已烧毁 ${d.questSummary.taskProgress} 棵目标橡树`
-                              : `任务进度 ${d.questSummary.taskProgress}`
-                        : "ucaMajorKills" in d.questSummary
-                          ? "击杀 Uca Major " + d.questSummary.ucaMajorKills + " 只"
-                          : "swineSkiverKills" in d.questSummary
-                            ? `击杀 Swine Skiver ${d.questSummary.swineSkiverKills} 只`
-                            : "largeCarrionEaterKills" in d.questSummary
-                              ? `击杀 Large Carrion Eater ${d.questSummary.largeCarrionEaterKills} 只`
-                              : "returnedTrinketIds" in d.questSummary
-                                ? `已交还 ${d.questSummary.returnedTrinketIds.length} 件 II 级饰品`
-                                : d.questSummary.questId === "quest:weald:p001" &&
-                                    "broughtBackCount" in d.questSummary
-                                  ? `带回 ${d.questSummary.broughtBackCount} 个坏死真菌 · 任务目标${d.questSummary.objectiveMet ? "已取得" : "未取得"}`
-                                  : d.questSummary.questId === "quest:weald:p002" &&
-                                      "croneKills" in d.questSummary
-                                    ? `击杀 Crone ${d.questSummary.croneKills} 只`
-                                    : d.questSummary.questId === "quest:weald:p003" &&
-                                        "oaksDisinfected" in d.questSummary
-                                      ? `已消毒 ${d.questSummary.oaksDisinfected} 棵橡树`
-                                      : d.questSummary.questId === "quest:weald:p005" ||
-                                          quest?.id === "quest:warrens:p011"
-                                        ? `已清理 ${d.questSummary.clearedRoomIds.length} 间房（每 2 间 1 XP）`
-                                        : `已清理 ${d.questSummary.clearedRoomIds.length} 间房`}{" "}
-              · 每名英雄
+              {d.questSummary.name} · {questSettlementLine(d, quest?.xpKind)} · 每名英雄
               {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.xpPerHero} XP · 驿站
               {d.questSummary.awarded ? "已发" : "待发"} {d.questSummary.stagecoachXp} XP
-              {d.questSummary.questId === "quest:p003" &&
-                "objectiveMet" in d.questSummary &&
-                (d.questSummary.objectiveMet
-                  ? ` · 捐献${d.questSummary.donatedGold}金币`
-                  : " · 提前离开，目标未达；跳过捐献")}
             </p>
           ) : (
             <button

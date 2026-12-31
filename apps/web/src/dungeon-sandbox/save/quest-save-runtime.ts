@@ -9,6 +9,7 @@ import {
 import { useDungeonStore } from "../store";
 import type { LoadOptions, SaveTarget } from "./save-mark";
 import { runReplay } from "./replay-client";
+import { slotInfo } from "./save-summary";
 
 export async function loadCampaignHistory(report: (completed: number, total: number) => void) {
   const { questStart, commands, game } = useDungeonStore.getState();
@@ -58,12 +59,18 @@ export async function restoreQuest(
   const current = useDungeonStore.getState();
   if (current.game !== game || current.commands !== commands || current.questStart !== questStart)
     throw new Error(changed);
-  if (
-    questStart &&
-    (source === "quick" || source === "file") &&
-    !window.confirm("读取存档会替换当前未保存的进度，确定继续吗？")
-  )
-    return false;
+  if (questStart && (source === "quick" || source === "file")) {
+    const loaded = reply.loaded;
+    const step = loaded.commands.length;
+    const { act, quest } = slotInfo(loaded.game, loaded.start, step).summary;
+    const name = source === "quick" ? "快捷档" : "存档文件";
+    if (
+      !window.confirm(
+        `读取${name} · 种子 ${loaded.start.seed} · ${act} · ${quest} · 第 ${step} 步\n读取存档会替换当前未保存的进度，确定继续吗？`,
+      )
+    )
+      return false;
+  }
   // Worker 的脚本注册表与页面隔离。只按验证后的战役恢复本线程的 Boss 逻辑和展示名。
   const dungeon = reply.loaded.game.dungeon;
   ensureCampaignBossScriptsRegistered(dungeon?.contentPacks, dungeon);

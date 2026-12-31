@@ -124,7 +124,8 @@ export function updateCampaignJournal(
           act: d.darkest ? 4 : (d.campaignLevel ?? 1),
           name: summary.name,
           xp: summary.xpPerHero,
-          cleared: summary.clearedRoomIds.length,
+          // 摘要可能只含符合任务条件的房间，战役概览记录本趟实际清房总数。
+          cleared: d.rooms.filter((room) => room.cleared).length,
           boss:
             d.faceTheThreatEmbarkPlan?.resolvedScriptId ??
             d.darkest?.bossDeployment?.resolvedScriptId,

@@ -1,5 +1,10 @@
 import { PartyTactics } from "./party-tactics";
-import { modeSummary, regionNames } from "./expedition-settings";
+import {
+  modeSummary,
+  newExpeditionPlan,
+  regionNames,
+  type ExpeditionPlan,
+} from "./expedition-settings";
 import { TablePlayersButton } from "../../shared/table-players-button";
 import { seatOwner, usePlayers } from "../../shared/table-players";
 import { heroTitles } from "../../shared/hero-name";
@@ -15,11 +20,11 @@ import { FormalFrame, FormalCenter, useFormalTools } from "../../tabletop/formal
 import { TabletopTopBar } from "../../tabletop/sections/tabletop-top-bar";
 import { createFormalDisplayState } from "../../tabletop/phase/formal-display-state";
 import { QUEST_SETUP_STEP } from "../../tabletop/phase/flow-phase";
-import type { ExpeditionPlan } from "./quest-expedition";
 import { clearDraft, readDraft, reloadWithDraft } from "./embark-recovery";
 import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
 import { QuestSaveControls } from "../save/quest-save-controls";
+import { scheduleDraftCompaction } from "../save/automatic-storage";
 import type { Restore } from "../save/save-mark";
 import { sceneArt, CampaignIcon } from "../../card-art/campaign-art";
 import { EmbarkHeroToken } from "./embark-hero-picker";
@@ -44,6 +49,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
   const [started, setStarted] = useState(false);
   const [draft] = useState(readDraft);
   useEffect(clearDraft, []);
+  useEffect(() => (sandbox ? undefined : scheduleDraftCompaction()), [sandbox]);
   const [plan, setPlan] = useState<ExpeditionPlan | null>(draft?.plan ?? null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -95,12 +101,13 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
       }
       return;
     }
+    if (!plan) setPlan(newExpeditionPlan(window.location.search, sandbox));
     setLoading(true);
     setEntry(await loadEntry());
     setLoading(false);
   };
   if (entry && started) return <entry.CampaignSession sandbox={sandbox} />;
-  if (entry)
+  if (entry && plan)
     return (
       <entry.QuestExpedition
         sandbox={sandbox}

@@ -1,21 +1,15 @@
-import { guardLocalSave, questSaveKey } from "./quest-save-storage";
+import { guardLocalSave, questSaveKey, saveFailureMessage } from "./quest-save-storage";
 import { useEffect, useRef, useState } from "react";
 import type { FormalHeroName } from "@ddbg/engine";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import { heroTitles } from "../../shared/hero-name";
-import {
-  localSaveUsage,
-  removeDraft,
-  isDraft,
-  automaticRecord,
-  type SavedRecord,
-} from "./automatic-storage";
+import { localSaveUsage, removeDraft, isDraft, type SavedRecord } from "./automatic-storage";
 import type { SaveTarget } from "./save-mark";
 import { latestRecovery, readRows, slotTarget, type Row } from "./slot-record";
 import "./quest-slots.css";
 
 function origin(row: Row): SavedRecord | undefined {
-  return !automaticRecord(row.key) || row.raw === null ? undefined : { key: row.key, raw: row.raw };
+  return row.raw === null ? undefined : { key: row.key, raw: row.raw };
 }
 
 function SlotDetail({ row }: { row: Row }) {
@@ -75,7 +69,13 @@ export function QuestSlots({
   restore,
   disabled,
   resume,
+  activeDraftKey,
+  onDraftRemoved,
+  onOpenChange,
 }: {
+  activeDraftKey: string | undefined;
+  onDraftRemoved: (() => void) | undefined;
+  onOpenChange: ((open: boolean) => void) | undefined;
   working: React.ReactNode;
   writeSlot:
     ((n: number, key: string, check: () => void, name: string) => Promise<void>) | undefined;
@@ -131,7 +131,7 @@ export function QuestSlots({
     try {
       await fn();
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : "存档操作失败，原进度保持不变");
+      setNotice(saveFailureMessage(e));
     } finally {
       setBusy(false);
     }
@@ -143,7 +143,10 @@ export function QuestSlots({
     setRows(records);
   };
   const show = (auto: boolean) => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (!dialog.current?.open) {
+      dialog.current?.showModal();
+      onOpenChange?.(true);
+    }
     setAutomatic(auto);
     setRows([]);
     setDraftsOnly(false);
@@ -170,9 +173,12 @@ export function QuestSlots({
         return;
       }
       removeDraft(localStorage, row.key, row.raw);
+      onDraftRemoved?.();
       await refreshRows(true);
       setRevision((v) => v + 1);
-      setNotice("已移除此草稿。");
+      setNotice(
+        row.key === activeDraftKey ? "已移除本页草稿，下一步将恢复自动保存。" : "已移除此草稿。",
+      );
     });
   const load = (row: Row, n: number) =>
     run(async () => {
@@ -218,6 +224,7 @@ export function QuestSlots({
         aria-label="本机存档位"
         ref={dialog}
         onClose={() => {
+          onOpenChange?.(false);
           setRows([]);
           setConfirm(undefined);
           setName("");
@@ -302,7 +309,10 @@ export function QuestSlots({
           if (draftsOnly && target !== "draft") return null;
           return (
             <article key={row.key} data-source={target}>
-              <b>{target === "draft" ? "草稿" : target === "auto" ? "备份" : "0" + n}</b>
+              <b>
+                {target === "draft" ? "草稿" : target === "auto" ? "备份" : "0" + n}
+                {row.key === activeDraftKey && <small>本页使用中</small>}
+              </b>
               <SlotDetail row={row} />
               <div className="slot-actions">
                 {writeSlot && !automatic && (
@@ -339,7 +349,9 @@ export function QuestSlots({
                 ? confirm.op === "load"
                   ? "读取将替换当前未保存的进度。"
                   : confirm.op === "remove"
-                    ? "将移除这份草稿，其他进度保留。"
+                    ? rows[confirm.n - 1]?.key === activeDraftKey
+                      ? "移除本页草稿后，下一步才会重新保存。其他进度保留。"
+                      : "将移除这份草稿，其他进度保留。"
                     : "再次确认将覆盖存档位 " + confirm.n + "。"
                 : notice}
           </p>

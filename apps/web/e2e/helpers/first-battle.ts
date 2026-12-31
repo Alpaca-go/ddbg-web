@@ -7,6 +7,9 @@ export async function reachFirstBattle(page: Page) {
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await page.getByTestId("embark-mode-radiant").click();
   await click("前往出征准备");
+  await expect(page.getByLabel("战役随机种子", { exact: true })).toHaveValue("1", {
+    timeout: 20_000,
+  });
   await click("进入地牢");
   await establishInitialThreatIfShown(page);
   await click("掷开局补给骰");

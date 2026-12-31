@@ -2,6 +2,7 @@ import {
   isDeepHorrors,
   baitThemOutActive,
   type GameState,
+  type DungeonState,
   type CampaignJournal,
   isBossQuestId,
   dungeonExitRewards,
@@ -10,7 +11,55 @@ import {
 import {
   questPrintedXpCap,
   readBasicQuest,
+  type QuestXpKind,
 } from "../../../../packages/data/src/shared/quests/basic-quests";
+import {
+  coveSampleXpFromWounds,
+  testTheWatersQuest,
+} from "../../../../packages/data/src/cove/quests/p001-test-the-waters";
+import type { DungeonQuestSummary } from "../../../../packages/data/src/shared/quest-summary";
+
+const roomUnits: Partial<Record<QuestXpKind, string>> = {
+  lair: "巢穴",
+  dark: "暗房",
+  objective: "目标房",
+  curio: "奇物房",
+  treasure: "宝藏房",
+};
+
+function settledObjective(s: DungeonQuestSummary, kind: QuestXpKind | undefined) {
+  if ("sampleWoundCount" in s)
+    return `水样 ${s.sampleWoundCount} 份（每 ${testTheWatersQuest.roomsPerXp} 份 1 XP）`;
+  if ("signsPurified" in s) return `已净化印记 ${s.signsPurified} 个`;
+  if ("idolsFound" in s) return `已找到神像 ${s.idolsFound} 个`;
+  if ("trinketsCleansed" in s) return `已净化饰品 ${s.trinketsCleansed} 件`;
+  if ("taskProgress" in s) {
+    if (s.questId === "quest:weald:p006") return `击杀 Hateful Virago ${s.taskProgress} 只`;
+    if (s.questId === "quest:weald:p010") return `带回 ${s.taskProgress} 颗补给（每 2 颗 1 XP）`;
+    return `已烧毁 ${s.taskProgress} 棵目标橡树`;
+  }
+  if ("ucaMajorKills" in s) return `击杀 Uca Major ${s.ucaMajorKills} 只`;
+  if ("swineSkiverKills" in s) return `击杀 Swine Skiver ${s.swineSkiverKills} 只`;
+  if ("largeCarrionEaterKills" in s)
+    return `击杀 Large Carrion Eater ${s.largeCarrionEaterKills} 只`;
+  if ("returnedTrinketIds" in s) return `已交还 ${s.returnedTrinketIds.length} 件 II 级饰品`;
+  if ("broughtBackCount" in s)
+    return `带回 ${s.broughtBackCount} 个坏死真菌 · 任务目标${s.objectiveMet ? "已取得" : "未取得"}`;
+  if ("croneKills" in s) return `击杀 Crone ${s.croneKills} 只`;
+  if ("oaksDisinfected" in s) return `已消毒 ${s.oaksDisinfected} 棵橡树`;
+  if ("forwardCampSetups" in s) return `已设营 ${s.forwardCampSetups} 次`;
+  if ("donatedGold" in s)
+    return s.objectiveMet ? `捐献${s.donatedGold}金币` : "提前离开，目标未达，跳过捐献";
+  const unit = kind && roomUnits[kind];
+  return unit ? `其中${unit} ${s.clearedRoomIds.length} 间` : undefined;
+}
+
+/** 结算后物资和饰品可能已经兑换，目标数量只读当次摘要。 */
+export function questSettlementLine(d: DungeonState, kind: QuestXpKind | undefined) {
+  const total = d.rooms.filter((room) => room.cleared).length;
+  const objective = d.questSummary && settledObjective(d.questSummary, kind);
+  return [`已清理 ${total} 间房`, objective].filter(Boolean).join(" · ");
+}
 
 /** 任务目标进度文案（只读引擎与任务表，缺字段用「—」）。 */
 export function questObjectiveProgressLine(game: GameState): string {
@@ -18,6 +67,9 @@ export function questObjectiveProgressLine(game: GameState): string {
   if (!d) return "—";
   const quest = readBasicQuest(d.questDistribution);
   if (!quest) return "—";
+  if (d.questSummary?.questId === quest.id) {
+    return `${quest.name} · 任务 XP ${d.questSummary.xpPerHero} · ${questSettlementLine(d, quest.xpKind)}`;
+  }
   // 特殊任务的计数器来自当前战役，不以已清理的目标房代替样本、击杀或捐款。
   if (quest.xpKind === "gold") {
     const lairs = d.rooms.filter((r) => r.cleared && r.kind === "lair").length;
@@ -28,8 +80,10 @@ export function questObjectiveProgressLine(game: GameState): string {
     `${quest.name} · 任务 XP ${Math.min(3, Math.floor(count / perXp))}/3 · ${label} ${count}`;
   if (isDeepHorrors(quest.id) && (!d.questSummary || "ucaMajorKills" in d.questSummary))
     return counter("已击杀 Uca Major", d.coveUcaMajorKills);
-  if (quest.id === "quest:cove:p001")
-    return counter("水样", d.coveSampleWoundCount, quest.roomsPerXp);
+  if ("maxSamples" in quest) {
+    const samples = d.coveSampleWoundCount ?? 0;
+    return `${quest.name} · 任务 XP ${coveSampleXpFromWounds(samples)}/${questPrintedXpCap(quest)} · 水样 ${samples}`;
+  }
   if (quest.id === "quest:cove:p005") return counter("已净化印记", d.coveEldritchPurifiedCount);
   if (quest.id === "quest:cove:p014") return counter("已找到神像", d.coveShipwreckIdolCount);
   if (quest.id === "quest:cove:p015") return counter("已净化饰品", d.coveCleansedTrinketCount);
@@ -80,18 +134,7 @@ export function questObjectiveProgressLine(game: GameState): string {
 
   const maxXp = questPrintedXpCap(quest);
   const xpEarned = Math.min(maxXp, Math.floor(clearedForXp / quest.roomsPerXp));
-  const unit =
-    quest.xpKind === "lair"
-      ? "巢穴"
-      : quest.xpKind === "curio"
-        ? "奇物房"
-        : quest.xpKind === "dark"
-          ? "暗房"
-          : quest.xpKind === "objective"
-            ? "目标房"
-            : quest.xpKind === "camp"
-              ? "次设营"
-              : "房间";
+  const unit = roomUnits[quest.xpKind] ?? "房间";
   const progressDetail =
     quest.xpKind === "camp"
       ? `已设营 ${clearedForXp}/${quest.maxRooms} 次`

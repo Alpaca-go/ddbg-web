@@ -5,6 +5,7 @@ import { CardInspectModal, type CardInspectPayload } from "../../shared/card-ins
 import { lookupPrintQuestFace, cachedPrintQuestUrl } from "../../card-art/resolve-print-quest-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
+import { testTheWatersQuest } from "../../../../../packages/data/src/cove/quests/p001-test-the-waters";
 
 export type QuestCardOption = {
   readonly id: BasicQuestId;
@@ -50,7 +51,7 @@ const questGoals: Partial<Record<BasicQuestId, string>> = {
     "额外携带 3 枚药水。到 5 号目标房的指定区域花 1 行动和 1 枚药水消毒，每棵橡树 1 XP。",
   "quest:weald:p004": "每清理一个巢穴得 1 XP。巢穴只部署怪物。",
   "quest:weald:p005": "每清理两间房得 1 XP。开战掷 d10，超过光照时首轮怪物先攻牌全部置顶。",
-  "quest:cove:p001": "在 2、5 或 8 号目标房的 A 区花 2 行动取样。每两份水样得 1 XP，最多记录六份。",
+  "quest:cove:p001": `在 2、5 或 8 号目标房的 A 区花 2 行动取样。每 ${testTheWatersQuest.roomsPerXp} 份水样得 1 XP，最多记录 ${testTheWatersQuest.maxSamples} 份。`,
   "quest:cove:p002": "每清理两间房得 1 XP。奇物房必有战斗。",
   "quest:cove:p003": "目标房优先部署一只 Uca Major，再从怪物牌堆补齐。" + deepHorrorsGoal,
   "quest:cove:p008":
@@ -58,6 +59,10 @@ const questGoals: Partial<Record<BasicQuestId, string>> = {
   "quest:cove:p004": "每清理一间巢穴得 1 XP。击杀海湾怪物的英雄承受腐蚀 2，持续 3 回合。",
   "quest:cove:p005":
     "净化一个异界印记得 1 XP。在目标房指定区域弃一枚药水，每战一次。开局可将补给转为药水。",
+  "quest:cove:p014":
+    "在 7 号目标房的绿星区搜寻，掷出 4–8 可找到神像。每艘沉船限 1 个，每找到 1 个神像得 1 XP，最多 3 XP。",
+  "quest:cove:p015":
+    "在 1、5 或 9 号目标房的红星区花 1 行动净化污染饰品。每间限 1 件，每净化 1 件饰品得 1 XP，最多 3 XP。",
   "quest:warrens:p008":
     "开局额外获得 3 份食物。可在已清理的空房花费 1 份食物诱敌，每击杀一只 Swine Skiver 得 1 XP，最多 3 XP。",
   "quest:warrens:p005": "每清理一间目标房得 1 XP。目标房为 6 号房，只部署怪物。",
