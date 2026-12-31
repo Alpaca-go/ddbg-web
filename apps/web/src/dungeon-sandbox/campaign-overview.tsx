@@ -22,6 +22,7 @@ import { dungeonFlowStep } from "../tabletop/phase/dungeon-flow-step";
 import { battleStep } from "../battle/battle-step";
 import { adaptQuestMetaFromGame } from "../tabletop/phase/adapt-quest-meta-from-game";
 import { campaignParty } from "./campaign-party";
+import { byStance } from "../shared/party-order";
 import { useDungeonStore } from "./store";
 import { useBattleShortcuts } from "../shared/battle-shortcuts";
 import { TablePlayersButton } from "../shared/table-players-button";
@@ -111,11 +112,13 @@ export function LastBattle({
 }) {
   const d = game.dungeon!;
   const conditions = game.battle?.conditions ?? d.conditions;
+  const order = byStance(campaignParty(game)).map((h) => h.id);
+  const rank = (id: string) => (order.includes(id) ? order.indexOf(id) : order.length);
   const quirk = (id: string) => conditions?.quirks.find((q) => q.id === id)?.name ?? "怪癖";
   return (
     <section className="recent-battle" aria-label="战后小结">
       <h3>
-        上一场战斗{" "}
+        上一场战斗 · 仅计场内{" "}
         <small>
           {report.room} · 第 {report.round} 轮 ·{" "}
           {report.outcome === "victory"
@@ -142,31 +145,34 @@ export function LastBattle({
         )}
       </div>
       <ul>
-        {report.party.map((p) => (
-          <li key={p.id}>
-            <b>{heroName(p.hero ?? "英雄")}</b>
-            {p.dead && <em>阵亡</em>}
-            <span data-risk={p.wounds > 0}>
-              <AidIcon kind="wound" /> 伤口 {change(p.wounds)}
-            </span>
-            <span data-risk={p.stress > 0}>
-              <AidIcon kind="stress" /> 压力 {change(p.stress)}
-            </span>
-            {p.disease !== undefined && (
-              <span>
-                {p.disease
-                  ? "患上 " + (conditions?.diseases.find((c) => c.id === p.disease)?.name ?? "疾病")
-                  : "疾病移除"}
+        {[...report.party]
+          .sort((a, b) => rank(a.id) - rank(b.id))
+          .map((p) => (
+            <li key={p.id}>
+              <b>{heroName(p.hero ?? "英雄")}</b>
+              {p.dead && <em>阵亡</em>}
+              <span data-risk={p.wounds > 0}>
+                <AidIcon kind="wound" /> 伤口 {change(p.wounds)}
               </span>
-            )}
-            {p.gained.map((q) => (
-              <span key={q}>获得 {quirk(q)}</span>
-            ))}
-            {p.lost.map((q) => (
-              <span key={q}>移除 {quirk(q)}</span>
-            ))}
-          </li>
-        ))}
+              <span data-risk={p.stress > 0}>
+                <AidIcon kind="stress" /> 压力 {change(p.stress)}
+              </span>
+              {p.disease !== undefined && (
+                <span>
+                  {p.disease
+                    ? "患上 " +
+                      (conditions?.diseases.find((c) => c.id === p.disease)?.name ?? "疾病")
+                    : "疾病移除"}
+                </span>
+              )}
+              {p.gained.map((q) => (
+                <span key={q}>获得 {quirk(q)}</span>
+              ))}
+              {p.lost.map((q) => (
+                <span key={q}>移除 {quirk(q)}</span>
+              ))}
+            </li>
+          ))}
       </ul>
     </section>
   );
@@ -225,13 +231,22 @@ function OverviewBody({
           ))}
           {reserved > 0 && <span>净化专用 × {reserved}</span>}
         </div>
+        {journal.balance && !d.finalFormSequence && !d.hamlet?.finalPreparation && (
+          <aside className="current-balance">
+            <b>
+              {d.hamletReturn?.phase === "complete" ? "本次村庄准备" : "本趟收支（含出发前准备）"}
+            </b>
+            <span>{questBalance({ balance: journal.balance })}</span>
+            {game.battle && <small>本场金币回到地图后计入</small>}
+          </aside>
+        )}
       </section>
       <Journey game={game} journal={journal} />
       {battleFirst && recap}
       <div className="overview-main">
         <section aria-label="各幕任务记录">
           <h3>战役进度 · 历次个人奖励合计 {journal.quests.reduce((n, q) => n + q.xp, 0)} XP</h3>
-          <small>金币按两次回村结算之间统计，包含村庄准备。</small>
+          <small>每趟从上次回村后开始，包含村庄准备支出。战斗与房间收入一并统计。</small>
           {(d.hamlet?.finalPreparation || d.finalFormSequence) && journal.balance && (
             <p>最终准备与决战 · {questBalance({ balance: journal.balance })}</p>
           )}
@@ -269,7 +284,7 @@ function OverviewBody({
         <div>
           <h3>队伍现况</h3>
           <ul className="overview-party">
-            {campaignParty(game).map((h) => {
+            {byStance(campaignParty(game)).map((h) => {
               const life = h.life === undefined ? undefined : Math.max(0, h.life - h.wounds);
               return (
                 <li key={h.id}>

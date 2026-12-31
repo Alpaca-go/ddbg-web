@@ -11,6 +11,8 @@ import { byStance } from "../../shared/party-order";
 import { campaignCommand } from "../campaign-command";
 import { applyCommand } from "@ddbg/engine";
 import { ExplorationRolls, HazardChoice, hazardAction } from "./exploration-dice";
+import { OnStage, ExplorationStage } from "../formal/exploration-stage";
+import { activeExplorationRoll } from "../../shared/dungeon-choice-actor";
 import { focusNewDecision } from "./focus-new-decision";
 import { curioGuardAction } from "../../tabletop/phase/dungeon-flow-step";
 import { CampChoice } from "./camp-choice";
@@ -19,7 +21,7 @@ import { lostShipment, supplyExchange } from "./special-provisions";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { provisionGroups } from "../../shared/provision-groups";
 import { RouteOptions, pressureRisk } from "./exploration-overview";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { GuildChoice, NomadChoice } from "../hamlet/hamlet-choice";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { NextQuestChoice } from "../quest-setup/quest-card-field";
@@ -134,11 +136,17 @@ export function ScoutingPendingChoice({
 }) {
   const choiceRef = useRef<HTMLDivElement>(null);
   const context = useTabletopFormalUi();
+  const stage = useContext(ExplorationStage);
   const history = context?.quests;
   const choiceId = pendingChoice?.id;
   useEffect(() => {
-    if (choiceId) focusNewDecision(choiceRef.current);
-  }, [choiceId]);
+    if (choiceId) {
+      const pick = stage?.querySelector<HTMLElement>(".exploration-dice button");
+      focusNewDecision(
+        pick && !choiceRef.current?.querySelector(".resolve-blanks") ? pick : choiceRef.current,
+      );
+    }
+  }, [choiceId, stage]);
   if (!pendingChoice) return null;
   if (
     game.dungeon?.deathTrinketChoice?.id === choiceId ||
@@ -272,7 +280,10 @@ export function ScoutingPendingChoice({
       </div>
     );
   }
-  if (die || hazard)
+  if (die || hazard) {
+    const rolls = game.dungeon?.exploration?.rolls ?? [];
+    const actor = game.dungeon && activeExplorationRoll(game.dungeon, pendingChoice)?.heroId;
+    const next = rolls.find((r) => !r.resolved && r.heroId !== actor)?.heroId;
     return (
       <div
         ref={choiceRef}
@@ -283,10 +294,20 @@ export function ScoutingPendingChoice({
         aria-label={die && !samePlan ? "选择探索骰" : "选择处理方式"}
       >
         {(die || hazard?.roll) && (
-          <ExplorationRolls
-            game={game}
-            {...(die && !samePlan ? { selection: { choice: pendingChoice, choose } } : {})}
-          />
+          <OnStage>
+            <ExplorationRolls
+              game={game}
+              {...(die && !samePlan ? { selection: { choice: pendingChoice, choose } } : {})}
+            />
+          </OnStage>
+        )}
+        {stage && actor && die && !samePlan && (
+          <p className="roll-prompt">
+            {partyName(game, actor)} ·{" "}
+            {blanks.length === pendingChoice.options.length
+              ? "空白骰无需消耗补给"
+              : "请在左侧选择先处理的骰面"}
+          </p>
         )}
         {samePlan && following && lead && (
           <>
@@ -319,8 +340,14 @@ export function ScoutingPendingChoice({
           </button>
         )}
         {!die && <HazardChoice game={game} choice={pendingChoice} choose={choose} plan={hazard!} />}
+        {stage && actor && (
+          <small className="roll-next">
+            {next ? "下一位 · " + partyName(game, next) : "本段最后一位英雄"}
+          </small>
+        )}
       </div>
     );
+  }
   const supplies = game.dungeon?.explorationSetup?.provisions;
   const exchange = supplies && supplyExchange(pendingChoice, supplies, choose);
   const shipment = lostShipment(game, pendingChoice, choose);
@@ -440,6 +467,7 @@ export function ScoutingPendingChoice({
       ) : /^(hamlet-guild|hamlet-guild-training):/.test(pendingChoice.id) ? (
         <GuildChoice key={pendingChoice.id} choice={pendingChoice} game={game} choose={choose} />
       ) : (pendingChoice.id.startsWith("hamlet-nomad:") ||
+          pendingChoice.id.startsWith("hamlet-trinket-scrounge:equip:") ||
           pendingChoice.id.startsWith("dungeon-trinket:")) &&
         game.dungeon?.trinkets ? (
         <NomadChoice choice={pendingChoice} game={game} choose={choose} />

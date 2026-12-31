@@ -287,9 +287,10 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await viewport(button("原地移动 · 结束回合"));
   await click("预览换姿态 · 恶女");
   await expect(dock).toContainText("与恶女交换 · 结束回合");
-  await expect(dock).toContainText("十字军 · I 区 · 进攻 → 防御");
-  await expect(dock).toContainText("恶女 · J 区 · 防御 → 进攻");
-  await expect(dock).toContainText(/恶女 · J 区.*新增/);
+  const exchange = page.getByRole("region", { name: "交换双方的技能变化" });
+  await expect(exchange).toContainText("十字军 · I 区 · 进攻 → 防御");
+  await expect(exchange).toContainText("恶女 · J 区 · 防御 → 进攻");
+  await expect(exchange).toContainText(/恶女 · J 区.*新增/);
   await expect(button("向前换姿态")).toBeDisabled();
   await expect(save).toContainText("第 31 步");
   await click("向后换姿态");

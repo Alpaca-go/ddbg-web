@@ -94,7 +94,7 @@ export function FormalFrame({
   const protectedInput = (target: EventTarget) =>
     target instanceof Element &&
     !!target.closest(
-      ".gear-warning, .loadout, .battle-finish, .next-expedition, .hazard-plan, .route-picker, .confirm-exit, [data-confirm-skill]",
+      ".gear-warning, .loadout, .battle-finish, .next-expedition, .next-quest, .market-choice, .hazard-plan, .route-picker, .confirm-exit, [data-confirm-skill]",
     );
   const previousProtected = useRef(false);
   const firstClickOwner = useRef<string | undefined>(undefined);

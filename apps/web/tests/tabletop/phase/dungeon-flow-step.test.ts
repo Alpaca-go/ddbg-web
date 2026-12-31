@@ -63,6 +63,28 @@ describe("resolveFlowPhase", () => {
 });
 
 describe("dungeonFlowStep", () => {
+  it("只在仍需选择丢弃物资时提示超限，之后显示实际回村步骤", () => {
+    const returned = gameWithDungeon(
+      { phase: "exited", hamletReturn: { phase: "provisions" } },
+      { inventoryOverflowDecision: 4 },
+    );
+    expect(dungeonFlowStep(returned)).toContain("兑换剩余补给");
+    const pending = gameWithDungeon(
+      { phase: "awaitingProvisions" },
+      {
+        inventoryOverflowDecision: 4,
+        inventoryOverflowHold: {
+          location: "dungeon",
+          choice: { id: "inventory-overflow:3", prompt: "选择丢弃", options: [] },
+          resume: { type: "result" },
+          battlePending: null,
+          dungeonPending: null,
+        },
+      },
+    );
+    expect(dungeonFlowStep(pending)).toContain("库存超限");
+  });
+
   it("走廊探索停点文案", () => {
     const game = gameWithDungeon({
       phase: "awaitingHazards",

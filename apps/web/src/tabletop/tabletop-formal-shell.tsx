@@ -195,6 +195,14 @@ export function TabletopFormalShell({
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }, []);
   const partyClick = useRef<((id: string) => boolean) | null>(null);
+  const [partyHints, setPartyHints] = useState<ReadonlyMap<string, string>>(() => new Map());
+  const showPartyHints = useCallback((next: ReadonlyMap<string, string>) => {
+    setPartyHints((before) =>
+      before.size === next.size && [...next].every(([id, label]) => before.get(id) === label)
+        ? before
+        : next,
+    );
+  }, []);
   const selectHero = useCallback(
     (heroId: string) => {
       if (partyClick.current?.(heroId)) return;
@@ -282,6 +290,7 @@ export function TabletopFormalShell({
   const formalUiApi = useMemo(
     () => ({
       partyClick,
+      showPartyHints,
       seats: journal.seats ?? engineGame?.dungeon?.heroes.map((h) => h.id) ?? [],
       autoDraw,
       safeStart,
@@ -300,6 +309,7 @@ export function TabletopFormalShell({
     [
       decisionActor,
       engineGame,
+      showPartyHints,
       journal.seats,
       autoDraw,
       safeStart,
@@ -403,6 +413,8 @@ export function TabletopFormalShell({
 
         {flowPhase !== "questSetup" && (
           <TabletopPartyColumn
+            day={engineGame?.dungeon?.hamlet}
+            hints={partyHints}
             handoff={currentPlayer}
             phase={flowPhase}
             phaseCaption={plan.party}

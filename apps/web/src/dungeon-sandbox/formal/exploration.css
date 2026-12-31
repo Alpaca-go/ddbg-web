@@ -269,7 +269,7 @@
   outline: 2px solid #eecc84;
 }
 
-/* 路线、掷骰、开战与待选决定共用右栏，地图保留整块查看空间。 */
+/* 选路与战前查看使用完整地图，掷骰后按当前决定切换主区。 */
 .tt-root--formal .tt-formal-exploration:not(.tt-formal-exploration--hub) {
   grid-template-columns: minmax(0, 1.42fr) minmax(366px, 1fr);
 }
@@ -522,7 +522,7 @@
 }
 
 /* 已确认要休息时，把主要空间留给分配操作。 */
-.tt-root--formal .tt-formal-exploration[data-layout="camp"] {
+.tt-root--formal .tt-formal-exploration:is([data-layout="camp"], [data-layout="gear"]) {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
@@ -594,9 +594,15 @@
   gap: 5px;
 }
 .camp-choice .point-controls small {
-  margin-left: auto;
+  min-width: 4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
   color: #deccb2;
   font-size: 13px;
+}
+.camp-choice .point-controls strong {
+  color: #ffdb91;
+  font-size: 16px;
 }
 .camp-choice .camp-outcome {
   font-size: 14px;

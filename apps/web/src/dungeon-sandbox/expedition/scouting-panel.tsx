@@ -1,3 +1,4 @@
+import { embarkGearIssues } from "../hamlet/embark-gear";
 import { ExplorationRolls } from "./exploration-dice";
 import { partyName } from "../../shared/hero-name";
 import {
@@ -125,35 +126,67 @@ export function ScoutingPanel({
   );
 
   if (d.hamletReturn || d.phase === "exited") {
+    const gear = pendingChoice?.id.startsWith("hamlet-next-quest:") ? embarkGearIssues(game) : [];
+    const reviewOnly =
+      formal &&
+      /^(hamlet-next-quest|hamlet-nomad|hamlet-trinket-scrounge:equip):/.test(
+        pendingChoice?.id ?? "",
+      );
+    const summary = (
+      <QuestSummaryPanel
+        key={d.hamlet ? [d.hamlet.day, d.hamlet.phase, pendingChoice?.id].join("-") : "return"}
+        game={game}
+        dispatch={dispatch}
+        formal={formal}
+        pendingChoice={pendingChoice}
+        events={events}
+        commands={commands}
+        returnSupplies={
+          formal &&
+          d.hamletReturn?.phase === "provisions" &&
+          d.explorationSetup && (
+            <ScoutingProvisionFieldset
+              d={d}
+              provisionTarget={provisionTarget}
+              setProvisionTarget={setProvisionTarget}
+              dispatch={dispatch}
+            />
+          )
+        }
+      />
+    );
     return (
       <FormalPhaseSection
         testId="quest-return-center"
         extraClass="quest-return-center"
         layout={layout}
       >
+        {gear.length > 0 && (
+          <div role="alert" className="gear-warning">
+            <h4>抽牌时有技能尚未装回</h4>
+            <p>
+              {gear
+                .map(
+                  (g) =>
+                    g.hero + (g.missing.length ? "缺少 " + g.missing.join("、") : "有空技能槽"),
+                )
+                .join("，")}
+              。请在「存档管理」选择「另存抽牌前进度」，导入副本后调整技能。原档不变。
+            </p>
+          </div>
+        )}
         {pendingBlock}
-        <CoreTrinketActions game={game} send={dispatch} />
-        <QuestSummaryPanel
-          key={d.hamlet ? [d.hamlet.day, d.hamlet.phase, pendingChoice?.id].join("-") : "return"}
-          game={game}
-          dispatch={dispatch}
-          formal={formal}
-          pendingChoice={pendingChoice}
-          events={events}
-          commands={commands}
-          returnSupplies={
-            formal &&
-            d.hamletReturn?.phase === "provisions" &&
-            d.explorationSetup && (
-              <ScoutingProvisionFieldset
-                d={d}
-                provisionTarget={provisionTarget}
-                setProvisionTarget={setProvisionTarget}
-                dispatch={dispatch}
-              />
-            )
-          }
-        />
+        {(!formal || !d.hamlet || pendingChoice) && (
+          <CoreTrinketActions game={game} send={dispatch} />
+        )}
+        {reviewOnly ? (
+          <details className="visit-review" key={pendingChoice?.id}>
+            <summary>回看村庄与本趟结算</summary>
+            {summary}
+          </details>
+        ) : (
+          summary
+        )}
         {!formal && (
           <>
             <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>

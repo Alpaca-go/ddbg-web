@@ -76,6 +76,19 @@
 .current-plan p {
   font-weight: bold;
 }
+.current-balance {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+  border-top: 1px solid #715231;
+  padding-top: 6px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.current-balance b {
+  color: #ffd691;
+}
 .current-plan > div,
 .current-plan > div > span,
 .recap-values,

@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { CampaignJournal } from "@ddbg/engine";
 
 export type TabletopFormalUiApi = {
+  readonly showPartyHints?: (hints: ReadonlyMap<string, string>) => void;
   readonly partyClick?: { current: ((id: string) => boolean) | null };
   readonly seats?: readonly string[];
   readonly autoDraw?: boolean;

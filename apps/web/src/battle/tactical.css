@@ -643,6 +643,21 @@
   align-items: start;
   gap: 6px 20px;
 }
+.move-readout .move-skill-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  border-top: 1px solid #76542e;
+  margin-top: 6px;
+  padding-top: 5px;
+}
+.move-readout .move-skill-preview > span {
+  border-left: none;
+  padding-left: 0;
+}
+.move-readout .move-skill-preview small {
+  flex-basis: auto;
+}
 .tt-battle-actions[data-active-tab="move"] fieldset > .button-row {
   grid-column: 1;
 }
@@ -926,6 +941,16 @@
     --battle-dock: 206px;
     --gutter: 5px;
   }
+  .tt-root--formal .tt-battle-actions[data-active-tab="move"] fieldset[data-action-group="move"] {
+    row-gap: 3px;
+    padding-block: 0;
+    margin-block: 0;
+  }
+  .tt-root--formal .tt-battle-actions[data-active-tab="move"] .button-row button {
+    padding-block: 4px;
+    margin-block: 0;
+    min-height: 30px;
+  }
 
   .tt-root--phase-battle .battle-notice {
     max-height: 2.8em;
@@ -978,9 +1003,6 @@
   }
 }
 
-.tactical-sides .rank-hero[data-condensed="true"]:not(:has([tabindex="0"])) {
-  display: none;
-}
 .rank-controls {
   display: flex;
   gap: 6px;
@@ -1106,4 +1128,103 @@
   top: -9px;
   background: #511e14;
   color: #ffddc7;
+}
+.tt-hero-row .party-target {
+  margin-inline-start: auto;
+  font:
+    bold 12px/1.25 "Microsoft YaHei UI",
+    sans-serif;
+  color: #a6e8cf;
+}
+.tt-root--formal .tt-hero-row[data-target-hint^="已选"] {
+  outline: 2px solid #a3ffde;
+  outline-offset: -2px;
+  background: #113429;
+}
+.tt-hero-row:is([data-target-hint="主目标"], [data-target-hint="同受攻击"]) .party-target {
+  color: #ffae8b;
+}
+.tactical-board[data-supporting="true"] .rank-hero .unit-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tactical-board[data-supporting="true"] .rank-hero .unit-pick {
+  justify-content: start;
+  padding: 5px;
+}
+.tactical-board[data-supporting="true"] .rank-hero .unit-life {
+  display: inline;
+}
+.tactical-board[data-supporting="true"] .rank-hero h3 {
+  display: none;
+}
+.tactical-board[data-supporting="true"] .rank-hero .hero-status-note {
+  color: #ffbd91;
+  max-height: 2.8em;
+  overflow-y: auto;
+}
+.tactical-board[data-contextual="true"] .zone-readout {
+  order: 1;
+}
+.tactical-board[data-contextual="true"] :is(.rank-controls, .tactical-sides) {
+  order: 2;
+}
+.tactical-board .stance-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.stance-comparison > div,
+.move-readout,
+.chest-readout {
+  border-left: 2px solid var(--brass);
+  padding: 8px 10px;
+  background: #302116;
+  color: #e8d3b1;
+  font-size: clamp(13px, 3.2cqh, 16px);
+  line-height: 1.5;
+}
+.stance-comparison strong,
+.move-readout strong,
+.chest-readout strong {
+  color: #ffdc94;
+}
+.stance-comparison p + p {
+  border-top: 1px solid #866437;
+  padding-top: 5px;
+  margin-top: 5px;
+}
+.incoming-attack > div {
+  display: flow-root;
+}
+.incoming-attack button {
+  float: right;
+  margin-left: 6px;
+  font-size: 13px;
+  padding: 4px 8px;
+  border: 1px solid #a77c51;
+  background: #241913;
+  color: #f7d19b;
+}
+.tactical-board .battle-notice {
+  color: #d3bfa4;
+  padding: 0;
+}
+.tactical-board .battle-messages {
+  min-height: 0;
+  padding: 0;
+}
+.tt-root--formal .recap-host .tt-battle-actions__header {
+  display: none;
+}
+.tt-root--formal .skill-aim .forecast-row > span {
+  white-space: normal;
+}
+@container (max-height: 380px) {
+  .tactical-board .stance-comparison {
+    gap: 4px;
+  }
+  .tactical-board .stance-comparison > div {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
 }

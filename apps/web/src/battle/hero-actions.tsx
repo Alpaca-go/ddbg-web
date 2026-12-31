@@ -17,22 +17,15 @@ type Actions = {
   send: (command: Command) => void;
 };
 
-export function StanceActions({
-  game,
-  battle,
-  formal,
-  send,
-  name,
-  skillName,
-}: Actions & {
-  game?: GameState;
-  battle: BattleState;
-  formal: boolean;
-  skillName: (id: string) => string;
-}) {
+function describeExchange(
+  battle: BattleState,
+  name: Actions["name"],
+  skillName: Actions["name"],
+  direction: (typeof directions)[number],
+) {
   const turn = battle.encounter?.turn;
-  if (turn?.type !== "hero") return null;
-  const cost = turn.actions === 1 ? "结束回合" : `剩余 ${turn.actions - 1} 行动`;
+  const change = readStanceChange(battle, direction);
+  if (turn?.type !== "hero" || !change) return [];
   const describe = (id: string, area: string, before: SkillStance, after: SkillStance) => {
     const unit = battle.entities.find((e) => e.id === id)!;
     const skills = battle.skills
@@ -58,6 +51,54 @@ export function StanceActions({
       .filter(Boolean)
       .join(" · ");
   };
+
+  const partner = change.other;
+  return [
+    describe(change.actor.id, change.actor.areaId, change.from, change.stance),
+    ...(partner ? [describe(partner.id, partner.areaId, change.stance, change.from)] : []),
+  ];
+}
+
+export function StanceComparison({
+  battle,
+  name,
+  skillName,
+}: {
+  battle: BattleState;
+  name: Actions["name"];
+  skillName: Actions["name"];
+}) {
+  return (
+    <section className="stance-comparison" aria-label="交换双方的技能变化">
+      {directions.map((direction) => {
+        const rows = describeExchange(battle, name, skillName, direction);
+        return (
+          <div key={direction}>
+            <strong>{direction === "forward" ? "向前换姿态" : "向后换姿态"}</strong>
+            {rows.length ? rows.map((line) => <p key={line}>{line}</p>) : <p>当前无法交换</p>}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+export function StanceActions({
+  game,
+  battle,
+  formal,
+  send,
+  name,
+  skillName,
+}: Actions & {
+  game?: GameState;
+  battle: BattleState;
+  formal: boolean;
+  skillName: (id: string) => string;
+}) {
+  const turn = battle.encounter?.turn;
+  if (turn?.type !== "hero") return null;
+  const cost = turn.actions === 1 ? "结束回合" : `剩余 ${turn.actions - 1} 行动`;
   return (
     <div className={formal ? "stance-options" : "button-row"}>
       {directions.map((direction) => {
@@ -93,8 +134,7 @@ export function StanceActions({
           ...(usable
             ? [usable.length ? "换后有目标 · " + usable.join("、") : "换后无可选角色，无法对敌出手"]
             : []),
-          describe(change.actor.id, change.actor.areaId, change.from, change.stance),
-          ...(partner ? [describe(partner.id, partner.areaId, change.stance, change.from)] : []),
+          ...describeExchange(battle, name, skillName, direction),
         ];
         const apply = () => send({ type: "changeStance", actorId: turn.actorId, direction });
         if (!formal)
@@ -135,16 +175,6 @@ export function StanceActions({
                 <b data-blocked={usable?.length === 0}>{usable ? detail?.[0] : "换后结束本回合"}</b>
               )}
             </button>
-            {change && (
-              <details>
-                <summary>
-                  {stanceLabelZh(change.from)} → {stanceLabelZh(change.stance)} · 查看技能与队友变化
-                </summary>
-                {detail?.slice(usable ? 1 : 0).map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </details>
-            )}
           </div>
         );
       })}

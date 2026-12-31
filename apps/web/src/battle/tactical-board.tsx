@@ -37,6 +37,9 @@ export type Pick = {
 };
 export type BoardInput = {
   hint: string;
+  notice?: ReactNode;
+  context?: ReactNode;
+  prepareSupplies?: (id: string) => void;
   changes?: UnitChanges | undefined;
   moving?: boolean;
   result?: string;
@@ -76,7 +79,9 @@ export function TacticalBoard({
   inspect: ((side: Entity["side"], id: string) => void) | undefined;
   renderEffects: (area: Area) => ReactNode;
 }) {
-  const [collapse, collapseRoster] = useState(false);
+  const [folded, fold] = useState(false);
+  const [showRanks, setShowRanks] = useState(false);
+  const [foes, showFoes] = useState(false);
   const [allies, showAllies] = useState(false);
   const [focus, setFocus] = useState<{ area: string; entity?: string }>();
 
@@ -97,23 +102,30 @@ export function TacticalBoard({
           actor?.areaId ??
           battle.areas[0]?.id),
   );
-  const ranks = [...group("monster"), ...group("hero")];
+  const relevant = (e: Entity) =>
+    !input.moving && (input.entity(e.id).choose || input.entity(e.id).selected);
+  const needsAllies = !group("monster").length || group("hero").some(relevant);
+  // 混合目标保留双方。移动、宝箱、换姿态与怪物预告优先展示当前决定。
+  const supporting = needsAllies && !group("monster").some(relevant);
+  const contextual = !!(input.context || input.plan);
+  const collapse = contextual ? !showRanks : folded;
+  const visibleSides: Entity["side"][] = supporting
+    ? foes
+      ? ["hero", "monster"]
+      : ["hero"]
+    : needsAllies || allies
+      ? ["monster", "hero"]
+      : ["monster"];
+  const ranks = visibleSides.flatMap(group);
   const listKeys = useBoardKeys(
     ranks.flatMap((e) => [e.id, "inspect:" + e.id]),
-    firstPick ?? ranks[0]?.id,
+    ranks.find((e) => input.entity(e.id).choose)?.id ?? ranks[0]?.id,
   );
   const name = (e: Entity) => heroName(entityName(e.id));
   const badge = (e: Entity) =>
     e.side === "hero" ? name(e).slice(0, 1) : String(numbers.get(e.id));
   const threatened = (id: string) =>
     input.threats?.length ? input.threats.some((t) => t.id === id) : input.enemyTarget === id;
-  // 左栏始终可查英雄。只在选择友方或无敌人时默认展开我方站位。
-  const needsAllies =
-    !group("monster").length ||
-    group("hero").some((e) => {
-      const pick = input.entity(e.id);
-      return pick.choose || pick.selected;
-    });
   const selectedArea =
     living.find((e) => e.id === input.enemyTarget || input.entity(e.id).selected)?.areaId ??
     battle.areas.find((a) => input.area(a.id).selected)?.id;
@@ -121,6 +133,7 @@ export function TacticalBoard({
     battle.areas.find(
       (a) => a.id === (focus?.area || selectedArea || input.path.at(-1) || actor?.areaId),
     ) ?? battle.areas[0]!;
+  const atDestination = input.moving && active.id === input.path.at(-1);
   const hovered = living.find((e) => e.id === focus?.entity);
   const pick = hovered
     ? input.entity(hovered.id)
@@ -282,7 +295,12 @@ export function TacticalBoard({
     </div>
   );
   return (
-    <section className="tactical-board" aria-label="区域板">
+    <section
+      className="tactical-board"
+      data-supporting={supporting}
+      data-contextual={contextual}
+      aria-label="区域板"
+    >
       <button
         className="battle-skip"
         type="button"
@@ -337,12 +355,14 @@ export function TacticalBoard({
           name={name}
           changes={input.changes}
         />
-        {input.result && !input.forecast?.length && (
+        {input.notice}
+        {input.result && !input.forecast?.length && !input.context && (
           <p className="battle-outcome" aria-label="上一步结算" aria-live="polite">
             {input.result}
             <PartyImpact changes={input.changes} battle={battle} name={entityName} />
           </p>
         )}
+        {input.context}
         {plan && (
           <section className="enemy-plan" aria-label="怪物意图">
             <strong>
@@ -364,11 +384,27 @@ export function TacticalBoard({
                   : "候选落点 " + plan.routes.map((path) => path.at(-1)).join("、")}
             </small>
             {input.summon && <small>{input.summon}</small>}
-            <IncomingAttack battle={battle} rows={input.threats ?? []} name={entityName} />
+            <IncomingAttack
+              battle={battle}
+              rows={input.threats ?? []}
+              name={entityName}
+              prepareSupplies={input.prepareSupplies}
+            />
           </section>
         )}
         <div className="rank-controls">
-          <strong>{collapse ? "站位" : "敌方 · " + group("monster").length}</strong>
+          <strong>
+            {collapse
+              ? "站位"
+              : supporting
+                ? "我方 · " + group("hero").length
+                : "敌方 · " + group("monster").length}
+          </strong>
+          {!collapse && supporting && group("monster").length > 0 && (
+            <button type="button" aria-pressed={foes} onClick={() => showFoes(!foes)}>
+              {foes ? "收起敌方" : "显示敌方"}
+            </button>
+          )}
           {!collapse && !needsAllies && (
             <button type="button" aria-pressed={allies} onClick={() => showAllies(!allies)}>
               {allies ? "收起我方" : "显示我方"}
@@ -378,7 +414,7 @@ export function TacticalBoard({
             type="button"
             className="collapse-ranks"
             aria-expanded={!collapse}
-            onClick={() => collapseRoster((v) => !v)}
+            onClick={() => (contextual ? setShowRanks(!showRanks) : fold(!folded))}
           >
             {collapse ? "展开" : "收起"}站位名单
           </button>
@@ -391,10 +427,9 @@ export function TacticalBoard({
           onBlurCapture={listKeys.onBlurCapture}
           {...listKeys.group}
         >
-          {(["monster", "hero"] as const).map((side) => (
+          {visibleSides.map((side) => (
             <section
               key={side}
-              data-condensed={side === "hero" && !needsAllies && !allies}
               className={"rank-" + side}
               aria-label={side === "hero" ? "英雄站位" : "怪物站位"}
             >
@@ -473,6 +508,9 @@ export function TacticalBoard({
                               </span>
                             )}
                           {estimate && <AimResult row={estimate} />}
+                          {supporting && side === "hero" && !!e.statusStacks?.length && (
+                            <small className="hero-status-note">{unitConditions(e)}</small>
+                          )}
                           {e.side === "monster" && !areaPiece && unitConditions(e) && (
                             <small className="foe-status" title={unitConditions(e)}>
                               <StatusTray stacks={e.statusStacks ?? []} id={e.id} />
@@ -529,17 +567,18 @@ export function TacticalBoard({
             .filter((e) => e.areaId === active.id)
             .reduce((n, e) => n + (e.side === "hero" ? 1 : (e.stanceSlots ?? 0)), 0)}
           /{active.capacity} 格 · 相邻 {active.adjacent.join(" · ") || "无"}
-          {terrain.benefit && <p className="can-pick">{terrain.benefit}</p>}
-          {terrainNotes(terrain).map((note) => (
-            <p key={note} className="caution">
-              {note}
-            </p>
-          ))}
+          {!atDestination && terrain.benefit && <p className="can-pick">{terrain.benefit}</p>}
+          {!atDestination &&
+            terrainNotes(terrain).map((note) => (
+              <p key={note} className="caution">
+                {note}
+              </p>
+            ))}
           {pick.through || pick.mustLeave ? (
             <p className="caution">
               {pick.through ? "仅可经过，继续选下一步" : "临时停留，下一行动必须离开"}
             </p>
-          ) : pick.reason ? (
+          ) : pick.reason && !atDestination ? (
             <p className="caution">
               {hovered ? "检查 " + name(hovered) + " · " : "检查 " + active.id + " 区 · "}
               {pick.reason}

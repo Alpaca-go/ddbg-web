@@ -4,11 +4,12 @@ import type { GameState } from "@ddbg/engine";
 export function campaignParty(game: GameState) {
   const battle = game.battle;
   return (game.dungeon?.heroes ?? []).map((hero) => {
+    const active = battle?.entities.find((e) => e.side === "hero" && e.id === hero.id);
     const current =
-      battle?.entities.find((e) => e.side === "hero" && e.id === hero.id) ??
-      (battle?.hagCauldron?.hero.id === hero.id ? battle.hagCauldron.hero : undefined);
+      active ?? (battle?.hagCauldron?.hero.id === hero.id ? battle.hagCauldron.hero : undefined);
     return {
       id: hero.id,
+      stance: current ? active?.stance : hero.stance,
       name:
         current?.hero ??
         game.dungeon?.battleCatalog?.heroStats.find((s) => s.id === hero.heroStatId)?.name,

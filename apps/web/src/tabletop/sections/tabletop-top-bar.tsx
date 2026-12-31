@@ -13,7 +13,7 @@ const tips: Record<FlowPhaseId, string> = {
   battle:
     "选移动后沿亮框逐步规划。感叹号提示地形风险，弯箭头代表只能经过。点棋子选择目标，按 Esc 取消预选。待选决定点选即提交。",
   questReturn: "先核对任务收益，再处理意志与替补。兑换前可以使用补给，确认后发放经验。",
-  hamlet: "点建筑查看服务，按 Esc 返回地图。跳过全队行动请展开「队列与照料」。",
+  hamlet: "左栏显示行动顺序。点建筑查看服务，按 Esc 返回英雄行动。全队跳过请打开「队列与照料」。",
 };
 function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText: string): string {
   const phaseName = flowPhaseLabel(phase);

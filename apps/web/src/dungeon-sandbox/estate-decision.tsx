@@ -228,7 +228,7 @@ export function EstateDecision({ game, dispatch }: Props) {
             招可用
             {picks.length > 0 && <strong role="status"> · 这 {picks.length} 招尚未写入存档</strong>}
           </p>
-          <div className="estate-grid">
+          <div className="estate-grid estate-skill-options">
             {recruits?.map((s) => {
               const active = picks.includes(s.id),
                 locked = chosen.includes(s.id);
@@ -244,8 +244,10 @@ export function EstateDecision({ game, dispatch }: Props) {
                   }
                 >
                   <SkillEmblem id={s.id} />
-                  {active || locked ? "✓ " : ""}
-                  {s.name} {s.level}
+                  <b>
+                    {active || locked ? "✓ " : ""}
+                    {s.name} {s.level}
+                  </b>
                   <small>
                     {positions(s)} {usable ? "· 可直接用" : "· 需换位"}
                   </small>

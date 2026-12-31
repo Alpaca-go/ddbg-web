@@ -348,3 +348,32 @@
 .save-more[open] summary {
   color: #ffe7ad;
 }
+
+@media (min-width: 781px) and (max-height: 620px) {
+  .quest-slots {
+    padding: 10px 15px;
+    max-height: 96vh;
+    width: min(940px, 96vw);
+    font-size: 13px;
+  }
+  .quest-slots nav,
+  .quest-slots .slot-label {
+    margin-block: 4px;
+  }
+  .quest-slots article {
+    margin-top: 4px;
+    padding: 6px;
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .quest-slots .slot-info {
+    line-height: 1.25;
+  }
+  .quest-slots .slot-info img {
+    width: 33px;
+    height: 34px;
+  }
+  .save-strip .quest-slots .slot-actions button {
+    padding: 5px 8px;
+  }
+}

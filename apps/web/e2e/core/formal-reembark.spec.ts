@@ -46,6 +46,7 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
   await expect(page.getByTestId("offer-next-quest")).toBeVisible();
 
   await page.getByTestId("offer-next-quest").click();
+  await page.setViewportSize({ width: 1093, height: 614 });
   const choice = page.getByTestId("dungeon-pending-choice");
   await expect(choice).toContainText("选择下一任务");
   const cards = choice.locator("button[data-quest]");
@@ -55,7 +56,10 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
   const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
   const drawnStep = save.commands.length + 1;
   await expect(status).toContainText("第 " + drawnStep + " 步");
-  await expect(choice.getByRole("button", { name: "确认出征" })).toBeDisabled();
+  const confirm = choice.getByRole("button", { name: "确认出征" });
+  await expect(confirm).toBeDisabled();
+  await expect(confirm).toBeInViewport({ ratio: 1 });
+  const before = await confirm.boundingBox();
   await cards.first().click();
   await choice
     .getByRole("button", { name: /放大查看任务卡/ })
@@ -67,6 +71,8 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
   await cards.nth(1).click();
   await expect(choice.locator(".quest-kept")).toContainText("保留 " + questLabel);
   await expect(choice.locator(".quest-kept")).toContainText("永久弃置 " + other);
+  await expect(confirm).toBeInViewport({ ratio: 1 });
+  expect((await confirm.boundingBox())!.x).toBeCloseTo(before!.x, 0);
   await expect(status).toContainText("第 " + drawnStep + " 步");
   await expect(status).not.toContainText("未保存");
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-phase", "hamlet");

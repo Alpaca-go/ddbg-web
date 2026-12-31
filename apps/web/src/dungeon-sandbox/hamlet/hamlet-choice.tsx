@@ -11,6 +11,7 @@ import { lookupTrinketHalfRule } from "../../shared/card-rule-catalog";
 import { CardInspectModal, type CardInspectPayload } from "../../shared/card-inspect-modal";
 import { SemanticSegmentsLines } from "../../shared/semantic-icon-badge";
 import { partyName, playerText } from "../../shared/hero-name";
+import { byStance } from "../../shared/party-order";
 import { humanizeChoiceOptionLabel } from "../../shared/choice-display-label";
 import { SkillComparison } from "../../tabletop/hero/hero-skills";
 import { GrowthSummary } from "./building-services";
@@ -23,10 +24,12 @@ function OptionButton({
   game,
   option,
   choose,
+  caption,
 }: {
   game: GameState;
   option: Option;
   choose: Props["choose"];
+  caption?: string;
 }) {
   const label = playerText(game, humanizeChoiceOptionLabel(option.label, option.id));
   const discard = isDiscard(option);
@@ -39,6 +42,7 @@ function OptionButton({
   return (
     <button
       type="button"
+      aria-label={label}
       className={discard ? "discard-trinket" : undefined}
       onClick={() => {
         if (
@@ -55,7 +59,7 @@ function OptionButton({
         choose(option.id);
       }}
     >
-      {label}
+      {caption ?? label}
     </button>
   );
 }
@@ -169,85 +173,190 @@ export function TrinketEffects({
   ) : null;
 }
 
+function AssignTrinket({ game, choice, choose }: Props) {
+  const d = game.dungeon!;
+  const pool = d.trinkets!;
+  const incoming = pool.incoming!.cardId;
+  const [selected, select] = useState<string>();
+  const old = pool.held.find((t) => t.cardId === selected);
+  const discardNew = choice.options.find((o) => o.id === "discard-new");
+  const paid =
+    choice.id.startsWith("hamlet-nomad:equip:") && pool.cards.find((c) => c.id === incoming);
+  const optionsFor = (id: string) =>
+    choice.options.filter(
+      (o) => o.id === "discard:" + id || o.id.startsWith("transfer:" + id + ":"),
+    );
+  return (
+    <div className="market-choice assign-trinket">
+      <section className="paid-item" aria-label="新饰品">
+        <CoreboxPrintCardFace deck="trinket" cardId={incoming} />
+        <TrinketEffects id={incoming} />
+        <TrinketEffects id={incoming} face="inverted" />
+        {paid && (
+          <strong>
+            已付 {nomadWagonBuyPrice(d, paid.level)} 金 · 余 {d.gold} 金
+          </strong>
+        )}
+      </section>
+      <section className="gear-party" aria-label="队伍装备与空槽">
+        <header>队伍已装备 · 点旧饰品查看转交或弃置选项</header>
+        {byStance(d.heroes)
+          .filter((h) => !h.dead)
+          .map((h) => {
+            const items = pool.held.filter((t) => t.heroId === h.id);
+            const free = Math.max(0, (h.level ?? 1) - items.length);
+            const equip = choice.options.find((o) => o.id === "equip:" + h.id);
+            return (
+              <div className="gear-owner" key={h.id}>
+                <div>
+                  <strong>{partyName(game, h.id)}</strong>
+                  <small>{free ? "空槽 " + free : "已满"}</small>
+                </div>
+                <div>
+                  {!items.length && <span>未装备</span>}
+                  {items.map((item) => {
+                    const name = pool.cards.find((c) => c.id === item.cardId)!.name;
+                    const rule = lookupTrinketHalfRule(item.cardId, item.face);
+                    return (
+                      <div key={item.cardId} className="gear-held">
+                        <button
+                          type="button"
+                          aria-expanded={old === item}
+                          disabled={!optionsFor(item.cardId).length}
+                          onClick={() => select(old === item ? undefined : item.cardId)}
+                        >
+                          {name} · {item.face === "inverted" ? "倒置" : "正面"}{" "}
+                          {old === item ? "▴" : "▾"}
+                        </button>
+                        {rule && <SemanticSegmentsLines lines={rule.effectLines} />}
+                      </div>
+                    );
+                  })}
+                </div>
+                {equip && (
+                  <OptionButton
+                    game={game}
+                    option={equip}
+                    choose={choose}
+                    caption={"给" + partyName(game, h.id) + "装备"}
+                  />
+                )}
+              </div>
+            );
+          })}
+        {old && (
+          <section className="gear-transfer" aria-label="处置旧饰品">
+            <strong>
+              {partyName(game, old.heroId)} · {pool.cards.find((c) => c.id === old.cardId)?.name}
+            </strong>
+            <div className="button-row">
+              {optionsFor(old.cardId)
+                .sort((a, b) => Number(isDiscard(a)) - Number(isDiscard(b)))
+                .map((o) => (
+                  <OptionButton
+                    key={o.id}
+                    game={game}
+                    option={o}
+                    caption={
+                      isDiscard(o)
+                        ? "弃置这件旧饰品"
+                        : "交给" +
+                          partyName(game, o.id.slice(("transfer:" + old.cardId + ":").length))
+                    }
+                    choose={(id) => {
+                      select(undefined);
+                      choose(id);
+                    }}
+                  />
+                ))}
+            </div>
+          </section>
+        )}
+        {discardNew && (
+          <footer>
+            <span>{paid ? "弃置不退款，本次访问结束" : "弃置后无法撤回"}</span>
+            <OptionButton game={game} option={discardNew} choose={choose} />
+          </footer>
+        )}
+      </section>
+    </div>
+  );
+}
+
 export function NomadChoice({ game, choice, choose }: Props) {
   const d = game.dungeon!,
     pool = d.trinkets!;
   const incoming = pool.incoming?.cardId;
-  const buying = (pool.display ?? []).filter(() => !incoming);
+  if (incoming)
+    return <AssignTrinket key={choice.id} game={game} choice={choice} choose={choose} />;
+  const buying = pool.display ?? [];
+  const leave = choice.options.find((o) => o.id === "leave");
   const actor = choice.actorId ?? pool.incoming?.actorId;
   const comparing = pool.held;
   return (
     <div className="market-choice">
-      <p>
-        共享 {d.gold} 金{actor && " · " + partyName(game, actor)}
-      </p>
-      <p>
-        可用槽位 ·{" "}
-        {d.heroes
-          .filter((h) => !h.dead)
-          .map(
-            (h) =>
-              partyName(game, h.id) +
-              " " +
-              Math.max(0, (h.level ?? 1) - pool.held.filter((t) => t.heroId === h.id).length),
-          )
-          .join("　")}
-      </p>
-      {incoming && (
-        <div className="paid-item">
-          <CoreboxPrintCardFace deck="trinket" cardId={incoming} size="sm" />
-          <div>
-            <TrinketEffects id={incoming} />
-            <TrinketEffects id={incoming} face="inverted" />
-          </div>
-        </div>
-      )}
-      {!incoming && (
-        <div className="market-shelf" data-testid="nomad-display">
-          {!buying.length && <p>已售空，不补货</p>}
-          {buying.map((id) => {
-            const card = pool.cards.find((c) => c.id === id)!;
-            const price = nomadWagonBuyPrice(d, card.level);
-            const option = choice.options.find((o) => o.id === "buy:" + id);
-            return (
-              <section key={id}>
-                <CoreboxPrintCardFace
-                  deck="trinket"
-                  cardId={id}
-                  size="sm"
-                  label={
-                    card.name +
-                    " " +
-                    ["I", "II", "III"][card.level - 1] +
-                    "（" +
-                    (card.verification.unverified ? "待核实" : price + " 金") +
-                    "）"
-                  }
-                />
-                <TrinketEffects id={id} />
-                <details>
-                  <summary>查看翻面代价</summary>
-                  <TrinketEffects id={id} face="inverted" />
-                </details>
-                {option ? (
-                  <>
-                    <p>购后余 {d.gold - price} 金</p>
-                    <OptionButton game={game} option={option} choose={choose} />
-                  </>
-                ) : (
-                  <p>
-                    {card.verification.unverified
-                      ? "未核实，暂不可购买"
-                      : d.gold < price
-                        ? "金币不足"
-                        : "当前不可购买"}
-                  </p>
-                )}
-              </section>
-            );
-          })}
-        </div>
-      )}
+      <header className="market-balance">
+        <strong>
+          共享 {d.gold} 金{actor && " · " + partyName(game, actor)}
+        </strong>
+        <span>
+          可用槽位 ·{" "}
+          {byStance(d.heroes)
+            .filter((h) => !h.dead)
+            .map(
+              (h) =>
+                partyName(game, h.id) +
+                " " +
+                Math.max(0, (h.level ?? 1) - pool.held.filter((t) => t.heroId === h.id).length),
+            )
+            .join("　")}
+        </span>
+        {leave && <OptionButton game={game} option={leave} choose={choose} />}
+      </header>
+      <div className="market-shelf" data-testid="nomad-display">
+        {!buying.length && <p>已售空，不补货</p>}
+        {buying.map((id) => {
+          const card = pool.cards.find((c) => c.id === id)!;
+          const price = nomadWagonBuyPrice(d, card.level);
+          const option = choice.options.find((o) => o.id === "buy:" + id);
+          return (
+            <section key={id}>
+              <CoreboxPrintCardFace
+                deck="trinket"
+                cardId={id}
+                size="sm"
+                label={
+                  card.name +
+                  " " +
+                  ["I", "II", "III"][card.level - 1] +
+                  "（" +
+                  (card.verification.unverified ? "待核实" : price + " 金") +
+                  "）"
+                }
+              />
+              <TrinketEffects id={id} />
+              <details>
+                <summary>查看翻面代价</summary>
+                <TrinketEffects id={id} face="inverted" />
+              </details>
+              {option ? (
+                <>
+                  <p>购后余 {d.gold - price} 金</p>
+                  <OptionButton game={game} option={option} choose={choose} />
+                </>
+              ) : (
+                <p>
+                  {card.verification.unverified
+                    ? "未核实，暂不可购买"
+                    : d.gold < price
+                      ? "金币不足"
+                      : "当前不可购买"}
+                </p>
+              )}
+            </section>
+          );
+        })}
+      </div>
       <div className="held-comparison">
         <strong>队伍已装备</strong>
         {comparing.map((t) => (
@@ -260,8 +369,7 @@ export function NomadChoice({ game, choice, choose }: Props) {
       </div>
       <div className="button-row">
         {choice.options
-          .filter((o) => !buying.some((id) => o.id === "buy:" + id))
-          .sort((a, b) => Number(isDiscard(a)) - Number(isDiscard(b)))
+          .filter((o) => o !== leave && !buying.some((id) => o.id === "buy:" + id))
           .map((o) => (
             <OptionButton key={o.id} game={game} option={o} choose={choose} />
           ))}

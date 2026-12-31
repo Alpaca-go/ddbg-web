@@ -96,6 +96,7 @@ export function ServiceAction({
       aria-label={label}
       aria-describedby={preview ? id : undefined}
       data-action={option.command.type}
+      data-no-benefit={!!warning}
       onClick={() => {
         if (
           warning &&
@@ -366,7 +367,8 @@ export function ForgePurchase({
       }}
     >
       {same && <b className="service-caution">{warning}</b>}
-      {option.label}
+      强化 {option.original.name} → {level(option.upgraded.level)} · {option.cost} 金
+      {recoveryBuildingLevel(game.dungeon!, "blacksmith") === 3 && " · 补给骰 +1"}
     </button>
   );
 }
@@ -387,7 +389,7 @@ function Forge({
   if (!choice) return null;
   return (
     <div className="forge-panel">
-      <p>只强化下次任务的已装备技能，任务结束归还原卡。重复强化同一项也要付费。</p>
+      <p>仅限下次任务，结束后归还原卡。重复强化仍需付费。</p>
       <div className="forge-options">
         {options.map((o) => (
           <button
@@ -412,6 +414,25 @@ function Forge({
   );
 }
 
+export function ServiceUpgrade({ id, game, send }: { id: string; game: GameState; send: Send }) {
+  const d = game.dungeon!;
+  const upgradable = upgradableBuildings.find((b) => b === id);
+  const rank = upgradable && recoveryBuildingLevel(d, upgradable);
+  const cost = upgradable && hamletUpgradeCost(upgradable, d);
+
+  return (
+    <>
+      {" "}
+      {upgradable && rank && rank < 3 && cost !== undefined && (
+        <BuildingUpgrade game={game} send={send} building={upgradable} className="service-upgrade">
+          建筑升至 {level(rank + 1)} 级 · {cost} 金 · {d.gold >= cost ? "不占行动" : "金币不足"}
+          <br />
+          {buildingBenefit(upgradable, rank)}
+        </BuildingUpgrade>
+      )}
+    </>
+  );
+}
 export function BuildingService({
   id,
   game,
@@ -427,17 +448,13 @@ export function BuildingService({
   smith: SmithOption[];
   go: (building: string) => void;
 }) {
-  const d = game.dungeon!;
   const current = currentHamletHero(game);
   const p = current && readHeroProfile(game, current.id);
-  const upgradable = upgradableBuildings.find((b) => b === id);
-  const rank = upgradable && recoveryBuildingLevel(d, upgradable);
-  const cost = upgradable && hamletUpgradeCost(upgradable, d);
   const disease = current?.diseaseId && lookupDiseaseRule(current.diseaseId);
   const blocked = status !== "可访问";
   return (
     <div className="service-detail">
-      {p && current && id !== "stagecoach" && (
+      {p && current && id !== "stagecoach" && id !== "blacksmith" && id !== "guild" && (
         <header>
           <HeroPortrait name={p.stat.name as Parameters<typeof HeroPortrait>[0]["name"]} />
           <div>
@@ -445,7 +462,7 @@ export function BuildingService({
             {Math.max(0, p.stat.life - (current.wounds ?? 0))}/{p.stat.life} · 压力 {current.stress}
             /10
           </div>
-          <strong>共享 {d.gold} 金</strong>
+          <strong>共享 {game.dungeon!.gold} 金</strong>
         </header>
       )}
       {id === "guild" && p && <GrowthSummary profile={p} />}
@@ -479,14 +496,6 @@ export function BuildingService({
             ? "当前英雄没有可用服务，请检查金币与英雄状况。"
             : buildingLabels[id] + status + "，请选择其他建筑。"}
         </p>
-      )}
-      {upgradable && rank && rank < 3 && cost !== undefined && (
-        <BuildingUpgrade game={game} send={send} building={upgradable} className="service-upgrade">
-          升至 {level(rank + 1)} 级 · {cost} 金 ·{" "}
-          {d.gold >= cost ? "余额 " + (d.gold - cost) + " 金" : "金币不足"} · 不消耗英雄行动
-          <br />
-          {buildingBenefit(upgradable, rank)}
-        </BuildingUpgrade>
       )}
     </div>
   );

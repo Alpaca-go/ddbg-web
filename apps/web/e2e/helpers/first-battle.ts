@@ -18,7 +18,11 @@ export async function reachFirstBattle(page: Page) {
     if (await page.getByRole("button", { name: "进入房间战斗", exact: true }).count()) break;
     if (await choice.count()) {
       const confirm = choice.getByRole("button", { name: /^确认前往 / });
+      const dice = page.getByTestId("dungeon-rolls").getByRole("button");
+      const equip = choice.getByRole("button", { name: /^.+ 装备 / });
       if (await confirm.count()) await confirm.click();
+      else if (await dice.count()) await dice.first().click();
+      else if (await equip.count()) await equip.first().click();
       else await choice.getByRole("button").first().click();
       continue;
     }

@@ -32,6 +32,10 @@ async function playToTown(page: Page, info: TestInfo) {
     /一起结算本人的/,
   );
   const dice = page.getByTestId("dungeon-rolls");
+  await expect(page.getByRole("region", { name: "探索骰与补给" })).toContainText("待处理 6/8");
+  await click(/查看探索地图/);
+  await expect(page.getByRole("dialog", { name: "查看探索地图" })).toBeVisible();
+  await page.keyboard.press("Escape");
   const before = await dice.boundingBox();
   await shot("same-face");
   await click(/^用 1 份食物/);
@@ -73,6 +77,7 @@ async function playToTown(page: Page, info: TestInfo) {
   await expect(cast).toBeEnabled();
   await expect(page.locator(".unit-estimate")).toHaveCount(2);
   await shot("forecast");
+  const boardBefore = await page.locator(".tactical-overlay").boundingBox();
   await dock.getByLabel("空放技能至空区域").selectOption("O7");
   await expect(button("向 O7 空放 · 消耗 1 行动")).toBeEnabled();
   await shot("empty-cast");
@@ -81,6 +86,7 @@ async function playToTown(page: Page, info: TestInfo) {
   await cast.click();
   await expect(page.getByLabel("上一步结算")).toContainText("共造成 8 点伤害");
   await shot("outcome");
+  expect(await page.locator(".tactical-overlay").boundingBox()).toEqual(boardBefore);
   await click(
     "预览移动至 O5",
     "移至 O5 并结束回合",
@@ -122,6 +128,9 @@ async function playToTown(page: Page, info: TestInfo) {
     "Divine Grace I",
   );
   await hero.click();
+  await expect(hero).toContainText("已选 → 7");
+  await expect(page.getByRole("region", { name: "英雄站位" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "怪物站位" })).toBeHidden();
   await expect(button(attack)).toBeEnabled();
   await click(
     attack,
@@ -156,6 +165,10 @@ async function playToTown(page: Page, info: TestInfo) {
   expect(await button(monster).boundingBox()).toEqual(settle);
   await click(/^收起补给 ·/);
   await shot("rain");
+  await click("为修女选择补给");
+  await expect(dock.getByLabel("补给接收英雄")).toHaveValue("hero-3");
+  expect(await button(monster).boundingBox()).toEqual(settle);
+  await click(/^收起补给 ·/);
   await click(monster, initiative, resolve);
   await expect(plan).toContainText("可能进入死门");
   await click(monster, initiative);
@@ -215,6 +228,9 @@ async function playToTown(page: Page, info: TestInfo) {
   await expect(page.getByRole("region", { name: "本场收支" })).toContainText("脱离死门");
   await click("回看战场", "查看战果");
   await shot("win");
+  const rows = page.getByRole("region", { name: "本场收支" }).getByRole("row");
+  await expect(rows.nth(1)).toContainText("恶女");
+  await expect(rows.nth(2)).toContainText(/十字军.*3\/17/);
   await click("战役概览 · 战后小结");
   await expect(page.locator(".recap-values")).toContainText("金币净变化 +14");
   await click("关闭", "返回地牢地图", "侦察", "全员同意");
@@ -234,13 +250,22 @@ async function playToTown(page: Page, info: TestInfo) {
   await click("离开地牢");
   await page.getByRole("radio", { name: /自动核对收益/ }).check();
   await expect(button("取消离开")).toBeVisible();
-  await click("全员同意离开", "兑换剩余补给并完成回村");
+  await click("全员同意离开");
+  const exchange = button("兑换剩余补给并完成回村");
+  await expect(exchange).toBeInViewport({ ratio: 1 });
+  const beforeUse = await exchange.boundingBox();
+  await page.getByText("先使用补给", { exact: true }).click();
+  expect((await exchange.boundingBox())!.y).toBeCloseTo(beforeUse!.y, 0);
+  await exchange.click();
   await expect(button("抽村庄事件")).toBeInViewport({ ratio: 1 });
   await click("抽村庄事件", "开始首日看守人");
   const detail = page.getByText("今日剩余 4 人行动 · 队列与照料", { exact: true });
   await expect(detail).toBeVisible();
+  await expect(hero).toContainText("下一位");
+  const smithBefore = await button("铁匠 I 可访问").boundingBox();
   await detail.click();
   await expect(page.getByLabel("需要照料的英雄")).toBeVisible();
+  expect(await button("铁匠 I 可访问").boundingBox()).toEqual(smithBefore);
   await detail.click();
   await expect(button("跳过今日剩余 4 人")).toBeHidden();
   await expect(button("铁匠 I 可访问")).toBeInViewport({ ratio: 1 });
@@ -365,6 +390,19 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
     "结算当前奇物",
   );
   await expect(page.locator(".market-choice")).toContainText("闪避");
+  await page.setViewportSize({ width: 1093, height: 614 });
+  await expect(page.locator(".gear-owner")).toHaveCount(4);
+  const old = page.locator(".gear-held button").first();
+  await old.click();
+  await expect(page.getByRole("region", { name: "处置旧饰品" })).toContainText(
+    "强盗 · Critical Stone",
+  );
+  await old.click();
+  await expect(button(/装备 Speed Stone$/)).toHaveCount(3);
+  for (const equip of await button(/装备 Speed Stone$/).all())
+    await expect(equip).toBeInViewport({ ratio: 1 });
+  await expect(button(/^弃掉新饰品/)).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1366, height: 768 });
   await click("十字军 装备 Speed Stone", take, "选择下一段探索");
   await page.keyboard.press("Escape");
   await expect(button("侦察")).toBeEnabled();
@@ -448,7 +486,9 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   await expect(detail).toContainText("自身增益 +8");
   await shot("breakdown");
   await click("关闭", attack);
-  await expect(page.getByTestId("tabletop-action-dock")).toContainText("本次命中和数值不变");
+  await expect(page.getByRole("region", { name: "饰品结算预览" })).toContainText(
+    "本次命中和数值不变",
+  );
   await shot("choice");
   await click("存档管理");
   await click("存档位", "写入 3");

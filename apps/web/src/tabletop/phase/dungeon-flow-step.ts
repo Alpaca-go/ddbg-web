@@ -26,7 +26,7 @@ export function dungeonFlowStep(game: GameState): string {
       : d.replacementPreparation.stage === "skills"
         ? "选择初始技能，核对入队姿态"
         : d.replacementPreparation.choice.prompt;
-  if (game.inventoryOverflowDecision) return "库存超限 · 选择要丢弃的物资";
+  if (game.inventoryOverflowHold) return "库存超限 · 选择要丢弃的物资";
   const currentRoom = d.rooms?.find((r) => r.id === d.position);
   const choice = d.pending?.id ?? "";
   if (d.hamlet?.finalPreparation && choice.startsWith("dungeon-starting-provisions:"))

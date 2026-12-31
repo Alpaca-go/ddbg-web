@@ -3,6 +3,7 @@ import { dungeonChoiceActor } from "../../shared/dungeon-choice-actor";
 import { useTabletopFormalUi as usePartyControls } from "../../tabletop/tabletop-formal-ui-context";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { ExplorationRolls, rollLabel } from "./exploration-dice";
+import { OnStage, RouteReview } from "../formal/exploration-stage";
 import { AreaEffects } from "../../battle/area-effects";
 import { areaTerrain, terrainNotes } from "../../battle/terrain";
 import { focusNewDecision } from "./focus-new-decision";
@@ -59,23 +60,19 @@ import {
 function CurioBlock({
   card,
   curio,
-  phase,
   heroLabel,
   deckLength,
   discardLength,
   pendingChoice,
-  dispatch,
   variant,
   onInspect,
 }: {
   readonly card: CurioCard;
   readonly curio: NonNullable<NonNullable<DungeonState["curio"]>["active"]>;
   heroLabel: string;
-  readonly phase: DungeonState["phase"];
   readonly deckLength: number;
   readonly discardLength: number;
   readonly pendingChoice: PendingChoice | null | undefined;
-  readonly dispatch: DungeonViewProps["dispatch"];
   readonly variant: "active" | "settled";
   readonly onInspect: (payload: CardInspectPayload) => void;
 }) {
@@ -125,14 +122,6 @@ function CurioBlock({
               </>
             )}
           </p>
-          {variant === "active" && phase === "awaitingCurio" && (
-            <button
-              disabled={!!pendingChoice}
-              onClick={() => dispatch({ type: "resolveDungeonCurio" })}
-            >
-              结算当前奇物
-            </button>
-          )}
         </div>
       </div>
       {variant === "active" && (
@@ -232,6 +221,22 @@ export function FormalTabletopScoutingPanel({
 
   const selectingRoute = /^dungeon-(route|backtrack):/.test(pendingChoice?.id ?? "");
   const rolling = /^dungeon-(die|hazard):/.test(pendingChoice?.id ?? "");
+  const gear = d.trinkets?.incoming && pendingChoice?.id.startsWith("dungeon-trinket:");
+  const remaining = d.exploration?.rolls?.some((r) => !r.resolved) && !rolling && (
+    <ExplorationRolls game={game} />
+  );
+  const card = activeCurioCard && activeCurio && (
+    <CurioBlock
+      card={activeCurioCard}
+      curio={activeCurio}
+      heroLabel={partyName(game, activeCurio.heroId ?? "")}
+      deckLength={d.curio!.deck?.length ?? 24}
+      discardLength={d.curio!.discard.length}
+      pendingChoice={pendingChoice}
+      variant="active"
+      onInspect={setInspectPayload}
+    />
+  );
   const feedback = result && (
     <aside className="exploration-result" aria-label="上一步探索结果" aria-live="polite">
       <b>上一步</b> {result}
@@ -241,27 +246,31 @@ export function FormalTabletopScoutingPanel({
     <div className="tt-scouting-tabletop panel">
       <div className="tt-scouting-tabletop__decisions" data-testid="dungeon-exploration-decisions">
         <h2>
-          {pendingChoice?.id.startsWith("dungeon-rest:")
-            ? "营火休息"
-            : pendingChoice?.id.startsWith("dungeon-exit:")
-              ? "确认离开地牢"
-              : briefing
-                ? "房间部署"
-                : rolling
-                  ? "探索骰"
-                  : pendingChoice
-                    ? selectingRoute
-                      ? "预览路线"
-                      : "待选决策"
-                    : d.phase === "ready"
-                      ? "选择行动"
-                      : d.phase === "awaitingHazards"
-                        ? "路线已选定"
-                        : d.phase === "awaitingRoom"
-                          ? "进入房间"
-                          : "探索行动"}
+          {gear
+            ? "分配饰品"
+            : activeCurio && !pendingChoice
+              ? "结算奇物"
+              : pendingChoice?.id.startsWith("dungeon-rest:")
+                ? "营火休息"
+                : pendingChoice?.id.startsWith("dungeon-exit:")
+                  ? "确认离开地牢"
+                  : briefing
+                    ? "房间部署"
+                    : rolling
+                      ? "探索骰"
+                      : pendingChoice
+                        ? selectingRoute
+                          ? "预览路线"
+                          : "待选决策"
+                        : d.phase === "ready"
+                          ? "选择行动"
+                          : d.phase === "awaitingHazards"
+                            ? "路线已选定"
+                            : d.phase === "awaitingRoom"
+                              ? "进入房间"
+                              : "探索行动"}
         </h2>
-        {!rolling && feedback}
+        {!rolling && !gear && feedback}
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
             战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
@@ -432,24 +441,38 @@ export function FormalTabletopScoutingPanel({
           })()}
         {briefing && navigation}
         {activeCurio && !pendingChoice && <CurioRisk game={game} />}
-        {activeCurioCard && activeCurio && (
-          <CurioBlock
-            card={activeCurioCard}
-            curio={activeCurio}
-            heroLabel={partyName(game, activeCurio.heroId ?? "")}
-            phase={d.phase}
-            deckLength={d.curio!.deck?.length ?? 24}
-            discardLength={d.curio!.discard.length}
-            pendingChoice={pendingChoice}
-            dispatch={dispatch}
-            variant="active"
-            onInspect={setInspectPayload}
-          />
+        {gear ? (
+          <div className="gear-source">
+            <RouteReview game={game} />
+            {(card || remaining) && (
+              <details>
+                <summary>
+                  回看{card && "奇物 " + activeCurioCard?.name}
+                  {remaining && " · 本段探索骰"}
+                </summary>
+                {card}
+                {remaining}
+              </details>
+            )}
+            {feedback}
+          </div>
+        ) : card ? (
+          <>
+            <OnStage>{card}</OnStage>
+            {d.phase === "awaitingCurio" && !pendingChoice && (
+              <button
+                type="button"
+                className="map-primary"
+                onClick={() => dispatch({ type: "resolveDungeonCurio" })}
+              >
+                结算当前奇物
+              </button>
+            )}
+            {remaining}
+          </>
+        ) : (
+          <OnStage>{remaining}</OnStage>
         )}
-        {d.exploration?.rolls?.some((r) => !r.resolved) &&
-          !/^dungeon-(die|hazard):/.test(pendingChoice?.id ?? "") && (
-            <ExplorationRolls game={game} />
-          )}
         <ReplacementHeroActions game={game} dispatch={dispatch} />
       </div>
 
@@ -527,11 +550,9 @@ export function FormalTabletopScoutingPanel({
             card={lastCurioCard}
             curio={lastCurio}
             heroLabel={partyName(game, lastCurio.heroId ?? "")}
-            phase={d.phase}
             deckLength={d.curio!.deck?.length ?? 24}
             discardLength={d.curio!.discard.length}
             pendingChoice={pendingChoice}
-            dispatch={dispatch}
             variant="settled"
             onInspect={setInspectPayload}
           />

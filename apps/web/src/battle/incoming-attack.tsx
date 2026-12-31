@@ -8,7 +8,11 @@ export function IncomingAttack({
   battle,
   rows,
   name,
-}: Context & { rows: ReturnType<typeof monsterForecast> }) {
+  prepareSupplies,
+}: Context & {
+  rows: ReturnType<typeof monsterForecast>;
+  prepareSupplies?: ((id: string) => void) | undefined;
+}) {
   if (!rows.some((r) => r.estimate)) return null;
   return (
     <div className="incoming-attack">
@@ -40,7 +44,20 @@ export function IncomingAttack({
         ].filter(Boolean);
         return (
           <div key={id} data-risk={danger}>
-            {heroName(name(id))} · {f.total === 10 ? "命中 " + f.hits * 10 + "%" : "无需掷骰"}
+            {prepareSupplies && h.side === "hero" && (
+              <button
+                type="button"
+                aria-label={"为" + heroName(name(id)) + "选择补给"}
+                onClick={() => prepareSupplies(id)}
+              >
+                选补给
+              </button>
+            )}
+            <strong>
+              {heroName(name(id))}
+              {hp !== undefined && " · 生命 " + hp + "/" + h.life}
+            </strong>{" "}
+            · {f.total === 10 ? "命中 " + f.hits * 10 + "%" : "无需掷骰"}
             {f.normal.length > 0 && " · 普通伤口 " + f.normal.join("/")}
             {f.critical.length > 0 && " · 暴击伤口 " + f.critical.join("/")}
             {danger && <b>{hp === 0 ? " · 再受伤掷死门骰" : " · 可能进入死门"}</b>}

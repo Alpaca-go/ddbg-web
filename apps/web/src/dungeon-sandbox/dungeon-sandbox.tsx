@@ -128,35 +128,37 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   const last = events.at(-1);
   const body = game.battle ? (
     <>
-      <div className="battle-messages">
-        <div className="battle-notice" role="status">
-          {game.battle.infectedOakDisinfected && (
-            <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
-          )}
-          {last &&
-            (!last.battleLog ||
-              [
-                "turnStarted",
-                "turnEnded",
-                "statusTurnStarted",
-                "passiveTriggered",
-                "casualtyRemoved",
-                "commandRefused",
-              ].includes(last.type)) && (
-              <span data-error={last.type === "commandRefused"}>
-                {last.type !== "commandRefused" && "上一步 · "}
-                {playerEvent(game, last)}
-              </span>
-            )}
-          {questStart && last?.type === "commandRefused" && last.blockedDisplacement && (
-            <span> 可在「存档管理」另存本战开局。</span>
-          )}
-        </div>
-      </div>
       <AppErrorBoundary fallback={<CampaignRecovery view="战斗" />}>
         <Suspense fallback={<p role="status">正在加载战斗版图…</p>}>
           <BattleView
             formal={formal}
+            notice={
+              <div className="battle-messages">
+                <div className="battle-notice" role="status">
+                  {game.battle.infectedOakDisinfected && (
+                    <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
+                  )}
+                  {last &&
+                    (!last.battleLog ||
+                      [
+                        "turnStarted",
+                        "turnEnded",
+                        "statusTurnStarted",
+                        "passiveTriggered",
+                        "casualtyRemoved",
+                        "commandRefused",
+                      ].includes(last.type)) && (
+                      <span data-error={last.type === "commandRefused"}>
+                        {last.type !== "commandRefused" && "上一步 · "}
+                        {playerEvent(game, last)}
+                      </span>
+                    )}
+                  {questStart && last?.type === "commandRefused" && last.blockedDisplacement && (
+                    <span> 可在「存档管理」另存本战开局。</span>
+                  )}
+                </div>
+              </div>
+            }
             quickBattle={quickBattle && !!questStart}
             game={game}
             dispatch={dispatch}

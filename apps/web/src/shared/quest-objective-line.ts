@@ -197,7 +197,9 @@ export function exitConsequences(game: GameState, history?: CampaignJournal["que
   return {
     progress: questObjectiveProgressLine(game),
     reward: reward ? `回村发放 · 每人 ${reward.xp} XP · 驿站 ${reward.stagecoach} XP` : undefined,
-    supplies: stock ? `现有 ${stock} 份补给，回村前可先使用，每剩 1 份兑换 1 金。` : undefined,
+    supplies: stock
+      ? `现有 ${stock} 份补给，回村前可先使用，每剩 1 份兑换 1 金。全部保留可换 ${stock} 金。`
+      : undefined,
     slot:
       count !== undefined && count < regularLimit
         ? `本幕普通任务 ${count}/${regularLimit} → ${count + 1}/${regularLimit}，提前离开也占用一次。`

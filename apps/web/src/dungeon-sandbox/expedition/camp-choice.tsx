@@ -40,7 +40,13 @@ export function CampChoice({
         (actor && a.id !== actor.id) || (a.afterLife === d.heroes[i]?.life && a.afterStress === 0),
     );
   const surplus = overflow ? choice.options.find((o) => o.id.startsWith("stress:")) : undefined;
-  function control(optionId: string, label: string, missing: number, who: string) {
+  function control(
+    optionId: string,
+    label: string,
+    missing: number,
+    who: string,
+    assigned: number,
+  ) {
     const full = missing <= 0;
     const bulk = Math.min(available, missing);
     const append = (n: number) => {
@@ -51,11 +57,22 @@ export function CampChoice({
       <>
         <button
           type="button"
+          aria-label={who + "撤回1点" + label}
+          disabled={!counts(optionId)}
+          onClick={() => setPicks(picks.filter((_, i) => i !== picks.lastIndexOf(optionId)))}
+        >
+          −
+        </button>
+        <small>
+          {label} <strong>{assigned}</strong>
+        </small>
+        <button
+          type="button"
           disabled={!available}
           aria-label={who + "分配1点" + label}
           onClick={() => append(1)}
         >
-          {label} +1{full ? "（无收益）" : ""}
+          +1{full ? "（无收益）" : ""}
         </button>
         {bulk > 1 && (
           <button
@@ -66,14 +83,6 @@ export function CampChoice({
             +{bulk}
           </button>
         )}
-        <button
-          type="button"
-          aria-label={who + "撤回1点" + label}
-          disabled={!counts(optionId)}
-          onClick={() => setPicks(picks.filter((_, i) => i !== picks.lastIndexOf(optionId)))}
-        >
-          −
-        </button>
       </>
     );
   }
@@ -111,13 +120,24 @@ export function CampChoice({
             </span>
             <div>
               <div className="point-controls">
-                {heal &&
-                  control(heal.id, "治疗", (h.life ?? 0) - (allocation.afterLife ?? 0), name)}
-                <small>已分 {allocation.heal}</small>
+                {heal ? (
+                  control(
+                    heal.id,
+                    "治疗",
+                    (h.life ?? 0) - (allocation.afterLife ?? 0),
+                    name,
+                    allocation.heal,
+                  )
+                ) : (
+                  <small>治疗 {allocation.heal}</small>
+                )}
               </div>
               <div className="point-controls">
-                {stress && control(stress.id, "减压", allocation.afterStress, name)}
-                <small>已分 {allocation.stress}</small>
+                {stress ? (
+                  control(stress.id, "减压", allocation.afterStress, name, allocation.stress)
+                ) : (
+                  <small>减压 {allocation.stress}</small>
+                )}
               </div>
             </div>
           </div>

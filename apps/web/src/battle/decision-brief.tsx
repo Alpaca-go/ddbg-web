@@ -4,6 +4,41 @@ import { campaignCommand } from "../dungeon-sandbox/campaign-command";
 import { areaTerrain, terrainNotes } from "./terrain";
 
 type Brief = { game: GameState; choice: PendingChoice; name: (id: string) => string };
+export function MonsterDestinations({ game, choice, name }: Brief) {
+  const b = game.battle!;
+  return (
+    <section className="move-readout" aria-label="怪物落点比较">
+      <strong>由目标玩家选择等效落点</strong>
+      {choice.options.map((o) => {
+        const area = b.areas.find((a) => a.id === o.id);
+        if (!area) return <p key={o.id}>{o.label}</p>;
+        const terrain = areaTerrain(game, area);
+        const occupants = b.entities
+          .filter((e) => !e.dead && e.areaId === o.id && e.id !== b.monsterAction?.actorId)
+          .map(
+            (e) =>
+              name(e.id) + (e.statusStacks?.some((s) => s.kind === "riposte") ? "（可反击）" : ""),
+          )
+          .join("、");
+        const notes = [
+          area.elevation === "high" ? "高地" : area.elevation === "low" ? "低地" : "平地",
+          ...terrainNotes(terrain),
+          terrain.benefit,
+          "相邻 " + area.adjacent.join("、"),
+        ].filter(Boolean);
+        return (
+          <p key={o.id}>
+            <b>
+              {o.label} · {occupants || "无人"}
+            </b>{" "}
+            · {notes.join(" · ")}
+          </p>
+        );
+      })}
+    </section>
+  );
+}
+
 export function DisplacementChoice({
   game,
   choice,

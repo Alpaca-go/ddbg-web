@@ -119,10 +119,10 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await expect(skillTab).toHaveAttribute("aria-selected", "true");
   await dock.getByRole("tab", { name: "移动", exact: true }).click();
   await page.getByTestId("area-I6").click();
-  await expect(dock.locator(".move-skill-preview")).toContainText("按当前姿态预估");
-  await expect(page.getByTestId("entity-hero-0")).toContainText("区域 I9");
+  await expect(page.locator(".move-readout .move-skill-preview")).toContainText("按当前姿态预估");
+  await expect(page.getByTestId("area-occupant-hero-0")).toHaveAccessibleName(/区域 I9$/);
   await dock.getByRole("button", { name: "退一步" }).click();
-  await expect(dock.locator(".move-skill-preview")).toHaveCount(0);
+  await expect(page.locator(".move-skill-preview")).toHaveCount(0);
   await skillTab.click();
   const second = hand.getByRole("button").nth(1);
   await expect(second).toHaveAttribute("aria-keyshortcuts", "2");
@@ -260,7 +260,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await page.keyboard.press("Escape");
   await expect(dock.getByRole("tabpanel").locator("p").first()).toHaveText(pathText);
   await dock.getByRole("button", { name: /^(确认移动|移至 \w+ 并结束回合)$/ }).click();
-  await expect(page.getByTestId("entity-hero-0")).toContainText("区域 I6");
+  await expect(page.getByTestId("area-occupant-hero-0")).toHaveAccessibleName(/区域 I6$/);
   await expect(route).toHaveCount(0);
   await expect(page.locator('[data-area="I6"]').getByTestId("area-occupant-hero-0")).toBeVisible();
   await expect(page.getByTestId("turn-status")).toHaveText("等待抽取先攻");

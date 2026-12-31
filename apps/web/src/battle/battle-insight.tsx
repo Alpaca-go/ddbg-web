@@ -158,13 +158,12 @@ export function TargetForecast({
           impact("critical"),
           f.riposte > 0 && "反击最高 " + f.riposte,
         ].filter(Boolean);
-        if (compare) {
-          const life = f.remaining.fixed.length ? f.remaining.fixed : f.remaining.hit;
+        if (compact) {
           const effect = [
-            life.length
-              ? vitality(e, battle).text.split("/")[0] + " → " + life.join("/")
-              : [f.fixed.join("/"), f.hit.join("/")].filter(Boolean).join(" / "),
-            !life.length && f.critical.length && "暴击 " + f.critical.join("/"),
+            f.critical.length && "暴击" + label + " " + f.critical.join("/"),
+            f.possibleStatuses.length &&
+              "可能附加" +
+                f.possibleStatuses.map((kind) => ICON_EFFECT_MAP[kind]?.zh ?? kind).join("、"),
             f.riposte > 0 && "反击最高 " + f.riposte,
           ]
             .filter(Boolean)
@@ -187,11 +186,7 @@ export function TargetForecast({
                   ? "命中 " + f.hits * 10 + "%（含暴击 " + f.criticals * 10 + "%）"
                   : "无需命中骰"}
               </small>
-              {effect && (
-                <span>
-                  {life.length ? "生命" : label} {effect}
-                </span>
-              )}
+              {effect && <span>{effect}</span>}
             </div>
           );
         }
@@ -232,7 +227,7 @@ export function TargetForecast({
                 {values.join(" · ")}
               </span>
             )}
-            {!compact && actor && f.rolled && (
+            {actor && f.rolled && (
               <p className="roll-detail">
                 {[
                   f.printed?.accuracy != null && "卡面精准 " + f.printed.accuracy,
@@ -262,7 +257,7 @@ export function TargetForecast({
                   .join(" ｜ ")}
               </p>
             )}
-            {!compact && f.possibleStatuses.length > 0 && (
+            {f.possibleStatuses.length > 0 && (
               <small className="possible-effects">
                 {" "}
                 卡面可能附加{" "}
@@ -270,14 +265,7 @@ export function TargetForecast({
                 以抗性及免疫结算为准
               </small>
             )}
-            {!compact && unitConditions(e) && <small> 当前 {unitConditions(e)}</small>}
-            {compact && f.possibleStatuses.length > 0 && (
-              <small>
-                {" "}
-                · 可能附加
-                {f.possibleStatuses.map((kind) => ICON_EFFECT_MAP[kind]?.zh ?? kind).join("、")}
-              </small>
-            )}
+            {unitConditions(e) && <small> 当前 {unitConditions(e)}</small>}
           </div>
         );
       })}

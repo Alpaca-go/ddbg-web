@@ -13,6 +13,7 @@ import {
 import { heroName, partyName } from "../../shared/hero-name";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import { lookupDiseaseRule } from "../../shared/card-rule-catalog";
+import { byStance } from "../../shared/party-order";
 import { campaignParty } from "../campaign-party";
 import { BuildingUpgrade } from "./building-upgrade";
 
@@ -52,7 +53,7 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
   const pool = stagecoachRoster(game);
   const table = usePlayers((s) => s.table);
   const seats = useTabletopFormalUi()?.seats ?? d.heroes.map((h) => h.id);
-  const party = campaignParty(game);
+  const party = byStance(campaignParty(game));
   const eligible: string[] = [];
   const door = party.filter((h) => !h.dead && h.life !== undefined && h.wounds >= h.life);
   return (
@@ -67,8 +68,8 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
         )}
       </header>
       <ol>
-        {party.map((h, i) => {
-          const raw = d.heroes[i]!;
+        {party.map((h) => {
+          const raw = d.heroes.find((hero) => hero.id === h.id)!;
           const seat = seats.indexOf(h.id);
           const owner = seatOwner(table, seat);
           const danger = door.includes(h);
@@ -89,7 +90,8 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
               {h.name && <HeroPortrait name={h.name as FormalHeroName} />}
               <div>
                 <b>
-                  {owner && owner + " · "}席{(seat < 0 ? i : seat) + 1} · {partyName(game, h.id)}
+                  {owner && owner + " · "}席{(seat < 0 ? d.heroes.indexOf(raw) : seat) + 1} ·{" "}
+                  {partyName(game, h.id)}
                   {danger && " · 死门"}
                 </b>
                 <p>
@@ -141,7 +143,7 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
             支付 {hamletUpgradeCost("stagecoach", d)} 金升级驿站 · 增加 1 枚等待代币
           </BuildingUpgrade>
         )}
-      <p>可查看英雄详情、调整技能或使用可用饰品。风险提示不限制出征。</p>
+      <p className="embark-help">可查看英雄详情、调整技能或使用可用饰品。风险提示不限制出征。</p>
     </section>
   );
 }

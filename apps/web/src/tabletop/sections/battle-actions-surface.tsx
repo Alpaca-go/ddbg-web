@@ -18,6 +18,7 @@ export type BattleTab = (typeof tabs)[number][0];
 
 /** 控件仍由 BattleView 持有，仅将正式流程的表现放入底栏。 */
 export function BattleActionsSurface({
+  recapHost,
   formal,
   tab,
   onTab,
@@ -32,12 +33,14 @@ export function BattleActionsSurface({
   children,
 }: {
   readonly formal: boolean;
+  readonly recapHost?: HTMLDivElement | null;
   readonly tab: BattleTab;
   readonly onTab: (tab: BattleTab) => void;
   readonly awaitingDraw: boolean;
   readonly supplyInspection: {
     open: boolean;
     available: boolean;
+    decision: string | undefined;
     panel: ReactNode;
     toggle: () => void;
   } | null;
@@ -51,26 +54,26 @@ export function BattleActionsSurface({
 }) {
   const ui = useTabletopFormalUi();
   const body = useRef<HTMLDivElement>(null);
-  const host = ui?.battleActionHost;
+  const host = recapHost ?? ui?.battleActionHost;
   useLayoutEffect(() => {
     if (!host || !body.current) return;
     body.current.scrollTop = 0;
-    const panel = body.current.querySelector(".turn-stock");
-    if (panel) panel.scrollTop = 0;
+    for (const panel of body.current.querySelectorAll(".turn-stock, .turn-decision"))
+      panel.scrollTop = 0;
     const active = document.activeElement;
     if (
       (!active || active === document.body || active.matches(":disabled")) &&
       !document.querySelector("dialog:modal,.tt-root--detail-open,.tt-log__panel")
     )
       body.current.focus({ preventScroll: true });
-  }, [host, tab, actor?.id, actions, caption, supplyInspection?.open]);
+  }, [host, tab, actor?.id, actions, caption, supplyInspection?.open, supplyInspection?.decision]);
   if (!formal)
     return (
       <aside className="panel actions" aria-label="行动面板">
         {children}
       </aside>
     );
-  if (!ui?.battleActionHost) return null;
+  if (!host || !ui) return null;
   return createPortal(
     <aside className="actions tt-battle-actions" aria-label="行动面板" data-active-tab={tab}>
       <div className="tt-battle-actions__header">
@@ -168,6 +171,11 @@ export function BattleActionsSurface({
         id="battle-action-panel"
         tabIndex={-1}
         className="tt-battle-actions__body"
+        data-read-only={
+          supplyInspection && !supplyInspection.available && !supplyInspection.open
+            ? true
+            : undefined
+        }
         data-window={
           supplyInspection
             ? awaitingDraw
@@ -205,6 +213,6 @@ export function BattleActionsSurface({
         )}
       </div>
     </aside>,
-    ui.battleActionHost,
+    host,
   );
 }

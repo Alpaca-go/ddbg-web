@@ -1,0 +1,492 @@
+/* 九栋建筑的位置在切换服务、队列与行动者时不变。 */
+.town-workbench {
+  display: grid;
+  grid-template-columns: minmax(294px, 43%) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.town-guard {
+  grid-column: 1/-1;
+  grid-row: 1;
+}
+.tt-root--formal .town-workbench .town-map {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 0.6vw, 12px);
+  min-height: clamp(262px, 38vh, 420px);
+  align-content: space-around;
+  background-size: cover;
+  background-position: center;
+  padding: clamp(5px, 0.7vw, 14px);
+  margin: 0;
+}
+.tt-root--formal .town-workbench .town-map button[data-building] {
+  position: static;
+  transform: none;
+  width: 100%;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  text-align: center;
+  gap: 2px;
+  white-space: normal;
+  padding: 5px 2px;
+  line-height: 1.3;
+  font-size: clamp(13px, 3.45cqw, 17px);
+  background: #100d0ae3;
+}
+.tt-root--formal .town-workbench .town-map button[data-building][aria-pressed="true"] {
+  background: #482f19;
+  outline: 2px solid #ffd981;
+  outline-offset: -2px;
+}
+.tt-root--formal .town-workbench .town-map button[data-building] .campaign-icon {
+  width: clamp(25px, 4.2vh, 46px);
+  height: auto;
+  grid-row: auto;
+}
+.town-map [data-building="graveyard"] {
+  order: 1;
+}
+.town-map [data-building="abbey"] {
+  order: 2;
+}
+.town-map [data-building="sanitarium"] {
+  order: 3;
+}
+.town-map [data-building="survivalist"] {
+  order: 4;
+}
+.town-map [data-building="tavern"] {
+  order: 5;
+}
+.town-map [data-building="guild"] {
+  order: 6;
+}
+.town-map [data-building="stagecoach"] {
+  order: 7;
+}
+.town-map [data-building="nomadWagon"] {
+  order: 8;
+}
+.town-map [data-building="blacksmith"] {
+  order: 9;
+}
+.town-workbench .town-services,
+.town-workbench .town-services[data-selected="true"] {
+  min-width: 0;
+  display: block;
+  margin: 0;
+  padding: clamp(8px, 1vw, 16px);
+  background: linear-gradient(140deg, #281d14, #15110e 70%);
+  border: 1px solid #765739;
+}
+.town-workbench [data-mode="skills"] {
+  align-self: stretch;
+}
+.town-prompt h3,
+.day-queue h3 {
+  font: bold 19px var(--display);
+  color: #efca8d;
+}
+.town-prompt p {
+  padding-block: 9px;
+  border-bottom: 1px solid #735737;
+  margin-bottom: 10px;
+  color: #cfbfa9;
+}
+.tt-root--formal .town-workbench .town-selection {
+  display: flex;
+  min-height: 0;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  gap: 8px;
+  padding: 7px;
+}
+.tt-root--formal .town-workbench .town-selection::after {
+  background: linear-gradient(90deg, #100b07e8, #130f0a77);
+}
+.tt-root--formal .town-workbench .town-selection .town-keeper {
+  inset: 0;
+  background-position: 45% center;
+}
+.tt-root--formal .town-workbench .town-selection .service-upgrade {
+  max-width: 66%;
+  margin: 0;
+  color: #e7cc9e;
+  border-color: #9d743d;
+  background: #251a0cfa;
+  white-space: normal;
+  font-size: 13px;
+  padding: 6px 9px;
+  line-height: 1.4;
+}
+.tt-root--formal
+  .town-workbench
+  .town-services[data-selected="true"]
+  > [aria-label="村庄行动"]:not([hidden]):not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(166px, 100%), 1fr));
+  gap: 6px;
+  margin: 6px 0 0;
+}
+.tt-root--formal .town-workbench .town-services[data-mode="list"] {
+  grid-column: 1/-1;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.tt-root--formal .town-workbench [data-mode="list"] [aria-label="村庄行动"] {
+  grid-template-columns: repeat(auto-fit, minmax(min(244px, 100%), 1fr));
+  margin: 0;
+  align-items: start;
+}
+.service-group {
+  display: grid;
+  padding: 8px;
+  background: #19130e;
+  gap: 5px;
+  border-top: 1px solid #826241;
+}
+.service-group h4 {
+  color: #ffda9d;
+}
+.service-group:not(:has(button:enabled)) {
+  order: 1;
+  color: #c5b8a5;
+}
+.tt-root--formal
+  .town-workbench
+  [aria-label="村庄行动"]
+  button:is([data-no-benefit="true"], :disabled) {
+  border-left-color: #90775f;
+  color: #cabca9;
+  background: #201c19;
+  opacity: 1;
+}
+.town-workbench [data-mode="building"] .forge-panel .skill-comparison .card-face__print {
+  max-height: clamp(68px, 12vh, 160px);
+  object-fit: contain;
+}
+.tt-root--formal .town-workbench .forge-panel .skill-emblem {
+  width: 26px;
+  height: 26px;
+}
+.town-workbench .day-queue .town-day-summary {
+  gap: 4px 10px;
+  line-height: 1.45;
+}
+.town-workbench .town-day-summary p,
+.town-workbench .pass-rest p {
+  margin: 0;
+}
+.town-workbench .pass-rest {
+  padding: 7px 0 0;
+  margin-top: 7px;
+}
+.town-workbench .pass-rest button {
+  flex: none;
+}
+.town-workbench .town-services:not([data-mode="list"]) {
+  max-height: max(282px, calc(100vh - 365px));
+  scrollbar-width: thin;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.town-workbench .town-day-summary .town-actor {
+  grid-column: 1/-1;
+}
+
+.tt-root--formal .town-workbench .town-services[data-selected="true"] .service-detail header {
+  margin: 0;
+  padding-bottom: 4px;
+  font-size: 13px;
+}
+.tt-root--formal .town-workbench .service-detail header :is(img, strong) {
+  display: none;
+}
+.tt-root--formal .town-workbench .service-detail > p {
+  line-height: 1.4;
+  margin: 4px 0;
+}
+.tt-root--formal .town-workbench .service-detail > p button {
+  margin: 0;
+  padding: 4px;
+}
+.tt-root--formal
+  .town-workbench
+  .town-services[data-mode="building"]
+  [aria-label="村庄行动"]
+  button {
+  gap: 4px;
+  padding: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.tt-root--formal
+  .town-workbench
+  .town-services[data-mode="building"]
+  [aria-label="村庄行动"]
+  .service-estimate {
+  line-height: 1.4;
+}
+.tt-root--formal
+  .town-workbench
+  .town-services[data-mode="building"]
+  [aria-label="村庄行动"]
+  .campaign-icon {
+  width: 18px;
+  height: 18px;
+}
+.tt-root--formal
+  .town-workbench
+  .town-services[data-mode="building"]
+  .forge-options:has(button:nth-child(5)) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.tt-root--formal .town-workbench .forge-options:has(button:nth-child(4)) .skill-emblem {
+  display: none;
+}
+.tt-root--formal .town-workbench .forge-options:has(button:nth-child(4)) button {
+  font-size: 12px;
+  padding: 3px 1px;
+}
+.town-workbench .town-services:has(.guild-overview) {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+.town-workbench .service-detail:has(.guild-overview) {
+  overflow-y: auto;
+  min-height: 100px;
+  scrollbar-width: thin;
+}
+.tt-root--formal .town-workbench .guild-overview p {
+  margin: 3px 0;
+  line-height: 1.4;
+  font-size: 13px;
+}
+.tt-root--formal .town-workbench .guild-owned {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+.tt-root--formal .town-workbench .guild-owned > button {
+  font-size: 13px;
+  padding: 4px 1px;
+  gap: 3px;
+}
+.tt-root--formal .town-workbench .guild-owned .skill-emblem {
+  width: clamp(24px, 4vh, 48px);
+  height: auto;
+}
+.town-workbench .town-services:has(.forge-panel) {
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+}
+.town-workbench .service-detail:has(.forge-panel) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.town-workbench .forge-panel {
+  display: grid;
+  grid-template-rows: auto auto minmax(96px, 1fr) auto;
+  min-height: 0;
+}
+.town-workbench .forge-panel > .skill-split {
+  align-items: start;
+  overflow-y: auto;
+  margin: 0;
+  scrollbar-width: thin;
+}
+.town-workbench .forge-panel .skill-comparison > button {
+  min-width: 0;
+  padding: 2px;
+}
+.tt-root--formal .town-workbench .forge-panel > .campaign-primary {
+  margin: 5px 0 0;
+  justify-self: start;
+}
+.tt-root--formal .town-workbench .forge-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+}
+.tt-root--formal .town-workbench .forge-options button {
+  padding: 4px;
+  line-height: 1.28;
+  font-size: 13px;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+@media (max-height: 805px) {
+  .tt-root--formal .town-workbench .town-selection:has(.service-upgrade) {
+    padding: 4px;
+  }
+  .tt-root--formal .town-workbench .service-detail:has(.forge-panel) {
+    padding-top: 0;
+  }
+  .tt-root--formal .town-workbench .forge-panel > p {
+    color: var(--tt-muted);
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  .tt-root--formal .town-workbench .forge-options {
+    margin: 0 0 4px;
+  }
+  .tt-root--formal .town-workbench .town-selection small {
+    display: none;
+  }
+  .tt-root--formal .town-workbench .town-selection p {
+    margin: 0;
+  }
+}
+@media (max-height: 680px), (max-width: 1150px) {
+  .tt-root--formal .town-workbench .forge-panel .skill-emblem {
+    display: none;
+  }
+  .tt-root--formal .town-workbench .forge-panel .skill-comparison h4 {
+    font-size: 13px;
+  }
+  .tt-root--formal .town-workbench .forge-options {
+    grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+  }
+  .tt-root--formal .town-workbench .forge-options button {
+    font-size: 12px;
+  }
+}
+@container (max-width: 740px) {
+  .town-workbench {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-height: 760px) {
+  .town-workbench .town-services:not([data-mode="list"]) {
+    max-height: max(282px, calc(100vh - 303px));
+  }
+  .town-workbench .day-queue .town-actor {
+    display: none;
+  }
+
+  .tt-root--formal .town-workbench .town-selection .service-upgrade {
+    font-size: 12px;
+    padding: 4px;
+  }
+  .tt-root--formal .town-workbench .town-selection p {
+    font-size: 12px;
+    margin: 0;
+  }
+}
+
+@media (min-width: 941px) and (max-height: 610px) {
+  .tt-root--formal .town-week .day-pass .handoff-action small {
+    display: inline;
+    margin-left: 7px;
+    font-size: 12px;
+  }
+  .tt-root--formal .town-week .day-pass .handoff-action {
+    display: flex;
+    align-items: baseline;
+  }
+  .tt-root--formal .town-week .day-pass .handoff-action strong {
+    flex: none;
+  }
+  .tt-root--formal .town-week .day-pass,
+  .tt-root--formal .town-week .day-plan {
+    padding: 2px 0;
+    gap: 6px;
+  }
+  .tt-root--formal .town-week .town-workbench .town-map {
+    min-height: 218px;
+    gap: 4px;
+    padding: 4px;
+  }
+  .tt-root--formal .town-week .town-workbench .town-map button[data-building] {
+    padding-block: 3px;
+    font-size: 13px;
+  }
+  .tt-root--formal .town-week .town-workbench .town-map .campaign-icon {
+    width: 21px;
+  }
+  .tt-root--formal .town-week .town-workbench .town-services:not([data-mode="list"]) {
+    max-height: max(238px, calc(100vh - 286px));
+    margin: 0;
+  }
+  .tt-root--formal .town-week .day-queue .town-day-summary {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .tt-root--formal .town-week .day-queue .pass-rest {
+    margin-top: 4px;
+    padding: 4px 0;
+  }
+  .tt-root--formal .town-week .day-queue h3 {
+    font-size: 16px;
+  }
+}
+
+@media (max-height: 720px) {
+  .town-prompt p {
+    display: none;
+  }
+  .town-workbench .town-prompt h3 {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .tt-root--formal
+    .town-workbench
+    .town-services[data-mode="skills"]
+    [aria-label="村庄行动"]
+    button {
+    padding: 6px 9px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}
+@media (max-height: 610px) and (min-width: 941px) {
+  .tt-root--formal .town-workbench .town-services[data-mode="building"] .service-detail header,
+  .tt-root--formal
+    .town-workbench
+    [data-mode="building"]
+    [aria-label="村庄行动"]
+    button
+    .campaign-icon {
+    display: none;
+  }
+  .tt-root--formal .town-workbench .town-services[data-mode="building"] .service-detail {
+    padding-top: 0;
+  }
+  .tt-root--formal .town-workbench .town-services[data-mode="building"] .service-detail > p {
+    margin: 2px 0;
+    font-size: 13px;
+  }
+  .tt-root--formal
+    .town-workbench
+    .town-services[data-mode="building"]
+    [aria-label="村庄行动"]
+    button {
+    font-size: 13px;
+    line-height: 1.28;
+    gap: 3px;
+    padding: 4px;
+  }
+  .tt-root--formal .town-workbench .service-detail > .forge-panel > p {
+    font-size: 12px;
+  }
+  .tt-root--formal .town-workbench .forge-panel {
+    grid-template-rows: auto auto minmax(74px, 1fr) auto;
+  }
+  .tt-root--formal .town-workbench .forge-panel > .campaign-primary {
+    font-size: 13px;
+    line-height: 1.32;
+    margin-top: 3px;
+    padding: 6px;
+  }
+  .tt-root--formal .town-workbench .town-services .forge-panel .skill-comparison .card-face__print {
+    max-height: 54px;
+  }
+  .tt-root--formal .town-workbench .town-prompt h3 {
+    display: none;
+  }
+}

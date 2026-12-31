@@ -1,3 +1,4 @@
+import { CoreTrinketActions } from "../../shared/core-trinket-actions";
 import { questObjectiveProgressLine } from "../../shared/quest-objective-line";
 import { ReturnRisk } from "../../shared/condition-advice";
 import { byStance } from "../../shared/party-order";
@@ -84,6 +85,12 @@ export function QuestSummaryPanel({
       !upgradableBuildings.some((b) => canUpgradeHamletBuilding(game, b))
     );
   const section = !village || (view === "buildings" && !upgrades) ? "agenda" : view;
+  const replacements = d.hamletReturn?.phase === "awaitingReplacement" && (
+    <section className="return-replacements" aria-label="补员安排">
+      <p>英雄永久阵亡。先分配遗物，再到驿站准备替补。全部入队后发放经验。</p>
+      <ReplacementHeroActions game={game} dispatch={dispatch} />
+    </section>
+  );
   const arrival = !d.hamlet && d.hamletReturn?.phase === "complete" && (
     <section className="village-arrival">
       {advanceRequired && (
@@ -116,20 +123,33 @@ export function QuestSummaryPanel({
       tabIndex={-1}
       aria-label="回村补给与兑换"
     >
-      <p>
-        {provisions
-          ? "每剩 1 份补给兑换 1 金，完成回村后发放经验。"
-          : "没有剩余补给，完成回村后发放经验。"}
-      </p>
       {returnSupplies && provisions > 0 && (
         <details className="return-use">
           <summary>先使用补给</summary>
           {returnSupplies}
         </details>
       )}
-      <button disabled={!!pendingChoice} onClick={() => dispatch({ type: "finishReturnToHamlet" })}>
-        {provisions ? "兑换剩余补给并完成回村" : "完成回村，结算经验"}
-      </button>
+      <div className="return-price">
+        {" "}
+        {provisions > 0 && d.hamletReturn?.phase === "provisions" && (
+          <p>
+            <b>若现在兑换</b> 补给 {provisions} → 0<br />
+            共享金币 {d.gold} → {d.gold + provisions}
+            （+{provisions}）
+          </p>
+        )}
+        <p>
+          {provisions
+            ? "每剩 1 份补给兑换 1 金，完成回村后发放经验。"
+            : "没有剩余补给，完成回村后发放经验。"}
+        </p>
+        <button
+          disabled={!!pendingChoice}
+          onClick={() => dispatch({ type: "finishReturnToHamlet" })}
+        >
+          {provisions ? "兑换剩余补给并完成回村" : "完成回村，结算经验"}
+        </button>
+      </div>
     </section>
   );
   return (
@@ -141,6 +161,7 @@ export function QuestSummaryPanel({
       {formal && (
         <header className="return-heading">
           <h2>{d.hamlet ? `村庄 · 第 ${d.hamlet.day} 天` : "回村结算"}</h2>
+          {d.hamlet && !pendingChoice && <CoreTrinketActions game={game} send={dispatch} />}
           {!d.hamlet && (
             <nav aria-label="回村快捷导航">
               <button
@@ -209,6 +230,7 @@ export function QuestSummaryPanel({
           )}
         </header>
       )}
+      {formal && replacements}
       {d.hamlet && (
         <div ref={eventRef} tabIndex={-1} hidden={section !== "agenda"}>
           <HamletEventSection
@@ -256,12 +278,6 @@ export function QuestSummaryPanel({
                 <b>{d.questSummary.awarded ? "已得经验" : "待发经验"}</b> 每人 +
                 {d.questSummary.xpPerHero} XP · 驿站 +{d.questSummary.stagecoachXp} XP ·{" "}
                 {questSettlementLine(d, quest?.xpKind)}
-              </p>
-            )}
-            {provisions > 0 && d.hamletReturn?.phase === "provisions" && (
-              <p>
-                <b>若现在兑换</b> 补给 {provisions} → 0 · 共享金币 {d.gold} → {d.gold + provisions}
-                （+{provisions}）
               </p>
             )}
           </aside>
@@ -388,12 +404,7 @@ export function QuestSummaryPanel({
               {d.hamletReturn.phase === "converting" && (
                 <p>按当前姿态顺序转换意志，请完成怪癖选择。</p>
               )}
-              {d.hamletReturn.phase === "awaitingReplacement" && (
-                <>
-                  <p>有英雄永久死亡：先完成死者饰品与驿站替补准备，全部齐备后入队；XP 尚未发放。</p>
-                  <ReplacementHeroActions game={game} dispatch={dispatch} />
-                </>
-              )}
+              {!formal && replacements}
               {!formal && exchange}
               {d.hamletReturn.phase === "complete" && (
                 <>

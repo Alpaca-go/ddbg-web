@@ -1,5 +1,5 @@
 import { provisionStress } from "../../shared/provision-feedback";
-import { activeExplorationRoll } from "../../shared/dungeon-choice-actor";
+import { activeExplorationRoll, hazardSupply } from "../../shared/dungeon-choice-actor";
 import {
   trapForecast,
   explorationHazardBase,
@@ -37,6 +37,7 @@ export function ExplorationRolls({
   const available = new Set(selection?.choice.options.map((o) => o.id));
   const heroes = [...new Set(rolls.map((r) => r.heroId))];
   const left = rolls.filter((r) => !r.resolved).length;
+  const related = !selection && active ? hazardSupply(active.face) : undefined;
   return (
     <section className="exploration-dice" data-testid="dungeon-rolls" aria-label="本段探索骰">
       <header aria-live="polite">
@@ -85,6 +86,12 @@ export function ExplorationRolls({
                       key={r.id}
                       data-resolved={r.resolved}
                       data-current={!selection && active?.id === r.id}
+                      data-related={
+                        !!related &&
+                        !r.resolved &&
+                        active?.id !== r.id &&
+                        related === hazardSupply(r.face)
+                      }
                     >
                       {body}
                       <small>
@@ -164,14 +171,7 @@ export function HazardChoice({
   const use = uses[0];
   const other =
     game.dungeon?.exploration?.rolls?.filter(
-      (r) =>
-        !r.resolved &&
-        r.id !== roll?.id &&
-        (face === "tool"
-          ? r.face === "rubble" || r.face === "trap"
-          : face === "food"
-            ? r.face === "hunger"
-            : face === "torch" && (r.face === "curio" || r.face === "darkness")),
+      (r) => !r.resolved && r.id !== roll?.id && !!face && hazardSupply(r.face) === face,
     ) ?? [];
   const trap = hero && roll?.face === "trap" && trapForecast(game, hero.id);
   const pressure = face && provisionStress(game.dungeon, face);

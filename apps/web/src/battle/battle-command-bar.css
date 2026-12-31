@@ -368,7 +368,7 @@
   font-size: 12px;
   color: #c5b498;
 }
-.tt-root--formal .tt-battle-actions .move-skill-preview .skill-emblem {
+.tt-root--formal .move-readout .move-skill-preview .skill-emblem {
   width: 24px;
   height: 24px;
   line-height: 24px;
@@ -695,14 +695,6 @@
   color: var(--cream);
   border-color: #846541;
 }
-.tt-battle-actions .stance-option details {
-  margin-top: 6px;
-  font-size: 13px;
-  color: #cabda9;
-}
-.stance-option summary {
-  color: #debd89;
-}
 .stance-option [data-blocked="true"] {
   color: #ffb18c;
 }
@@ -928,6 +920,18 @@
   padding: 8px 12px;
   scrollbar-gutter: auto;
 }
+
+.tt-root--formal .tt-battle-actions__body[data-window][data-read-only="true"]:has(.choice) {
+  grid-template-columns: minmax(0, 1fr) minmax(216px, 32%);
+}
+.tt-root--formal .turn-stock [data-testid="core-trinket-actions"] {
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+.tt-root--formal .turn-stock [data-testid="core-trinket-actions"] button {
+  font-size: 13px;
+  line-height: 1.4;
+}
 .turn-decision,
 .turn-stock {
   min-width: 0;
@@ -1118,6 +1122,11 @@
   .turn-decision {
     gap: 3px;
   }
+  .tt-root--formal .turn-decision .choice button {
+    padding: 4px 7px;
+    min-height: 30px;
+    margin: 3px;
+  }
   .turn-stock {
     padding-left: 8px;
   }
@@ -1185,7 +1194,33 @@
 .tt-root--formal .tt-formal-center__scroll:has(.battle-aftermath) {
   display: flex;
 }
-.tt-root--formal .tt-dock:has(.review-actions) .review-actions {
+.tt-root--formal.tt-root--phase-battle:has(.battle-aftermath) {
+  grid-template-rows: var(--head) minmax(0, 1fr);
+  grid-template-areas: "top top" "party center";
+}
+@media (min-width: 1440px) {
+  .tt-root--formal.tt-root--phase-battle.tt-root--detail-open:has(.battle-aftermath) {
+    grid-template-areas: "top top top" "party center detail";
+  }
+}
+.tt-root--formal.tt-root--phase-battle:has(.battle-aftermath) .tt-dock,
+.recap-host .tt-battle-actions__header {
+  display: none;
+}
+.tt-root--formal .recap-host .tt-battle-actions {
+  display: block;
+  height: auto;
+  border-top: 1px solid var(--brass);
+  margin-top: 16px;
+}
+.tt-root--formal .recap-host .tt-battle-actions__body {
+  padding: 14px 0 0;
+}
+.battle-aftermath tbody small {
+  font-size: 13px;
+  color: var(--tt-muted);
+}
+.tt-root--formal .review-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

@@ -78,6 +78,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
     () => draft?.skillsConfirmedBySeat ?? [false, false, false, false],
   );
   const [editing, setEditing] = useState<number | "all" | null>(null);
+  const [skillHost, setSkillHost] = useState<HTMLDivElement | null>(null);
   const [pickedSeat, pick] = useState<number | null>(null);
   const rosterSlotBySeat = party.map((hero) => embarkRosterSlotIndexForStance(hero.stance));
   const partyNames = party.map(
@@ -179,7 +180,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
               {pickedSeat !== null
                 ? "已选" + heroTitles[partyNames[pickedSeat]!] + "，点另一席换位，再点本席取消"
                 : editing !== null
-                  ? "每人选 3 招，点未选技能可直接替换。下方数字是各位置可用招数。"
+                  ? "每人选 3 招，点未选技能可直接替换。数字表示各位置可用招数。"
                   : "点英雄换人，点技能换招，拖动席位换位。"}
               <button type="button" className="muster-guide" onClick={tools.openGuide}>
                 新手指引
@@ -213,7 +214,8 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                   return (
                     <fieldset
                       className="embark-seat-column"
-                      data-editing={expanded}
+                      data-editing={editing === "all"}
+                      data-single={editing === index}
                       data-linked={pickedSeat === index}
                       data-warning={fits[index]!.count === 0}
                       key={index}
@@ -270,6 +272,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                         aria-label={`${name} 起始技能（已选 ${hero.skillIds.length}/3）`}
                       >
                         <EmbarkSkillIconPicker
+                          editor={editing === index ? skillHost : null}
                           editing={expanded}
                           onEdit={
                             editing === "all"
@@ -348,7 +351,12 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
               </div>
             </div>
           </form>
-          <aside className="campaign-settings" aria-label="战役设置">
+          <div className="muster-editor" ref={setSkillHost} />
+          <aside
+            className="campaign-settings"
+            aria-label="战役设置"
+            inert={typeof editing === "number"}
+          >
             <h2>
               <CampaignIcon name="map" />
               战役设置

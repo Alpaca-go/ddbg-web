@@ -56,7 +56,7 @@ export function questBalance(q: Pick<CampaignJournal["quests"][number], "balance
   return [
     b.curio && "奇物 +" + b.curio,
     b.exchange && "兑换 +" + b.exchange,
-    b.battle && "战斗 +" + b.battle,
+    b.battle && "战斗及房间 +" + b.battle,
     b.other && "其他 +" + b.other,
     b.cost && "支出 " + b.cost,
     "合计 " + signed(b.curio + b.exchange + b.battle + b.other + b.cost) + " 金",

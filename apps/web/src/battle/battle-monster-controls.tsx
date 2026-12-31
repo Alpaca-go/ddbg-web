@@ -48,7 +48,7 @@ export function BattleMonsterControls({
   const target = action && battle.entities.find((e) => e.id === action.targetId);
   return (
     <>
-      {actor && battle.pending?.type !== "turnStartProvision" && (
+      {actor && (!formal || !frozen) && battle.pending?.type !== "turnStartProvision" && (
         <div className="monster-plan" aria-label="怪物行动进度">
           <ol>
             {["选招与目标", "定位", "结算"].map((label, i) => (

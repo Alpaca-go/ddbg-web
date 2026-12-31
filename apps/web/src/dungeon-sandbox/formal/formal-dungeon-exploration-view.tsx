@@ -1,7 +1,14 @@
 import { DeploymentMap } from "./deployment-map";
+import { ExplorationStage, RouteReview } from "./exploration-stage";
+import { focusedRoll } from "../../shared/dungeon-choice-actor";
 import { focusNewDecision } from "../expedition/focus-new-decision";
 import { formatLocationLabel } from "../../tabletop/phase/adapt-quest-meta-from-game";
-import { ExpeditionLedger, publicSite, RouteOptions } from "../expedition/exploration-overview";
+import {
+  ExpeditionLedger,
+  ExplorationStock,
+  publicSite,
+  RouteOptions,
+} from "../expedition/exploration-overview";
 import { sceneArt } from "../../card-art/campaign-art";
 import type { CSSProperties } from "react";
 import "./exploration.css";
@@ -158,6 +165,27 @@ export function FormalDungeonExplorationView({
   const showBoard = briefing && reviewMap !== d.roomCards;
   const showQuestMap =
     !d.hamlet && !d.hamletReturn && d.phase !== "exited" && d.phase !== "awaitingProvisions";
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const gear = !!d.trinkets?.incoming && pendingChoice?.id.startsWith("dungeon-trinket:");
+  const leaving = pendingChoice?.id.startsWith("dungeon-exit:");
+  const curio = d.curio?.active;
+  const rolling = d.exploration?.rolls?.some((r) => !r.resolved);
+  const layout = !showQuestMap
+    ? undefined
+    : allocating
+      ? "camp"
+      : briefing
+        ? "briefing"
+        : leaving
+          ? "exit"
+          : gear
+            ? "gear"
+            : curio
+              ? "curio"
+              : rolling
+                ? "rolls"
+                : undefined;
+  const staged = layout === "rolls" || layout === "curio";
 
   return (
     <div
@@ -171,10 +199,17 @@ export function FormalDungeonExplorationView({
           ),
         } as CSSProperties
       }
-      data-layout={allocating ? "camp" : briefing ? "briefing" : undefined}
+      data-layout={layout}
       data-testid={showQuestMap ? "formal-dungeon-exploration" : "formal-dungeon-phase-center"}
     >
-      {showQuestMap && !allocating && (
+      {staged && (
+        <section className="journey-stage" aria-label={curio ? "当前奇物" : "探索骰与补给"}>
+          <RouteReview game={game} />
+          <div className="stage-content" ref={setStage} />
+          <ExplorationStock d={d} active={focusedRoll(d, pendingChoice)?.face} />
+        </section>
+      )}
+      {showQuestMap && !allocating && !staged && !gear && (
         <div className="tt-formal-exploration__map-stage" aria-label="地牢地图与当前房间">
           {briefing && (
             <header className="briefing-heading">
@@ -227,7 +262,7 @@ export function FormalDungeonExplorationView({
                   {d.exploration?.from === d.position && <b> → {d.exploration.to}（未抵达）</b>}
                 </span>
               </header>
-              {quest && (
+              {quest && !leaving && (
                 <ExpeditionLedger game={game} openQuest={() => formalUi?.selectQuest?.(quest.id)} />
               )}
               <div className="tt-formal-exploration__map-slab tabletop-board-slab">
@@ -305,113 +340,115 @@ export function FormalDungeonExplorationView({
         aria-label="探索行动"
         data-testid="formal-dungeon-actions"
       >
-        <ScoutingPanel
-          navigation={
-            <div
-              className="map-actions"
-              ref={navigation}
-              tabIndex={-1}
-              role="group"
-              aria-label="地图行动"
-            >
-              {route && (
-                <div className="route-picker" data-testid="dungeon-pending-choice">
-                  <p>{route.prompt}</p>
-                  <RouteOptions
-                    d={d}
-                    choice={route}
-                    preview={{ selected: target, select: onSelectNode }}
-                    choose={(optionId) =>
-                      dispatch({ type: "resolveChoice", choiceId: route.id, optionId })
-                    }
-                  />
-                  {target && (
-                    <button
-                      type="button"
-                      className="map-primary"
-                      onClick={() =>
-                        dispatch({ type: "resolveChoice", choiceId: route.id, optionId: target })
+        <ExplorationStage.Provider value={staged ? stage : null}>
+          <ScoutingPanel
+            navigation={
+              <div
+                className="map-actions"
+                ref={navigation}
+                tabIndex={-1}
+                role="group"
+                aria-label="地图行动"
+              >
+                {route && (
+                  <div className="route-picker" data-testid="dungeon-pending-choice">
+                    <p>{route.prompt}</p>
+                    <RouteOptions
+                      d={d}
+                      choice={route}
+                      preview={{ selected: target, select: onSelectNode }}
+                      choose={(optionId) =>
+                        dispatch({ type: "resolveChoice", choiceId: route.id, optionId })
                       }
-                    >
-                      {route.id.startsWith("dungeon-backtrack:") ? "确认返回 " : "确认前往 "}
-                      {target}
-                    </button>
-                  )}
-                  {preview && (
-                    <button className="cancel-preview" onClick={() => setRoutes(undefined)}>
-                      返回探索 · Esc
-                    </button>
-                  )}
-                </div>
-              )}
-              {d.phase === "ready" && !pendingChoice && (
-                <ScoutingNavigationButtons
-                  game={game}
-                  questId={quest?.id}
-                  pendingChoice={pendingChoice}
-                  dispatch={dispatch}
-                />
-              )}
-              {activeCard &&
-                !activeCard.boss &&
-                d.roomCards?.active?.tileId &&
-                !pendingChoice &&
-                d.phase === "awaitingRoom" &&
-                (deployed ? (
-                  <div className="deployment-controls">
-                    {!d.darkest && (
+                    />
+                    {target && (
                       <button
+                        type="button"
                         className="map-primary"
-                        onClick={() => dispatch({ type: "startDungeonBattle" }, "enterBattle")}
+                        onClick={() =>
+                          dispatch({ type: "resolveChoice", choiceId: route.id, optionId: target })
+                        }
                       >
-                        直接开战
+                        {route.id.startsWith("dungeon-backtrack:") ? "确认返回 " : "确认前往 "}
+                        {target}
                       </button>
                     )}
-                    <button
-                      aria-label="进入房间战斗"
-                      onClick={() => dispatch({ type: "startDungeonBattle" })}
-                    >
-                      先看部署再开战
-                    </button>
+                    {preview && (
+                      <button className="cancel-preview" onClick={() => setRoutes(undefined)}>
+                        返回探索 · Esc
+                      </button>
+                    )}
                   </div>
-                ) : (
-                  <button
-                    className="map-primary"
-                    onClick={() => dispatch({ type: "prepareDungeonMonsters" })}
-                  >
-                    {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
-                  </button>
-                ))}
-
-              {d.phase === "awaitingHazards" && !pendingChoice && !d.exploration?.rolls && (
-                <>
-                  <button
-                    className="map-primary"
-                    onClick={() => dispatch({ type: "rollDungeonExploration" })}
-                  >
-                    掷探索骰并开始结算{" "}
-                  </button>
-                  {canLeaveDungeon(game) && (
+                )}
+                {d.phase === "ready" && !pendingChoice && (
+                  <ScoutingNavigationButtons
+                    game={game}
+                    questId={quest?.id}
+                    pendingChoice={pendingChoice}
+                    dispatch={dispatch}
+                  />
+                )}
+                {activeCard &&
+                  !activeCard.boss &&
+                  d.roomCards?.active?.tileId &&
+                  !pendingChoice &&
+                  d.phase === "awaitingRoom" &&
+                  (deployed ? (
+                    <div className="deployment-controls">
+                      {!d.darkest && (
+                        <button
+                          className="map-primary"
+                          onClick={() => dispatch({ type: "startDungeonBattle" }, "enterBattle")}
+                        >
+                          直接开战
+                        </button>
+                      )}
+                      <button
+                        aria-label="进入房间战斗"
+                        onClick={() => dispatch({ type: "startDungeonBattle" })}
+                      >
+                        先看部署再开战
+                      </button>
+                    </div>
+                  ) : (
                     <button
-                      className="leave-dungeon"
-                      onClick={() => dispatch({ type: "leaveDungeon" })}
+                      className="map-primary"
+                      onClick={() => dispatch({ type: "prepareDungeonMonsters" })}
                     >
-                      离开地牢
+                      {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
                     </button>
-                  )}
-                </>
-              )}
-            </div>
-          }
-          game={game}
-          dispatch={dispatch}
-          events={events}
-          commands={commands}
-          formal
-          reset={reset}
-          pendingChoice={pendingChoice}
-          layout="tabletop"
-        />
+                  ))}
+
+                {d.phase === "awaitingHazards" && !pendingChoice && !d.exploration?.rolls && (
+                  <>
+                    <button
+                      className="map-primary"
+                      onClick={() => dispatch({ type: "rollDungeonExploration" })}
+                    >
+                      掷探索骰并开始结算{" "}
+                    </button>
+                    {canLeaveDungeon(game) && (
+                      <button
+                        className="leave-dungeon"
+                        onClick={() => dispatch({ type: "leaveDungeon" })}
+                      >
+                        离开地牢
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            }
+            game={game}
+            dispatch={dispatch}
+            events={events}
+            commands={commands}
+            formal
+            reset={reset}
+            pendingChoice={pendingChoice}
+            layout="tabletop"
+          />
+        </ExplorationStage.Provider>
       </section>
     </div>
   );

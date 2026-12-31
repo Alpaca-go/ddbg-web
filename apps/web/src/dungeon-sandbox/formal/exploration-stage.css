@@ -1,0 +1,230 @@
+.tt-root--formal .tt-formal-exploration[data-layout="exit"] {
+  grid-template-columns: minmax(0, 0.8fr) minmax(420px, 1.2fr);
+}
+.tt-root--formal .tt-formal-exploration[data-layout="exit"] .leave-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.tt-root--formal .leave-choice .exit-preview strong {
+  color: #ffce8a;
+  font-size: 16px;
+}
+.journey-stage {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(150deg, #241a11f5, #100e0cf5);
+  border: 1px solid #6f5336;
+  padding: clamp(10px, 1.2vw, 19px);
+  gap: clamp(10px, 2vh, 22px);
+  overflow: auto;
+}
+.stage-content {
+  flex: 1 0 auto;
+  display: grid;
+  min-width: 0;
+}
+.journey-stage .route-review,
+.route-map header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  gap: 10px;
+  color: #e7c997;
+  background: #18110c;
+}
+.journey-stage .route-review strong {
+  font: bold 17px var(--display);
+}
+.route-map {
+  margin: auto;
+  padding: 10px;
+  width: min(84vw, 83vh);
+  border: 1px solid var(--tt-gold);
+  background: var(--tt-panel);
+}
+.route-map::backdrop {
+  background: #060402c9;
+}
+.route-map .tt-formal-exploration__map-slab {
+  height: min(72vh, 70vw);
+}
+.stage-content .exploration-dice {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.stage-content .exploration-dice header {
+  font: bold clamp(17px, 1.35vw, 22px) var(--display);
+  color: #f9d292;
+  min-height: 30px;
+}
+.stage-content .exploration-dice header small {
+  font:
+    14px "Microsoft YaHei UI",
+    sans-serif;
+}
+.stage-content .exploration-dice ol {
+  grid-auto-rows: minmax(55px, 1fr);
+  gap: clamp(4px, 0.9vh, 10px);
+}
+.stage-content .exploration-dice li {
+  grid-template-columns: minmax(4em, 19%) minmax(0, 1fr);
+  min-height: 0;
+  padding-inline: 6px 10px;
+}
+.stage-content .exploration-dice li > strong {
+  font: bold clamp(15px, 1.18vw, 20px) var(--display);
+}
+.stage-content .exploration-dice li > div > :is(span, button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 3px;
+  font-size: clamp(14px, 1.12vw, 18px);
+  flex-wrap: wrap;
+  min-height: clamp(42px, 8vh, 80px);
+  margin: 0;
+}
+.stage-content .exploration-dice button {
+  border-color: #c8944e;
+  background: linear-gradient(#51351e, #322315);
+  color: #ffdfa5;
+}
+.stage-content .exploration-dice .provision-symbol {
+  width: clamp(24px, 2.4vw, 42px);
+}
+.stage-content .exploration-dice li > div > span[data-related="true"] {
+  border: 1px dashed #c7995a;
+  background: #33261a;
+}
+.stage-content .exploration-dice li > div > span[data-current="true"] {
+  border: 2px solid #ffdb90;
+  color: #ffda99;
+}
+.stage-content .exploration-dice li > div > span[data-resolved="true"] {
+  color: #b6ac9c;
+  background: transparent;
+}
+.journey-stage .exploration-stock {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  border-top: 1px solid #735739;
+  padding-top: 10px;
+}
+.journey-stage .exploration-stock > span {
+  flex: 1 1 auto;
+  padding: 6px 4px;
+  text-align: center;
+  background: #241d16;
+  color: #e7d4b5;
+}
+.journey-stage .exploration-stock [data-empty="true"] {
+  color: #aba092;
+}
+.journey-stage .exploration-stock [data-relevant="true"] {
+  outline: 1px solid #e0af64;
+  color: #ffdb93;
+}
+.tt-root--formal [data-layout="rolls"] .tt-scouting-tabletop .roll-decision {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.roll-next {
+  display: block;
+  margin-top: 10px;
+  color: #d2be9f;
+}
+.tt-root--formal [data-layout="rolls"] .hazard-plan header strong {
+  font-size: clamp(18px, 1.5vw, 23px);
+}
+.tt-root--formal [data-layout="rolls"] .hazard-plan header small {
+  font-size: 14px;
+}
+.tt-root--formal [data-layout="rolls"] .hazard-plan > div {
+  grid-template-columns: 1fr;
+  margin-block: 12px;
+}
+.tt-root--formal [data-layout="rolls"] .hazard-plan button > span:last-child {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  justify-content: space-between;
+}
+.tt-root--formal [data-layout="rolls"] .hazard-plan button small {
+  margin: 0;
+  font-size: 14px;
+}
+.tt-root--formal .stage-content [data-curio-variant] {
+  display: grid;
+  align-content: center;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  gap: 10px;
+}
+.tt-root--formal .stage-content .dungeon-room-card-row {
+  grid-template-columns: min(40%, 24vh) 1fr;
+  gap: 16px;
+}
+.stage-content [data-curio-variant] h3 {
+  color: #ffdc9b;
+  font: bold 21px var(--display);
+  margin-bottom: 8px;
+}
+.stage-content .card-face__print {
+  width: 100%;
+  max-height: 31vh;
+  object-fit: contain;
+}
+.tt-root--formal .stage-content .curio-row-list {
+  padding: 0;
+  display: grid;
+  gap: 5px;
+}
+.stage-content .curio-row-item__summary {
+  font-size: 14px;
+}
+.gear-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+}
+.gear-source details[open] {
+  flex-basis: 100%;
+}
+@media (max-height: 700px) {
+  .tt-root--formal [data-layout="rolls"] .hazard-plan > div {
+    margin-block: 6px;
+  }
+  .stage-content .card-face__print {
+    max-height: 25vh;
+  }
+  .stage-content .tt-curio-teaser {
+    display: none;
+  }
+}
+@container (max-width: 745px) {
+  .tt-formal-exploration:has(.journey-stage) {
+    overflow-y: auto;
+    grid-auto-rows: auto;
+  }
+}
+
+@media (max-height: 700px) {
+  .tt-root--formal [data-layout="rolls"]:has(.exploration-tool[open]) .hazard-plan button {
+    min-height: 36px;
+    padding: 5px;
+  }
+  .tt-root--formal [data-layout="rolls"] .exploration-tool[open] .supply-use-row {
+    padding-block: 3px;
+  }
+}

@@ -16,6 +16,7 @@ import { CampaignIcon } from "../../card-art/campaign-art";
 import { provisionLabels } from "../../shared/provision-labels";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { supplyFaces, supplyUses } from "../../shared/provision-groups";
+import { hazardSupply } from "../../shared/dungeon-choice-actor";
 
 const knownRisk: Record<keyof typeof roomKindLabels, string> = {
   empty: "通常可直接清理",
@@ -151,8 +152,7 @@ export function RouteOptions({
   );
 }
 
-export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQuest: () => void }) {
-  const d = game.dungeon!;
+export function ExplorationStock({ d, active }: { d: DungeonState; active?: string | undefined }) {
   const supply = d.explorationSetup?.provisions ?? [];
   const questItems = supply.filter((p) => isQuestProvisionId(p.id)).length;
   const rest = d.darkest?.excavation?.originalRest ?? d.rest;
@@ -164,6 +164,38 @@ export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQue
       : camp
         ? camp.total + " 点"
         : "无";
+  return (
+    <div aria-label="探索补给" className="exploration-stock">
+      {supplyFaces.map((id) => {
+        const label = provisionLabels[id];
+        const count = supply.filter((p) => p.face === id && !isQuestProvisionId(p.id)).length;
+        return (
+          <span
+            key={id}
+            data-empty={count === 0}
+            data-relevant={active && hazardSupply(active) === id}
+            title={supplyUses[id]}
+          >
+            <ProvisionIcon face={id} />
+            {id === "tool" ? "工具" : label} <b>{count}</b>
+          </span>
+        );
+      })}
+      {questItems > 0 && (
+        <span>
+          <ProvisionIcon face="potion" />
+          任务药水 <b>{questItems}</b>
+        </span>
+      )}
+      <span data-testid="tabletop-firewood">
+        柴火 <b>{firewood}</b>
+      </span>
+    </div>
+  );
+}
+
+export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQuest: () => void }) {
+  const d = game.dungeon!;
   const objective = questObjectiveProgressLine(game);
   const threat = dungeonThreatHint(d);
   const details =
@@ -187,27 +219,7 @@ export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQue
           迫近威胁 · {threat}
         </small>
       )}
-      <div aria-label="探索补给">
-        {supplyFaces.map((id) => {
-          const label = provisionLabels[id];
-          const count = supply.filter((p) => p.face === id && !isQuestProvisionId(p.id)).length;
-          return (
-            <span key={id} data-empty={count === 0} title={supplyUses[id]}>
-              <ProvisionIcon face={id} />
-              {id === "tool" ? "工具" : label} <b>{count}</b>
-            </span>
-          );
-        })}
-        {questItems > 0 && (
-          <span>
-            <ProvisionIcon face="potion" />
-            任务药水 <b>{questItems}</b>
-          </span>
-        )}
-        <span data-testid="tabletop-firewood">
-          柴火 <b>{firewood}</b>
-        </span>
-      </div>
+      <ExplorationStock d={d} />
     </div>
   );
 }
