@@ -13,12 +13,14 @@ export function DungeonQuestMapFrame({
   onSelectRoomNode,
   selectedRoomNodeId,
   destinations = [],
+  offered = [],
 }: {
   readonly game: GameState;
   readonly map: DungeonLayout;
   readonly preview: boolean;
   readonly onSelectRoomNode?: (roomNodeId: string) => void;
   readonly destinations?: readonly string[];
+  readonly offered?: readonly string[];
   readonly selectedRoomNodeId?: string | null;
 }) {
   const d = game.dungeon!;
@@ -58,6 +60,11 @@ export function DungeonQuestMapFrame({
                   ? "route-edge"
                   : undefined
               }
+              data-offered={
+                (a === d.position && offered.includes(b)) ||
+                (b === d.position && offered.includes(a)) ||
+                undefined
+              }
               stroke="#827d72"
               strokeWidth="0.7"
               data-planned={
@@ -79,14 +86,22 @@ export function DungeonQuestMapFrame({
           const site = preview ? undefined : publicSite(d, n.id);
           const isPartyHere = !preview && d.position === n.id;
           const destination = destinations.includes(n.id);
+          const canPreview = offered.includes(n.id);
           const selectable =
+            canPreview ||
             destination ||
             Boolean(onSelectRoomNode && room?.revealed && n.kind !== "dot" && n.kind !== "start");
           return (
             <g
               key={n.id}
               aria-label={
-                destination ? "选择路线至 " + n.id : selectable ? "查看房间 " + n.id : undefined
+                destination
+                  ? "选择路线至 " + n.id
+                  : canPreview
+                    ? "查看前往 " + n.id + " 的可选路线"
+                    : selectable
+                      ? "查看房间 " + n.id
+                      : undefined
               }
               data-visibility={site?.state}
               data-party={isPartyHere}
@@ -98,6 +113,7 @@ export function DungeonQuestMapFrame({
               }
               data-site={room?.revealed ? (room.cleared ? "cleared" : room.kind) : undefined}
               data-route={destination}
+              data-offered={canPreview || undefined}
               data-testid={`dungeon-node-${n.id}`}
               className={[
                 selectable ? "dungeon-node--pick" : "",
@@ -106,8 +122,9 @@ export function DungeonQuestMapFrame({
               ].join(" ")}
               onClick={
                 selectable
-                  ? () => {
-                      onSelectRoomNode?.(n.id);
+                  ? (event) => {
+                      // 同一次双击不能把刚打开的路线预览直接提交。
+                      if (event.detail <= 1) onSelectRoomNode?.(n.id);
                     }
                   : undefined
               }
@@ -116,7 +133,7 @@ export function DungeonQuestMapFrame({
                   ? (e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
-                        onSelectRoomNode?.(n.id);
+                        if (!e.repeat) onSelectRoomNode?.(n.id);
                       }
                     }
                   : undefined

@@ -1,5 +1,8 @@
 import { roomKindLabels } from "../labels";
-import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
+import {
+  basicQuests,
+  questPrintedXpCap,
+} from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { useState } from "react";
 import "./expedition-prep.css";
 import { CampaignIcon } from "../../card-art/campaign-art";
@@ -39,71 +42,212 @@ export type QuestCardOption = {
   readonly flatXp?: 3;
 };
 
-const deepHorrorsGoal =
-  "每击杀一只 Uca Major 得 1 XP，最多 3 XP。额外抽到的同名怪和撤退前的击杀都计入。";
+type Goal = { goal: string; xp: string; condition?: string };
 
-// 选择任务时的中文速览。规则与发放数量仍以引擎结算为准。
-const questGoals: Partial<Record<BasicQuestId, string>> = {
-  "quest:weald:p006": "每击杀 1 只 Hateful Virago 得 1 XP，最多 3 XP。",
-  "quest:weald:p010":
-    "不掷常规开局补给骰，额外补给照常获得。每带回 2 颗得 1 XP，最多 3 XP，每颗照常换 1 金币。",
-  "quest:weald:p011": "每烧毁 1 棵目标橡树得 1 XP，最多 3 XP。烧毁目标和结束战斗分别结算。",
-  "quest:warrens:p004":
-    "目标房先部署一只 II 级 Large Carrion Eater，再用 I 级怪物补满姿态。每击杀一只得 1 XP，最多 3 XP。",
-  "quest:p004": "目标房为 7 号房。英雄在指定区域用 2 行动取回骨骸，每份 1 XP。取回后才能清理。",
-  "quest:p005": "每清理一间奇物房得 1 XP。奇物房必有战斗，部署包含一只 II 级怪物。",
-  "quest:p009":
-    "目标房生成 1 只 III 级 Bone Bearer。若死灵法师 II 的首战威胁生效，先额外生成 Bone Captain。每清理一间目标房得 1 XP。",
-  "quest:p010": "3 瓶任务药水只用于净化。守卫战获胜后花 2 行动和 1 瓶任务药水净化喷泉，每座 1 XP。",
-  "quest:weald:p001": "每带回一个坏死真菌得 1 XP。目标房战斗获胜时至少保留一个未被砸碎的真菌。",
-  "quest:weald:p002": "揭示目标房时使用 9 号房间卡，开战部署 II 级 Crone。每击杀一只得 1 XP。",
-  "quest:weald:p003":
-    "额外携带 3 枚药水。到 5 号目标房的指定区域花 1 行动和 1 枚药水消毒，每棵橡树 1 XP。",
-  "quest:weald:p004": "每清理一个巢穴得 1 XP。巢穴只部署怪物。",
-  "quest:weald:p005": "每清理两间房得 1 XP。开战掷 d10，超过光照时首轮怪物先攻牌全部置顶。",
-  "quest:cove:p001": `在 2、5 或 8 号目标房的 A 区花 2 行动取样。每 ${testTheWatersQuest.roomsPerXp} 份水样得 1 XP，最多记录 ${testTheWatersQuest.maxSamples} 份。`,
-  "quest:cove:p002": "每清理两间房得 1 XP。奇物房必有战斗。",
-  "quest:cove:p003": "目标房优先部署一只 Uca Major，再从怪物牌堆补齐。" + deepHorrorsGoal,
-  "quest:cove:p008":
-    "目标房先部署 Uca Major 和 Squiffy Ghast，再从怪物牌堆补抽一张。" + deepHorrorsGoal,
-  "quest:cove:p004": "每清理一间巢穴得 1 XP。击杀海湾怪物的英雄承受腐蚀 2，持续 3 回合。",
-  "quest:cove:p005":
-    "净化一个异界印记得 1 XP。在目标房指定区域弃一枚药水，每战一次。开局可将补给转为药水。",
-  "quest:cove:p014":
-    "在 7 号目标房的绿星区搜寻，掷出 4–8 可找到神像。每艘沉船限 1 个，每找到 1 个神像得 1 XP，最多 3 XP。",
-  "quest:cove:p015":
-    "在 1、5 或 9 号目标房的红星区花 1 行动净化污染饰品。每间限 1 件，每净化 1 件饰品得 1 XP，最多 3 XP。",
-  "quest:warrens:p008":
-    "开局额外获得 3 份食物。可在已清理的空房花费 1 份食物诱敌，每击杀一只 Swine Skiver 得 1 XP，最多 3 XP。",
-  "quest:warrens:p005": "每清理一间目标房得 1 XP。目标房为 6 号房，只部署怪物。",
+const deepHorrors = "每击杀一只 Uca Major 得 1 XP";
+const deepHorrorsNote = "额外抽到的同名怪与撤退前的击杀均计入。";
+
+// 同一份说明用于对比区、任务详情和原卡放大。发放数量仍由引擎结算。
+const questGoals: Partial<Record<BasicQuestId, Goal>> = {
+  "quest:weald:p006": { goal: "击杀 Hateful Virago", xp: "每击杀 1 只得 1 XP" },
+  "quest:weald:p010": {
+    goal: "带回补给",
+    xp: "每带回 2 颗得 1 XP，每颗照常兑换 1 金",
+    condition: "不掷常规开局补给骰，仍可获得额外补给。",
+  },
+  "quest:weald:p011": {
+    goal: "烧毁目标橡树",
+    xp: "每烧毁 1 棵得 1 XP",
+    condition: "烧毁目标和结束战斗分别结算。",
+  },
+  "quest:warrens:p004": {
+    goal: "击杀 Large Carrion Eater",
+    xp: "每击杀 1 只得 1 XP",
+    condition: "目标房先部署一只 II 级 Large Carrion Eater，再用 I 级怪物补满姿态。",
+  },
+  "quest:p004": {
+    goal: "在 7 号目标房取回骨骸",
+    xp: "每份骨骸得 1 XP",
+    condition: "在指定区域花 2 行动取回骨骸，取回后才能清理。",
+  },
+  "quest:p005": {
+    goal: "清理奇物房",
+    xp: "每清理 1 间得 1 XP",
+    condition: "奇物房必有战斗，含一只 II 级怪物。",
+  },
+  "quest:p009": {
+    goal: "清理目标房",
+    xp: "每清理 1 间得 1 XP",
+    condition:
+      "目标房生成 III 级 Bone Bearer。死灵法师 II 首战威胁生效时，先额外生成 Bone Captain。",
+  },
+  "quest:p010": {
+    goal: "击败守卫并净化喷泉",
+    xp: "每座喷泉得 1 XP",
+    condition: "获胜后花 2 行动和 1 瓶任务药水净化。3 瓶任务药水只用于净化。",
+  },
+  "quest:weald:p001": {
+    goal: "带回坏死真菌",
+    xp: "每带回 1 个得 1 XP",
+    condition: "目标房获胜时，至少保留 1 个未被砸碎的真菌。",
+  },
+  "quest:weald:p002": {
+    goal: "击杀 Crone",
+    xp: "每击杀 1 只得 1 XP",
+    condition: "目标房使用 9 号房间卡，开战部署 II 级 Crone。",
+  },
+  "quest:weald:p003": {
+    goal: "在 5 号目标房消毒橡树",
+    xp: "每棵橡树得 1 XP",
+    condition: "额外携带 3 枚药水。指定区域每次花 1 行动和 1 枚药水。",
+  },
+  "quest:weald:p004": { goal: "清理巢穴", xp: "每清理 1 间得 1 XP", condition: "巢穴只部署怪物。" },
+  "quest:weald:p005": {
+    goal: "清理房间",
+    xp: "每清理 2 间得 1 XP",
+    condition: "开战掷 d10，超过光照时首轮怪物先攻牌全部置顶。",
+  },
+  "quest:cove:p001": {
+    goal: "在目标房取水样",
+    xp: "每 " + testTheWatersQuest.roomsPerXp + " 份水样得 1 XP",
+    condition:
+      "2、5 或 8 号房的 A 区花 2 行动取样，最多记录 " + testTheWatersQuest.maxSamples + " 份。",
+  },
+  "quest:cove:p002": { goal: "清理房间", xp: "每清理 2 间得 1 XP", condition: "奇物房必有战斗。" },
+  "quest:cove:p003": {
+    goal: "击杀 Uca Major",
+    xp: deepHorrors,
+    condition: "目标房先部署 Uca Major，再从怪物牌堆补齐。" + deepHorrorsNote,
+  },
+  "quest:cove:p008": {
+    goal: "击杀 Uca Major",
+    xp: deepHorrors,
+    condition: "目标房先部署 Uca Major 和 Squiffy Ghast，再补抽一张。" + deepHorrorsNote,
+  },
+  "quest:cove:p004": {
+    goal: "清理巢穴",
+    xp: "每清理 1 间得 1 XP",
+    condition: "击杀海湾怪物的英雄承受腐蚀 2，持续 3 回合。",
+  },
+  "quest:cove:p005": {
+    goal: "净化异界印记",
+    xp: "每净化 1 个得 1 XP",
+    condition: "在目标房指定区域弃 1 枚药水，每战一次。开局可将补给转为药水。",
+  },
+  "quest:cove:p014": {
+    goal: "在沉船搜寻神像",
+    xp: "每找到 1 个神像得 1 XP",
+    condition: "7 号目标房的绿星区掷出 4–8 可找到神像，每艘限 1 个。",
+  },
+  "quest:cove:p015": {
+    goal: "净化污染饰品",
+    xp: "每净化 1 件饰品得 1 XP",
+    condition: "1、5 或 9 号目标房的红星区花 1 行动净化，每间限 1 件。",
+  },
+  "quest:warrens:p008": {
+    goal: "诱敌并击杀 Swine Skiver",
+    xp: "每击杀 1 只得 1 XP",
+    condition: "开局额外获得 3 份食物。可在已清理的空房花 1 份食物诱敌。",
+  },
+  "quest:warrens:p005": {
+    goal: "清理目标房",
+    xp: "每清理 1 间得 1 XP",
+    condition: "目标房为 6 号房，只部署怪物。",
+  },
 };
 
-export function questReward(quest: QuestCardOption): string {
-  const goal = questGoals[quest.id];
-  if (goal) return goal;
+function questGoal(quest: QuestCardOption): Goal {
+  const special = questGoals[quest.id];
+  if (special) return special;
   switch (quest.xpKind) {
     case "flat":
-      return "击败首领并回村后，每名英雄与驿站各得 " + (quest.flatXp ?? 3) + " XP。";
+      return { goal: "击败首领并回村", xp: "每名英雄与驿站各得 " + (quest.flatXp ?? 3) + " XP" };
     case "broughtBack":
-      return "每带回 1 个坏死真菌得 1 XP，最多 3 XP。任务目标与带回数量分别结算。";
+      return {
+        goal: "带回坏死真菌",
+        xp: "每带回 1 个得 1 XP",
+        condition: "任务目标与带回数量分别结算。",
+      };
     case "returnedTrinkets":
-      return "每个巢穴的首个宝箱含一件 II 级饰品。每交还一件本次地牢获得的 II 级饰品得 1 XP，最多 3 XP。";
+      return {
+        goal: "交还本次取得的 II 级饰品",
+        xp: "每交还 1 件得 1 XP",
+        condition: "每个巢穴的首个宝箱含一件 II 级饰品。",
+      };
     case "gold":
-      return "每清理一间巢穴奖励 10 金币。至少清理一间后可捐款，每 20 金币得 1 XP，最多 3 XP。";
+      return {
+        goal: "清理巢穴并捐款",
+        xp: "每捐 20 金得 1 XP",
+        condition: "每清理 1 间巢穴奖励 10 金。至少清理 1 间后才能捐款。",
+      };
     case "camp":
-      return "在已清理的空房消耗 1 份火把或工具设营，每次得 1 XP，最多 3 XP。";
+      return {
+        goal: "在已清理的空房设营",
+        xp: "每次设营得 1 XP",
+        condition: "每次消耗 1 份火把或工具。",
+      };
   }
   const units = {
-    all: "间房",
-    treasure: "间宝藏房",
-    lair: "间巢穴",
-    curio: "间奇物房",
-    dark: "间已点亮暗房",
-    objective: "个目标",
+    all: "房间",
+    treasure: "宝藏房",
+    lair: "巢穴",
+    curio: "奇物房",
+    dark: "已点亮的暗房",
+    objective: "目标",
   };
-  const per = quest.roomsPerXp ?? 1;
-  const max = quest.maxRooms ? "，最多 " + Math.floor(quest.maxRooms / per) + " XP" : "";
-  return "每清理 " + per + " " + units[quest.xpKind] + "得 1 XP" + max + "。";
+  return {
+    goal: "清理" + units[quest.xpKind],
+    xp:
+      "每清理 " +
+      (quest.roomsPerXp ?? 1) +
+      " " +
+      (quest.xpKind === "objective" ? "个" : "间") +
+      "得 1 XP",
+  };
+}
+
+function xpCap(quest: QuestCardOption) {
+  const printed = basicQuests.find((q) => q.id === quest.id);
+  if (!printed || printed.xpKind === "flat") return "";
+  // 此处展示卡面的经验上限，不用尚未产生的带回数量推测本次奖励。
+  const cap = printed.xpKind === "broughtBack" ? 3 : questPrintedXpCap(printed);
+  return "上限 " + cap + " XP";
+}
+
+export function questReward(quest: QuestCardOption): string {
+  const info = questGoal(quest);
+  return (
+    [info.goal, info.xp, xpCap(quest)].filter(Boolean).join(" · ") + "。" + (info.condition ?? "")
+  );
+}
+
+function QuestComparison({ quest }: { quest: QuestCardOption }) {
+  const info = questGoal(quest);
+  return (
+    <div className="quest-brief" id={"brief-" + quest.id}>
+      <div>
+        <span>
+          <CampaignIcon name="map" />
+          {questLocation(quest)}
+        </span>
+        {quest.restPoints !== null && <span>休息 {quest.restPoints} 点</span>}
+        <span>{xpCap(quest)}</span>
+      </div>
+      <dl>
+        <dt>目标</dt>
+        <dd>{info.goal}</dd>
+        <dt>奖励</dt>
+        <dd>{info.xp}</dd>
+        {info.condition && (
+          <>
+            <dt>条件</dt>
+            <dd>{info.condition}</dd>
+          </>
+        )}
+      </dl>
+      <small className="quest-mix">{roomMix(quest.id)}</small>
+    </div>
+  );
 }
 
 export function QuestGoalNotes({ quest }: { readonly quest: QuestCardOption }) {
@@ -200,17 +344,7 @@ export function QuestPair({
               查看原卡
             </button>
           </div>
-          <div className="quest-brief" id={"brief-" + quest.id}>
-            <div>
-              <span>
-                <CampaignIcon name="map" />
-                {questLocation(quest)}
-              </span>
-              {quest.restPoints !== null && <span>休息 {quest.restPoints} 点</span>}
-            </div>
-            <p>{questReward(quest)}</p>
-            <small className="quest-mix">{roomMix(quest.id)}</small>
-          </div>
+          <QuestComparison quest={quest} />
         </article>
       ))}
       <CardInspectModal payload={inspect} onClose={() => setInspect(null)} />

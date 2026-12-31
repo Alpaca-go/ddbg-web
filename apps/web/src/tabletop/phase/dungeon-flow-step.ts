@@ -31,7 +31,8 @@ export function dungeonFlowStep(game: GameState): string {
   const choice = d.pending?.id ?? "";
   if (d.hamlet?.finalPreparation && choice.startsWith("dungeon-starting-provisions:"))
     return "为最终战选择补给，已掷结果保留";
-  if (choice.startsWith("dungeon-exit:")) return "核对任务进度与返程收益，全员同意后离开地牢";
+  if (choice.startsWith("dungeon-rest:")) return "分配休息点，确认后生效";
+  if (choice.startsWith("dungeon-exit:")) return "确认离开与返程收益";
   if (choice.startsWith("hamlet-next-quest:"))
     return d.pending?.options.length === 1
       ? "查看本次任务，确认后出征"
@@ -60,7 +61,7 @@ export function dungeonFlowStep(game: GameState): string {
     const today = "村庄第 " + d.hamlet.day + " 天 · ";
     if (choice || d.hamlet.phase === "eventBlocked") return today + "完成当前选择";
     if (d.hamlet.phase === "awaitingCaretaker") return today + "开始看守人行动";
-    if (d.hamlet.phase === "heroActions") return today + "按姿态顺序访问建筑，或跳过当前英雄的行动";
+    if (d.hamlet.phase === "heroActions") return today + "选择本次行动";
     return today + "查看村庄事件";
   }
   if (d.hamletReturn?.phase === "complete") {
@@ -104,7 +105,7 @@ export function dungeonFlowStep(game: GameState): string {
     const active = d.roomCards?.active;
     if (!active) return here + "抽房间牌并匹配战斗板块";
     if (d.darkest?.ordinaryDeployment || d.monsterPool?.active)
-      return here + "核对守卫部署，进入房间战斗";
+      return here + "核对守卫部署与地形，进入房间战斗";
     if (!active.tileId || d.roomCards?.cards.find((c) => c.id === active.cardId)?.boss)
       return here + "查看房间牌与战斗准备";
     return here + (d.darkest ? "布置房间怪物" : "查看区域效果，抽取怪物并记录部署");
@@ -119,8 +120,8 @@ export function dungeonFlowStep(game: GameState): string {
       : route + " · 每人 " + d.exploration.dicePerHero + " 骰，准备掷骰";
   }
   if (d.phase === "awaitingProvisions" || (d.startingProvisionChoices?.length ?? 0) > 0) {
-    if (needsInitialThreat(d)) return "入口：先确定迫近威胁，再领取开局补给";
-    return "入口：领取开局补给后进入探索";
+    if (needsInitialThreat(d)) return "入口 · 抽取迫近威胁";
+    return "入口 · 领取开局补给";
   }
-  return "查看地图，选择下一段探索";
+  return "选择下一段探索";
 }

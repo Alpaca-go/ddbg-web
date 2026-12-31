@@ -266,9 +266,11 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await page.goto("/?phase=3&play=1");
   await seedLocalQuestSave(page, journey.save);
   await loadQuestAndWait(page);
+  await page.getByRole("button", { name: "建筑升级", exact: true }).click();
   await page.getByRole("button", { name: "升级生存专家（20 金）", exact: true }).click();
   await page.getByRole("button", { name: "确认支付 20 金" }).click();
   await expect(page.getByTestId("hamlet-buildings")).toContainText("生存专家 II");
+  await page.getByRole("button", { name: "本日安排", exact: true }).click();
   const gold = journey.game.dungeon!.gold - 20;
   const abbey = page.locator('.town-map [data-building="abbey"]');
   await expect(abbey).toContainText("可访问");
@@ -281,7 +283,11 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await expect(services).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(abbey).toBeFocused();
+  await expect(map).toBeVisible();
+  await page.getByRole("button", { name: "全部服务", exact: true }).click();
   await expect(page.getByRole("region", { name: "所有村庄服务" })).toBeVisible();
+  await page.getByRole("button", { name: "返回村庄地图", exact: true }).click();
+
   await abbey.press("Enter");
   await expect(services).toBeFocused();
   await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${gold}`);
@@ -312,15 +318,21 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HELLION/);
   await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${gold - 3}`);
   await page.getByRole("button", { name: "Intimidate：移出当天看守人", exact: true }).click();
+  await page.locator('.town-map [data-building="survivalist"]').click();
   await page
     .getByRole("button", { name: "生存专家 II：下次任务 +2 颗补给骰（3 金）", exact: true })
     .click();
   await expect(page.getByTestId("next-quest-provisions")).toContainText("强盗 +2");
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*VESTAL/);
   await expect(
-    page.getByRole("button", { name: "Pray：自身压力 −9，Debuff 6t", exact: true }),
+    page.getByRole("button", {
+      name: "Pray：自身压力 −9，减益（被敌人攻击时对方暴击值 +1）6 回合",
+      exact: true,
+    }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Chant：全体压力 −1，Buff 3t", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Chant：全体压力 −1，增益（自身暴击值 +1）3 回合", exact: true })
+    .click();
   const caretaker = page.getByRole("button", { name: "开始第 2 天看守人", exact: true });
   await expect(caretaker).toBeInViewport({ ratio: 1 });
   await caretaker.click();
@@ -338,6 +350,7 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
   await seedLocalQuestSave(page, abbeyReplacementSave);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.locator('.town-map [data-building="abbey"]').click();
   await page
     .getByRole("button", { name: "修道院 II：获得 1 张正面怪癖（3 金）", exact: true })
     .click();
@@ -345,7 +358,10 @@ test("Phase 4：修道院首次获得与第四怪癖待选、奖励和Chant跨�
     page.getByText("修道院获得第四怪癖：选择替换已有正面怪癖，或弃置新卡", { exact: true }),
   ).toBeVisible();
   await expect(page.getByLabel("村庄行动").getByRole("button")).toHaveCount(0);
+  await page.getByRole("button", { name: "建筑升级", exact: true }).click();
   await expect(page.getByRole("button", { name: "升级酒馆（20 金）", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "本日安排", exact: true }).click();
+
   const replacementGold = abbeyReplacement.state.dungeon!.gold;
   await expect(page.getByTestId("dungeon-gold")).toHaveText(`共享金币：${replacementGold}`);
   await saveQuestAndWait(page);
@@ -483,11 +499,10 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await page.getByRole("button", { name: "抽村庄事件", exact: true }).click();
   await page.getByRole("button", { name: "开始首日看守人", exact: true }).click();
   await expect(page.getByTestId("stagecoach-tokens")).toContainText("驿站等待英雄代币：2 枚");
-  const actorLabel = page
-    .getByTestId("hamlet-event")
-    .locator("p")
-    .filter({ hasText: "当前行动英雄：" });
+  const actorLabel = page.getByTestId("hamlet-event").locator(".handoff-action strong");
   const currentActor = await actorLabel.innerText();
+  expect(currentActor).toContain("十字军");
+  await page.getByRole("button", { name: "建筑升级", exact: true }).click();
   await page.getByRole("button", { name: "升级驿站（20 金）", exact: true }).click();
   await page.getByRole("button", { name: "确认支付 20 金" }).click();
   await expect(page.getByTestId("hamlet-buildings")).toContainText("驿站 II");
@@ -495,8 +510,9 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${funded.game.dungeon!.gold - 20}`,
   );
-  await expect(actorLabel).toHaveText(currentActor);
   await expect(page.getByRole("button", { name: "升级驿站（20 金）", exact: true })).toBeEnabled();
+  await page.getByRole("button", { name: "本日安排", exact: true }).click();
+  await expect(actorLabel).toHaveText(currentActor);
   await saveQuestAndWait(page);
   await page.reload();
   await loadQuestAndWait(page);
@@ -517,7 +533,10 @@ test("Phase 4：自然村庄事件、付费驿站升级与跨日封锁保存刷�
   await page.getByRole("button", { name: "抽村庄事件", exact: true }).click();
   await expect(page.getByTestId("hamlet-event")).toContainText("Labor Force");
   await expect(page.getByTestId("hamlet-event")).toContainText("请选择免费升级一栋建筑");
+  await page.getByRole("button", { name: "建筑升级", exact: true }).click();
   await expect(page.getByRole("button", { name: "升级酒馆（20 金）", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "本日安排", exact: true }).click();
+
   await saveQuestAndWait(page);
   await page.reload();
   await loadQuestAndWait(page);
@@ -553,6 +572,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await seedLocalQuestSave(page, graveyard.save);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.locator('.town-map [data-building="graveyard"]').click();
   await page
     .getByRole("button", { name: "墓地：免费获得美德；下次压力到10直接死亡", exact: true })
     .click();
@@ -562,10 +582,14 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   );
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HELLION/);
   await saveQuestAndWait(page);
+  await page.getByRole("button", { name: "结算记录", exact: true }).click();
   const virtueLabel = await page.getByTestId("hamlet-virtues").innerText();
+  expect(virtueLabel).toContain("十字军");
   await page.reload();
   await loadQuestAndWait(page);
+  await page.getByRole("button", { name: "结算记录", exact: true }).click();
   await expect(page.getByTestId("hamlet-virtues")).toHaveText(virtueLabel);
+  await page.getByRole("button", { name: "本日安排", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "墓地：免费获得美德；下次压力到10直接死亡", exact: true }),
   ).toHaveCount(0);
@@ -600,6 +624,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await seedLocalQuestSave(page, nomad.save);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.locator('.town-map [data-building="nomadWagon"]').click();
   await page.getByRole("button", { name: "访问游商马车I：陈列与购买饰品", exact: true }).click();
   // 比较实际商品身份、名称、等级与价格，图片加载／占位文案不属于陈列状态。
   const readNomadDisplay = () =>
@@ -648,6 +673,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await seedLocalQuestSave(page, nomadSale.save);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.locator('.town-map [data-building="nomadWagon"]').click();
   await page.getByRole("button", { name: "访问游商马车I：陈列与购买饰品", exact: true }).click();
   const saleDisplay = await readNomadDisplay();
   await page.getByRole("button", { name: /^出售 / }).click();
@@ -683,6 +709,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await seedLocalQuestSave(page, journey.save);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.locator('.town-map [data-building="blacksmith"]').click();
   await page.getByRole("button", { name: "铁匠 I：Smite → II（1金）", exact: true }).click();
   await expect(page.getByTestId("blacksmith-plan")).toContainText("十字军 Smite II");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
@@ -708,6 +735,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await seedLocalQuestSave(page, guild.save);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.locator('.town-map [data-building="guild"]').click();
   await page.getByRole("button", { name: "访问公会：永久升级英雄/技能", exact: true }).click();
   await saveQuestAndWait(page);
   await page.reload();
@@ -752,6 +780,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await expect(page.getByTestId("hamlet-event")).toContainText(
     new RegExp(`当前行动英雄：\\s*${guildStat.name}`),
   );
+  await page.locator('.town-map [data-building="guild"]').click();
   await page.getByRole("button", { name: "访问公会：永久升级英雄/技能", exact: true }).click();
   await saveQuestAndWait(page);
   await page.reload();
@@ -790,6 +819,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await seedLocalQuestSave(page, higherNomadSave);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.locator('.town-map [data-building="nomadWagon"]').click();
   await page.getByRole("button", { name: "访问游商马车III：陈列与购买饰品", exact: true }).click();
   await expect(page.getByTestId("nomad-display")).toContainText(" III");
   await expect(page.getByTestId("nomad-display")).toContainText(" II");

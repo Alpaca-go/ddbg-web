@@ -60,6 +60,7 @@ export function ExpeditionStartActions({
       ref={start}
       data-testid="expedition-start-actions"
       data-waiting={pending}
+      data-threat={missing}
       role="group"
       aria-label="领取开局补给"
       tabIndex={-1}
@@ -69,7 +70,7 @@ export function ExpeditionStartActions({
           <p>
             {command.locationBosses
               ? locationBossPoolBlurb(packs, !!command.warrensLevelOneBosses)
-              : "先抽取本幕的迫近威胁，再掷补给骰。"}
+              : "从首领描述卡中抽取本幕威胁，查看它对任务的影响。"}
           </p>
           <button disabled={pending} onClick={() => dispatch(command)}>
             抽取迫近威胁

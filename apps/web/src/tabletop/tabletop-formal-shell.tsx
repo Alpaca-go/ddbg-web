@@ -1,5 +1,5 @@
-import { dungeonChoiceActor } from "../shared/dungeon-choice-actor";
 import { QuestThumb } from "./quest-thumb";
+import { CampaignSaveControls } from "../dungeon-sandbox/save/campaign-save-controls";
 import { CampaignOverview } from "../dungeon-sandbox/campaign-overview";
 import { playerEvent } from "../dungeon-sandbox/player-event";
 import { loadCampaignHistory } from "../dungeon-sandbox/save/quest-save-runtime";
@@ -18,7 +18,6 @@ import {
   encounterForcesRetreatAfterRound,
   QUEST_EVENT_LOG_LIMIT,
   readFinalFormSequence,
-  readInitiativeActor,
   type GameState,
 } from "@ddbg/engine";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
@@ -43,7 +42,6 @@ import type { TabletopHeroState, TabletopQuestMeta, TabletopState } from "./tabl
 import { mergeTabletopDisplayState } from "./use-tabletop-display-state";
 import { useTabletopEntityName } from "./use-tabletop-entity-name";
 import { TabletopFormalUiProvider } from "./tabletop-formal-ui-context";
-import { questObjectiveProgressLine } from "../shared/quest-objective-line";
 import { battleStep } from "../battle/battle-step";
 
 type FormalUiAction =
@@ -318,11 +316,6 @@ export function TabletopFormalShell({
     ],
   );
 
-  const explorationObjective =
-    engineGame && flowPhase === "dungeonExploration"
-      ? questObjectiveProgressLine(engineGame)
-      : null;
-
   const formalResources = useMemo(() => {
     const base = {
       gold: engineGame?.battle?.loot?.gold ?? engineGame?.dungeon?.gold,
@@ -332,19 +325,10 @@ export function TabletopFormalShell({
     };
     if (flowPhase !== "dungeonExploration" || !engineGame?.dungeon) return base;
     const d = engineGame.dungeon;
-    const firewood = d.darkest?.excavation?.originalRest ?? d.rest;
-    const firewoodLabel = firewood
-      ? firewood.used
-        ? "已弃"
-        : d.darkest?.excavation
-          ? "挖掘中"
-          : "可用"
-      : undefined;
     const provisionCount = d.explorationSetup?.provisions.length;
     return {
       ...base,
       ...(provisionCount !== undefined ? { provisionCount } : {}),
-      ...(firewoodLabel ? { firewoodLabel } : {}),
     };
   }, [engineGame, flowPhase]);
 
@@ -393,6 +377,7 @@ export function TabletopFormalShell({
         detailOpen={detailOpen}
       >
         <TabletopTopBar
+          saves={engineGame && !beforeEmbark && <CampaignSaveControls />}
           handoff={currentPlayer?.text}
           overview={engineGame && !beforeEmbark && <CampaignOverview />}
           formalResources={formalResources}
@@ -406,7 +391,6 @@ export function TabletopFormalShell({
           }
           quest={state.quest}
           battle={state.battle}
-          explorationObjective={explorationObjective}
           {...tools}
           questThumb={QuestThumb}
           onSelectQuest={() => selectQuest(state.quest.questCardId)}
@@ -428,7 +412,7 @@ export function TabletopFormalShell({
                 ? state.ui.activeHeroId
                 : flowPhase === "battle"
                   ? (currentPlayer?.actor ?? state.heroes.find((h) => h.isCurrentActor)?.id ?? "")
-                  : (dungeonChoiceActor(engineGame?.dungeon) ?? state.ui.activeHeroId)
+                  : (decisionActor ?? "")
             }
             compact
             dataSource={beforeEmbark ? "setup" : "engine"}
@@ -497,13 +481,6 @@ export function TabletopFormalShell({
             fourRoundLimit={!intermission && encounterForcesRetreatAfterRound(engineGame, 4)}
             encounter={engineGame.battle.encounter}
             revealed={revealedInitiative}
-            candidateIds={Object.fromEntries(
-              (["hero", "monster"] as const).flatMap((side) => {
-                if (!engineGame.battle?.encounter?.deck.includes(side)) return [];
-                const actor = readInitiativeActor(engineGame, side);
-                return actor ? [[side, actor.id]] : [];
-              }),
-            )}
             entityName={entityName}
           />
         )}

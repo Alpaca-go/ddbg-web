@@ -21,7 +21,7 @@ import { TabletopTopBar } from "../../tabletop/sections/tabletop-top-bar";
 import { createFormalDisplayState } from "../../tabletop/phase/formal-display-state";
 import { QUEST_SETUP_STEP } from "../../tabletop/phase/flow-phase";
 import { clearDraft, readDraft, reloadWithDraft } from "./embark-recovery";
-import { EmbarkPartyRosterBar } from "./embark-party-roster-bar";
+import { EmbarkPosition } from "./embark-position";
 import { EmbarkSkillIconPicker } from "./embark-skill-icon-picker";
 import { QuestSaveControls } from "../save/quest-save-controls";
 import { scheduleDraftCompaction } from "../save/automatic-storage";
@@ -77,7 +77,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
   const [skillsConfirmedBySeat, setSkillsConfirmedBySeat] = useState(
     () => draft?.skillsConfirmedBySeat ?? [false, false, false, false],
   );
-  const [focusSeat, focus] = useState<number | null>(null);
+  const [editing, setEditing] = useState<number | "all" | null>(null);
   const [pickedSeat, pick] = useState<number | null>(null);
   const rosterSlotBySeat = party.map((hero) => embarkRosterSlotIndexForStance(hero.stance));
   const partyNames = party.map(
@@ -175,10 +175,12 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
         <main className="muster" aria-busy={loading}>
           <header className="muster-heading">
             <h1>{sandbox ? "自由选关 · 建队" : "开局建队"}</h1>
-            <p>
-              {sandbox
-                ? "点立牌换人，点技能替换。"
-                : "每幕两次普通任务后挑战首领，最终攻入最暗地牢。点立牌换人，点技能替换。"}
+            <p aria-live="polite">
+              {pickedSeat !== null
+                ? "已选" + heroTitles[partyNames[pickedSeat]!] + "，点另一席换位，再点本席取消"
+                : editing !== null
+                  ? "每人选 3 招，点未选技能可直接替换。下方数字是各位置可用招数。"
+                  : "点英雄换人，点技能换招，拖动席位换位。"}
               <button type="button" className="muster-guide" onClick={tools.openGuide}>
                 新手指引
               </button>
@@ -186,6 +188,13 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
           </header>
           <form
             id="muster-form"
+            data-testid="embark-party-roster"
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && !e.currentTarget.querySelector("dialog[open]")) {
+                if (pickedSeat === null) setEditing(null);
+                pick(null);
+              }
+            }}
             inert={loading}
             onSubmit={(event) => {
               event.preventDefault();
@@ -199,16 +208,14 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 .map(({ hero, index }) => {
                   const name = partyNames[index]!;
                   const locked = skillsConfirmedBySeat[index]!;
+                  const expanded = editing === index || editing === "all";
                   const player = seatOwner(table, index);
                   return (
                     <fieldset
                       className="embark-seat-column"
-                      data-linked={focusSeat === index || pickedSeat === index}
+                      data-editing={expanded}
+                      data-linked={pickedSeat === index}
                       data-warning={fits[index]!.count === 0}
-                      onMouseEnter={() => focus(index)}
-                      onMouseLeave={() => focus(null)}
-                      onFocus={() => focus(index)}
-                      onBlur={() => focus(null)}
                       key={index}
                       aria-label={`席位 ${index + 1} · ${stanceLabels[hero.stance]}`}
                     >
@@ -248,12 +255,27 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                           );
                         }}
                       />
+                      <EmbarkPosition
+                        seat={index}
+                        slot={rosterSlotBySeat[index]!}
+                        title={heroTitles[name]}
+                        stance={stanceLabels[hero.stance]}
+                        selected={pickedSeat}
+                        select={pick}
+                        onMoveRosterSeat={moveRosterSeat}
+                      />
                       <div
                         className="embark-seat-skills"
                         role="group"
                         aria-label={`${name} 起始技能（已选 ${hero.skillIds.length}/3）`}
                       >
                         <EmbarkSkillIconPicker
+                          editing={expanded}
+                          onEdit={
+                            editing === "all"
+                              ? undefined
+                              : () => setEditing(expanded ? null : index)
+                          }
                           key={name}
                           seatIndex={index}
                           heroName={name}
@@ -301,6 +323,29 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                     </fieldset>
                   );
                 })}
+            </div>
+            <div className="muster-controls">
+              <button
+                type="button"
+                className="edit-party"
+                aria-expanded={editing === "all"}
+                onClick={() => setEditing(editing === "all" ? null : "all")}
+              >
+                {editing === "all" ? "收起调整" : "全队调整技能与站位"}
+              </button>
+              <div className="formation-brief">
+                <span aria-live="polite">姿态符合 {ready.length}/12</span>
+                <PartyTactics
+                  party={party}
+                  names={partyNames}
+                  healing={healing}
+                  locked={skillsConfirmedBySeat}
+                  onApply={(next) => {
+                    pick(null);
+                    setParty(next);
+                  }}
+                />
+              </div>
             </div>
           </form>
           <aside className="campaign-settings" aria-label="战役设置">
@@ -365,19 +410,10 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 </label>
               ))}
             </fieldset>
-            <p>全英雄可用，出征后锁定内容包。</p>
-            <QuestSaveControls restore={restore} />
+            <p>全部英雄可选，出征后锁定地点。</p>
           </aside>
           <footer className="embark-party-footer">
-            <EmbarkPartyRosterBar
-              partyNames={partyNames}
-              rosterSlotBySeat={rosterSlotBySeat}
-              onMoveRosterSeat={moveRosterSeat}
-              selected={pickedSeat}
-              select={pick}
-              focusSeat={focusSeat}
-              focus={focus}
-            />
+            <QuestSaveControls restore={restore} />
             <div className="muster-next">
               {error ? (
                 <p role="alert">{error}</p>
@@ -390,19 +426,6 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                   {warnings.join("，")}，或调整技能后再出发。也可继续。
                 </p>
               ) : null}
-              <div className="formation-brief">
-                <span aria-live="polite">姿态符合 {ready.length}/12</span>
-                <PartyTactics
-                  party={party}
-                  names={partyNames}
-                  healing={healing}
-                  locked={skillsConfirmedBySeat}
-                  onApply={(next) => {
-                    pick(null);
-                    setParty(next);
-                  }}
-                />
-              </div>
               <button
                 type="submit"
                 form="muster-form"

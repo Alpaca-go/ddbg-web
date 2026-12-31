@@ -40,6 +40,7 @@ test("继续操作保留点击时快捷档，过期读取和跨页写入不覆�
   await expect(status).toContainText("本机快捷档 · 第 " + (before + 1) + " 步后有未保存操作");
   expect(await count()).toBe(before + 1);
   await hold();
+  await click("存档管理");
   await click("读取快捷档");
   await expect(page.locator("body")).not.toHaveAttribute("data-hold-replay", "");
   await click("抽取先攻");
@@ -113,6 +114,7 @@ test("战役加载中断可带编队重载，地牢加载中断仍可保存和�
   await expect(page.getByRole("status")).toContainText("已保存到本机快捷档 · 第 0 步");
   dungeon.reconnect();
   await page.reload();
+  await click("存档管理");
   await click("读取快捷档");
   await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeEnabled();
   await expect(page.getByTestId("campaign-active-packs")).toContainText("Weald");
@@ -126,7 +128,7 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
   await click("进入房间战斗");
   await expect(page.getByRole("alert")).toContainText("战斗版图暂时无法显示");
   await page.context().setOffline(true);
-  await page.getByText("存档文件", { exact: true }).click();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   const file = page.waitForEvent("download");
   await click("导出存档文件");
   const buffer = await readFile(await (await file).path());
@@ -177,9 +179,11 @@ test("读取快捷档时先打开存档位，版图就绪后仍保留名称和�
   });
   const dialog = page.getByRole("dialog", { name: "本机存档位" });
   await page.reload();
+  await click("存档管理");
   await click("读取快捷档");
   try {
     await expect(status).toContainText("已读取本机快捷档");
+    await click("存档管理");
     await click("存档位");
     await dialog.getByLabel("战役名称").fill("守卫战前");
   } finally {
@@ -205,7 +209,7 @@ test("压缩档可续玩，版图载入后文件菜单保持打开，损坏的�
   }
   await expect(status).toContainText("已保存到本机快捷档");
   const quick = await page.evaluate(() => localStorage.getItem("ddbg.core-quest.save.v1")!);
-  await page.getByText("存档文件", { exact: true }).click();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   const download = page.waitForEvent("download");
   await click("导出压缩档 .gz");
   const file = await download;
@@ -225,13 +229,20 @@ test("压缩档可续玩，版图载入后文件菜单保持打开，损坏的�
   await input.setInputFiles(imported);
   try {
     await expect(status).toContainText("已读取存档文件");
-    await page.getByText("存档文件", { exact: true }).click();
+    await page.getByRole("button", { name: "存档管理", exact: true }).click();
     await expect(page.getByText("正在加载地牢版图…")).toBeVisible();
   } finally {
     release();
   }
+  // 先验证版图交接保留菜单。点击菜单外的游戏操作会收起，再次打开后验证损坏导入。
+  const exportFile = page.getByRole("button", { name: "导出存档文件", exact: true });
+  await expect(page.getByTestId("tabletop-view")).toBeVisible();
+  await expect(exportFile).toBeVisible();
+  await expect(page.getByRole("button", { name: "存档管理", exact: true })).toBeFocused();
   await click("掷开局补给骰");
-  await expect(page.getByRole("button", { name: "导出存档文件", exact: true })).toBeVisible();
+  await expect(exportFile).toBeHidden();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
+  await expect(exportFile).toBeVisible();
   await input.setInputFiles({ ...imported, buffer: buffer.subarray(0, -5) });
   await expect(status).toContainText("压缩存档不完整");
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();

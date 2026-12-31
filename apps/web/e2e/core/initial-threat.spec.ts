@@ -28,6 +28,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   expect(saved.snapshot.dungeon.imminentThreatDescriptionCardId).toMatch(/^boss_ability:p/);
   await page.reload();
   const loadStarted = Date.now();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   await page.getByRole("button", { name: "读取快捷档", exact: true }).click();
   await expect(page.getByTestId("initial-threat-result")).toHaveText(shown, { useInnerText: true });
   console.info(`初始威胁网页加载（点击到结果显示）：${Date.now() - loadStarted} ms`);
@@ -45,6 +46,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   expect(expectedLines.length).toBeGreaterThan(1);
   await log.click();
   const confirm = page.waitForEvent("dialog");
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   const clickLoad = page.getByRole("button", { name: "读取快捷档", exact: true }).click();
   const warning = await confirm;
   await warning.dismiss();
@@ -52,7 +54,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   expect(warning.message()).toContain("未保存");
   await expect(page.getByText("已取消读取，保留当前进度。")).toBeVisible();
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
-  await page.getByText("存档文件", { exact: true }).click();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   const importWarning = page.waitForEvent("dialog");
   const upload = page.getByLabel("导入存档文件", { exact: true }).setInputFiles({
     name: "before-provisions.json",
@@ -64,7 +66,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   await upload;
   expect(replace.message()).toContain("未保存");
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
-  await page.getByText("存档文件", { exact: true }).click();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   await page.getByRole("button", { name: "保存进度", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("已保存到本机快捷档 · 第 2 步");
   const provisions = await read();
@@ -76,6 +78,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
     saved.snapshot.dungeon.imminentThreatDescriptionCardId,
   );
   await page.reload();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   await page.getByRole("button", { name: "读取快捷档", exact: true }).click();
   await expect(page.getByTestId("dungeon-pending-choice")).toBeVisible();
   await expect(page.getByRole("status")).toContainText("已读取本机快捷档 · 第 2 步");
@@ -121,13 +124,14 @@ test("开局补给无图时仍能逐面分配，按总数显示并保留空位",
     await expect(item).toBeInViewport({ ratio: 1 });
   for (const name of ["食物", "食物", "火把"]) await click(name);
   await expect(page.getByTestId("tabletop-provision-count")).toContainText("8/16");
+  const actions = page.getByRole("group", { name: "地图行动" });
+  await expect(actions).toBeFocused();
+  await page.locator(".exploration-tool summary").filter({ hasText: "使用补给" }).click();
   await expect(page.locator(".supply-use-row").filter({ hasText: "食物" })).toHaveCount(1);
   await expect(page.locator(".supply-use-row").filter({ hasText: "食物" })).toContainText("× 4");
   await expect(
     page.locator(".supply-use-row").filter({ hasText: "绷带" }).getByRole("button"),
   ).toHaveCount(2);
-  const actions = page.getByRole("group", { name: "地图行动" });
-  await expect(actions).toBeFocused();
   await click("选择下一段探索");
   await click("选择路线至 G");
   await click("掷探索骰并开始结算");

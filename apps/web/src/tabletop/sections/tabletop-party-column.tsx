@@ -1,7 +1,9 @@
 import { seatOwner, usePlayers } from "../../shared/table-players";
 import { StatusTray } from "../../shared/status-tray";
 import { heroName } from "../../shared/hero-name";
-import { HeroFigure, sceneArt } from "../../card-art/campaign-art";
+import type { FormalHeroName } from "@ddbg/engine";
+import { HeroPortrait } from "../../card-art/hero-portrait";
+import { sceneArt } from "../../card-art/campaign-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
 import { lookupHeroStandeeArt } from "../../card-art/resolve-print-hero-standee-art";
@@ -190,8 +192,8 @@ export function TabletopPartyColumn({
                 )}
                 {compact ? (
                   <>
-                    <span aria-hidden="true">
-                      <HeroFigure name={hero.hero} />
+                    <span aria-hidden="true" className="party-portrait">
+                      <HeroPortrait key={hero.hero} name={hero.hero as FormalHeroName} />
                     </span>
                     {danger && (
                       <span className="death-door" title={deathsDoorHint}>
@@ -244,7 +246,9 @@ export function TabletopPartyColumn({
                   )}
                 </div>
                 {compact && !hero.lifeKnown ? (
-                  <span className="loadout-count">{hero.skillIds.length} 项起始技能</span>
+                  hero.skillIds.length !== 3 && (
+                    <span className="loadout-count">{hero.skillIds.length} 项起始技能</span>
+                  )
                 ) : (
                   <>
                     <div
@@ -305,7 +309,7 @@ export function TabletopPartyColumn({
                 {!compact && <TrinketSlots hero={hero} />}
                 <div className="tt-hero-row__meta">
                   {!hero.inCauldron && <span>{stanceLabelZh(hero.stance)}</span>}
-                  {compact && hero.lifeKnown && <span>伤口 {hero.wounds}</span>}
+                  {compact && hero.lifeKnown && hero.wounds > 0 && <span>伤口 {hero.wounds}</span>}
                   <span>席{owner && handoff ? handoff.seats.indexOf(hero.id) + 1 : hero.seat}</span>
                   {(!compact || phase === "battle") && (
                     <span>{hero.inCauldron ? "锅内" : "区" + hero.areaId}</span>

@@ -60,29 +60,46 @@ export function BattleMonsterControls({
               </li>
             ))}
           </ol>
-          {action && (
-            <span>
-              {attack && "damage" in attack && attack.damage !== undefined && (
-                <strong>
-                  卡面伤害 {attack.damage} / 暴击 {attack.criticalDamage} · 未计修正 ·
-                </strong>
-              )}
-              {action.selectionRoll === null ? "固定技能" : "选招 d10 = " + action.selectionRoll}
-              {" · "}技能 {action.skillSlot} → {!action.positioned ? "待定位，可能波及 " : ""}
-              {intended?.length ? intended.map(entityName).join("、") : entityName(action.targetId)}
-              {monsterSkill?.name && " · " + monsterSkill.name}
-              {" · "}
-              自身 {actor.areaId} 区
-              {target && target.id !== actor.id && " · 目标 " + target.areaId + " 区"}
-              {action.positioned && " · 已定位"}
-              {!frozen && !!optionalActions.length && (
-                <strong className="optional-actions">
-                  {" "}
-                  · 掷骰前可用{optionalActions.join("、")}
-                </strong>
-              )}
-            </span>
+          {formal && action && !frozen && !!optionalActions.length && (
+            <span className="optional-actions">掷骰前可用{optionalActions.join("、")}</span>
           )}
+          {action &&
+            (formal ? (
+              <div className="monster-roll">
+                <b>{monsterSkill?.name ?? "技能 " + action.skillSlot}</b>
+                <span>
+                  {" "}
+                  →{" "}
+                  {intended?.length
+                    ? intended.map(entityName).join("、")
+                    : entityName(action.targetId)}
+                </span>
+              </div>
+            ) : (
+              <span>
+                {attack && "damage" in attack && attack.damage !== undefined && (
+                  <strong>
+                    卡面伤害 {attack.damage} / 暴击 {attack.criticalDamage} · 未计修正 ·
+                  </strong>
+                )}
+                {action.selectionRoll === null ? "固定技能" : "选招 d10 = " + action.selectionRoll}
+                {" · "}技能 {action.skillSlot} → {!action.positioned ? "待定位，可能波及 " : ""}
+                {intended?.length
+                  ? intended.map(entityName).join("、")
+                  : entityName(action.targetId)}
+                {monsterSkill?.name && " · " + monsterSkill.name}
+                {" · "}
+                自身 {actor.areaId} 区
+                {target && target.id !== actor.id && " · 目标 " + target.areaId + " 区"}
+                {action.positioned && " · 已定位"}
+                {!frozen && !!optionalActions.length && (
+                  <strong className="optional-actions">
+                    {" "}
+                    · 掷骰前可用{optionalActions.join("、")}
+                  </strong>
+                )}
+              </span>
+            ))}
         </div>
       )}
       {!frozen && actor && (
@@ -144,6 +161,17 @@ export function BattleMonsterControls({
           }}
         >
           <summary>查看怪物原卡与技能</summary>
+          {formal && action && (
+            <small>
+              {action.selectionRoll === null ? "固定技能" : "选招 d10 · " + action.selectionRoll}
+              {attack && "damage" in attack && attack.damage !== undefined && (
+                <>
+                  {" "}
+                  · 卡面伤害 {attack.damage} / 暴击 {attack.criticalDamage}（未计修正）
+                </>
+              )}
+            </small>
+          )}
           <div>
             <MonsterCardFace monsterCardId={monsterCard.id} size="md" />
             <SkillCardText

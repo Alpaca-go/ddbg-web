@@ -18,8 +18,16 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await click("前往出征准备");
   const settings = page.getByRole("region", { name: "本次战役设置" });
   await expect(settings).toContainText("起始 20 金", { timeout: 30000 });
-  await expect(settings).toContainText("支援修女");
+  await expect(settings).toContainText("当前姿态可用");
+  const vestal = page
+    .getByTestId("tabletop-party")
+    .locator(".tt-hero-row")
+    .filter({ hasText: "修女" });
+  await expect(vestal).toContainText("支援");
+  await expect(settings).not.toContainText("修女");
   await click("抽取首趟任务");
+  await expect(page.getByTestId("quest-pair").locator(".quest-brief dl")).toHaveCount(2);
+  await expect(page.getByTestId("quest-pair")).toContainText("上限");
   await click("Scout Ahead I");
   await click(
     "进入地牢",
@@ -43,6 +51,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     "用 1 份食物 抵消危险 · 余 1 份",
   );
   await expect(step).toContainText("玩家 4 · 修女");
+  await page.locator(".exploration-tool summary").filter({ hasText: "使用补给" }).click();
   await expect(button("食物：为修女治疗 1")).toBeVisible();
   await page.getByRole("combobox", { name: "探索补给接收英雄" }).selectOption({ label: "恶女" });
   await expect(button("食物：为恶女治疗 1")).toBeVisible();
@@ -115,6 +124,8 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   const preview = page.locator(".skill-print-preview");
   await expect(preview).toHaveCount(0);
   const close = button("关闭详情");
+  await expect(button("查看 CRUSADER 详情")).toBeHidden();
+  await click("显示我方");
   for (const opener of [
     page.getByTestId("tabletop-hero-row-hero-0"),
     button("查看 CRUSADER 详情"),
@@ -138,6 +149,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
       }),
     ).toBe(true);
   }
+  await click("收起我方");
   const rabble = button("1 · Bone Rabble · 区域 F");
   await expect(dock.getByLabel("空区域", { exact: true })).toHaveCount(0);
   await expect(
@@ -232,8 +244,10 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
       await page.locator(".area-grid").evaluate((e) => e.scrollHeight - e.clientHeight),
     ).toBeLessThanOrEqual(1);
     if (width === 1093) {
-      await click("存档管理");
       await viewport(button("保存进度"));
+      await click("存档管理");
+      await viewport(button("读取快捷档"));
+      await viewport(button("存档位"));
       await page.keyboard.press("Escape");
       await expect(button("存档管理")).toBeFocused();
       await expect(use).toBeEnabled();

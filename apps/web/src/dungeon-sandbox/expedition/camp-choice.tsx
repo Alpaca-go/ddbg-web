@@ -83,7 +83,10 @@ export function CampChoice({
         <strong>{plan.mode === "equal" ? "各自分配" : "共同分配"}</strong>
         <progress value={plan.spent} max={plan.total} aria-label="已分配休息点" />
         <span>
-          {plan.spent}/{plan.total}
+          全队已分 {plan.spent}/{plan.total} ·{" "}
+          <strong>
+            {actor && partyName(game, actor.id)}剩余 {available} 点
+          </strong>
         </span>
       </header>
       {byStance(d.heroes).map((h) => {
@@ -96,9 +99,13 @@ export function CampChoice({
         const hp =
           h.life === undefined || h.wounds === undefined ? "—" : Math.max(0, h.life - h.wounds);
         return (
-          <div key={h.id} data-current={choice.actorId === h.id}>
+          <div
+            key={h.id}
+            data-current={choice.actorId === h.id}
+            data-available={!!heal || !!stress}
+          >
             <b>{name}</b>
-            <span>
+            <span className="camp-outcome">
               生命 {hp} → {allocation.afterLife ?? "—"}/{h.life ?? "—"} · 压力 {h.stress} →{" "}
               {allocation.afterStress}
             </span>
@@ -131,6 +138,7 @@ export function CampChoice({
         </button>
         <button
           type="button"
+          className="camp-confirm"
           disabled={!picks.length || available !== 0}
           onClick={() => {
             dispatch(

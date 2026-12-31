@@ -25,7 +25,7 @@ test("最暗任务：16房建局、开局补给及本机存档恢复", async ({ 
   await loadQuestAndWait(page);
   await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
   await expect(page.getByTestId("dungeon-node-P")).toHaveCount(1);
-  await page.getByText("存档文件", { exact: true }).click();
+  await page.getByRole("button", { name: "存档管理", exact: true }).click();
   const downloadEvent = page.waitForEvent("download");
   await page.getByRole("button", { name: "导出存档文件", exact: true }).click();
   const download = await downloadEvent;

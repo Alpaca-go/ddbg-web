@@ -6,6 +6,7 @@ import {
   locationBossRoomName,
 } from "./ruins-boss-room-actions";
 import { DarkestBossRoomActions, darkestBossRoomEntryVisible } from "./darkest-boss-room-actions";
+import { needsInitialThreat } from "../initial-threat";
 import { ExpeditionStartActions } from "./expedition-start-actions";
 import { isFaceChoice, SupplyTray } from "./opening-provisions";
 import { canSetDungeonStances } from "@ddbg/engine";
@@ -76,6 +77,7 @@ function FormalPhaseSection({
 }
 
 export function ScoutingPanel({
+  navigation,
   game,
   dispatch,
   events,
@@ -88,6 +90,7 @@ export function ScoutingPanel({
   reset: (mode: DungeonState["mode"]) => void;
   pendingChoice: PendingChoice | null | undefined;
   layout?: "panel" | "tabletop";
+  navigation?: ReactNode;
 }) {
   const [provisionTarget, setProvisionTarget] = useState("hero-0");
   const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
@@ -131,6 +134,7 @@ export function ScoutingPanel({
         {pendingBlock}
         <CoreTrinketActions game={game} send={dispatch} />
         <QuestSummaryPanel
+          key={d.hamlet ? [d.hamlet.day, d.hamlet.phase, pendingChoice?.id].join("-") : "return"}
           game={game}
           dispatch={dispatch}
           formal={formal}
@@ -164,13 +168,18 @@ export function ScoutingPanel({
             <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
           </>
         )}
-        {(!formal || d.hamlet?.phase !== "preparationComplete") && (
-          <DungeonStanceOrder game={game} dispatch={dispatch} />
+        {formal && !d.hamlet && d.hamletReturn?.phase === "complete" ? (
+          <details className="arrival-stance">
+            <summary>免费调整站位</summary>
+            <DungeonStanceOrder game={game} dispatch={dispatch} />
+          </details>
+        ) : (
+          !formal && <DungeonStanceOrder game={game} dispatch={dispatch} />
         )}
         {d.hamletReturn?.phase !== "awaitingReplacement" && (
           <ReplacementHeroActions game={game} dispatch={dispatch} />
         )}
-        {(!formal || d.hamlet) && (
+        {!formal && (
           <>
             <p data-testid="dungeon-provision-count">
               公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
@@ -199,9 +208,7 @@ export function ScoutingPanel({
           events={events}
           commands={commands}
         />
-        {(!formal || d.hamlet?.phase !== "preparationComplete") && (
-          <DungeonStanceOrder game={game} dispatch={dispatch} />
-        )}
+        {!formal && <DungeonStanceOrder game={game} dispatch={dispatch} />}
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-provision-count">
           公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
@@ -223,8 +230,8 @@ export function ScoutingPanel({
           aria-label="出征准备"
           data-testid="expedition-prep-inline"
         >
-          <h2>开局补给</h2>
-          <small>领完补给后进入地图</small>
+          <h2>{needsInitialThreat(d) ? "抽取迫近威胁" : "开局补给"}</h2>
+          <small>{needsInitialThreat(d) ? "本幕威胁确定后领取补给" : "领完补给后进入地图"}</small>
           {activeQuest ? (
             <QuestCardField quests={[activeQuest]} questId={activeQuest.id} readOnly />
           ) : (
@@ -249,6 +256,7 @@ export function ScoutingPanel({
   if (tabletop) {
     return (
       <FormalTabletopScoutingPanel
+        navigation={navigation}
         game={game}
         dispatch={dispatch}
         events={events}

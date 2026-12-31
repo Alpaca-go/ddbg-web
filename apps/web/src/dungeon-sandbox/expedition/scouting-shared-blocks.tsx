@@ -268,6 +268,7 @@ export function ScoutingPendingChoice({
         )}
         {die && blanks.length > 1 && blanks.length === pendingChoice.options.length && (
           <button
+            className="resolve-blanks"
             type="button"
             onClick={() =>
               dispatch(
@@ -306,6 +307,53 @@ export function ScoutingPendingChoice({
       })
     : [];
   const leaving = pendingChoice.id.startsWith("dungeon-exit:") && exitConsequences(game, history);
+  if (leaving)
+    return (
+      <div
+        ref={choiceRef}
+        tabIndex={-1}
+        className="leave-choice"
+        data-testid="dungeon-pending-choice"
+      >
+        <p>选任一离开方式即结束本趟探索。仅「取消离开」可继续探索。</p>
+        <aside className="exit-preview" aria-label="离开前核对">
+          <span>{leaving.progress}</span>
+          <ReturnRisk game={game} />
+          {leaving.reward && <span>{leaving.reward}</span>}
+          {leaving.pending && <span>{leaving.pending}</span>}
+          {leaving.supplies && <span>{leaving.supplies}</span>}
+          {leaving.slot && <strong>{leaving.slot}</strong>}
+        </aside>
+        {pendingChoice.options.some((o) => o.id === "agree") && (
+          <div className="leave-options">
+            <button
+              type="button"
+              aria-label="全员同意，离开并核对收益"
+              onClick={() =>
+                dispatch(
+                  { type: "resolveChoice", choiceId: pendingChoice.id, optionId: "agree" },
+                  "returnIfReady",
+                )
+              }
+            >
+              <b>全员同意，离开并核对收益</b>
+              <small>自动前往兑换预览，遇到需要决定的步骤会暂停。</small>
+            </button>
+            <button type="button" aria-label="全员同意离开" onClick={() => choose("agree")}>
+              <b>全员同意离开 · 逐步结算</b>
+              <small>先查看回村清单，手动核对收益。</small>
+            </button>
+          </div>
+        )}
+        {pendingChoice.options
+          .filter((o) => o.id !== "agree")
+          .map((o) => (
+            <button type="button" key={o.id} className="cancel-exit" onClick={() => choose(o.id)}>
+              {o.label}
+            </button>
+          ))}
+      </div>
+    );
   return (
     <div ref={choiceRef} tabIndex={-1} data-testid="dungeon-pending-choice">
       <p>
@@ -351,31 +399,6 @@ export function ScoutingPendingChoice({
       {pendingChoice.id.startsWith("dungeon-scout:") && game.dungeon && (
         <ScoutEstimate d={game.dungeon} />
       )}
-      {leaving && (
-        <aside className="exit-preview" aria-label="离开前核对">
-          <span>{leaving.progress}</span>
-          <ReturnRisk game={game} />
-          {leaving.reward && <span>{leaving.reward}</span>}
-          {leaving.pending && <span>{leaving.pending}</span>}
-          {leaving.supplies && <span>{leaving.supplies}</span>}
-          {leaving.slot && <strong>{leaving.slot}</strong>}
-          {pendingChoice.options.some((o) => o.id === "agree") && (
-            <button
-              type="button"
-              className="campaign-primary"
-              aria-label="全员同意，离开并核对收益"
-              onClick={() =>
-                dispatch(
-                  { type: "resolveChoice", choiceId: pendingChoice.id, optionId: "agree" },
-                  "returnIfReady",
-                )
-              }
-            >
-              直接离开至兑换预览 · 有待选时暂停
-            </button>
-          )}
-        </aside>
-      )}
       {shipment || exchange ? (
         (shipment ?? exchange)
       ) : discard && supplies ? (
@@ -415,7 +438,6 @@ export function ScoutingPendingChoice({
         pendingChoice.options.map((o) => (
           <button
             key={o.id}
-            aria-label={leaving && o.id === "agree" ? "全员同意离开" : undefined}
             onClick={() =>
               dispatch({
                 type: "resolveChoice",
@@ -424,9 +446,7 @@ export function ScoutingPendingChoice({
               })
             }
           >
-            {leaving && o.id === "agree"
-              ? "离开并先看回村清单"
-              : playerText(game, humanizeChoiceOptionLabel(o.label, o.id)).replace("Tool", "工具")}
+            {playerText(game, humanizeChoiceOptionLabel(o.label, o.id)).replace("Tool", "工具")}
             {feast && o.id === "wounds" && (
               <>
                 {" "}
@@ -618,6 +638,23 @@ export function ScoutingNavigationButtons({
   const scoutRedundant = Boolean(d.scoutBonus && !hasUnrevealedAdjacent);
   return (
     <>
+      {routes.length === 1 && d.phase === "ready" && !pendingChoice && (
+        <button
+          className="map-primary"
+          onClick={() => dispatch({ type: "beginDungeonExploration" }, "onlyRoute")}
+        >
+          选路至 {routes[0]}
+        </button>
+      )}
+      <button
+        aria-label="选择下一段探索"
+        className={routes.length === 1 ? "" : "map-primary"}
+        disabled={!!pendingChoice || d.phase !== "ready" || !routes.length}
+        title={forwardDestinations(d).length ? undefined : "没有可探索的新走廊"}
+        onClick={() => dispatch({ type: "beginDungeonExploration" })}
+      >
+        {routes.length === 1 ? "查看唯一路线风险" : "选择下一段探索"}
+      </button>{" "}
       {!(questId === "quest:warrens:p014" && d.warrensLevelThreeQuests) && (
         <button
           disabled={
@@ -639,23 +676,6 @@ export function ScoutingNavigationButtons({
           侦察
         </button>
       )}{" "}
-      {routes.length === 1 && d.phase === "ready" && !pendingChoice && (
-        <button
-          className="map-primary"
-          onClick={() => dispatch({ type: "beginDungeonExploration" }, "onlyRoute")}
-        >
-          选路至 {routes[0]}
-        </button>
-      )}
-      <button
-        aria-label="选择下一段探索"
-        className={routes.length === 1 ? "" : "map-primary"}
-        disabled={!!pendingChoice || d.phase !== "ready" || !routes.length}
-        title={forwardDestinations(d).length ? undefined : "没有可探索的新走廊"}
-        onClick={() => dispatch({ type: "beginDungeonExploration" })}
-      >
-        {routes.length === 1 ? "查看唯一路线风险" : "选择下一段探索"}
-      </button>{" "}
       <button
         disabled={!!pendingChoice || d.phase !== "ready" || !backtrackDestinations(d).length}
         title={
@@ -667,7 +687,11 @@ export function ScoutingNavigationButtons({
       >
         原路返回
       </button>{" "}
-      <button disabled={!canLeaveDungeon(game)} onClick={() => dispatch({ type: "leaveDungeon" })}>
+      <button
+        className="leave-dungeon"
+        disabled={!canLeaveDungeon(game)}
+        onClick={() => dispatch({ type: "leaveDungeon" })}
+      >
         离开地牢
       </button>{" "}
       <button disabled={!canRestDungeon(game)} onClick={() => dispatch({ type: "restDungeon" })}>

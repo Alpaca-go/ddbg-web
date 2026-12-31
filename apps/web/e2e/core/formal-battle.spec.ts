@@ -369,6 +369,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await capture("battle-exit");
   await page.keyboard.press("Escape");
   page.once("dialog", (dialog) => dialog.accept());
+  await click("存档管理");
   await click("读取快捷档");
   await expect(saveStatus).toContainText("已读取本机快捷档");
   await page.getByTestId("tabletop-current-room-card").click();
@@ -413,6 +414,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   expect(pickedPawn).toBe(true);
   await expect(page.getByTestId("tabletop-detail")).toHaveCount(0);
   page.once("dialog", (dialog) => dialog.accept());
+  await click("存档管理");
   await click("读取快捷档");
   await expect(saveStatus).toContainText("已读取本机快捷档");
   await expect(page.getByTestId("tabletop-detail")).toHaveCount(0);

@@ -2,7 +2,8 @@ import type { ReplayProgress } from "./quest-replay";
 import type { slotInfo } from "./save-summary";
 import { useOtherCampaignTab } from "./other-campaign-tab";
 import { QuestSlots } from "./quest-slots";
-import { useEffect, useState, useRef } from "react";
+import { useLayoutEffect, useState } from "react";
+import { useDisclosureDismiss } from "../../shared/use-disclosure-dismiss";
 import type { Command, GameState, QuestStart, QuestSaveV2 } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
 import { saveStatus, type Restore, type SaveMark, type SaveTarget } from "./save-mark";
@@ -45,33 +46,16 @@ export function QuestSaveControls({
   restore: Restore;
 }) {
   const shared = useOtherCampaignTab(active?.questStart);
-  const menu = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    if (!active?.fileMenuOpen) return;
-    const outside = (e: Event) => {
-      if (!menu.current?.contains(e.target as Node)) active.toggleFiles();
-    };
-    const escape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        active.toggleFiles();
-        menu.current?.querySelector("summary")?.focus();
-      }
-    };
-    document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
-    };
-  }, [active]);
-  const [expanded, setExpanded] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const menu = useDisclosureDismiss(active?.toggleFiles);
+  useLayoutEffect(() => {
+    if (active?.fileMenuOpen && document.activeElement === document.body)
+      menu.current?.querySelector("summary")?.focus({ preventScroll: true });
+  }, [active?.fileMenuOpen, menu]);
   const [notice, setNotice] = useState("");
   const [previousStep, setPreviousStep] = useState(active?.commands);
   if (active?.commands !== previousStep) {
     setPreviousStep(active?.commands);
     setNotice("");
-    setExpanded(false);
   }
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<ReplayProgress>();
@@ -110,52 +94,85 @@ export function QuestSaveControls({
       active?.onSaving?.(false);
     }
   };
-  return (
-    <section
-      className="save-strip"
-      aria-label="任务存档"
-      onBlur={(e) => {
-        if (
-          expanded &&
-          e.relatedTarget instanceof Node &&
-          !e.currentTarget.contains(e.relatedTarget)
-        )
-          setExpanded(false);
-      }}
-      onKeyDown={(e) => {
-        if (
-          !expanded ||
-          e.key !== "Escape" ||
-          e.defaultPrevented ||
-          e.currentTarget.querySelector("dialog[open]")
-        )
-          return;
-        e.preventDefault();
-        setExpanded(false);
-        toggle.current?.focus();
+  const quickLoad = (
+    <button
+      disabled={busy}
+      onClick={(event) => {
+        event.currentTarget.closest("dialog")?.close();
+        if (active?.fileMenuOpen) active.toggleFiles();
+        void run(async () => {
+          const raw = localStorage.getItem(questSaveKey);
+          if (!raw) throw new Error("本机还没有快捷档，可在存档位查看手动档与自动备份。");
+          const json = await decodeLocalQuestSave(raw);
+          await restoreJson(json, "quick", { key: questSaveKey, raw });
+        });
       }}
     >
-      {active && (
-        <p data-testid="campaign-active-packs">
-          {active.game.dungeon?.contentPacks
-            ? `本战役内容包：${roster.contentPacks
-                .filter((p) => active.game.dungeon!.contentPacks!.includes(p.id))
-                .map((p) => p.name)
-                .join(" + ")}`
-            : "旧存档：沿用原内容目录"}
-        </p>
-      )}
-      {active?.game.battle && !active.retry && (
-        <button
-          type="button"
-          ref={toggle}
-          className="save-toggle"
-          aria-expanded={expanded}
-          onClick={() => setExpanded(!expanded)}
-        >
-          存档管理
-        </button>
-      )}
+      读取快捷档
+    </button>
+  );
+  const importSave = (
+    <label className="import-save">
+      导入存档文件
+      <input
+        type="file"
+        className="sr-only"
+        accept=".json,.gz,application/json,application/gzip"
+        disabled={busy}
+        onChange={(event) => {
+          const file = event.currentTarget.files?.[0];
+          event.currentTarget.value = "";
+          if (!file) return;
+          event.currentTarget.closest("dialog")?.close();
+          void run(async () => restoreJson(await readQuestFile(file), "file"));
+        }}
+      />
+    </label>
+  );
+  const slots = (
+    <QuestSlots
+      homeTools={
+        !active && (
+          <div className="home-save-tools">
+            {quickLoad}
+            {importSave}
+          </div>
+        )
+      }
+      working={working}
+      disabled={busy}
+      activeDraftKey={active?.draftKey}
+      onDraftRemoved={active?.onDraftRemoved}
+      onOpenChange={(open) => {
+        active?.onSaving?.(open);
+        if (!open && active?.fileMenuOpen) {
+          active.toggleFiles();
+          menu.current?.querySelector("summary")?.focus();
+        }
+      }}
+      restore={restoreJson}
+      resume={(json, source, origin) => void run(() => restoreJson(json, source, origin))}
+      writeSlot={
+        active
+          ? async (n, key, check, name) => {
+              const slot = {
+                ...active.info(),
+                name,
+                save: await active.save(),
+              };
+              const raw = await writeLocalQuestSave(JSON.stringify(slot), localStorage, key, () => {
+                active.assertCurrent();
+                check();
+              });
+              setNotice("");
+              active.saved(n, { key, raw });
+            }
+          : undefined
+      }
+    />
+  );
+  return (
+    <section className="save-strip" aria-label="任务存档">
       <div className="button-row">
         {active?.retry && (
           <button
@@ -168,6 +185,7 @@ export function QuestSaveControls({
         )}
         {active && (
           <button
+            title="保存到本机快捷档"
             disabled={busy}
             onClick={() =>
               run(async () => {
@@ -186,68 +204,37 @@ export function QuestSaveControls({
               })
             }
           >
-            保存进度<span aria-hidden="true"> · 快捷档</span>
+            保存进度
           </button>
         )}
-        <button
-          disabled={busy}
-          onClick={() =>
-            run(async () => {
-              const raw = localStorage.getItem(questSaveKey);
-              if (!raw) throw new Error("本机还没有快捷档，可在存档位查看手动档与自动备份。");
-              const json = await decodeLocalQuestSave(raw);
-              await restoreJson(json, "quick", { key: questSaveKey, raw });
-            })
-          }
-        >
-          读取快捷档
-        </button>
-        <QuestSlots
-          working={working}
-          disabled={busy}
-          activeDraftKey={active?.draftKey}
-          onDraftRemoved={active?.onDraftRemoved}
-          onOpenChange={active?.onSaving}
-          restore={restoreJson}
-          resume={(json, source, origin) => void run(() => restoreJson(json, source, origin))}
-          writeSlot={
-            active
-              ? async (n, key, check, name) => {
-                  const slot = {
-                    ...active.info(),
-                    name,
-                    save: await active.save(),
-                  };
-                  const raw = await writeLocalQuestSave(
-                    JSON.stringify(slot),
-                    localStorage,
-                    key,
-                    () => {
-                      active.assertCurrent();
-                      check();
-                    },
-                  );
-                  setNotice("");
-                  active.saved(n, { key, raw });
-                }
-              : undefined
-          }
-        />
-        <details ref={menu} className="save-more" open={!active || active.fileMenuOpen}>
-          <summary
-            onClick={
-              active
-                ? (event) => {
-                    event.preventDefault();
-                    active.toggleFiles();
-                  }
-                : undefined
-            }
-          >
-            存档文件
-          </summary>
-          <div>
-            {active && (
+        {!active ? (
+          slots
+        ) : (
+          <details ref={menu} className="save-more" open={active.fileMenuOpen}>
+            <summary
+              role="button"
+              aria-expanded={active.fileMenuOpen}
+              onClick={(event) => {
+                event.preventDefault();
+                active.toggleFiles();
+              }}
+            >
+              存档管理
+            </summary>
+            <div className="save-menu">
+              <div className="local-actions">
+                {quickLoad}
+                {slots}
+              </div>
+              <strong>存档文件</strong>
+              <p data-testid="campaign-active-packs">
+                {active.game.dungeon?.contentPacks
+                  ? `本战役内容包：${roster.contentPacks
+                      .filter((p) => active.game.dungeon!.contentPacks!.includes(p.id))
+                      .map((p) => p.name)
+                      .join(" + ")}`
+                  : "旧存档：沿用原内容目录"}
+              </p>
               <button
                 disabled={busy}
                 onClick={() =>
@@ -262,66 +249,53 @@ export function QuestSaveControls({
               >
                 导出存档文件
               </button>
-            )}
-            {active && typeof CompressionStream !== "undefined" && (
-              <button
-                disabled={busy}
-                title="相同的 JSON 存档，使用 gzip 压缩，可直接导入"
-                onClick={() =>
-                  run(async () => {
-                    const save = await active.save();
-                    const bytes = await gzipQuestText(JSON.stringify(save));
-                    active.assertCurrent();
-                    downloadQuestFile(save, bytes);
-                    active.saved("file");
-                    active.toggleFiles();
-                    setNotice(
-                      "已发起第 " +
-                        save.commands.length +
-                        " 步压缩存档下载 · " +
-                        Math.ceil(bytes.byteLength / 1024) +
-                        " KiB",
-                    );
-                  })
-                }
-              >
-                导出压缩档 .gz
-              </button>
-            )}
-            {active?.recovery && (
-              <button
-                disabled={busy}
-                title="导出较早的存档副本。当前进度和所有存档位均保持不变。"
-                onClick={() => {
-                  const point = active.recovery;
-                  if (!point) return;
-                  void run(async () => {
-                    const copy = await point.create();
-                    active.assertCurrent();
-                    downloadQuestFile(copy);
-                    setNotice(`已请求下载第 ${copy.commands.length} 步副本，导入可继续。`);
-                  });
-                }}
-              >
-                {active.recovery.label}
-              </button>
-            )}
-            <label className="import-save">
-              导入存档文件
-              <input
-                type="file"
-                className="sr-only"
-                accept=".json,.gz,application/json,application/gzip"
-                disabled={busy}
-                onChange={(event) => {
-                  const file = event.currentTarget.files?.[0];
-                  event.currentTarget.value = "";
-                  if (file) void run(async () => restoreJson(await readQuestFile(file), "file"));
-                }}
-              />
-            </label>
-          </div>
-        </details>
+              {typeof CompressionStream !== "undefined" && (
+                <button
+                  disabled={busy}
+                  title="相同的 JSON 存档，使用 gzip 压缩，可直接导入"
+                  onClick={() =>
+                    run(async () => {
+                      const save = await active.save();
+                      const bytes = await gzipQuestText(JSON.stringify(save));
+                      active.assertCurrent();
+                      downloadQuestFile(save, bytes);
+                      active.saved("file");
+                      active.toggleFiles();
+                      setNotice(
+                        "已发起第 " +
+                          save.commands.length +
+                          " 步压缩存档下载 · " +
+                          Math.ceil(bytes.byteLength / 1024) +
+                          " KiB",
+                      );
+                    })
+                  }
+                >
+                  导出压缩档 .gz
+                </button>
+              )}
+              {active.recovery && (
+                <button
+                  disabled={busy}
+                  title="导出较早的存档副本。当前进度和所有存档位均保持不变。"
+                  onClick={() => {
+                    const point = active.recovery;
+                    if (!point) return;
+                    void run(async () => {
+                      const copy = await point.create();
+                      active.assertCurrent();
+                      downloadQuestFile(copy);
+                      setNotice(`已请求下载第 ${copy.commands.length} 步副本，导入可继续。`);
+                    });
+                  }}
+                >
+                  {active.recovery.label}
+                </button>
+              )}
+              {importSave}
+            </div>
+          </details>
+        )}
       </div>
       {busy && <p role="status">{working}</p>}
       {!busy &&

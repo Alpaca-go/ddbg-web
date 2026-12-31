@@ -3,7 +3,14 @@ import type { monsterForecast } from "@ddbg/engine";
 import { AidIcon } from "../card-art/player-aid-icon";
 import { StatusTray } from "../shared/status-tray";
 import { ChangeNote, type UnitChanges } from "./unit-changes";
-import { BossWatch, monsterNumbers, TokenFace, unitConditions, vitality } from "./battle-insight";
+import {
+  BossWatch,
+  monsterNumbers,
+  TokenFace,
+  unitConditions,
+  vitality,
+  AimResult,
+} from "./battle-insight";
 import { terrainNotes, type Terrain } from "./terrain";
 import type { heroSkillForecast, readPreparedMonsterPlan } from "@ddbg/engine";
 import { useState, type ReactNode } from "react";
@@ -69,6 +76,7 @@ export function TacticalBoard({
   renderEffects: (area: Area) => ReactNode;
 }) {
   const [collapse, collapseRoster] = useState(false);
+  const [allies, showAllies] = useState(false);
   const [focus, setFocus] = useState<{ area: string; entity?: string }>();
 
   const actor = battle.entities.find((e) => e.id === actorId);
@@ -98,6 +106,14 @@ export function TacticalBoard({
     e.side === "hero" ? name(e).slice(0, 1) : String(numbers.get(e.id));
   const threatened = (id: string) =>
     input.threats?.length ? input.threats.some((t) => t.id === id) : input.enemyTarget === id;
+  // 左栏始终可查英雄。部署及友方选取时同步列出站位，受击信息由怪物意图和棋子标出。
+  const needsAllies =
+    !battle.encounter ||
+    !group("monster").length ||
+    group("hero").some((e) => {
+      const pick = input.entity(e.id);
+      return pick.choose || pick.selected;
+    });
   const selectedArea =
     living.find((e) => e.id === input.enemyTarget || input.entity(e.id).selected)?.areaId ??
     battle.areas.find((a) => input.area(a.id).selected)?.id;
@@ -350,14 +366,22 @@ export function TacticalBoard({
             <IncomingAttack battle={battle} rows={input.threats ?? []} name={entityName} />
           </section>
         )}
-        <button
-          type="button"
-          className="collapse-ranks"
-          aria-expanded={!collapse}
-          onClick={() => collapseRoster((v) => !v)}
-        >
-          {collapse ? "展开" : "收起"}站位名单
-        </button>
+        <div className="rank-controls">
+          <strong>{collapse ? "站位" : "敌方 · " + group("monster").length}</strong>
+          {!collapse && !needsAllies && (
+            <button type="button" aria-pressed={allies} onClick={() => showAllies(!allies)}>
+              {allies ? "收起我方" : "显示我方"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="collapse-ranks"
+            aria-expanded={!collapse}
+            onClick={() => collapseRoster((v) => !v)}
+          >
+            {collapse ? "展开" : "收起"}站位名单
+          </button>
+        </div>
         <div
           style={collapse ? { display: "none" } : undefined}
           className="tactical-sides"
@@ -369,6 +393,7 @@ export function TacticalBoard({
           {(["monster", "hero"] as const).map((side) => (
             <section
               key={side}
+              data-condensed={side === "hero" && !needsAllies && !allies}
               className={"rank-" + side}
               aria-label={side === "hero" ? "英雄站位" : "怪物站位"}
             >
@@ -378,6 +403,9 @@ export function TacticalBoard({
                   const target = input.entity(e.id);
                   const areaPiece = areaPieces.has(e);
                   const life = vitality(e, battle);
+                  const estimate =
+                    input.forecast?.find((f) => f.targetId === e.id) ??
+                    (hovered === e ? preview : undefined);
                   const note =
                     e.id === input.enemyTarget
                       ? "主目标"
@@ -420,7 +448,7 @@ export function TacticalBoard({
                         <span className="unit-summary">
                           <strong>{name(e)}</strong>
                           {note && <span className="unit-target">{note}</span>}
-                          <ChangeNote change={input.changes?.individual.get(e.id)} />
+                          {!estimate && <ChangeNote change={input.changes?.individual.get(e.id)} />}
                           <small>
                             {areaPiece ? "区域棋子" : e.stance ? stanceLabelZh(e.stance) : "—"} ·{" "}
                             <span className="unit-area">区域 {e.areaId}</span>
@@ -443,6 +471,7 @@ export function TacticalBoard({
                                 <span style={{ width: life.percent + "%" }} />
                               </span>
                             )}
+                          {estimate && <AimResult row={estimate} />}
                           {e.side === "monster" && !areaPiece && unitConditions(e) && (
                             <small className="foe-status" title={unitConditions(e)}>
                               <StatusTray stacks={e.statusStacks ?? []} id={e.id} />

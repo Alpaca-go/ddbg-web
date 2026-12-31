@@ -65,6 +65,7 @@ function SlotDetail({ row }: { row: Row }) {
 }
 
 export function QuestSlots({
+  homeTools,
   writeSlot,
   working,
   restore,
@@ -74,6 +75,7 @@ export function QuestSlots({
   onDraftRemoved,
   onOpenChange,
 }: {
+  homeTools: React.ReactNode;
   activeDraftKey: string | undefined;
   onDraftRemoved: (() => void) | undefined;
   onOpenChange: ((open: boolean) => void) | undefined;
@@ -201,8 +203,15 @@ export function QuestSlots({
     });
   return (
     <>
-      <button type="button" disabled={disabled} onClick={() => show(false)}>
-        存档位
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className={home ? "manage-saves" : undefined}
+        title={home ? "手动存档、自动备份、快捷档与文件导入" : undefined}
+        disabled={disabled}
+        onClick={() => show(false)}
+      >
+        {home ? "存档管理" : "存档位"}
       </button>
       {home && ending?.save && (
         <button
@@ -245,16 +254,6 @@ export function QuestSlots({
           {latest.progress && <small>{latest.progress}</small>}
         </button>
       )}
-      {home && latest && (
-        <button
-          className="restore-latest"
-          type="button"
-          disabled={disabled}
-          onClick={() => show(true)}
-        >
-          恢复进度
-        </button>
-      )}
       <dialog
         className="quest-slots"
         aria-label="本机存档位"
@@ -270,7 +269,8 @@ export function QuestSlots({
         }}
       >
         <header>
-          <h2>本机存档位</h2>
+          <h2>{home ? "存档管理" : "本机存档位"}</h2>
+          {homeTools}
           <button type="button" disabled={busy} onClick={() => dialog.current?.close()}>
             关闭
           </button>

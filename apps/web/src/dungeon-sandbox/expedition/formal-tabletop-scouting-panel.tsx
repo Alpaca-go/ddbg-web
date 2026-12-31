@@ -164,12 +164,18 @@ function CurioBlock({
   );
 }
 
+function revealTool(event: React.SyntheticEvent<HTMLDetailsElement>) {
+  const panel = event.currentTarget;
+  if (panel.open) panel.scrollIntoView({ block: "nearest" });
+}
 export function FormalTabletopScoutingPanel({
+  navigation,
   game,
   dispatch,
   events,
   pendingChoice,
 }: Pick<DungeonViewProps, "game" | "dispatch" | "events" | "commands"> & {
+  readonly navigation?: React.ReactNode;
   readonly pendingChoice: PendingChoice | null | undefined;
 }) {
   const acting = dungeonChoiceActor(game.dungeon);
@@ -197,6 +203,8 @@ export function FormalTabletopScoutingPanel({
   const quest = readBasicQuest(d.questDistribution);
 
   const camp = readCampPlan(d);
+  const guards = d.darkest?.ordinaryDeployment ?? d.monsterPool?.active;
+  const briefing = d.phase === "awaitingRoom" && !!d.roomCards?.active?.tileId && !pendingChoice;
   const activeCurio = d.curio?.active;
   const activeCurioCard = activeCurio
     ? d.curio!.cards.find((c) => c.id === activeCurio.cardId)
@@ -226,13 +234,25 @@ export function FormalTabletopScoutingPanel({
     <div className="tt-scouting-tabletop panel">
       <div className="tt-scouting-tabletop__decisions" data-testid="dungeon-exploration-decisions">
         <h2>
-          {pendingChoice?.id.startsWith("dungeon-die:")
-            ? "探索骰"
-            : pendingChoice?.id.startsWith("dungeon-hazard:")
-              ? "处理危险"
-              : pendingChoice
-                ? "待选决策"
-                : "探索行动"}
+          {pendingChoice?.id.startsWith("dungeon-rest:")
+            ? "营火休息"
+            : pendingChoice?.id.startsWith("dungeon-exit:")
+              ? "确认离开地牢"
+              : briefing
+                ? "房间部署"
+                : pendingChoice?.id.startsWith("dungeon-die:")
+                  ? "探索骰"
+                  : pendingChoice?.id.startsWith("dungeon-hazard:")
+                    ? "处理危险"
+                    : pendingChoice
+                      ? "待选决策"
+                      : d.phase === "ready"
+                        ? "选择行动"
+                        : d.phase === "awaitingHazards"
+                          ? "确认路线"
+                          : d.phase === "awaitingRoom"
+                            ? "进入房间"
+                            : "探索行动"}
         </h2>
         {result && (
           <aside className="exploration-result" aria-label="上一步探索结果" aria-live="polite">
@@ -258,8 +278,11 @@ export function FormalTabletopScoutingPanel({
         )}
         {d.phase === "ready" && !pendingChoice && !hasUnfinishedObjectiveHere(d) && (
           <p>
-            从地图下方选择路线。
-            {d.scoutBonus ? "已获侦察减骰。" : "在房间内可发起侦察，先确认压力消耗。"}
+            {d.scoutBonus
+              ? "已获侦察减骰。"
+              : d.layout.nodes.some((n) => n.id === d.position && n.kind === "room")
+                ? "侦察前先确认压力消耗。"
+                : null}
             下段探索通常每人 {explorationCost(d).dicePerHero} 骰。
           </p>
         )}
@@ -269,6 +292,7 @@ export function FormalTabletopScoutingPanel({
             骰，结算危险后抵达。
           </p>
         )}
+        {!briefing && navigation}
         {d.phase === "blockedPressure" && (
           <button onClick={() => dispatch({ type: "resolveDungeonPressure" })}>恢复意志检定</button>
         )}
@@ -304,13 +328,15 @@ export function FormalTabletopScoutingPanel({
             const presence = areas.filter((a) => a.feelingThePresence);
             const expansion = layout && !["ruins", "darkest"].includes(layout.location);
             return (
-              <div className="panel" data-testid="dungeon-room-card">
+              <div className="panel room-brief" data-testid="dungeon-room-card">
                 <div className="dungeon-room-card-row">
-                  <RoomCardFace
-                    key={stygianCard?.id ?? roomCard.id}
-                    roomCardId={stygianCard?.id ?? roomCard.id}
-                    label={label}
-                  />
+                  {!briefing && (
+                    <RoomCardFace
+                      key={stygianCard?.id ?? roomCard.id}
+                      roomCardId={stygianCard?.id ?? roomCard.id}
+                      label={label}
+                    />
+                  )}
                   <div>
                     <h3>{label}</h3>
                     {layout && (
@@ -367,37 +393,39 @@ export function FormalTabletopScoutingPanel({
                     </div>
                   );
                 })}
-                {d.monsterPool?.active && (
+                {guards && (
                   <div data-testid="dungeon-monsters">
-                    <h3>守卫 · {d.monsterPool.active.monsters.length} 名</h3>
+                    <h3>守卫 · {guards.monsters.length} 名</h3>
                     <div className="room-enemies">
-                      {d.monsterPool.active.monsters.map((m) => {
+                      {guards.monsters.map((m) => {
                         const name = deployedMonsterName(d, m.cardId);
                         return (
                           <div key={m.instanceId} className="dungeon-monster-deploy-row">
                             <MonsterCardFace monsterCardId={m.cardId} label={name} size="chip" />
                             <p>
-                              {name} · 区域 {m.areaId}
+                              <strong>{name}</strong>
+                              <span>区域 {m.areaId}</span>
                             </p>
                           </div>
                         );
                       })}
                     </div>
-                    <p>
-                      {d.questDistribution?.questId === "quest:p009" &&
-                      d.monsterPool.active.monsters.length === 2
-                        ? d.monsterPool.active.monsters.reduce(
+                    {d.questDistribution?.questId === "quest:p009" &&
+                      guards.monsters.length === 2 && (
+                        <p>
+                          {guards.monsters.reduce(
                             (message, m) =>
                               message.replaceAll(m.cardId, deployedMonsterName(d, m.cardId)),
-                            d.monsterPool.active.blockedReason,
-                          )
-                        : "进入后按当前站位部署，战斗结束后再结算房间。"}
-                    </p>
+                            guards.blockedReason,
+                          )}
+                        </p>
+                      )}
                   </div>
                 )}
               </div>
             );
           })()}
+        {briefing && navigation}
         {activeCurio && !pendingChoice && <CurioRisk game={game} />}
         {activeCurioCard && activeCurio && (
           <CurioBlock
@@ -427,22 +455,35 @@ export function FormalTabletopScoutingPanel({
             dispatch={dispatch}
           />
         )}
-        {quest?.id === "quest:p003" && (
-          <p className="muted">Fundraiser：未达巢穴目标可提前离开并跳过捐献。</p>
-        )}
         <CoreTrinketActions game={game} send={dispatch} />
-        {canSetDungeonStances(game) && <DungeonStanceOrder game={game} dispatch={dispatch} />}
+        {canSetDungeonStances(game) && (
+          <details name="exploration-tools" className="exploration-tool" onToggle={revealTool}>
+            <summary>
+              调整站位 <small>掷骰前免费</small>
+            </summary>
+            <DungeonStanceOrder game={game} dispatch={dispatch} />
+          </details>
+        )}
         {dungeonProvisionWindow(d) && (
-          <ScoutingProvisionFieldset
-            d={d}
-            provisionTarget={provisionTarget}
-            setProvisionTarget={setProvisionTarget}
-            dispatch={dispatch}
-          />
+          <details name="exploration-tools" className="exploration-tool" onToggle={revealTool}>
+            <summary>
+              使用补给 <small>选择接收英雄和效果</small>
+            </summary>
+            <ScoutingProvisionFieldset
+              d={d}
+              provisionTarget={provisionTarget}
+              setProvisionTarget={setProvisionTarget}
+              dispatch={dispatch}
+            />
+          </details>
         )}
       </div>
 
-      <details className="tt-scouting-tabletop__archive" data-testid="dungeon-exploration-archive">
+      <details
+        name="exploration-tools"
+        className="tt-scouting-tabletop__archive"
+        data-testid="dungeon-exploration-archive"
+      >
         <summary>探索记录与牌池</summary>
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-bonus">

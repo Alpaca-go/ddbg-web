@@ -533,16 +533,16 @@
 .tt-root--formal .quest-return-center .tt-scouting-tabletop__decisions > .trinkets-unavailable {
   margin-block: 3px;
 }
-.tt-root--formal .return-inventory > div {
+.tt-root--formal .return-heroes > div {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.tt-root--formal .return-inventory > div article {
+.tt-root--formal .return-heroes > div article {
   padding: 8px;
   font-size: 13px;
   overflow-wrap: anywhere;
   line-height: 1.55;
 }
-.tt-root--formal .return-inventory > div p {
+.tt-root--formal .return-heroes > div p {
   margin: 3px 0;
 }
 .tt-root--formal .tt-scouting-tabletop .guild-choice .training-options button {
@@ -656,7 +656,7 @@
   .day-plan ol {
     gap: 4px;
   }
-  .tt-root--formal .return-inventory > div {
+  .tt-root--formal .return-heroes > div {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tt-root--formal .return-inventory article p {
@@ -790,4 +790,402 @@
 }
 .tt-root--formal .loadout {
   scroll-margin-block: 12px;
+}
+
+.tt-root--formal .town-week .day-plan {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.day-detail {
+  flex: 1;
+  min-width: min(16em, 100%);
+}
+.day-detail summary {
+  text-align: right;
+  color: #f0ce87;
+}
+.day-detail[open] {
+  flex-basis: 100%;
+}
+.day-detail[open] ol {
+  margin-block: 10px;
+}
+.day-pass {
+  flex-wrap: wrap;
+}
+.day-pass .handoff-action strong {
+  font: bold 18px var(--display);
+  color: #f5d28d;
+}
+.day-pass .handoff-action small {
+  display: block;
+  margin-top: 3px;
+  color: #cabb9e;
+}
+.tt-root--formal .tt-scouting-tabletop .day-pass button {
+  margin: 0;
+}
+
+/* 行动以地图为入口。查看建筑时，服务占用地图原来的位置。 */
+.quest-report [hidden] {
+  display: none !important;
+}
+.tt-root--formal .quest-report[data-view] {
+  gap: 10px;
+}
+.tt-root--formal .quest-report[data-view] .return-heading {
+  padding: 0 0 8px;
+}
+.tt-root--formal .quest-report[data-view] .return-heading h2 {
+  font-size: clamp(21px, 1.7vw, 28px);
+}
+.tt-root--formal .tt-scouting-tabletop .return-heading nav [aria-pressed] {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #cab899;
+  padding: 7px 14px;
+}
+.tt-root--formal .tt-scouting-tabletop .return-heading nav [aria-pressed="true"] {
+  background: linear-gradient(transparent, #5f361a77);
+  box-shadow: inset 0 -2px var(--tt-gold);
+  color: #ffde94;
+}
+.tt-root--formal
+  .quest-report
+  .town-week:is([data-phase="heroActions"], [data-phase="awaitingCaretaker"]) {
+  padding: clamp(9px, 0.85vw, 16px);
+  background: #130f0cef;
+  line-height: 1.4;
+}
+.tt-root--formal .town-week .day-plan {
+  border: 0;
+  border-bottom: 1px solid #7150298c;
+  padding: 6px 8px;
+  margin-bottom: 7px;
+  gap: 8px;
+}
+.town-week .day-plan .last-visit {
+  flex: 1 1 55%;
+  margin: 0;
+  color: #cabcaa;
+  font-size: 13px;
+}
+.town-week .town-deck {
+  grid-column: 1/-1;
+  color: #c5b59c;
+  font-size: 12px;
+}
+.town-week .town-event-text p:first-of-type {
+  color: #c4b298;
+  font-size: 13px;
+}
+.town-week .pass-rest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  border-top: 1px solid #764833;
+  padding: 10px;
+}
+.tt-root--formal .town-week .pass-rest button {
+  border-color: #964831;
+  color: #ffd29b;
+  background: #34170f;
+  margin: 0;
+}
+.town-week .pass-rest p {
+  color: #edb894;
+  margin: 0;
+}
+.town-week .day-detail[open] summary {
+  text-align: left;
+}
+.town-week .town-debuff {
+  font-size: 13px;
+  margin: 5px 0;
+}
+.town-week .hero-action-heading {
+  color: #efc576;
+  font-size: 15px;
+  margin: 6px 0;
+}
+.town-week .hero-action-heading small {
+  color: #cbbaa3;
+  font-weight: 400;
+  margin-left: 8px;
+}
+.tt-root--formal .town-week .town-services[data-mode="skills"] [aria-label="村庄行动"] {
+  margin: 0 0 8px;
+}
+.tt-root--formal .town-week .town-services[data-mode="skills"] [aria-label="村庄行动"]:empty {
+  margin: 0;
+}
+.tt-root--formal .town-week .town-services[data-mode="skills"] button {
+  padding: 7px 10px;
+  font-size: 14px;
+}
+.tt-root--formal .town-week .town-map {
+  margin: 8px 0;
+  min-height: clamp(212px, 31vh, 380px);
+}
+
+.town-week .town-services[data-mode="building"] {
+  margin-top: 10px;
+  margin-bottom: 8px;
+}
+.tt-root--formal .town-week [data-testid="hamlet-skill-loadout"] summary {
+  color: #d6b880;
+  font-size: 13px;
+  padding: 4px 0;
+}
+@media (max-height: 760px) and (min-width: 941px) {
+  .tt-root--formal .tt-formal-exploration--hub .tt-scouting-tabletop:has(.town-week) {
+    padding: 10px;
+  }
+  .tt-root--formal .quest-report[data-view] {
+    gap: 7px;
+  }
+  .tt-root--formal .town-week .town-event-text h3 {
+    font-size: 19px;
+    margin-bottom: 0;
+  }
+  .tt-root--formal .town-week .day-pass .handoff-action strong {
+    font-size: 17px;
+  }
+  .tt-root--formal .day-pass .handoff-action small {
+    display: inline;
+    margin-left: 12px;
+  }
+  .tt-root--formal .town-week .day-plan .last-visit {
+    line-height: 1.45;
+  }
+  .tt-root--formal .town-week .town-services[data-mode="skills"] button {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .tt-root--formal .town-week .town-map {
+    min-height: clamp(196px, 30vh, 225px);
+  }
+}
+@media (max-width: 989px) {
+  .tt-root--formal .day-pass .handoff-action small {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+.tt-root--formal .town-loadouts {
+  display: flex;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+.tt-root--formal .town-loadouts details[open] {
+  flex: 1 0 100%;
+  min-width: 0;
+}
+.tt-root--formal .town-loadouts summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: #d6b880;
+}
+.tt-root--formal .town-week .day-pass:has(.town-list-toggle) {
+  position: static;
+}
+.tt-root--formal
+  .town-week:not([data-view="map"])
+  :is(.town-debuff, .town-event-text, .day-plan, .town-loadouts:not(:has([open]))) {
+  display: none;
+}
+.tt-root--formal .town-week:not([data-view="map"]) .day-pass {
+  position: sticky;
+  top: 0;
+}
+.tt-root--formal .town-week .town-selection .town-keeper {
+  background-repeat: no-repeat;
+}
+.tt-root--formal .town-services .service-detail .service-upgrade {
+  margin-top: 6px;
+  padding: 6px 10px;
+}
+.tt-root--formal .town-services .service-detail header {
+  margin-bottom: 4px;
+}
+.tt-root--formal .town-services .service-detail {
+  padding-top: 6px;
+}
+.tt-root--formal .town-services .forge-options button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}
+.tt-root--formal .town-services .forge-options .skill-emblem {
+  width: 30px;
+  height: 30px;
+}
+@media (max-height: 780px) {
+  .tt-root--formal .town-services .forge-panel .skill-comparison .card-face__print {
+    max-height: 14vh;
+  }
+  .tt-root--formal .town-services .service-detail .forge-panel p {
+    margin: 3px 0;
+    line-height: 1.4;
+  }
+  .tt-root--formal .town-services .service-detail .forge-panel .campaign-primary {
+    margin: 4px 0;
+  }
+  .tt-root--formal .quest-report[data-view="buildings"] .return-report {
+    padding: 10px;
+  }
+  .tt-root--formal .quest-report[data-view="buildings"] .town-upgrades {
+    margin: 0;
+    grid-template-columns: repeat(auto-fit, minmax(163px, 1fr));
+  }
+  .tt-root--formal .quest-report[data-view="buildings"] .town-upgrades > div {
+    padding: 9px;
+    gap: 4px 7px;
+    grid-template-columns: 34px minmax(0, 1fr);
+  }
+  .tt-root--formal .quest-report[data-view="buildings"] .town-upgrades .campaign-icon {
+    width: 34px;
+    height: 34px;
+    grid-row: 1;
+  }
+  .tt-root--formal .quest-report[data-view="buildings"] .town-upgrades small {
+    grid-column: 1/-1;
+    line-height: 1.45;
+  }
+  .tt-root--formal .quest-report[data-view="buildings"] .town-upgrades button {
+    white-space: normal;
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+}
+@media (max-height: 660px) and (min-width: 941px) {
+  .tt-root--formal .town-week .day-plan .last-visit {
+    font-size: 12px;
+  }
+  .tt-root--formal .town-week .day-plan {
+    padding: 4px;
+  }
+  .tt-root--formal .town-week .town-event-text {
+    margin-bottom: 2px;
+  }
+  .tt-root--formal .town-week .day-plan {
+    padding-block: 2px;
+  }
+  .tt-root--formal .town-week .town-debuff {
+    margin-block: 2px;
+    font-size: 12px;
+  }
+  .tt-root--formal .town-week .town-map {
+    min-height: 182px;
+  }
+  .tt-root--formal .town-week .town-event-text {
+    font-size: 13px;
+  }
+  .tt-root--formal .town-week .town-event-text h3 {
+    font-size: 17px;
+  }
+  .tt-root--formal .town-week .hero-action-heading {
+    font-size: 14px;
+    margin: 3px 0;
+  }
+  .tt-root--formal .tt-formal-exploration--hub .tt-scouting-tabletop:has(.town-week) {
+    padding-block: 5px;
+  }
+  .tt-root--formal .town-week .day-pass {
+    padding-block: 2px;
+  }
+  .tt-root--formal .town-week .day-plan {
+    margin-bottom: 3px;
+  }
+  .tt-root--formal .town-week .day-plan .last-visit {
+    margin-block: 2px;
+  }
+  .tt-root--formal .town-week .town-services[data-mode="skills"] [aria-label="村庄行动"] {
+    margin: 0 0 4px;
+  }
+  .tt-root--formal .town-week .town-map {
+    margin-block: 5px;
+  }
+  .tt-root--formal .town-week .service-detail:has(.forge-panel) header {
+    display: none;
+  }
+  .tt-root--formal .town-week .town-services[data-selected="true"] {
+    row-gap: 0;
+    margin-block: 5px;
+  }
+  .tt-root--formal .town-week .town-loadouts {
+    gap: 6px 22px;
+    line-height: 1.2;
+  }
+}
+
+.tt-root--formal .town-week[data-phase="awaitingCaretaker"] .day-plan {
+  flex-direction: row-reverse;
+  color: var(--cream);
+}
+.town-week .day-history[open] {
+  flex-basis: 100%;
+  order: 1;
+}
+.tt-root--formal .town-week[data-phase="awaitingCaretaker"] .town-event-text {
+  padding: 14px 0;
+  line-height: 1.7;
+}
+.tt-root--formal
+  .tt-scouting-tabletop
+  .town-week[data-phase="awaitingCaretaker"]
+  > button:not(:disabled) {
+  padding: 10px 22px;
+  font: bold 17px var(--display);
+  margin: 0 0 8px;
+}
+.tt-root--formal .town-map button[data-status="待看守人"] span:not(.campaign-icon) {
+  display: none;
+}
+.tt-root--formal .town-map button[data-status="待看守人"] {
+  opacity: 0.82;
+}
+.tt-root--formal .town-map button[data-status="待看守人"] b {
+  align-self: center;
+  grid-row: span 2;
+}
+
+.tt-root--formal .tt-scouting-tabletop .village-arrival button:enabled {
+  background: linear-gradient(#842b1b, #5b140c);
+  border-color: #c58745;
+  color: #ffe0ac;
+  padding: 11px 22px;
+  font: bold 18px var(--display);
+}
+.tt-root--formal .tt-scouting-tabletop .arrival-stance summary {
+  display: list-item;
+  margin-block: 6px;
+  padding: 6px 0;
+  cursor: pointer;
+  color: #e2bf83;
+}
+.tt-root--formal .return-report:has(> details:only-child:not([open])) {
+  padding-block: 10px;
+}
+
+.tt-root--formal .return-report:has(.preparation-records):not(:has(details[open])) {
+  padding-block: 8px;
+}
+.tt-root--formal .return-report .preparation-records:not([open]) {
+  margin-top: 5px;
+  padding-top: 4px;
+}
+@media (max-height: 680px) {
+  .tt-root--formal .quest-report:has(.village-arrival) {
+    gap: 8px;
+  }
+  .tt-root--formal .quest-report:has(.village-arrival) .return-heading {
+    padding: 0 0 5px;
+  }
 }

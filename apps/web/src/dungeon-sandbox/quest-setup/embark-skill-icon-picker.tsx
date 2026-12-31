@@ -16,6 +16,8 @@ import { heroTitles } from "../../shared/hero-name";
 type Stance = keyof typeof stanceLabels;
 
 export function EmbarkSkillIconPicker({
+  editing,
+  onEdit,
   seatIndex,
   heroName,
   skills,
@@ -28,6 +30,8 @@ export function EmbarkSkillIconPicker({
   onSkillsConfirmedChange,
   onToggleSkill,
 }: {
+  editing: boolean;
+  onEdit: (() => void) | undefined;
   readonly seatIndex: number;
   readonly heroName: FormalHeroName;
   readonly skills: readonly EmbarkSkill[];
@@ -50,9 +54,32 @@ export function EmbarkSkillIconPicker({
       ].join(" ")}
     >
       <div className="embark-skill-position-row">
-        <span>
-          技能 <b>{selectedSkillIds.length} / 3</b>
-        </span>
+        {onEdit ? (
+          <button
+            type="button"
+            className="edit-seat"
+            onClick={onEdit}
+            aria-expanded={editing}
+            aria-label={(editing ? "收起" : "调整") + heroTitles[heroName] + "技能"}
+          >
+            {editing ? (
+              <>
+                已选 <b>{selectedSkillIds.length}/3</b>
+              </>
+            ) : (
+              <>
+                姿态符合{" "}
+                <b>
+                  {counts[stance]}/{selectedSkillIds.length}
+                </b>
+              </>
+            )}
+          </button>
+        ) : (
+          <span>
+            已选 <b>{selectedSkillIds.length}/3</b>
+          </span>
+        )}
         <button
           type="button"
           className="embark-skill-activity-btn"
@@ -71,8 +98,10 @@ export function EmbarkSkillIconPicker({
           <div className="embark-skill-icons">
             {skills.map((skill) => {
               const selected = selectedSkillIds.includes(skill.id);
+              if (!editing && !selected) return null;
               return (
                 <EmbarkSkillIcon
+                  editing={editing}
                   key={skill.id}
                   heroName={heroName}
                   skillId={skill.id}
@@ -83,6 +112,10 @@ export function EmbarkSkillIconPicker({
                   full={selectedSkillIds.length === 3}
                   locked={skillsConfirmed}
                   onToggle={() => {
+                    if (!editing) {
+                      onEdit?.();
+                      return;
+                    }
                     if (!selected && selectedSkillIds.length === 3) {
                       setIncoming(skill);
                       swap.current?.showModal();
@@ -121,25 +154,30 @@ export function EmbarkSkillIconPicker({
           </>
         )}
       </dialog>
-      <EmbarkSkillStanceSummary
-        title={heroTitles[heroName]!}
-        stance={stance}
-        counts={counts}
-        onMove={onMove}
-      />
-      <div className="preferred-stances">
-        <strong>
-          姿态符合 {counts[stance]}/{selectedSkillIds.length}
-        </strong>{" "}
-        <button type="button" onClick={onAuto} disabled={selectedSkillIds.length !== 3}>
-          本席选位
-        </button>
-      </div>
+      {editing && (
+        <>
+          <EmbarkSkillStanceSummary
+            title={heroTitles[heroName]!}
+            stance={stance}
+            counts={counts}
+            onMove={onMove}
+          />
+          <div className="preferred-stances">
+            <strong>
+              姿态符合 {counts[stance]}/{selectedSkillIds.length}
+            </strong>{" "}
+            <button type="button" onClick={onAuto} disabled={selectedSkillIds.length !== 3}>
+              本席选位
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }
 
 function EmbarkSkillIcon({
+  editing,
   heroName,
   skillId,
   skillName,
@@ -151,6 +189,7 @@ function EmbarkSkillIcon({
   onToggle,
 }: {
   readonly heroName: FormalHeroName;
+  editing: boolean;
   readonly skillId: string;
   positions: string;
   inPosition: boolean;
@@ -192,7 +231,10 @@ function EmbarkSkillIcon({
       className="embark-skill-icon-wrap"
       onFocus={syncPreviewAnchor}
       onKeyDown={(event) => {
-        if (event.key === "Escape") setPreviewAnchor(null);
+        if (event.key === "Escape" && previewAnchor) {
+          event.stopPropagation();
+          setPreviewAnchor(null);
+        }
       }}
       onBlur={() => setPreviewAnchor(null)}
       onMouseEnter={() => {
@@ -213,14 +255,26 @@ function EmbarkSkillIcon({
         aria-description={
           (inPosition ? "当前姿态可用。" : "需要换位。") +
           positions +
-          (locked ? "，技能已锁定" : full && !selected ? "，点击选择替换哪一招" : "")
+          (locked
+            ? "，技能已锁定"
+            : !editing
+              ? "，展开技能调整"
+              : full && !selected
+                ? "，点击选择替换哪一招"
+                : "")
         }
         onClick={(e) => {
           if (locked) return;
+          setPreviewAnchor(null);
           onToggle();
           if (e.detail) e.currentTarget.blur();
         }}
       >
+        {selected && !inPosition && (
+          <span className="skill-mismatch" aria-hidden="true">
+            换位
+          </span>
+        )}
         <span className="embark-skill-icon__frame-slot">
           {selected && art.extras && (
             <img

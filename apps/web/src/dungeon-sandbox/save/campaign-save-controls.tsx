@@ -79,7 +79,7 @@ export function CampaignSaveControls({ onSaving }: { onSaving?: (busy: boolean) 
               ? async () => {
                   if (
                     !window.confirm(
-                      "将当前进度保留在「存档位 → 自动备份」的重试前草稿，再从本战第一次抽先攻前继续。确定重试吗？",
+                      "将当前进度保留在「存档管理 → 存档位 → 自动备份」的重试前草稿，再从本战第一次抽先攻前继续。确定重试吗？",
                     )
                   )
                     return;

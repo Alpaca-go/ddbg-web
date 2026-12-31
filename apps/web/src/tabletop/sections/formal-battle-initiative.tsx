@@ -3,13 +3,51 @@ import { heroName } from "../../shared/hero-name";
 import type { EncounterState } from "@ddbg/engine";
 
 /** 正式先攻只读取当前遭遇，避免从 mock 补齐未知值。 */
+export function InitiativeDeck({
+  encounter,
+  candidates,
+}: {
+  encounter: EncounterState | undefined;
+  candidates?: Partial<Record<"hero" | "monster", string>>;
+}) {
+  const heroCount = encounter?.deck.filter((side) => side === "hero").length;
+  return (
+    <>
+      {" "}
+      <div className="tt-init__deck">
+        <span data-testid="formal-initiative-remaining">
+          余牌 {encounter?.deck.length ?? "—"} 张
+        </span>
+        {encounter && (
+          <small>
+            英雄 {heroCount} · 怪物 {encounter.deck.length - heroCount!}
+          </small>
+        )}
+      </div>
+      {candidates && (
+        <div className="tt-init__candidates">
+          {candidates.hero && (
+            <div>
+              抽到英雄时 · <b>{candidates.hero}</b>
+            </div>
+          )}
+          {candidates.monster && (
+            <div>
+              抽到怪物时 · <b>{candidates.monster}</b>
+            </div>
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
 export function FormalBattleInitiative({
   encounter,
   fourRoundLimit = true,
   intermission,
   entityName,
   revealed,
-  candidateIds,
   quick,
 }: {
   readonly quick?: {
@@ -22,7 +60,6 @@ export function FormalBattleInitiative({
   readonly intermission?: { completed: number; total: number };
   readonly encounter: EncounterState | undefined;
   readonly revealed: readonly ("hero" | "monster")[];
-  readonly candidateIds: Readonly<Partial<Record<"hero" | "monster", string>>>;
   readonly entityName: (id: string) => string;
 }) {
   const shortcuts = useBattleShortcuts();
@@ -42,7 +79,6 @@ export function FormalBattleInitiative({
     );
   }
   const turn = encounter?.turn;
-  const heroCount = encounter?.deck.filter((side) => side === "hero").length;
   const status =
     turn?.type === "hero"
       ? heroName(entityName(turn.actorId)) + " · 剩余 " + turn.actions + " 行动"
@@ -72,21 +108,6 @@ export function FormalBattleInitiative({
         )}
       </div>
 
-      {quick?.enabled && quick.settings}
-      <label
-        className="first-keys"
-        title="D 先攻 · M 移动 · S 技能 · P 补给 · 数字键选技 · Esc 取消"
-      >
-        <input
-          type="checkbox"
-          checked={shortcuts.enabled}
-          onChange={(e) => shortcuts.change(e.target.checked)}
-        />{" "}
-        启用快捷键
-      </label>
-      {(!turn || (!revealed.length && encounter?.round === 1)) && (
-        <small>D 先攻 · M 移动 · S 技能 · P 补给</small>
-      )}
       <div className="tt-init__round">
         第 <strong>{encounter?.round ?? "—"}</strong>
         {fourRoundLimit ? " / 4 轮" : " 轮"}
@@ -100,27 +121,11 @@ export function FormalBattleInitiative({
           ))}
         </ol>
       )}
-      <div className="tt-init__deck">
-        <span data-testid="formal-initiative-remaining">
-          余牌 {encounter?.deck.length ?? "—"} 张
-        </span>
-        {encounter && (
-          <small>
-            英雄 {heroCount} · 怪物 {encounter.deck.length - heroCount!}
-          </small>
-        )}
-      </div>
+      {turn?.type !== "awaitingInitiative" && <InitiativeDeck encounter={encounter} />}
       {quick?.enabled && (
         <p className="quick-summary" aria-live="polite">
           {quick.summary ? "已衔接 · " + quick.summary : "遇补给或决定时暂停"}
         </p>
-      )}
-      {encounter && !quick?.enabled && (
-        <div className="initiative-backs" aria-hidden="true">
-          {Array.from({ length: encounter.deck.length }, (_, i) => (
-            <i key={i} />
-          ))}
-        </div>
       )}
       <div className="tt-init__revealed" aria-label="本轮已翻开先攻">
         {revealed.length ? (
@@ -138,12 +143,24 @@ export function FormalBattleInitiative({
           <span className="muted">本轮尚无翻牌</span>
         )}
       </div>
-      {turn?.type === "awaitingInitiative" && (
-        <div className="tt-init__candidates">
-          {candidateIds.hero && <div>抽到英雄时 · {heroName(entityName(candidateIds.hero))}</div>}
-          {candidateIds.monster && <div>抽到怪物时 · {entityName(candidateIds.monster)}</div>}
-        </div>
-      )}
+      <details className="initiative-options">
+        <summary>快捷键{quick?.enabled && "与自动操作"}</summary>
+        {quick?.enabled && quick.settings}
+        <label
+          className="first-keys"
+          title="D 先攻 · M 移动 · S 技能 · P 补给 · 数字键选技 · Esc 取消"
+        >
+          <input
+            type="checkbox"
+            checked={shortcuts.enabled}
+            onChange={(e) => shortcuts.change(e.target.checked)}
+          />{" "}
+          启用快捷键
+        </label>
+        {(!turn || (!revealed.length && encounter?.round === 1)) && (
+          <small>D 先攻 · M 移动 · S 技能 · P 补给</small>
+        )}
+      </details>
     </section>
   );
 }

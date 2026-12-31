@@ -11,7 +11,9 @@ test("Weald 首趟抽 2 选 1、锁定抽法、出征后刷新恢复", async ({ 
     .selectOption("hamlet-quest-draw:weald-two");
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "首趟任务抽法" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "抽取首趟任务", exact: true })).toBeDisabled();
+  const drawn = page.locator(".quest-draw-action");
+  await expect(drawn).toBeDisabled();
+  await expect(drawn).toBeHidden();
   const quests = page.getByTestId("quest-pair");
   await expect(quests.locator("button[data-quest]")).toHaveCount(2);
   const ids = await quests

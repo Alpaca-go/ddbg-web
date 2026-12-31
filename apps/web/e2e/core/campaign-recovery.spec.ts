@@ -18,7 +18,8 @@ test("自动备份与快捷档分开，刷新后可从最新一步的草稿继�
   await click("抽取迫近威胁");
   await expect(page.getByRole("status")).toContainText("步后有未保存操作");
   await page.reload();
-  await click("恢复进度");
+  await click("存档管理");
+  await click("自动备份");
   const dialog = page.getByRole("dialog", { name: "本机存档位" });
   await expect(dialog.locator('[data-source="draft"]')).toContainText("1 步");
   await expect(dialog.locator('[data-source="auto"]')).toContainText("进入地牢");
@@ -28,6 +29,7 @@ test("自动备份与快捷档分开，刷新后可从最新一步的草稿继�
   await expect(page.getByRole("status")).toContainText("已读取恢复草稿 · 第 1 步");
   await expect(page.getByRole("button", { name: "掷开局补给骰" })).toBeEnabled();
   await page.reload();
+  await click("存档管理");
   await click("读取快捷档");
   await expect(page.getByRole("status")).toContainText("已读取本机快捷档 · 第 0 步");
 });
@@ -48,7 +50,8 @@ test("草稿被破坏时拒绝读档，原有节点仍可恢复", async ({ page 
     slot.save.stateDigest = "sha256:" + "0".repeat(64);
     localStorage.setItem(key, prefix + JSON.stringify(slot));
   });
-  await click("恢复进度");
+  await click("存档管理");
+  await click("自动备份");
   const dialog = page.getByRole("dialog", { name: "本机存档位" });
   await dialog.locator('[data-source="draft"]').getByRole("button", { name: /^读取/ }).click();
   await expect(dialog.getByRole("status")).toContainText("未替换当前进度");
@@ -70,6 +73,7 @@ test("不同种子的页面改写快捷档后，原页可核对目标、取消�
   await expect(status).not.toContainText("已保存到本机快捷档");
   const read = async (accept: boolean) => {
     const prompt = page.waitForEvent("dialog");
+    await click("存档管理");
     const action = click("读取快捷档");
     const dialog = await prompt;
     const message = dialog.message();
@@ -92,6 +96,7 @@ test("移除当前草稿后刷新不会补写，下一步仍可生成新草稿",
   const remove = async () => {
     await click("抽取迫近威胁");
     await expect(status).toContainText("恢复草稿 · 第 1 步");
+    await click("存档管理");
     await click("存档位");
     await click("自动备份");
     const dialog = page.getByRole("dialog", { name: "本机存档位" });
@@ -125,7 +130,8 @@ test("两页分别恢复各自的草稿，同任务才提示共用快捷档", as
   await expect(other.getByRole("status")).toContainText("恢复草稿 · 第 1 步");
   await expect(page.getByText(/同种子任务另有页面/)).toHaveCount(0);
   await page.reload();
-  await click("恢复进度");
+  await click("存档管理");
+  await click("自动备份");
   const dialog = page.getByRole("dialog", { name: "本机存档位" });
   const drafts = dialog.locator('[data-source="draft"]');
   await expect(drafts).toHaveCount(2);
@@ -141,7 +147,8 @@ test("两页分别恢复各自的草稿，同任务才提示共用快捷档", as
   await home.close();
   await expect(other.getByText(/同种子任务另有页面/)).toHaveCount(0);
   await page.reload();
-  await click("恢复进度");
+  await click("存档管理");
+  await click("自动备份");
   const remove = drafts.filter({ hasText: "种子 15" });
   await remove.getByRole("button", { name: "移除草稿" }).click();
   await dialog.getByRole("button", { name: "取消" }).click();
@@ -163,6 +170,7 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   await expect(page.getByRole("button", { name: "返回探索 · Esc" })).toBeVisible();
   await page.locator('[data-route="true"]').first().click();
   await expect(status).toContainText("自动备份 · 第 7 步");
+  await click("存档管理");
   await click("存档位");
   await click("自动备份");
   const dialog = page.getByRole("dialog", { name: "本机存档位" });
@@ -180,7 +188,8 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   await expect(status).toContainText("恢复草稿 · 第 7 步");
   await page.reload();
   await expect(page.getByRole("button", { name: /继续上次.*种子 18/ })).toBeVisible();
-  await click("恢复进度");
+  await click("存档管理");
+  await click("自动备份");
   await expect(dialog.locator('[data-source="auto"]')).toHaveCount(3);
   await dialog.getByRole("checkbox", { name: /只看草稿/ }).check();
   const draft = dialog.locator("article");
@@ -189,12 +198,13 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   await draft.getByRole("button", { name: /^读取/ }).click();
   await expect(status).toContainText("已读取恢复草稿 · 第 7 步");
   await click("掷探索骰并开始结算");
+  await click("存档管理");
   await click("存档位");
   await dialog.getByLabel("战役名称").fill("宿营前");
   await click("写入 1");
   await expect(dialog.getByText("宿营前", { exact: true })).toBeVisible();
   await page.reload();
-  await click("存档位");
+  await click("存档管理");
   await expect(dialog.getByText("宿营前", { exact: true })).toBeVisible();
   await click("读取 1");
   await expect(status).toContainText("已读取存档位 1 · 第 8 步");
@@ -225,6 +235,7 @@ test("两名玩家按席位接手开局补给，读档后还能修改或关闭�
   await click("保存进度");
   await expect(page.getByRole("status")).toContainText("已保存到本机快捷档");
   await page.reload();
+  await click("存档管理");
   await click("读取快捷档");
   await expect(cue).toHaveText("甲 · 强盗");
   await page.getByRole("button", { name: /战役概览/ }).click();
@@ -296,6 +307,7 @@ test("提前回村后双击或长按不能连续升级，支付一次只升一�
     await button(action).click();
     if (action === "抽取首趟任务") await page.locator("button[data-quest]").first().click();
   }
+  await page.getByText("建筑升级与下次出征准备", { exact: true }).click();
   const shop = button("升级铁匠（10 金）");
   const quote = page.getByRole("dialog", { name: "升级铁匠" });
   const buildings = page.getByTestId("hamlet-buildings");
@@ -392,6 +404,7 @@ test("读回入口后提前离开，村庄无收益消费可取消，跨日与�
   await expect(cue).toContainText("十字军");
   await expect(page.getByTestId("dungeon-gold")).toContainText("28");
   await confirmService(care, "生命已满", true);
+  await click("酒馆 I 可访问");
   const inn = "酒馆 I：压力 −3（1 金）";
   await confirmService(inn, "压力已为零");
   await expect(cue).toContainText("恶女");

@@ -52,7 +52,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await expect(selfCard).toContainText("[防护] 3t, [标记] 2t, [光照] +2");
   await expect(selfCard).not.toContainText("self_effects");
   await page.getByRole("button", { name: "使用技能", exact: true }).click();
-  await expect(page.getByTestId("entity-hero-0")).toContainText("防护 / 3t；标记 / 2t");
+  await expect(page.getByTestId("entity-hero-0")).toContainText("防护 / 3 回合；标记 / 2 回合");
   await expect(page.getByTestId("rng-status")).toContainText("RNG 游标 4");
   await expect(page.getByTestId("turn-status")).toContainText("剩余 1 行动");
   await page.screenshot({ path: testInfo.outputPath("status-self-result.png"), fullPage: true });
@@ -316,23 +316,29 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await page.locator("button[data-quest]").first().click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   const forward = page.getByRole("button", { name: "VESTAL 前移", exact: true });
-  await expect(page.getByRole("region", { name: "开局补给" })).toBeVisible();
+  const supplies = page.getByRole("region", { name: "开局补给" });
+  await expect(page.getByRole("button", { name: "抽取迫近威胁", exact: true })).toBeInViewport();
+  await expect(supplies).toBeHidden();
   await expect(forward).toHaveCount(0);
   await establishInitialThreatIfShown(page);
+  await expect(supplies).toBeVisible();
   await page.getByRole("button", { name: "掷开局补给骰", exact: true }).click();
   while (await page.getByRole("button", { name: "火把", exact: true }).count())
     await page.getByRole("button", { name: "火把", exact: true }).click();
+  await page.locator(".exploration-tool summary").filter({ hasText: "调整站位" }).click();
   for (let i = 0; i < 3; i++) await forward.click();
   await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("修女");
   await saveQuestAndWait(page);
   await page.reload();
   await loadQuestAndWait(page);
   await expect(page.getByTestId("dungeon-stance-aggressive")).toContainText("修女");
+  await page.locator(".exploration-tool summary").filter({ hasText: "调整站位" }).click();
   const moveOther = page.getByRole("button", { name: "CRUSADER 前移", exact: true });
   await expect(moveOther).toBeEnabled();
   await page.getByRole("button", { name: "选择下一段探索", exact: true }).click();
   await expect(moveOther).toBeEnabled();
   await page.locator('[data-route="true"]').first().click();
+  await page.locator(".exploration-tool summary").filter({ hasText: "调整站位" }).click();
   await expect(moveOther).toBeEnabled();
   await page.getByRole("button", { name: "掷探索骰并开始结算", exact: true }).click();
   await expect(moveOther).toHaveCount(0);
@@ -343,6 +349,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await page.getByRole("button", { name: "全员同意离开", exact: true }).click();
   await page.getByRole("button", { name: "核对本次任务收益", exact: true }).click();
   await page.getByRole("button", { name: "兑换剩余补给并完成回村", exact: true }).click();
+  await page.getByText("免费调整站位", { exact: true }).click();
   await expect(moveOther).toBeEnabled();
   await moveOther.click();
   await expect(page.getByTestId("hamlet-stance-aggressive")).toContainText("十字军");
@@ -405,7 +412,7 @@ test("英雄射程拒绝后移动攻击，胜利停场且同种子回放一致",
   await expect(page.getByTestId("turn-status")).toContainText("怪物回合");
   await page.getByRole("button", { name: "怪物选招与选目标", exact: true }).click();
   await expect(page.getByRole("complementary", { name: "行动面板" })).toContainText(
-    "技能 1 → CRUSADER",
+    "技能 1 → 待定位，可能波及 CRUSADER",
   );
   await expect(page.getByRole("region", { name: "战斗日志" })).toContainText(
     "Bone Soldier · 技能 1：Graveyard Slash · 固定技能（不掷选招骰）",
@@ -517,11 +524,13 @@ test("英雄射程拒绝后移动攻击，胜利停场且同种子回放一致",
               await expect(page.getByTestId("turn-status")).toContainText("剩余 1 行动");
             else await expect(page.getByTestId("turn-status")).toHaveText("等待抽取先攻");
             if (hero === "CRUSADER")
-              await expect(page.getByTestId("entity-hero-0")).toContainText("防护 / 2t；标记 / 3t");
+              await expect(page.getByTestId("entity-hero-0")).toContainText(
+                "防护 / 2 回合；标记 / 3 回合",
+              );
             if (hero === "HELLION")
-              await expect(page.getByTestId("entity-hero-1")).toContainText("增益 / 3t");
+              await expect(page.getByTestId("entity-hero-1")).toContainText("增益 / 3 回合");
             if (hero === "HIGHWAYMAN")
-              await expect(page.getByTestId("entity-hero-2")).toContainText("增益 / 3t");
+              await expect(page.getByTestId("entity-hero-2")).toContainText("增益 / 3 回合");
             heroSkillsUsed.add(hero);
             continue;
           }
@@ -648,7 +657,7 @@ test("位移分岔冻结其他行动，选择后续接一次并可重放", async
   await page.getByLabel("空区域", { exact: true }).selectOption("E");
   await page.getByRole("button", { name: "使用技能", exact: true }).click();
   await expect(page.getByTestId("turn-status")).toContainText("剩余 1 行动");
-  await expect(page.getByTestId("entity-hero-2")).toContainText("反击 / 2t");
+  await expect(page.getByTestId("entity-hero-2")).toContainText("反击 / 2 回合");
   await expect(page.getByRole("button", { name: "使用技能", exact: true })).toBeDisabled();
   await page.getByRole("button", { name: "结算位移", exact: true }).click();
   await expect(page.getByTestId("entity-hero-2")).toContainText("区域 E");

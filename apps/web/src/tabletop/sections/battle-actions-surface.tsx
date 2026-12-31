@@ -22,6 +22,7 @@ export function BattleActionsSurface({
   tab,
   onTab,
   supplyInspection,
+  awaitingDraw,
   heroTurn,
   actor,
   actions,
@@ -33,7 +34,13 @@ export function BattleActionsSurface({
   readonly formal: boolean;
   readonly tab: BattleTab;
   readonly onTab: (tab: BattleTab) => void;
-  readonly supplyInspection: { open: boolean; toggle: () => void } | null;
+  readonly awaitingDraw: boolean;
+  readonly supplyInspection: {
+    open: boolean;
+    available: boolean;
+    panel: ReactNode;
+    toggle: () => void;
+  } | null;
   readonly heroTurn: boolean;
   readonly actor: BattleEntity | undefined;
   readonly actions: number | undefined;
@@ -48,6 +55,8 @@ export function BattleActionsSurface({
   useLayoutEffect(() => {
     if (!host || !body.current) return;
     body.current.scrollTop = 0;
+    const panel = body.current.querySelector(".turn-stock");
+    if (panel) panel.scrollTop = 0;
     const active = document.activeElement;
     if (
       (!active || active === document.body || active.matches(":disabled")) &&
@@ -98,52 +107,59 @@ export function BattleActionsSurface({
           <button
             type="button"
             aria-expanded={supplyInspection.open}
+            aria-controls="battle-turn-stock"
             className="inspect-battle-stock"
             onClick={supplyInspection.toggle}
           >
             <CampaignIcon name="supplies" />
-            {supplyInspection.open ? "收起补给" : "查看补给"} · {supplies}
+            {supplyInspection.open
+              ? "收起补给"
+              : supplyInspection.available
+                ? "使用补给"
+                : "查看补给"}{" "}
+            · {supplies}
           </button>
         ) : (
           <div role="tablist" aria-label="战斗行动分页">
-            {tabs.map(([id, label]) => (
-              <button
-                key={id}
-                id={`battle-tab-${id}`}
-                type="button"
-                role="tab"
-                aria-selected={tab === id}
-                aria-controls="battle-action-panel"
-                tabIndex={tab === id ? 0 : -1}
-                disabled={!heroTurn && id !== "provisions"}
-                onKeyDown={(event) => {
-                  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-                  event.preventDefault();
-                  const buttons = [
-                    ...event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
-                      "button:not(:disabled)",
-                    ),
-                  ];
-                  const offset = event.key === "ArrowRight" ? 1 : -1;
-                  const next =
-                    buttons[
-                      (buttons.indexOf(event.currentTarget) + offset + buttons.length) %
-                        buttons.length
-                    ]!;
-                  next.focus();
-                  next.click();
-                }}
-                onClick={() => onTab(id)}
-              >
-                {(id === "provisions" || id === "move" || id === "room") && (
-                  <CampaignIcon
-                    name={id === "provisions" ? "supplies" : id === "move" ? "statusmove" : "map"}
-                  />
-                )}
-                {label}
-                {id === "provisions" && <small aria-hidden="true"> {supplies}</small>}
-              </button>
-            ))}
+            {tabs
+              .filter(([id]) => heroTurn || id === "provisions")
+              .map(([id, label]) => (
+                <button
+                  key={id}
+                  id={`battle-tab-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  aria-controls="battle-action-panel"
+                  tabIndex={tab === id ? 0 : -1}
+                  onKeyDown={(event) => {
+                    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                    event.preventDefault();
+                    const buttons = [
+                      ...event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
+                        "button:not(:disabled)",
+                      ),
+                    ];
+                    const offset = event.key === "ArrowRight" ? 1 : -1;
+                    const next =
+                      buttons[
+                        (buttons.indexOf(event.currentTarget) + offset + buttons.length) %
+                          buttons.length
+                      ]!;
+                    next.focus();
+                    next.click();
+                  }}
+                  onClick={() => onTab(id)}
+                >
+                  {(id === "provisions" || id === "move" || id === "room") && (
+                    <CampaignIcon
+                      name={id === "provisions" ? "supplies" : id === "move" ? "statusmove" : "map"}
+                    />
+                  )}
+                  {label}
+                  {id === "provisions" && <small aria-hidden="true"> {supplies}</small>}
+                </button>
+              ))}
           </div>
         )}
       </div>
@@ -152,11 +168,41 @@ export function BattleActionsSurface({
         id="battle-action-panel"
         tabIndex={-1}
         className="tt-battle-actions__body"
+        data-window={
+          supplyInspection
+            ? awaitingDraw
+              ? "initiative"
+              : heroTurn
+                ? "hero"
+                : "monster"
+            : undefined
+        }
         role={concluding || supplyInspection ? "group" : "tabpanel"}
-        aria-label={concluding ? "战斗收尾" : supplyInspection ? "怪物行动" : undefined}
+        aria-label={
+          concluding
+            ? "战斗收尾"
+            : supplyInspection
+              ? awaitingDraw
+                ? "先攻与补给"
+                : heroTurn
+                  ? "待选决策"
+                  : "怪物行动"
+              : undefined
+        }
         aria-labelledby={concluding || supplyInspection ? undefined : `battle-tab-${tab}`}
       >
-        {children}
+        {supplyInspection ? (
+          <>
+            <div key={actor?.id ?? "draw"} className="turn-decision">
+              {children}
+            </div>
+            <div className="turn-stock" id="battle-turn-stock">
+              {supplyInspection.panel}
+            </div>
+          </>
+        ) : (
+          children
+        )}
       </div>
     </aside>,
     ui.battleActionHost,

@@ -2,18 +2,13 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { EncounterState } from "@ddbg/engine";
 import { expect, it } from "vitest";
-import { FormalBattleInitiative } from "./formal-battle-initiative";
+import { FormalBattleInitiative, InitiativeDeck } from "./formal-battle-initiative";
 
-const render = (
-  encounter?: EncounterState,
-  revealed: readonly ("hero" | "monster")[] = [],
-  candidateIds: Readonly<Partial<Record<"hero" | "monster", string>>> = {},
-) =>
+const render = (encounter?: EncounterState, revealed: readonly ("hero" | "monster")[] = []) =>
   renderToStaticMarkup(
     createElement(FormalBattleInitiative, {
       encounter,
       revealed,
-      candidateIds,
       entityName: (id) => (id === "monster-1" ? "Bone Soldier" : "CRUSADER"),
     }),
   );
@@ -58,16 +53,18 @@ it("英雄行动数与战斗结束来自遭遇状态", () => {
 });
 
 it("等待翻牌时显示各阵营候选", () => {
-  const html = render(
-    {
-      round: 1,
-      deck: ["monster", "hero"],
-      actedIds: [],
-      turn: { type: "awaitingInitiative" },
-    },
-    [],
-    { hero: "hero-0", monster: "monster-1" },
+  const html = renderToStaticMarkup(
+    createElement(InitiativeDeck, {
+      encounter: {
+        round: 1,
+        deck: ["monster", "hero"],
+        actedIds: [],
+        turn: { type: "awaitingInitiative" },
+      },
+      candidates: { hero: "十字军", monster: "Bone Soldier" },
+    }),
   );
-  expect(html).toContain("抽到英雄时 · 十字军");
-  expect(html).toContain("抽到怪物时 · Bone Soldier");
+  expect(html).toContain("余牌 2 张");
+  expect(html).toContain("抽到英雄时 · <b>十字军</b>");
+  expect(html).toContain("抽到怪物时 · <b>Bone Soldier</b>");
 });

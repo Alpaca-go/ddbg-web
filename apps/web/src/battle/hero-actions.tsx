@@ -90,35 +90,62 @@ export function StanceActions({
             .filter(([, v]) => v === "角色" || v === "自身")
             .map(([id]) => skillName(id));
         const detail = change && [
-          describe(change.actor.id, change.actor.areaId, change.from, change.stance),
           ...(usable
             ? [usable.length ? "换后有目标 · " + usable.join("、") : "换后无可选角色，无法对敌出手"]
             : []),
+          describe(change.actor.id, change.actor.areaId, change.from, change.stance),
           ...(partner ? [describe(partner.id, partner.areaId, change.stance, change.from)] : []),
         ];
+        const apply = () => send({ type: "changeStance", actorId: turn.actorId, direction });
+        if (!formal)
+          return (
+            <button
+              type="button"
+              key={direction}
+              disabled={!change}
+              aria-label={label}
+              onClick={apply}
+            >
+              {label}
+            </button>
+          );
         return (
-          <button
-            type="button"
-            key={direction}
-            disabled={!change}
-            aria-label={label}
-            aria-description={
-              detail ? [target, "消耗 1 行动", cost, "区域不变", ...detail].join(" · ") : undefined
-            }
-            onClick={() => send({ type: "changeStance", actorId: turn.actorId, direction })}
-          >
-            {label}
-            {formal && detail && (
-              <>
-                <b>
-                  {target} · {cost}
-                </b>
-                {detail.map((line) => (
-                  <span key={line}>{line}</span>
+          <div className="stance-option" key={direction} data-empty={!change || undefined}>
+            <button
+              type="button"
+              disabled={!change}
+              aria-label={label}
+              aria-description={
+                detail
+                  ? [target, "消耗 1 行动", cost, "区域不变", ...detail].join(" · ")
+                  : undefined
+              }
+              onClick={apply}
+            >
+              <span>
+                {label}
+                {change && (
+                  <>
+                    {" "}
+                    {target} · {cost}
+                  </>
+                )}
+              </span>
+              {change && (
+                <b data-blocked={usable?.length === 0}>{usable ? detail?.[0] : "换后结束本回合"}</b>
+              )}
+            </button>
+            {change && (
+              <details>
+                <summary>
+                  {stanceLabelZh(change.from)} → {stanceLabelZh(change.stance)} · 查看技能与队友变化
+                </summary>
+                {detail?.slice(usable ? 1 : 0).map((line) => (
+                  <p key={line}>{line}</p>
                 ))}
-              </>
+              </details>
             )}
-          </button>
+          </div>
         );
       })}
     </div>

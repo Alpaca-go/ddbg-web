@@ -14,7 +14,7 @@ import {
 } from "@ddbg/engine";
 import { taskSources } from "../../src/dungeon-sandbox/task-sources";
 import { campaignCommand } from "../../src/dungeon-sandbox/campaign-command";
-import { FormalTabletopScoutingPanel } from "../../src/dungeon-sandbox/expedition/formal-tabletop-scouting-panel";
+import { FormalDungeonExplorationView } from "../../src/dungeon-sandbox/formal/formal-dungeon-exploration-view";
 import { CURRENT_WARRENS_LEVEL_ONE_QUESTS } from "../../../../packages/data/src/shared/quests/basic-quests";
 
 // 浏览器实测的四包混合开局。地点实体和通用怪一起进场，不读取未揭示牌。
@@ -140,7 +140,9 @@ it("Stygian 种子 27 奇物守卫能在存取前后显示四张战斗面并进�
   const restored = loadQuestSave(save, taskSources);
   for (const at of [game, restored.game]) {
     const html = renderToStaticMarkup(
-      <FormalTabletopScoutingPanel
+      <FormalDungeonExplorationView
+        formal
+        reset={() => {}}
         game={at}
         commands={commands}
         dispatch={() => {}}
@@ -152,7 +154,9 @@ it("Stygian 种子 27 奇物守卫能在存取前后显示四张战斗面并进�
       expect(html).toContain(enemy);
     expect(html).toContain("monster-card-face-monster_medium:weald:p012");
     expect(html).toContain("monster-card-face-monster_medium:weald:p009");
+    expect(html).toContain("tabletop-current-room-card");
     expect(html).toContain("rooms_Stygian_FRONT.pdf_p007.png");
+    expect(html).toContain("直接开战");
     expect(html).toContain("进入房间战斗");
   }
   game = restored.game;

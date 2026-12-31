@@ -158,9 +158,6 @@ export function EmbarkHeroToken({
         })}
         <strong aria-live="polite">{heroTitles[heroName]}</strong>
       </div>
-      <p className="seat-caption">
-        席位 {seatIndex + 1} · {stanceLabels[stance]}
-      </p>
       <dialog
         className="hero-book"
         onClose={() => setOpened(false)}

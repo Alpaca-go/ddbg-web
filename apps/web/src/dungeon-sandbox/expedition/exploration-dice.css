@@ -212,3 +212,36 @@
     min-height: 39px;
   }
 }
+
+.tt-root--formal
+  .tt-scouting-tabletop
+  [data-testid="dungeon-pending-choice"]
+  button.resolve-blanks {
+  background: linear-gradient(120deg, #92341b, #5a130e);
+  border: 1px solid #dc9b50;
+  font-weight: bold;
+  font-size: 16px;
+  width: 100%;
+  min-height: 42px;
+  margin: 4px 0 14px;
+}
+.tt-root--formal
+  .tt-scouting-tabletop
+  [data-testid="dungeon-pending-choice"]
+  .resolve-blanks
+  ~ .exploration-dice
+  button {
+  background: #211a14;
+  border: 1px solid #81633d;
+  color: #e4c89e;
+  font-weight: 500;
+}
+.exploration-dice li[data-active="false"] > div > span {
+  color: #ccbeaa;
+  background: transparent;
+  border-color: transparent;
+  font-size: 13px;
+}
+.exploration-dice li[data-active="false"] > div > span .provision-symbol {
+  width: 19px;
+}

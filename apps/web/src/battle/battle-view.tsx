@@ -38,6 +38,7 @@ import {
   battleProvisionEffects,
   coreTrinketFreeActions,
   readFinalFormSequence,
+  readInitiativeActor,
   readPrintedTargets,
 } from "@ddbg/engine";
 import type { Command, ProvisionEffect, GameState, GameEvent } from "@ddbg/engine";
@@ -55,10 +56,12 @@ import { provisionGroups } from "../shared/provision-groups";
 import { DiscardSupplies } from "../dungeon-sandbox/expedition/opening-provisions";
 import { provisionLabels, provisionEffectLabels } from "../shared/provision-labels";
 import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
+import { InitiativeDeck } from "../tabletop/sections/formal-battle-initiative";
 import { BattleActionsSurface } from "../tabletop/sections/battle-actions-surface";
 import { resolveBattleRoomTileId } from "./resolve-battle-room-tile-id";
 import { BattleAreaBoard } from "./battle-area-board";
 import { BattleMonsterControls } from "./battle-monster-controls";
+import { BattleAftermath } from "./battle-aftermath";
 import { BattleEventLog } from "./battle-event-log";
 
 import {
@@ -88,6 +91,7 @@ export function BattleView({
   formal?: boolean;
   quickBattle?: boolean;
 }) {
+  const [replayBoard, setReplayBoard] = useState(false);
   const [folded, fold] = useState<string[]>([]);
   const [seed, setSeed] = useState("1");
   const shortcuts = useBattleShortcuts((s) => s.enabled);
@@ -126,7 +130,9 @@ export function BattleView({
     if (!sameActor && after?.turn.type !== "monster") setProvisionTargetId("");
     if (!sameActor || !skillId || after.turn.usedSkillIds.includes(skillId)) setSkillId("");
     setTab(
-      sameActor &&
+      (sameActor ||
+        (after?.turn.type === before?.turn.type &&
+          (after?.turn.type === "awaitingInitiative" || after?.turn.type === "monster"))) &&
         tabChoice?.tab === "provisions" &&
         commands.at(-1)?.type === "useProvision" &&
         game.battle?.provisions?.some((p) => battleProvisionEffects(p).length > 0)
@@ -376,10 +382,21 @@ export function BattleView({
           turn.type === "hero" ||
           (turn.type === "monster" && !!action?.positioned))));
 
-  // 怪物定位或其他待选过程中收起暂不可用的表单。仍可主动展开补给查看。
+  // 先攻、怪物回合和待选时，将补给与决定并排。只有引擎允许的窗口才能实际使用。
   const checkingSupplies = tabChoice?.game === game && tabChoice.tab === "provisions";
+  const expandableStock =
+    formal &&
+    !estate &&
+    (turn?.type === "awaitingInitiative" ||
+      turn?.type === "monster" ||
+      (turn?.type === "hero" && !!pending));
+  const showStock = !formal || !turn || (canUseProvision && !expandableStock) || checkingSupplies;
   const showSupplyInputs =
-    !formal || (provision && provisionEffects.length > 0 && (canUseProvision || checkingSupplies));
+    !formal ||
+    (showStock &&
+      provision &&
+      provisionEffects.length > 0 &&
+      (canUseProvision || checkingSupplies));
   const recipient = livingHeroes.find((h) => h.id === activeProvisionTargetId);
   const unhealable = effect === "heal" && healingForbidden(battle, activeProvisionTargetId);
   const warning = provisionWarning(recipient, effect, battle.light);
@@ -464,7 +481,9 @@ export function BattleView({
         event.defaultPrevented ||
         event.isComposing ||
         event.repeat ||
-        document.querySelector("dialog:modal,.tt-root--detail-open,.tt-log__panel")
+        document.querySelector(
+          "dialog:modal,.tt-root--detail-open,.tt-log__panel,.save-more[open],.tt-top__goal[open]",
+        )
       )
         return;
       if (event.key === "Escape") {
@@ -490,6 +509,11 @@ export function BattleView({
         const key = event.key.toLowerCase();
         const next =
           key === "m" ? "move" : key === "s" ? "skills" : key === "p" ? "provisions" : undefined;
+        if (next === "provisions" && expandableStock) {
+          event.preventDefault();
+          setTab(checkingSupplies ? undefined : { game, tab: "provisions" });
+          return;
+        }
         if (next && (turn?.type === "hero" || next === "provisions") && tab !== next) {
           event.preventDefault();
           changeTab(next);
@@ -517,7 +541,21 @@ export function BattleView({
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [formal, frozen, cancel, tab, turn, actorSkills, pickSkill, shortcuts, changeTab, send]);
+  }, [
+    formal,
+    frozen,
+    cancel,
+    tab,
+    turn,
+    actorSkills,
+    pickSkill,
+    shortcuts,
+    changeTab,
+    send,
+    game,
+    expandableStock,
+    checkingSupplies,
+  ]);
   const nextForm = finalSequence?.progress.status === "awaitingDeployment";
   const finale = !!finalSequence && !nextForm && finalSequence.current?.id === "heartOfDarkness";
   const remainingForms = finalSequence
@@ -548,6 +586,145 @@ export function BattleView({
               : "返回地牢地图"}
       </button>
     );
+  const report =
+    formal &&
+    !finalSequence &&
+    !pending &&
+    finishAction &&
+    turn?.type === "finished" &&
+    formalUi?.lastBattle;
+  const stockControls = showStock && (
+    <fieldset data-action-group="provisions" disabled={!canUseProvision}>
+      <legend>
+        {formal ? "补给 · 不耗行动" : "免费补给"} · {battle.provisions?.length ?? 0}/16
+      </legend>
+      {formal && provisionHint && <p className="supply-hint">{provisionHint}</p>}
+      {reserved > 0 && (
+        <p className="supply-hint" role="note">
+          <ProvisionIcon face="potion" />
+          任务药水 × {reserved} · 仅用于净化喷泉，战斗中不可使用。
+        </p>
+      )}
+      {showSupplyInputs && provision && (
+        <>
+          {formal && (
+            <div className="battle-supply-picker" role="group" aria-label="选择补给">
+              {groups.map(
+                ({ face, items, label }) =>
+                  items.length > 0 && (
+                    <button
+                      key={face}
+                      type="button"
+                      aria-pressed={face === provision.face}
+                      disabled={face === "tool"}
+                      title={face === "tool" ? "工具须在对应房间或探索时使用" : label}
+                      onClick={() => setProvisionId(face)}
+                    >
+                      <ProvisionIcon face={face} />
+                      {face === "tool" ? "工具" : label} × {items.length}
+                    </button>
+                  ),
+              )}
+            </div>
+          )}
+          {!formal && (
+            <label>
+              补给
+              <select
+                aria-label="补给"
+                value={provision?.id ?? ""}
+                onChange={(event) => setProvisionId(event.target.value)}
+              >
+                {battle.provisions?.map((item, index) => (
+                  <option key={item.id} value={item.id} disabled={isQuestProvisionId(item.id)}>
+                    {isQuestProvisionId(item.id)
+                      ? "任务药水 · 净化喷泉"
+                      : provisionLabels[item.face]}{" "}
+                    #{index + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {effect !== "raiseLight" && (
+            <label>
+              接收英雄
+              <select
+                aria-label="补给接收英雄"
+                value={activeProvisionTargetId}
+                onChange={(event) => setProvisionTargetId(event.target.value)}
+              >
+                {livingHeroes.map((entity) => (
+                  <option key={entity.id} value={entity.id}>
+                    {actorName(entity.id)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <label>
+            效果
+            <select
+              aria-label="补给效果"
+              value={effect ?? ""}
+              onChange={(event) => setProvisionEffect(event.target.value as ProvisionEffect)}
+            >
+              {provisionEffects.map((effect) => (
+                <option key={effect} value={effect}>
+                  {effect === "heal" ? healLabel(recipient) : provisionEffectLabels[effect]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            aria-label={formal ? "使用补给（不耗行动）" : "免费使用补给"}
+            disabled={!provision || !effect || !activeProvisionTargetId || (formal && unhealable)}
+            data-limited={formal && !!warning}
+            aria-description={
+              formal ? [provisionSummary, warning].filter(Boolean).join(" · ") : undefined
+            }
+            onClick={() =>
+              provision &&
+              effect &&
+              activeProvisionTargetId &&
+              (!formal ||
+                confirmProvision(warning, provision.face, actorName(activeProvisionTargetId))) &&
+              send({
+                type: "useProvision",
+                provisionId: provision.id,
+                targetId: activeProvisionTargetId,
+                effect,
+              })
+            }
+          >
+            {provisionSummary ?? (formal ? "使用补给（不耗行动）" : "免费使用补给")}
+          </button>
+          {formal && canUseProvision && recipient && effect && (
+            <p className="supply-hint supply-recipient" aria-live="polite">
+              {effect !== "raiseLight" && (
+                <span>
+                  {actorName(recipient.id)} ·{" "}
+                  {recipient.life !== undefined &&
+                    "生命 " +
+                      Math.max(0, recipient.life - recipient.wounds) +
+                      "/" +
+                      recipient.life +
+                      " · "}
+                  压力 {recipient.stress}/10
+                </span>
+              )}
+              {unhealable ? (
+                <strong>当前禁止治疗，可换英雄或换效果</strong>
+              ) : (
+                warning && <strong>{warning}，仍会消耗补给</strong>
+              )}
+              {price && <strong>{price}</strong>}
+            </p>
+          )}
+        </>
+      )}
+    </fieldset>
+  );
   return (
     <main className={`shell ${formal ? "shell--formal-battle" : ""}`}>
       <header className="topbar" hidden={formal}>
@@ -676,39 +853,69 @@ export function BattleView({
         </>
       )}
       <div className="workspace">
-        <BattleAreaBoard
-          battle={battle}
-          tileName={displayData.tileName}
-          roomTileId={roomTileId}
-          formal={formal}
-          actorId={actor?.id}
-          actorAreaId={actor?.areaId}
-          pending={pending}
-          input={
-            intent && {
-              ...intent.board,
-              changes,
-              result: battleResultLine(events, actorName, skillName),
+        {report && !replayBoard ? (
+          <BattleAftermath battle={battle} report={report} name={actorName} />
+        ) : (
+          <BattleAreaBoard
+            battle={battle}
+            tileName={displayData.tileName}
+            roomTileId={roomTileId}
+            formal={formal}
+            actorId={actor?.id}
+            actorAreaId={actor?.areaId}
+            pending={pending}
+            input={
+              intent && {
+                ...intent.board,
+                changes,
+                result: battleResultLine(events, actorName, skillName),
+              }
             }
-          }
-          pendingArea={!!pendingArea}
-          collectorLootPending={collectorLootPending}
-          entityName={entityName}
-          onSelectEntity={formalUi?.selectBattleEntity}
-        />
+            pendingArea={!!pendingArea}
+            collectorLootPending={collectorLootPending}
+            entityName={entityName}
+            onSelectEntity={formalUi?.selectBattleEntity}
+          />
+        )}
         <BattleActionsSurface
           formal={formal}
           tab={tab}
           onTab={changeTab}
           supplyInspection={
-            turn?.type === "monster" && !canUseProvision
+            expandableStock
               ? {
+                  available: canUseProvision,
+                  panel: checkingSupplies ? (
+                    stockControls
+                  ) : (
+                    <div className="battle-stock-brief">
+                      <strong>{canUseProvision ? "可先用补给" : "队伍补给"}</strong>
+                      <span>{canUseProvision ? "不消耗行动" : "此时仅可查看"}</span>
+                      <div>
+                        {groups
+                          .filter((g) => g.items.length)
+                          .map((g) => (
+                            <span key={g.face}>
+                              <ProvisionIcon face={g.face} />
+                              {g.face === "tool" ? "工具" : g.label} <b>{g.items.length}</b>
+                            </span>
+                          ))}
+                        {reserved > 0 && (
+                          <span>
+                            任务药水 <b>{reserved}</b>
+                          </span>
+                        )}
+                        {!battle.provisions?.length && "已用完"}
+                      </div>
+                    </div>
+                  ),
                   open: checkingSupplies,
                   toggle: () => setTab(checkingSupplies ? undefined : { game, tab: "provisions" }),
                 }
               : null
           }
           heroTurn={turn?.type === "hero"}
+          awaitingDraw={turn?.type === "awaitingInitiative"}
           concluding={!!finishAction && !pending && !canUseProvision}
           actor={actor}
           actions={!provisionWindow && turn?.type === "hero" ? turn.actions : undefined}
@@ -726,12 +933,29 @@ export function BattleView({
           }
         >
           <h2>行动面板</h2>
-          {formal && !pending && finishAction}
+          {report ? (
+            <div className="review-actions">
+              {finishAction}
+              <button
+                type="button"
+                aria-pressed={replayBoard}
+                onClick={() => setReplayBoard(!replayBoard)}
+              >
+                {replayBoard ? "查看战果" : "回看战场"}
+              </button>
+              <span>
+                {report.outcome === "victory" ? "返回地图后结算房间收益" : "返回地图处理撤退"}
+              </span>
+            </div>
+          ) : (
+            formal && !pending && finishAction
+          )}
 
           {formal &&
             !pending &&
             finishAction &&
             formalUi?.lastBattle &&
+            finalSequence &&
             turn?.type === "finished" && (
               <div className="battle-debrief" aria-label="本场收支">
                 <strong>
@@ -861,150 +1085,7 @@ export function BattleView({
               · 直接部署，不补人
             </p>
           )}
-          {(!formal || !turn || canUseProvision || checkingSupplies) && (
-            <fieldset data-action-group="provisions" disabled={!canUseProvision}>
-              <legend>
-                {formal ? "补给 · 不耗行动" : "免费补给"} · {battle.provisions?.length ?? 0}/16
-              </legend>
-              {formal && provisionHint && <p className="supply-hint">{provisionHint}</p>}
-              {reserved > 0 && (
-                <p className="supply-hint" role="note">
-                  <ProvisionIcon face="potion" />
-                  任务药水 × {reserved} · 仅用于净化喷泉，战斗中不可使用。
-                </p>
-              )}
-              {showSupplyInputs && provision && (
-                <>
-                  {formal && (
-                    <div className="battle-supply-picker" role="group" aria-label="选择补给">
-                      {groups.map(
-                        ({ face, items, label }) =>
-                          items.length > 0 && (
-                            <button
-                              key={face}
-                              type="button"
-                              aria-pressed={face === provision.face}
-                              disabled={face === "tool"}
-                              title={face === "tool" ? "工具须在对应房间或探索时使用" : label}
-                              onClick={() => setProvisionId(face)}
-                            >
-                              <ProvisionIcon face={face} />
-                              {face === "tool" ? "工具" : label} × {items.length}
-                            </button>
-                          ),
-                      )}
-                    </div>
-                  )}
-                  {!formal && (
-                    <label>
-                      补给
-                      <select
-                        aria-label="补给"
-                        value={provision?.id ?? ""}
-                        onChange={(event) => setProvisionId(event.target.value)}
-                      >
-                        {battle.provisions?.map((item, index) => (
-                          <option
-                            key={item.id}
-                            value={item.id}
-                            disabled={isQuestProvisionId(item.id)}
-                          >
-                            {isQuestProvisionId(item.id)
-                              ? "任务药水 · 净化喷泉"
-                              : provisionLabels[item.face]}{" "}
-                            #{index + 1}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  {effect !== "raiseLight" && (
-                    <label>
-                      接收英雄
-                      <select
-                        aria-label="补给接收英雄"
-                        value={activeProvisionTargetId}
-                        onChange={(event) => setProvisionTargetId(event.target.value)}
-                      >
-                        {livingHeroes.map((entity) => (
-                          <option key={entity.id} value={entity.id}>
-                            {actorName(entity.id)}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <label>
-                    效果
-                    <select
-                      aria-label="补给效果"
-                      value={effect ?? ""}
-                      onChange={(event) =>
-                        setProvisionEffect(event.target.value as ProvisionEffect)
-                      }
-                    >
-                      {provisionEffects.map((effect) => (
-                        <option key={effect} value={effect}>
-                          {effect === "heal" ? healLabel(recipient) : provisionEffectLabels[effect]}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    aria-label={formal ? "使用补给（不耗行动）" : "免费使用补给"}
-                    disabled={
-                      !provision || !effect || !activeProvisionTargetId || (formal && unhealable)
-                    }
-                    data-limited={formal && !!warning}
-                    aria-description={
-                      formal ? [provisionSummary, warning].filter(Boolean).join(" · ") : undefined
-                    }
-                    onClick={() =>
-                      provision &&
-                      effect &&
-                      activeProvisionTargetId &&
-                      (!formal ||
-                        confirmProvision(
-                          warning,
-                          provision.face,
-                          actorName(activeProvisionTargetId),
-                        )) &&
-                      send({
-                        type: "useProvision",
-                        provisionId: provision.id,
-                        targetId: activeProvisionTargetId,
-                        effect,
-                      })
-                    }
-                  >
-                    {provisionSummary ?? (formal ? "使用补给（不耗行动）" : "免费使用补给")}
-                  </button>
-                  {formal && canUseProvision && recipient && effect && (
-                    <p className="supply-hint supply-recipient" aria-live="polite">
-                      {effect !== "raiseLight" && (
-                        <span>
-                          {actorName(recipient.id)} ·{" "}
-                          {recipient.life !== undefined &&
-                            "生命 " +
-                              Math.max(0, recipient.life - recipient.wounds) +
-                              "/" +
-                              recipient.life +
-                              " · "}
-                          压力 {recipient.stress}/10
-                        </span>
-                      )}
-                      {unhealable ? (
-                        <strong>当前禁止治疗，可换英雄或换效果</strong>
-                      ) : (
-                        warning && <strong>{warning}，仍会消耗补给</strong>
-                      )}
-                      {price && <strong>{price}</strong>}
-                    </p>
-                  )}
-                </>
-              )}
-            </fieldset>
-          )}
+          {!expandableStock && stockControls}
           {!estate &&
             (!formal || !finishAction || coreTrinketFreeActions(game).some((a) => !a.problem)) && (
               <CoreTrinketActions game={game} send={send} />
@@ -1045,8 +1126,23 @@ export function BattleView({
             </p>
           )}
           {!!game.dungeon?.preparedReplacements?.length && <p>替补已准备，等待战斗结束后入队。</p>}
+          {formal && turn?.type === "awaitingInitiative" && (
+            <div className="initiative-draw-info">
+              <InitiativeDeck
+                encounter={battle.encounter}
+                candidates={Object.fromEntries(
+                  (["hero", "monster"] as const).flatMap((side) => {
+                    if (!battle.encounter?.deck.includes(side)) return [];
+                    const next = readInitiativeActor(game, side);
+                    return next ? [[side, actorName(next.id)]] : [];
+                  }),
+                )}
+              />
+            </div>
+          )}
           {turn?.type === "awaitingInitiative" && !frozen && (
             <button
+              className="draw-initiative"
               aria-keyshortcuts={shortcuts ? "D" : undefined}
               title={shortcuts ? "D · 抽取先攻" : undefined}
               onClick={() => send({ type: "drawInitiative" })}
@@ -1174,7 +1270,7 @@ export function BattleView({
                     provisionWindow &&
                     actor &&
                     "全队决定补给，随后由" + actorName(actor.id) + "行动。"}
-                  {step.hint}
+                  {formal && provisionWindow ? "可先用补给，再结算回合开始效果。" : step.hint}
                 </p>
                 {formal &&
                   quickBattle &&
@@ -1300,7 +1396,7 @@ export function BattleView({
           {!pending && battle.shuffleIntents.length > 0 && (
             <button onClick={() => send({ type: "resolveShuffles" })}>结算位移</button>
           )}
-          {turn?.type === "hero" && (
+          {turn?.type === "hero" && (!formal || !pending) && (
             <>
               <fieldset data-action-group="move" disabled={!heroTurn}>
                 <legend>移动 · 速度 {stat?.speed}</legend>
@@ -1424,9 +1520,7 @@ export function BattleView({
               </fieldset>
               <RoomActions game={game} send={send} frozen={frozen} />
               <fieldset data-action-group="stance" disabled={!heroTurn || turn.mustMove}>
-                <legend>
-                  {formal ? "换姿态 · 消耗 1 行动，区域不变 · 点亮数仅按卡面姿态计算" : "换姿态"}
-                </legend>
+                <legend>{formal ? "换姿态 · 消耗 1 行动，所在区域不变" : "换姿态"}</legend>
                 <StanceActions
                   game={game}
                   battle={battle}

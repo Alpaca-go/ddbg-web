@@ -1,6 +1,4 @@
 import { partyName } from "../../shared/hero-name";
-import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
-import { exitConsequences } from "../../shared/quest-objective-line";
 import { dungeonThreatHint } from "./threat-brief";
 import {
   passiveStress,
@@ -164,18 +162,18 @@ export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQue
         ? camp.total + " 点"
         : "无";
   const objective = questObjectiveProgressLine(game);
-  const history = useTabletopFormalUi()?.quests;
-  const slot = exitConsequences(game, history)?.slot;
   const threat = dungeonThreatHint(d);
-  const details = objective.split(" · ").slice(1).join(" · ") || objective;
+  const details =
+    objective
+      .split(" · ")
+      .slice(1)
+      .filter((part) => part !== d.gold + " 金")
+      .join(" · ") || objective;
   return (
     <div className="expedition-ledger">
       <button type="button" onClick={openQuest} aria-label="查看当前任务目标" title={objective}>
         <CampaignIcon name="map" />
-        <span>
-          {details.replace("首领已击败 · ", "")}
-          {slot && <small>{slot}</small>}
-        </span>
+        <span data-testid="tabletop-quest-progress">{details.replace("首领已击败 · ", "")}</span>
         <b>任务卡 ›</b>
       </button>
       {!d.finalFormSequence && stagecoachRoster(game)?.remaining === 0 && (
@@ -203,7 +201,7 @@ export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQue
             任务药水 <b>{questItems}</b>
           </span>
         )}
-        <span>
+        <span data-testid="tabletop-firewood">
           柴火 <b>{firewood}</b>
         </span>
       </div>

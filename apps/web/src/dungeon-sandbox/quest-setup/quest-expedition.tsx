@@ -259,7 +259,7 @@ export function QuestExpedition({
             </fieldset>
           ) : (
             <fieldset>
-              <legend>首趟任务抽选（规则书 2 选 1）</legend>
+              <legend>遗迹任务堆</legend>
               <button
                 type="button"
                 className="quest-draw-action"
@@ -268,7 +268,7 @@ export function QuestExpedition({
               >
                 抽取首趟任务
               </button>
-              {!initialDraw && <p>从遗迹任务堆抽取。进入地牢后，未选中的任务将永久弃置。</p>}
+              {!initialDraw && <p>进入地牢后，另一张任务卡将永久弃置。</p>}
             </fieldset>
           )
         }

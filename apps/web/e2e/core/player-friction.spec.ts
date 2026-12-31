@@ -45,6 +45,9 @@ async function playToTown(page: Page, info: TestInfo) {
   await expect(page.getByLabel("上一步探索结果")).toContainText("闪避");
   await click("抽房间牌并匹配战斗板块", "抽取怪物并记录部署");
   await expect(button("直接开战")).toBeInViewport({ ratio: 1 });
+  await expect(
+    page.locator(".room-brief").getByText("Brigand Bloodletter", { exact: true }),
+  ).toBeInViewport({ ratio: 1 });
   await shot("deploy");
   await click(
     "直接开战",
@@ -53,6 +56,8 @@ async function playToTown(page: Page, info: TestInfo) {
     "1 · Bone Defender · 区域 O5",
     "3 · Brigand Bloodletter · 区域 O5",
   );
+  await expect(page.locator(".unit-estimate")).toHaveCount(2);
+  await expect(page.locator(".unit-estimate").first()).toContainText("命中 90%");
   await shot("forecast");
   await click(
     attack,
@@ -77,7 +82,11 @@ async function playToTown(page: Page, info: TestInfo) {
     initiative,
     resolve,
   );
-  await expect(page.locator(".monster-plan")).toContainText("卡面伤害");
+  const original = page.locator(".monster-skill-reference");
+  await original.locator(":scope > summary").click();
+  await expect(original).toContainText("卡面伤害");
+  await expect(original.locator("small").first()).toBeVisible();
+  await original.locator(":scope > summary").click();
   await click(
     monster,
     initiative,
@@ -107,6 +116,7 @@ async function playToTown(page: Page, info: TestInfo) {
     "预览移动至 O3",
     "确认移动",
   );
+  await click(/^使用补给 ·/);
   await expect(dock.getByLabel("补给接收英雄")).toHaveCount(0);
   await expect(dock.getByRole("button", { name: "使用补给（不耗行动）" })).toContainText("全队");
   await click("使用补给（不耗行动）", "食物 × 1");
@@ -115,11 +125,29 @@ async function playToTown(page: Page, info: TestInfo) {
   const plan = page.getByRole("region", { name: "怪物意图" });
   await expect(plan).toContainText(/Rain of Whips.*强盗、修女/);
   await expect(plan).toContainText("流血");
+  await expect(plan).toBeInViewport({ ratio: 1 });
+  await expect(dock.getByLabel("补给效果")).toHaveCount(0);
+  const settle = await button(monster).boundingBox();
+  await click(/^使用补给 ·/);
+  await expect(dock.getByLabel("补给效果")).toBeEnabled();
+  await expect(dock.getByLabel("补给效果")).toBeInViewport({ ratio: 1 });
+  await expect(button(monster)).toBeInViewport({ ratio: 1 });
+  expect(await button(monster).boundingBox()).toEqual(settle);
+  await click(/^收起补给 ·/);
   await shot("rain");
   await click(monster, initiative, resolve);
   await expect(plan).toContainText("可能进入死门");
   await click(monster, initiative);
   await expect(dock).toContainText("再受伤须掷死门骰");
+  await expect(button(resolve)).toBeInViewport({ ratio: 1 });
+  await expect(dock.getByRole("tab", { name: "技能" })).toHaveCount(0);
+  await click(/^使用补给 ·/);
+  await expect(dock.getByLabel("补给效果")).toBeInViewport({ ratio: 1 });
+  await expect(button(resolve)).toBeInViewport({ ratio: 1 });
+  await expect(dock.getByRole("button", { name: "使用补给（不耗行动）" })).toBeInViewport({
+    ratio: 1,
+  });
+  await click(/^收起补给 ·/);
   await shot("death");
   await click("保存进度", resolve);
   await expect
@@ -163,6 +191,8 @@ async function playToTown(page: Page, info: TestInfo) {
   await expect(dock).toContainText("未取宝箱");
   await click(attack);
   await expect(page.getByLabel("本场收支")).toContainText("脱离死门");
+  await expect(page.getByRole("region", { name: "本场收支" })).toContainText("脱离死门");
+  await click("回看战场", "查看战果");
   await shot("win");
   await click("战役概览 · 战后小结");
   await expect(page.locator(".recap-values")).toContainText("金币净变化 +14");
@@ -176,23 +206,33 @@ async function playToTown(page: Page, info: TestInfo) {
   await click("十字军分配1点治疗", "十字军撤回1点治疗");
   await expect(camp).toContainText("0/8");
   await click("十字军分配8点治疗");
+  await expect(button("确认恢复并弃柴火")).toBeInViewport({ ratio: 1 });
   await shot("camp");
   await click("确认恢复并弃柴火");
   await expect(hero).toContainText("11/17");
   await click("离开地牢", "全员同意，离开并核对收益", "兑换剩余补给并完成回村");
   await expect(button("抽村庄事件")).toBeInViewport({ ratio: 1 });
   await click("抽村庄事件", "开始首日看守人");
+  const detail = page.getByText("今日剩余 4 人行动 · 队列与照料", { exact: true });
+  await expect(detail).toBeVisible();
+  await detail.click();
+  await expect(page.getByLabel("需要照料的英雄")).toBeVisible();
+  await detail.click();
+  await expect(button("跳过今日剩余 4 人")).toBeHidden();
+  await expect(button("铁匠 I 可访问")).toBeInViewport({ ratio: 1 });
   await shot("town");
   return { click, button, shot, tab, initiative, resolve, attack, monster };
 }
 test("标准模式首战、营火、快捷保存和回村连贯操作", async ({ page }, info) => {
   const { click, button } = await playToTown(page, info);
   page.once("dialog", (dialog) => dialog.accept());
+  await page.getByText("今日剩余 4 人行动 · 队列与照料", { exact: true }).click();
   await click("跳过今日剩余 4 人");
   await expect(button("开始第 2 天看守人")).toBeVisible();
   for (const n of [2, 3, 4]) {
     await click("开始第 " + n + " 天看守人");
     page.once("dialog", (dialog) => dialog.accept());
+    await page.getByText("今日剩余 4 人行动 · 队列与照料", { exact: true }).click();
     await click("跳过今日剩余 4 人");
   }
   await click("抽取下一任务", "Scout Ahead I");
@@ -222,6 +262,7 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   await click(
     "铁匠 I 可访问",
     smith,
+    "疗养院 I 可访问",
     "疗养院 I：治疗 5（1 金）",
     guns,
     chant,
@@ -238,6 +279,7 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   const drop = /^弃掉新饰品/;
   page.once("dialog", (d) => d.dismiss());
   await click(drop);
+  await click("存档管理");
   await click("存档位", "写入 1");
   await expect(button("读取 1")).toBeEnabled();
   await expect(page.locator(".slot-context").filter({ hasText: "已付款" }).first()).toContainText(
@@ -247,7 +289,15 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   page.once("dialog", (d) => d.accept());
   await click(drop, "日志");
   await expect(page.getByRole("region", { name: "日志抽屉" })).toContainText("未退款");
-  await click("关闭", "存档位", "读取 1", "确认读取 1", "强盗 装备 Critical Stone", "日志");
+  await click(
+    "关闭",
+    "存档管理",
+    "存档位",
+    "读取 1",
+    "确认读取 1",
+    "强盗 装备 Critical Stone",
+    "日志",
+  );
   await expect(page.getByRole("region", { name: "日志抽屉" })).toContainText(
     "强盗 装备 Critical Stone",
   );
@@ -315,12 +365,14 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   );
   await expect(rogue.locator('[data-ticks="1×3"]')).toHaveCount(1);
   await shot("bleed");
+  await click("存档管理");
   await click("存档位", "写入 2");
   await expect(
     page.locator(".slot-context").filter({ hasText: "强盗流血1×3" }).first(),
   ).toContainText("Critical Stone");
   await click("关闭");
   await expect(page.getByLabel("上一步探索结果")).toContainText("Hard Skinned");
+  await page.locator(".exploration-tool summary").filter({ hasText: "使用补给" }).click();
   await click("绷带：为强盗移除所有流血");
   await expect(rogue.locator('[data-ticks="1×3"]')).toHaveCount(0);
   await click("强盗第 2 颗 · 陷阱", trap, /^一起结算本人的/, "查看房间 G", "结算陷阱房");
@@ -379,6 +431,7 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   await click("关闭", attack);
   await expect(page.getByTestId("tabletop-action-dock")).toContainText("本次命中和数值不变");
   await shot("choice");
+  await click("存档管理");
   await click("存档位", "写入 3");
   await expect(page.locator(".slot-context").filter({ hasText: "骰面 2" }).first()).toContainText(
     "待选攻击饰品",

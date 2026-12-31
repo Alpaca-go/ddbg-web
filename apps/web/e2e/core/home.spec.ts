@@ -34,6 +34,7 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
   await expect(page.getByTestId("tabletop-view")).toBeVisible();
   await expect(page.getByTestId("phase-crumb-questSetup")).toHaveAttribute("aria-current", "step");
   await expect(page.getByRole("heading", { name: "开局建队", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "调整技能与站位" }).click();
   const stance = page.getByRole("group", { name: "十字军换位" });
   await stance.getByRole("button", { name: /换到防御位/ }).press("Enter");
   await expect(page.getByTestId("embark-party-roster-portrait-0")).toHaveAccessibleName(

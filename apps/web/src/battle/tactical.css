@@ -16,23 +16,10 @@
   display: grid;
   gap: 6px;
 }
-.save-more[open]:only-child > div,
-.save-more:not(:has(button)) > div {
-  position: static;
-  padding: 0;
-  border: none;
-}
-.save-more:not(:has(button)) summary {
-  display: none;
-}
 .tt-root--phase-battle.tt-root--formal {
   --gutter: 8px;
-  --head: 90px;
   --battle-dock: clamp(224px, 27vh, 275px);
   grid-template-rows: var(--head) minmax(0, 1fr) var(--battle-dock);
-}
-.tt-root--phase-battle.tt-root--formal .tt-top {
-  grid-template-rows: 48px 1fr;
 }
 .tt-root--phase-battle .tt-formal-center__scroll:has(.battle-messages) {
   display: flex;
@@ -43,49 +30,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 40px;
+  min-height: 26px;
   flex: none;
   padding-bottom: 4px;
   z-index: 4;
 }
-.tt-root--phase-battle .battle-messages .save-strip {
-  margin: 0;
-  flex: none;
-  max-width: 66%;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-}
-.battle-messages .button-row {
-  flex: none;
-}
-.battle-messages .save-strip button {
-  padding: 5px 8px;
-  font-size: 12px;
-}
-.tt-root--phase-battle .save-strip [data-testid="campaign-active-packs"] {
+.battle-messages:has(.battle-notice:empty) {
   display: none;
 }
-.tt-root--phase-battle .save-strip > [role="status"] {
-  text-wrap: balance;
-  order: -1;
-  max-height: 3.2em;
-  overflow: auto;
-  font-size: 12px;
-  color: #dbc19a;
-  text-align: right;
-}
-.tt-root--phase-battle .battle-messages .save-strip:has(.backup-warning) {
-  max-width: 74%;
-}
-.tt-root--phase-battle .save-strip > [role="status"]:has(.backup-warning, .save-notice) {
-  display: flex;
-  flex-direction: column;
-  max-height: none;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-.battle-messages .backup-warning {
-  order: -1;
+.battle-notice [data-error="true"] {
+  color: #ffab87;
+  font-weight: 700;
 }
 .battle-notice {
   padding: 0 6px;
@@ -134,7 +89,7 @@
 }
 .shell--formal-battle .tactical-board .battle-room-tile-board {
   height: 100%;
-  grid-template-columns: min(100cqh, 54cqw) minmax(0, 1fr);
+  grid-template-columns: min(100cqh, 54cqw, max(43cqw, 100cqw - 530px)) minmax(0, 1fr);
   gap: 0;
   background: linear-gradient(120deg, #1d1610f5, #100e0cf5);
   border-color: var(--tt-panel-edge);
@@ -463,6 +418,20 @@
   flex: 1;
   min-width: 0;
 }
+.unit-estimate {
+  display: block;
+  color: #a9f1d8;
+  font-size: clamp(12px, 3cqh, 15px);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  margin-top: 4px;
+}
+.unit-estimate b {
+  color: #ffac83;
+}
+.tactical-sides .tactical-unit[data-pick="chosen"] {
+  background: linear-gradient(100deg, #1b3c34, #101916);
+}
 .unit-area {
   white-space: nowrap;
 }
@@ -503,7 +472,7 @@
 .tactical-unit small {
   display: block;
   color: #ddd1be;
-  font-size: clamp(11px, 2.7cqh, 14px);
+  font-size: clamp(12px, 2.9cqh, 14px);
 }
 .piece-face {
   display: grid;
@@ -773,6 +742,51 @@
   font: bold 16px/1.15 var(--display);
 }
 @container (max-width:870px) {
+  .tactical-board header h2 {
+    font-size: 21px;
+  }
+  .tactical-board .unit-pick .piece-face {
+    width: 28px;
+  }
+  .tactical-board .unit-pick {
+    padding: 3px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .tactical-board .rank-controls {
+    margin-block: 0;
+  }
+  .tactical-board .unit-estimate {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .tactical-board .tactical-unit > button:last-child {
+    padding-inline: 4px;
+  }
+  .tactical-board .enemy-plan {
+    padding: 5px 7px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .tactical-board .incoming-attack > div {
+    padding: 2px 4px;
+    margin: 3px 0;
+  }
+  .tactical-board .battle-outcome {
+    padding-block: 3px;
+    font-size: 13px;
+  }
+  .tactical-board .zone-readout {
+    line-height: 1.4;
+    padding-block: 3px;
+  }
+  .tactical-board .unit-grid {
+    gap: 4px;
+  }
+  .tactical-board .tactical-unit.monster {
+    min-height: 44px;
+  }
+
   .rank-hero .unit-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -856,9 +870,6 @@
   color: #f1c378;
   margin: 0;
 }
-.save-strip button.save-toggle {
-  display: none;
-}
 @container (max-height: 410px) {
   .tactical-board header {
     padding-block: 0 2px;
@@ -890,13 +901,6 @@
     padding-block: 2px;
     line-height: 1.35;
   }
-  /* 头像栏和棋子仍可查英雄。目标、高亮和选中信息优先保留。 */
-  .tactical-sides
-    .rank-hero:not(
-      :has([data-pick="chosen"], [data-pick="ready"], [data-threatened="true"], [tabindex="0"])
-    ) {
-    display: none;
-  }
   .shell--formal-battle .tactical-board .battle-room-tile-board__grid {
     gap: 3px;
     padding-block: 3px;
@@ -916,35 +920,12 @@
 }
 @media (max-height: 700px) {
   .tt-root--phase-battle.tt-root--formal {
-    --head: 76px;
     --battle-dock: 206px;
     --gutter: 5px;
   }
-  .tt-root--phase-battle.tt-root--formal .tt-top {
-    grid-template-rows: 40px 1fr;
-  }
-  .tt-root--phase-battle .battle-messages {
-    min-height: 34px;
-  }
+
   .tt-root--phase-battle .battle-notice {
     max-height: 2.8em;
-  }
-  .battle-messages .save-strip button.save-toggle {
-    display: block;
-  }
-  .battle-messages .save-toggle + .button-row {
-    position: absolute;
-    right: 0;
-    top: 100%;
-    width: max-content;
-    max-width: 75vw;
-    padding: 8px;
-    border: 1px solid var(--brass);
-    background: #16100c;
-    box-shadow: 0 6px 16px #0009;
-  }
-  .battle-messages .save-toggle[aria-expanded="false"] + .button-row:not(:has(dialog[open])) {
-    display: none;
   }
   .tt-root--formal.tt-root--phase-battle .tt-hero-row__art {
     flex-basis: 18%;
@@ -994,7 +975,47 @@
   }
 }
 
-.collapse-ranks {
+.tactical-sides .rank-hero[data-condensed="true"]:not(:has([tabindex="0"])) {
+  display: none;
+}
+.rank-controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-block: 3px 6px;
+}
+.rank-controls strong {
+  margin-right: auto;
+  color: #dec28f;
+  font: bold 15px var(--display);
+  letter-spacing: 0.06em;
+}
+.tactical-board .rank-monster h3 {
+  display: none;
+}
+@container (max-height:475px) {
+  .shell--formal-battle .tactical-board .battle-room-tile-board__grid:has(.enemy-plan) {
+    padding-block: 4px;
+    gap: 3px;
+  }
+  .tactical-board:has(.enemy-plan) .zone-readout {
+    padding-block: 2px;
+  }
+  .tactical-board:has(.enemy-plan) .tactical-unit.monster {
+    min-height: 42px;
+  }
+  .tactical-board:has(.enemy-plan) .unit-pick {
+    padding-block: 2px;
+  }
+  .tactical-board:has(.enemy-plan) .rank-controls {
+    margin-block: 0;
+  }
+}
+.rank-controls button {
+  color: #d7c29f;
+  background: transparent;
+  border-color: #695031;
+
   font-size: 12px;
   justify-self: end;
   min-height: 25px;
@@ -1033,4 +1054,36 @@
 }
 .tt-battle-actions .displacement .button-row button {
   padding: 5px 10px;
+}
+
+@container (max-height: 375px) {
+  .shell--formal-battle .tactical-board .battle-room-tile-board__grid:has(.enemy-plan) {
+    gap: 2px;
+    padding-block: 2px;
+  }
+  .tactical-board:has(.enemy-plan) .rank-controls button {
+    min-height: 23px;
+    padding-block: 1px;
+  }
+  .tactical-board:has(.enemy-plan) .battle-outcome {
+    padding-block: 2px;
+  }
+  .tactical-board:has(.enemy-plan) .enemy-plan {
+    padding-block: 3px;
+    line-height: 1.35;
+  }
+  .tactical-board .incoming-attack > div {
+    margin: 2px 0;
+    padding-block: 1px;
+  }
+  .tactical-board:has(.enemy-plan) .tactical-sides .tactical-unit .unit-pick {
+    line-height: 1.26;
+    padding-block: 1px;
+  }
+  .tactical-board:has(.enemy-plan) .rank-monster .unit-grid {
+    row-gap: 3px;
+  }
+  .tactical-board:has(.enemy-plan) .unit-health {
+    margin-block: 2px;
+  }
 }

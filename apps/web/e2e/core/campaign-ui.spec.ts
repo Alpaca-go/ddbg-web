@@ -16,6 +16,16 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await expect(embark).toBeInViewport({ ratio: 1, timeout: 20000 });
   await waitForArt(page);
   await expect(page.getByRole("button", { name: "治疗 1 项", exact: true })).toBeVisible();
+  await expect(page.getByTestId("embark-party-grid").locator(".embark-skill-icon")).toHaveCount(12);
+  await page.getByRole("button", { name: "Divine Grace", exact: true }).click();
+  const seats = page.getByTestId("embark-party-grid");
+  await expect(seats.locator('[data-editing="true"]')).toHaveCount(1);
+  await expect(seats.locator(".embark-skill-icon")).toHaveCount(16);
+  await expect(page.getByRole("group", { name: "修女换位" })).toBeVisible();
+  await page.getByRole("button", { name: "收起修女技能" }).click();
+  await expect(seats.locator(".embark-skill-icon")).toHaveCount(12);
+  await page.getByRole("button", { name: "调整技能与站位" }).click();
+  await expect(seats.locator(".embark-skill-icon")).toHaveCount(28);
   await page.getByRole("button", { name: "Mace Bash", exact: true }).click();
   await page
     .getByRole("dialog", { name: "替换技能" })

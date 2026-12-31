@@ -74,3 +74,17 @@ it.each([
     );
   }
 });
+
+it("核心盒与三个地点的任务对比保留获奖条件和卡面经验上限", () => {
+  for (const quest of basicQuests) {
+    const brief = questReward(quest);
+    expect(brief, quest.name).not.toMatch(/undefined|NaN|[0-9]\.[0-9]+ XP/);
+    if (quest.xpKind === "flat") {
+      expect(brief, quest.name).toContain("每名英雄与驿站各得 " + quest.flatXp + " XP");
+      continue;
+    }
+    const cap = quest.xpKind === "broughtBack" ? 3 : questPrintedXpCap(quest);
+    expect(brief, quest.name).toContain("上限 " + cap + " XP");
+    expect(brief, quest.name).toContain("得 1 XP");
+  }
+});

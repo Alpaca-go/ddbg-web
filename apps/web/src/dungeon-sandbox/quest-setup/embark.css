@@ -1,5 +1,5 @@
 .muster {
-  --side: clamp(265px, 22vw, 355px);
+  --side: clamp(268px, 24vw, 360px);
   width: min(100% - 6vw, 1560px);
   min-height: 100%;
   margin: auto;
@@ -7,7 +7,7 @@
   grid-template-columns: minmax(0, 1fr) var(--side);
   grid-template-areas: "heading training" "heroes settings" "foot foot";
   align-content: center;
-  gap: clamp(10px, 1.75vh, 24px) clamp(24px, 3vw, 54px);
+  gap: clamp(12px, 2vh, 26px) clamp(18px, 2.6vw, 48px);
   padding: clamp(12px, 2vh, 36px) 0;
 }
 .muster-heading {
@@ -63,7 +63,7 @@
 }
 #muster-form {
   grid-area: heroes;
-  align-self: center;
+  align-self: end;
 }
 .embark-party-grid {
   display: grid;
@@ -77,13 +77,13 @@
   border-radius: 0;
   min-width: 0;
   position: relative;
-  background: linear-gradient(transparent 25%, #0b0907f5 57%, #100e0cec);
+  background: linear-gradient(transparent 9%, #100e0cde 52%, #100e0c);
   box-shadow: 0 12px 25px -14px black;
 }
 .embark-seat-column::before {
   content: "";
   position: absolute;
-  inset: 44% 0 0;
+  inset: 27% 0 0;
   pointer-events: none;
   border: 1px solid #87653798;
   border-top: 0;
@@ -99,7 +99,7 @@
   align-items: end;
   justify-content: center;
   position: relative;
-  height: clamp(165px, min(33vh, 21vw), 360px);
+  height: clamp(165px, min(34vh, 21vw), 360px);
   border: none;
   padding: 0;
   background: none;
@@ -176,20 +176,6 @@
 .hero-window:is(:hover, :focus-visible) .hero-figure-fallback {
   border-color: #ffd388;
 }
-.embark-party-roster .hero-figure-fallback {
-  height: clamp(40px, 6.5vh, 70px);
-  border-radius: 0;
-  width: clamp(40px, 6.5vh, 70px);
-  aspect-ratio: 1;
-  padding: 3px;
-  gap: 0;
-}
-.embark-party-roster .hero-figure-fallback::before {
-  content: attr(data-title);
-  font-size: 13px;
-  text-wrap: balance;
-  color: #f2d7a0;
-}
 .embark-hero-cycle {
   display: grid;
   align-items: center;
@@ -220,15 +206,104 @@
 .embark-hero-cycle__btn:enabled:hover img {
   filter: brightness(1.6);
 }
-.seat-caption {
+
+.embark-position {
+  width: 90%;
+  margin: 3px auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding: 6px 8px;
+  align-items: center;
+  border: 1px solid #725530;
+  border-radius: 0;
+  background: linear-gradient(90deg, #191410, #35271b, #191410);
+  color: #e1c18d;
+  cursor: grab;
   font-size: 13px;
-  letter-spacing: 0.09em;
-  color: #d0b07b;
+}
+.embark-position > * {
+  pointer-events: none;
+}
+.embark-position strong {
+  letter-spacing: 0.18em;
+  color: #f5d593;
+  font-size: 15px;
+}
+.embark-position > :first-child {
+  text-align: left;
+}
+.embark-position > :last-child {
+  text-align: right;
+  font: 20px/1 Georgia;
+}
+.embark-position:is([aria-pressed="true"], [data-target="true"]) {
+  background: #6a381e;
+  outline: 2px solid #ffcc74;
+}
+.embark-seat-column[data-editing="false"] .embark-skill-loadout {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.embark-seat-column[data-editing="false"] .embark-skill-icons {
+  gap: clamp(6px, 0.7vw, 12px);
+  margin: 3px 0 13px;
+}
+.embark-seat-column[data-editing="false"] .embark-skill-icon-wrap {
+  flex: 0 1 27%;
+  max-width: 52px;
+}
+.embark-seat-column[data-editing="true"] .hero-window {
+  height: clamp(110px, calc(min(34vh, 21vw) - 109px), 250px);
+}
+.embark-seat-column[data-editing="true"] .embark-skill-position-row {
+  margin-bottom: 8px;
+}
+.embark-seat-column[data-editing="true"] .embark-skill-icons {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.embark-seat-column[data-editing="true"] .embark-skill-icon-wrap {
+  flex: 0 1 min(22%, 40px);
+}
+.embark-seat-column[data-editing="true"] {
+  background: linear-gradient(#a5722c14, #1e170f 52%, #130f0b);
+  box-shadow: inset 0 -2px #b38b53;
+}
+.edit-seat {
+  color: #e7d6bb;
+  border: 0;
+  padding: 3px 0;
+  background: none;
+  white-space: nowrap;
+}
+.edit-seat::after {
+  content: " ▾";
+  color: var(--tt-gold);
+}
+.edit-seat[aria-expanded="true"]::after {
+  content: " ▴";
+}
+.skill-mismatch {
+  position: absolute;
+  z-index: 2;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  background: #6d2116ed;
+  color: #fff0d2;
+  font:
+    11px/1.35 "Microsoft YaHei UI",
+    sans-serif;
+  padding: 0 4px;
+}
+.embark-skill-icon__frame-slot {
+  display: block;
+  position: relative;
 }
 .embark-seat-skills {
-  margin: clamp(6px, 1.6vh, 20px) 5% 0;
-  padding: 8px 0;
-  border-top: 1px solid #b3945a50;
+  margin: 0 5%;
+  padding: 12px 0;
 }
 .embark-skill-position-row,
 .preferred-stances {
@@ -248,7 +323,7 @@
 }
 .embark-skill-activity-btn {
   font-size: 12px;
-  padding: 3px 10px;
+  padding: 4px 6px;
   color: #e5c994;
   background: #211c14;
   border: 1px solid #6c5530;
@@ -393,11 +468,10 @@
   padding: clamp(16px, 1.45vw, 26px);
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: clamp(8px, 1.4vh, 17px);
+  justify-content: space-between;
+  gap: clamp(8px, 1.2vh, 14px);
 }
-.campaign-settings h2,
-.embark-party-roster h2 {
+.campaign-settings h2 {
   font: bold 21px var(--display);
   letter-spacing: 0.08em;
   color: #f4d399;
@@ -449,14 +523,14 @@
 .region-choice {
   border: 1px solid #554633;
   padding: 0 12px;
-  min-height: clamp(44px, 6.1vh, 70px);
+  min-height: clamp(42px, 6.5vh, 70px);
   display: flex;
   align-items: center;
   gap: 10px;
   margin: 0;
   cursor: pointer;
   background-position: center;
-  background-size: cover;
+  background-size: cover, cover;
   text-shadow: 0 1px 4px #000;
   color: #e2d5c0;
 }
@@ -486,80 +560,65 @@
 .region-choice:has(:disabled) {
   cursor: default;
 }
-.campaign-settings .save-strip {
-  border-top: 1px solid #70563477;
-  padding-top: 12px;
-  position: relative;
-}
-.campaign-settings .button-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: 100%;
-  gap: 8px;
+
+.muster-controls,
+.formation-brief,
+.embark-party-footer {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 24px);
+  flex-wrap: wrap;
 }
 .embark-party-footer {
   grid-area: foot;
-  display: flex;
-  align-items: center;
+  border-top: 1px solid #a17e4855;
+  padding-top: clamp(12px, 2vh, 22px);
   justify-content: space-between;
-  gap: 2vw;
-  padding: clamp(10px, 1.7vh, 22px) 0 0;
-  border-top: 1px solid #96703e88;
 }
-.embark-party-roster,
-.embark-party-roster ol {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 2.5vw, 68px);
+.embark-party-footer .save-strip {
+  flex: 1;
+  min-width: 0;
 }
-.embark-party-roster ol {
-  gap: 10px;
+.embark-party-footer .button-row {
+  gap: 8px;
+  max-width: 100%;
 }
-.embark-party-roster h2 {
-  font-size: 18px;
-  margin-bottom: 6px;
+.muster .save-strip .resume-campaign {
+  max-width: min(100%, 410px);
 }
-.embark-party-roster button {
-  display: flex;
-  align-items: center;
-  color: #dbc8a7;
-  gap: 7px;
-  padding: 4px 10px 4px 4px;
-  font-size: 14px;
-  background: linear-gradient(120deg, #281e12, #100f0c);
-  cursor: grab;
-  border-radius: 0;
+.muster .save-strip .ending-replay {
+  white-space: normal;
 }
-.embark-party-roster button > * {
-  pointer-events: none;
-}
-.embark-party-roster img:not(.hero-figure) {
-  height: clamp(40px, 6.5vh, 70px);
-  aspect-ratio: 1;
-  object-fit: contain;
-}
-.embark-party-roster button:is([aria-pressed="true"], [data-target="true"]) {
-  outline: 2px solid #edbd70;
+.muster .save-strip .ending-replay small {
+  display: block;
 }
 .muster-next {
   width: var(--side);
   text-align: center;
-  flex-shrink: 0;
-}
-.muster-next p {
-  margin-bottom: 6px;
 }
 .muster-next > button {
   width: 100%;
 }
-.formation-brief {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 6px;
-  color: #e9d7b3;
+.muster-next [role="alert"] {
   font-size: 14px;
-  align-items: center;
+  color: #ffc099;
+  margin-bottom: 6px;
+}
+.muster-controls {
+  margin-top: clamp(12px, 2vh, 24px);
+  justify-content: space-between;
+  background: linear-gradient(90deg, transparent, #100d0a80);
+  color: var(--cream);
+  text-shadow: 0 1px 3px #000;
+}
+.muster-controls .edit-party {
+  padding: 8px 14px;
+  background: #2c2218;
+  border-color: #b3864e;
+  color: #ffdfaa;
+}
+.muster-controls .edit-party[aria-expanded="true"] {
+  background: #55301b;
 }
 .muster :is(.muster-guide, .tactics-trigger) {
   color: #f8cf8a;
@@ -682,157 +741,6 @@
 .hero-book__page button {
   width: 100%;
 }
-@media (max-width: 1080px) {
-  .muster {
-    width: 96%;
-    gap: 14px;
-    --side: 240px;
-  }
-  .embark-hero-cycle {
-    grid-template-columns: 30px 1fr 30px;
-  }
-  .embark-hero-cycle strong {
-    font-size: 17px;
-  }
-  .campaign-settings .button-row {
-    gap: 6px;
-  }
-  .campaign-settings :is(.save-strip button, .import-save) {
-    font-size: 12px;
-    padding: 6px 3px;
-  }
-  .campaign-settings .save-more {
-    grid-column: 1/-1;
-  }
-  .embark-party-roster button {
-    flex-direction: row;
-    padding: 4px;
-  }
-  .embark-party-roster img:not(.hero-figure) {
-    height: 42px;
-  }
-}
-@media (max-width: 940px) {
-  .muster {
-    grid-template-columns: 1fr;
-    grid-template-areas: "heading" "heroes" "settings" "foot" "training";
-    width: 94%;
-  }
-  .hero-window {
-    height: 28vw;
-  }
-  .campaign-settings fieldset {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .campaign-settings .button-row {
-    grid-template-columns: 1fr 1fr;
-  }
-  .embark-party-footer,
-  .embark-party-roster {
-    flex-wrap: wrap;
-    justify-content: center;
-    text-align: center;
-  }
-  .embark-party-roster h2 {
-    justify-content: center;
-  }
-  .hero-book__body {
-    grid-template-columns: 1fr;
-  }
-  .hero-book__page {
-    max-width: 380px;
-    margin: auto;
-  }
-}
-@media (max-width: 700px) {
-  .embark-party-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .hero-window {
-    height: 52vw;
-  }
-  .hero-library {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .embark-hero-cycle {
-    grid-template-columns: 24px 1fr 24px;
-  }
-  .embark-hero-cycle strong {
-    font-size: 15px;
-  }
-  .preferred-stances {
-    flex-wrap: wrap;
-  }
-  .campaign-settings fieldset {
-    grid-template-columns: 1fr;
-  }
-}
-
-.embark-party-roster .hero-figure {
-  height: clamp(40px, 6.5vh, 70px);
-  width: auto;
-}
-@media (min-width: 941px) and (max-height: 805px) {
-  .campaign-settings {
-    padding: 14px;
-    gap: 8px;
-  }
-  .region-choice {
-    min-height: 40px;
-  }
-  .muster-heading p {
-    margin-top: 0;
-  }
-  .embark-seat-skills {
-    margin-top: 6px;
-  }
-  .muster:has(.embark-roster-hint) .campaign-settings {
-    padding: 12px;
-    gap: 6px;
-  }
-  .campaign-settings fieldset {
-    gap: 5px;
-  }
-  .campaign-settings legend {
-    padding-bottom: 4px;
-  }
-  .campaign-settings .save-strip {
-    padding-top: 6px;
-  }
-  .campaign-settings .embark-roster-hint {
-    font-size: 12px;
-    line-height: 1.5;
-  }
-  .campaign-settings h2 .campaign-icon {
-    width: 24px;
-    height: 24px;
-  }
-  .campaign-settings .embark-mode-toggle button {
-    padding: 5px 0;
-  }
-  .embark-hero-cycle__btn {
-    padding: 2px;
-  }
-  .embark-seat-skills {
-    padding: 5px 0;
-  }
-  .embark-party-footer {
-    gap: 12px;
-  }
-  .embark-party-roster {
-    gap: 10px;
-  }
-  .muster-heading p {
-    font-size: 13px;
-  }
-  .embark-party-footer {
-    padding-top: 8px;
-  }
-  .muster-next button {
-    padding: 10px;
-  }
-}
-
 .embark-seat-column[data-linked="true"] {
   box-shadow: 0 0 18px #dfac5577;
   outline: 1px solid #dca854;
@@ -858,23 +766,6 @@
 .embark-skill-icon-preview p {
   padding: 3px 6px;
 }
-.embark-skill-icons {
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.embark-skill-icon-wrap {
-  flex: 0 1 clamp(33px, 2.65vw, 44px);
-}
-.embark-skill-icon {
-  min-height: 33px;
-}
-.embark-skill-icon__frame-slot {
-  display: block;
-  position: relative;
-}
-.hero-window {
-  height: clamp(135px, min(28vh, 19vw), 320px);
-}
 .hero-book__page .card-face__print {
   max-height: 41vh;
   object-fit: contain;
@@ -890,28 +781,6 @@
 .candidate-fit strong {
   color: #ffcc80;
 }
-.muster-next:has(.party-warning) {
-  width: clamp(280px, 28vw, 470px);
-}
-.embark-party-footer .party-warning {
-  font-size: 13px;
-}
-@media (max-height: 835px) {
-  .muster {
-    padding: 8px 0;
-    row-gap: 10px;
-  }
-  .hero-window {
-    height: 25vh;
-  }
-  .embark-skill-icons {
-    margin: 5px 0;
-  }
-  .muster-heading p {
-    margin-top: 0;
-  }
-}
-
 .tactics-dialog {
   margin: auto;
   background: linear-gradient(130deg, #211b13, #100d0b 65%);
@@ -1083,104 +952,6 @@
     padding: 12px;
   }
 }
-/* 低矮桌面给读档与模式说明留出空间，不让内容包把出征按钮推到折页下。 */
-@media (min-width: 941px) and (max-height: 785px) {
-  .campaign-settings fieldset {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-inline-size: 0;
-  }
-  .campaign-settings .region-choice {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 4px;
-    min-height: 48px;
-    padding: 3px 8px;
-  }
-  .region-choice strong {
-    font-size: 15px;
-  }
-  .region-choice span {
-    font-size: 16px;
-    line-height: 1;
-  }
-  .region-choice input {
-    grid-column: 2;
-    grid-row: 1/3;
-  }
-  .formation-brief {
-    font-size: 13px;
-    gap: 6px;
-    margin-bottom: 3px;
-  }
-  .muster-next > button {
-    padding-block: 7px;
-  }
-  .muster .save-strip .resume-campaign {
-    gap: 3px 7px;
-  }
-}
-@media (min-width: 941px) and (max-height: 734px) {
-  .muster {
-    padding: 5px 0;
-    row-gap: 5px;
-  }
-  .muster-heading {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-  }
-  .muster-heading h1 {
-    font-size: 23px;
-    letter-spacing: 0.08em;
-    flex-shrink: 0;
-  }
-  .muster-heading h1::before,
-  .muster-heading h1::after {
-    display: none;
-  }
-  .muster .hero-window {
-    height: min(22vh, 150px);
-  }
-  .muster .muster-heading p {
-    font-size: 13px;
-    letter-spacing: 0;
-  }
-  .muster:has(.embark-roster-hint) .campaign-settings {
-    padding: 6px 9px;
-    gap: 3px;
-  }
-  .muster .campaign-settings h2 {
-    font-size: 17px;
-  }
-  .campaign-settings .embark-mode-toggle button {
-    padding-block: 4px;
-  }
-  .muster .campaign-settings .button-row {
-    gap: 4px;
-  }
-  .campaign-settings .region-choice {
-    min-height: 42px;
-    padding-block: 1px;
-  }
-  .muster .campaign-settings :is(.button-row > button, .import-save) {
-    padding-block: 4px;
-  }
-  .muster .campaign-settings .embark-roster-hint {
-    line-height: 1.35;
-  }
-  .muster .campaign-settings legend {
-    font-size: 14px;
-    padding-bottom: 3px;
-  }
-  .muster .embark-party-footer {
-    padding-top: 4px;
-  }
-  .muster-next > button {
-    font-size: 17px;
-    padding-block: 5px;
-  }
-}
 .swap-skill {
   margin: auto;
   width: min(390px, 92vw);
@@ -1222,42 +993,6 @@
   bottom: 0;
 }
 
-@media (min-width: 941px) and (max-height: 734px) {
-  .muster .muster-next {
-    width: clamp(300px, 31vw, 365px);
-  }
-  .muster .formation-brief {
-    gap: 4px;
-    line-height: 1.1;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-  .muster .formation-brief .tactics-trigger {
-    font-size: 12px;
-    padding: 2px;
-  }
-  .muster .muster-next > button {
-    padding-block: 5px;
-  }
-  .muster .hero-window {
-    height: min(20vh, 135px);
-  }
-}
-
-.muster .formation-brief {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 10px;
-  align-items: center;
-}
-.muster .formation-brief .healing-trigger {
-  grid-row: 2;
-  grid-column: 1/-1;
-  white-space: nowrap;
-}
-.muster .formation-brief .tactics-trigger {
-  white-space: nowrap;
-}
 .tactics-dialog .active-healers {
   background: #22261d;
   padding: 12px;
@@ -1275,120 +1010,181 @@
   text-align: right;
 }
 
-.muster .campaign-settings .save-strip .button-row {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-.muster .campaign-settings .save-strip .button-row > button {
-  min-width: 0;
-  max-width: 100%;
-}
-.muster .save-strip .ending-replay {
-  grid-column: 1/-1;
-  white-space: normal;
-  line-height: 1.25;
-}
-.muster .save-strip .ending-replay small {
-  font-size: 12px;
-}
-.muster .save-strip .resume-campaign .resume-task {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.muster .save-strip .resume-stage {
-  white-space: nowrap;
-}
-@media (min-width: 941px) and (max-height: 800px) {
-  .muster .muster-next .tactics-trigger {
-    line-height: 1.25;
-    padding: 1px 3px;
+@media (max-width: 1160px) {
+  .muster {
+    width: 97%;
+    column-gap: 16px;
+    --side: 256px;
   }
-  .muster .formation-brief {
-    row-gap: 1px;
+  .embark-party-grid {
+    gap: 8px;
   }
-  .muster .campaign-settings .button-row:has(.ending-replay) {
-    gap: 4px;
+  .embark-hero-cycle {
+    grid-template-columns: 28px 1fr 28px;
   }
-  .muster .campaign-settings .button-row:has(.ending-replay) > button {
+  .embark-hero-cycle strong {
+    font-size: 16px;
+  }
+  .embark-skill-position-row,
+  .preferred-stances {
+    font-size: 12px;
+  }
+  .edit-seat::after {
+    content: none;
+  }
+  .embark-skill-activity-btn,
+  .preferred-stances button {
     padding: 4px;
   }
-  .muster .campaign-settings:has(.ending-replay) {
-    padding: 7px 10px;
-    gap: 4px;
+  .embark-skill-position-row b {
+    margin-left: 0;
+    font-size: 13px;
+  }
+  .muster-controls,
+  .formation-brief {
+    gap: 9px;
+    font-size: 13px;
   }
 }
-
-@media (min-width: 941px) and (max-height: 980px) {
-  .muster .campaign-settings fieldset {
+@media (min-width: 941px) and (max-height: 830px) {
+  .muster {
+    padding: 8px 0;
+    row-gap: 12px;
+  }
+  .campaign-settings {
+    padding: 16px;
+    gap: 8px;
+  }
+  .embark-seat-skills {
+    padding: 9px 0;
+  }
+  .embark-hero-cycle__btn {
+    padding: 2px;
+  }
+  .muster-controls {
+    margin-top: 12px;
+  }
+  .embark-party-footer {
+    padding-top: 12px;
+  }
+  .muster .embark-skill-icons {
+    margin: 4px 0;
+  }
+  .muster:has(.resume-campaign) .resume-campaign {
+    max-width: 310px;
+    gap: 3px 8px;
+  }
+}
+@media (min-width: 941px) and (max-height: 760px) {
+  .muster-heading h1 {
+    font-size: 26px;
+  }
+  .muster-heading p {
+    margin-top: 0;
+    font-size: 13px;
+  }
+  .muster .hero-window {
+    height: 30vh;
+  }
+  .embark-seat-column[data-editing="true"] .hero-window {
+    height: max(95px, calc(30vh - 110px));
+  }
+  .campaign-settings {
+    gap: 6px;
+    padding: 13px;
+  }
+  .campaign-settings fieldset {
+    gap: 5px;
+  }
+  .campaign-settings legend {
+    padding-bottom: 4px;
+  }
+  .region-choice {
+    min-height: 40px;
+  }
+  .muster .embark-party-footer .campaign-primary {
+    padding-block: 10px;
+  }
+}
+@media (max-width: 940px), (max-height: 680px) {
+  .campaign-settings fieldset {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-inline-size: 0;
   }
-  .muster .campaign-settings .region-choice {
+  .region-choice {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    gap: 0 4px;
-    padding: 3px 8px;
-    min-height: 46px;
+    grid-template-columns: 1fr auto;
+    gap: 0 2px;
+    padding: 4px 8px;
   }
-  .muster .campaign-settings .region-choice input {
-    grid-column: 2;
-    grid-row: 1/3;
+  .region-choice input {
+    grid-area: 1/2/3/3;
   }
-  .muster .campaign-settings .region-choice span {
+  .region-choice span {
     font-size: 16px;
     line-height: 1;
   }
-  .muster .campaign-settings:has(.resume-campaign) {
-    gap: 5px;
-    padding: 10px;
+}
+@media (max-width: 940px) {
+  .muster {
+    grid-template-columns: 1fr;
+    grid-template-areas: "heading" "training" "heroes" "settings" "foot";
+    width: 94%;
   }
-  .muster .save-strip .ending-replay small {
-    display: none;
+  .hero-book__body {
+    grid-template-columns: 1fr;
   }
-  .muster .save-strip .resume-campaign {
-    gap: 3px 7px;
+  .hero-book__page {
+    max-width: 380px;
+    margin: auto;
+  }
+  .embark-party-footer {
+    flex-direction: column-reverse;
+  }
+  .training-link {
+    justify-self: center;
   }
 }
-@media (min-width: 941px) and (max-height: 670px) {
-  .muster .formation-brief {
-    display: flex;
+@media (max-width: 700px) {
+  .embark-party-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-window {
+    height: 46vw;
+  }
+  .hero-library {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .formation-brief,
+  .muster-controls {
+    justify-content: center;
+  }
+  .embark-skill-position-row,
+  .preferred-stances {
     flex-wrap: wrap;
-    gap: 3px;
-    justify-content: space-between;
   }
-  .muster .campaign-settings:has(.embark-roster-hint) {
-    gap: 2px;
-    padding: 5px 8px;
+}
+
+@media (min-width: 941px) and (max-height: 680px) {
+  .muster {
+    padding: 4px 0;
+    row-gap: 6px;
   }
-  .muster .save-strip .resume-campaign .resume-task {
-    display: none;
+  .muster .hero-window {
+    height: 27vh;
   }
-  .muster .campaign-settings .region-choice {
-    min-height: 38px;
-    padding-block: 1px;
+  .embark-seat-column[data-editing="true"] .embark-seat-skills {
+    padding: 5px 0;
   }
-  .muster .campaign-settings .region-choice strong {
-    font-size: 14px;
+  .embark-seat-column[data-editing="true"] .embark-skill-position-row {
+    margin-bottom: 4px;
   }
-  .muster .campaign-settings .region-choice span {
-    font-size: 14px;
+  .embark-seat-column[data-editing="true"] .stance-choices {
+    margin: 4px 0;
   }
-  .muster .campaign-settings .button-row {
-    gap: 3px;
+  .muster-controls {
+    margin-top: 6px;
   }
-  .muster .campaign-settings .button-row .resume-campaign {
-    font-size: 12px;
-    line-height: 1.1;
-  }
-  .muster .campaign-settings .button-row > button {
-    padding-block: 3px;
-  }
-  .muster .campaign-settings .save-strip {
-    padding-top: 4px;
-  }
-  .muster .campaign-settings .embark-roster-hint {
-    line-height: 1.27;
+  .muster .embark-party-footer {
+    padding-top: 7px;
   }
 }

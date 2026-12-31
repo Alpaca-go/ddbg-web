@@ -71,6 +71,22 @@ export function unitConditions(e: Entity) {
     ),
   ].join(" · ");
 }
+/** 只读已算出的结果。共用生命或尚未完成的选择没有余额时不推测。 */
+export function AimResult({ row }: { row: Forecast[number] }) {
+  const hp = row.remaining;
+  const projected = [
+    hp.fixed.length && "余血 " + hp.fixed.join("/"),
+    hp.hit.length && "普通余血 " + hp.hit.join("/"),
+    hp.critical.length && "暴击余血 " + hp.critical.join("/"),
+  ].filter(Boolean);
+  return (
+    <span className="unit-estimate" title="按当前状态估算，不含可选饰品与连锁效果">
+      {row.rolled ? "命中 " + row.hits * 10 + "%" : "无需命中骰"}
+      {projected.length > 0 && " · " + projected.join(" / ")}
+      {row.riposte > 0 && <b> · 反击最高 {row.riposte}</b>}
+    </span>
+  );
+}
 export function TargetForecast({
   forecast,
   battle,
@@ -84,6 +100,7 @@ export function TargetForecast({
 }) {
   if (!forecast.length) return null;
   const compare = compact && forecast.length > 1;
+  const numbers = monsterNumbers(battle.entities);
   return (
     <section
       className="target-forecast"
@@ -137,13 +154,22 @@ export function TargetForecast({
             f.fixed.join("/"),
             f.hit.join("/"),
             f.critical.length && "暴击 " + f.critical.join("/"),
-            f.remaining.hit.length > 0 && "命中余 " + f.remaining.hit.join("/"),
+            f.riposte > 0 && "反击最高 " + f.riposte,
           ]
             .filter(Boolean)
             .join(" · ");
           return (
             <div key={e.id} className="forecast-row" title={name(e)}>
-              <b>{name(e)}</b>
+              <b>
+                {e.side === "monster" ? (
+                  <>
+                    <span className="forecast-id">{numbers.get(e.id)} 号</span>
+                    <span className="forecast-name">{name(e).replace(/^(棋子 )?\d+ · /, "")}</span>
+                  </>
+                ) : (
+                  name(e)
+                )}
+              </b>
               <small>
                 {distance !== null && <span className="forecast-distance">距离 {distance} · </span>}
                 {f.rolled

@@ -2124,7 +2124,7 @@
 /* UX-01：正式外壳；mock 与 S3 行动宿主保持原状。 */
 .tt-root--formal {
   position: relative;
-  grid-template-columns: minmax(13.5rem, 15rem) minmax(0, 1fr);
+  grid-template-columns: minmax(13.5rem, clamp(15rem, 15.5vw, 20rem)) minmax(0, 1fr);
   grid-template-rows: 64px minmax(0, 1fr) minmax(15rem, 30vh);
   grid-template-areas: "top top" "party center" "init dock";
 }
@@ -2220,7 +2220,7 @@
   cursor: pointer;
   font-size: 0.8rem;
 }
-.tt-top__goal p {
+.tt-top__goal .goal-details {
   position: absolute;
   left: 0.55rem;
   top: 64px;
@@ -2248,7 +2248,7 @@
 }
 @media (min-width: 1440px) {
   .tt-root--formal.tt-root--detail-open {
-    grid-template-columns: minmax(13.5rem, 15rem) minmax(0, 1fr) var(
+    grid-template-columns: minmax(13.5rem, clamp(15rem, 15.5vw, 20rem)) minmax(0, 1fr) var(
         --tt-reserved-detail,
         minmax(17rem, 20rem)
       );

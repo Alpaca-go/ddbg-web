@@ -1,18 +1,19 @@
 import { CampaignIcon } from "../../card-art/campaign-art";
 import type { ReactNode } from "react";
+import { useDisclosureDismiss } from "../../shared/use-disclosure-dismiss";
 import type { QuestThumb } from "../quest-thumb";
 import { FLOW_PHASE_BREADCRUMB, flowPhaseLabel, type FlowPhaseId } from "../phase/flow-phase";
 import type { TabletopQuestMeta, TabletopBattleMeta } from "../tabletop-types";
 
 const tips: Record<FlowPhaseId, string> = {
-  questSetup: "用队伍战术检查当前站位。锁定技能后，仍可拖动头像调整阵型。",
+  questSetup: "用队伍战术检查当前站位。锁定技能后，仍可拖动席位调整阵型。",
   expeditionPrep: "核对出征地点、地图与经验条件。进入地牢后再处理威胁和补给。",
   dungeonExploration:
-    "红框是已揭示的危险，金旗是队伍。选路线时点绿框，或用 Tab 定位、回车选定。点已揭示房间可查详情。",
+    "金旗是队伍。青色虚线可以预览路线，绿色实框可以选路。用 Tab 定位、回车选定，点已揭示房间可查详情。",
   battle:
     "选移动后沿亮框逐步规划。感叹号提示地形风险，弯箭头代表只能经过。点棋子选择目标，按 Esc 取消预选。待选决定点选即提交。",
   questReturn: "先核对任务收益，再处理意志与替补。兑换前可以使用补给，确认后发放经验。",
-  hamlet: "查看今日可行动英雄，点建筑筛选可用服务。再次点同一建筑可恢复全部行动。",
+  hamlet: "点建筑查看服务，按 Esc 返回地图。跳过全队行动请展开「队列与照料」。",
 };
 function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText: string): string {
   const phaseName = flowPhaseLabel(phase);
@@ -35,6 +36,7 @@ function phaseContextLine(phase: FlowPhaseId, quest: TabletopQuestMeta, stepText
 }
 
 export function TabletopTopBar({
+  saves,
   overview,
   handoff,
   formalResources,
@@ -42,7 +44,6 @@ export function TabletopTopBar({
   stepText,
   quest,
   battle,
-  explorationObjective,
   onToggleLog,
   logOpen,
   onToggleAtmosphere,
@@ -53,6 +54,7 @@ export function TabletopTopBar({
   onSelectQuest,
   questDetailSelected,
 }: {
+  readonly saves?: ReactNode;
   readonly overview?: ReactNode;
   readonly handoff?: string | undefined;
   readonly formalResources?: {
@@ -61,13 +63,11 @@ export function TabletopTopBar({
     round: number | undefined;
     stagecoachXp: number | undefined;
     provisionCount?: number;
-    firewoodLabel?: string;
   };
   readonly phase: FlowPhaseId;
   readonly stepText: string;
   readonly quest: TabletopQuestMeta;
   readonly battle: TabletopBattleMeta;
-  readonly explorationObjective?: string | null;
   readonly onToggleLog: () => void;
   readonly logOpen?: boolean;
   readonly onToggleAtmosphere: () => void;
@@ -78,7 +78,8 @@ export function TabletopTopBar({
   readonly onSelectQuest?: () => void;
   readonly questDetailSelected?: boolean;
 }) {
-  const headline = stepText.split(/[；。]/)[0] ?? stepText;
+  const goal = useDisclosureDismiss();
+  const headline = stepText.split(/[，；。]/)[0] ?? stepText;
   const contextLine = formalResources
     ? headline.startsWith(flowPhaseLabel(phase))
       ? headline
@@ -86,6 +87,32 @@ export function TabletopTopBar({
     : phaseContextLine(phase, quest, stepText);
   const light = formalResources ? formalResources.light : battle.light;
 
+  const phases = (
+    <nav className="tt-phase-nav" aria-label="战役阶段" data-testid="phase-breadcrumb">
+      <ol>
+        {FLOW_PHASE_BREADCRUMB.map((item, index) => {
+          const current = item.id === phase;
+          return (
+            <li
+              key={item.id}
+              data-testid={`phase-crumb-${item.id}`}
+              aria-current={current ? "step" : undefined}
+              className={
+                current ? "tt-phase-nav__item tt-phase-nav__item--active" : "tt-phase-nav__item"
+              }
+            >
+              {item.label}
+              {index < FLOW_PHASE_BREADCRUMB.length - 1 && (
+                <span className="tt-phase-nav__sep" aria-hidden="true">
+                  ›
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
   return (
     <header className="tt-top" data-testid="tabletop-top-bar">
       {formalResources && (
@@ -96,46 +123,28 @@ export function TabletopTopBar({
           </div>
         </div>
       )}
-      <nav className="tt-phase-nav" aria-label="战役阶段" data-testid="phase-breadcrumb">
-        <ol>
-          {FLOW_PHASE_BREADCRUMB.map((item, index) => {
-            const current = item.id === phase;
-            return (
-              <li
-                key={item.id}
-                data-testid={`phase-crumb-${item.id}`}
-                aria-current={current ? "step" : undefined}
-                className={
-                  current ? "tt-phase-nav__item tt-phase-nav__item--active" : "tt-phase-nav__item"
-                }
-              >
-                {item.label}
-                {index < FLOW_PHASE_BREADCRUMB.length - 1 && (
-                  <span className="tt-phase-nav__sep" aria-hidden="true">
-                    ›
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      {saves}
+      {!saves && phases}
 
       <div className="tt-top__status">
         {formalResources ? (
-          <details key={phase} className="tt-top__goal">
+          <details key={phase} className="tt-top__goal" ref={goal}>
             <summary data-testid="tabletop-flow-step" title={stepText}>
               {handoff && (
                 <span className="handoff" aria-live="polite" data-testid="player-handoff">
                   {handoff}{" "}
                 </span>
               )}
-              {contextLine}
+              <span className="phase-name">{flowPhaseLabel(phase)}</span>
+              <span className="phase-context">
+                {contextLine.replace(flowPhaseLabel(phase) + " · ", "")}
+              </span>
             </summary>
-            <p>
+            <div className="goal-details">
+              {saves && phases}
               {stepText}
               <span className="phase-tip">操作提示 {tips[phase]}</span>
-            </p>
+            </div>
           </details>
         ) : (
           <p className="tt-top__context" data-testid="tabletop-flow-step" title={contextLine}>
@@ -181,19 +190,6 @@ export function TabletopTopBar({
               <strong>{battle.round}/4</strong>
             </div>
           )}
-          {phase === "dungeonExploration" && explorationObjective && (
-            <div
-              className="tt-resource tt-top__quest-progress"
-              data-testid="tabletop-quest-progress"
-            >
-              <span className="tt-resource__label">任务进度</span>
-              <strong title={explorationObjective}>
-                {quest.xpProgress && quest.xpProgress !== "—"
-                  ? quest.xpProgress
-                  : explorationObjective}
-              </strong>
-            </div>
-          )}
           {phase === "dungeonExploration" && formalResources?.provisionCount !== undefined && (
             <div className="tt-resource" data-testid="tabletop-provision-count">
               <CampaignIcon name="supplies" />
@@ -201,19 +197,16 @@ export function TabletopTopBar({
               <strong>{formalResources.provisionCount}/16</strong>
             </div>
           )}
-          {phase === "dungeonExploration" && formalResources?.firewoodLabel && (
-            <div className="tt-resource" data-testid="tabletop-firewood">
-              <span className="tt-resource__label">柴火</span>
-              <strong>{formalResources.firewoodLabel}</strong>
-            </div>
-          )}
-          {Thumb && (phase === "dungeonExploration" || phase === "battle") && (
-            <Thumb
-              cardId={quest.questCardId}
-              caption={quest.questLabel}
-              {...(onSelectQuest ? { onSelect: onSelectQuest, selected: questDetailSelected } : {})}
-            />
-          )}
+          {Thumb &&
+            ((!formalResources && phase === "dungeonExploration") || phase === "battle") && (
+              <Thumb
+                cardId={quest.questCardId}
+                caption={quest.questLabel}
+                {...(onSelectQuest
+                  ? { onSelect: onSelectQuest, selected: questDetailSelected }
+                  : {})}
+              />
+            )}
         </div>
       </div>
       <div className="campaign-tools">

@@ -230,43 +230,6 @@
   background: #35271a;
   font-weight: 600;
 }
-.camp-choice header,
-.camp-choice > div > div {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.camp-choice header {
-  justify-content: space-between;
-}
-.camp-choice progress {
-  width: 42%;
-  accent-color: #c89542;
-}
-.camp-choice > div {
-  background: #18120c;
-  border-left: 2px solid #7f5d34;
-  padding: 6px 10px;
-  margin: 6px 0;
-}
-.camp-choice > div[data-current="true"] {
-  border-color: #f9ce6c;
-  background: #372111;
-}
-.camp-choice b {
-  color: #ffe49c;
-  margin-right: 10px;
-}
-.camp-choice span {
-  font-size: 13px;
-}
-.camp-choice small {
-  font-size: 12px;
-  color: #ceb697;
-}
-.camp-choice p {
-  font-size: 13px;
-}
 @media (max-height: 820px) {
   .tt-root--formal .tt-formal-exploration__map-stage {
     gap: 3px;
@@ -280,39 +243,9 @@
   }
 }
 
-.camp-choice > div > div {
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.camp-choice footer {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.camp-choice button {
-  font-size: 13px;
-}
 .day-pass button,
 .first-keys {
   font-size: 13px;
-}
-
-.camp-choice > div > div {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.camp-choice .point-controls {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  flex-wrap: wrap;
-}
-.tt-root--formal .camp-choice .point-controls button {
-  margin: 0;
-  padding: 6px 7px;
-  min-height: 32px;
 }
 
 .expedition-ledger > button small {
@@ -334,4 +267,444 @@
 }
 .tt-root .stance-order .swap-stance[aria-pressed="true"] {
   outline: 2px solid #eecc84;
+}
+
+/* 路线、掷骰、开战与待选决定共用右栏，地图保留整块查看空间。 */
+.tt-root--formal .tt-formal-exploration:not(.tt-formal-exploration--hub) {
+  grid-template-columns: minmax(0, 1.42fr) minmax(366px, 1fr);
+}
+.tt-root--formal
+  .tt-formal-exploration:not(.tt-formal-exploration--hub)
+  .tt-formal-exploration__actions {
+  background: linear-gradient(145deg, #211911f5, #0f0c0bfa 60%);
+  border-top: 2px solid var(--brass);
+}
+.tt-formal-exploration__actions .tt-scouting-tabletop.panel {
+  border: 0;
+  background: transparent;
+}
+.tt-scouting-tabletop .map-actions {
+  margin: 16px 0 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.tt-root--formal .tt-scouting-tabletop .map-actions button:not(.tt-detail__zoom-btn) {
+  width: 100%;
+  margin: 0;
+  padding: 9px;
+  min-height: 38px;
+}
+.tt-scouting-tabletop
+  .map-actions
+  > :is(.map-primary:enabled, button:only-child, .deployment-controls, p) {
+  grid-column: 1/-1;
+}
+.tt-root--formal
+  .tt-scouting-tabletop
+  .map-actions
+  :is(.map-primary:enabled, button:only-child, .deployment-controls button:first-child) {
+  font: bold 18px var(--display);
+  letter-spacing: 0.08em;
+  background: linear-gradient(155deg, #92321e, #64140e);
+  color: #ffe8b9;
+  border-color: #c4924d;
+  outline: 1px solid #a9814380;
+  outline-offset: -4px;
+  min-height: 46px;
+}
+.tt-root--formal .map-actions .deployment-controls {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.tt-scouting-tabletop .map-actions button:disabled {
+  display: none;
+}
+.tt-scouting-tabletop .map-actions:not(:has(button:enabled)) {
+  display: none;
+}
+.tt-scouting-tabletop__commands .exploration-tool {
+  width: 100%;
+  border-top: 1px solid #624b31;
+}
+.tt-scouting-tabletop__commands .exploration-tool summary {
+  padding: 10px 4px;
+  font-size: 15px;
+  color: #e8c994;
+}
+.tt-root--formal .tt-scouting-tabletop .exploration-tool fieldset {
+  margin: 0 0 10px;
+  background: #0b090780;
+  border: 0;
+  border-left: 2px solid #866038;
+}
+.exploration-tool legend {
+  display: none;
+}
+.exploration-tool summary small {
+  float: right;
+  color: #c9b99c;
+}
+.exploration-tool summary:hover {
+  color: #fff0cf;
+}
+.tt-scouting-tabletop__archive {
+  margin-top: 5px;
+}
+@container (max-width:850px) {
+  .tt-root--formal .tt-formal-exploration:not(.tt-formal-exploration--hub) {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 1fr);
+  }
+}
+
+@container (max-width:745px) {
+  .tt-root--formal .tt-formal-exploration:not(.tt-formal-exploration--hub) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 只标出可预览的新走廊，抵达前不显示房间种类。 */
+.quest-map-frame line[data-offered] {
+  stroke: #83cdca;
+  stroke-width: 1;
+  stroke-dasharray: 1.3 0.65;
+}
+.tt-root--formal .quest-map-frame g[data-offered] rect:last-of-type {
+  stroke: #83cdca;
+  stroke-width: 0.9;
+  fill: #10302f;
+}
+.tt-root--formal .quest-map-frame g[data-offered]:is(:hover, :focus-visible) rect:last-of-type {
+  stroke: #e9fff5;
+  fill: #16514b;
+}
+.tt-root--formal .tt-scouting-tabletop .map-actions .leave-dungeon {
+  color: #edbf9c;
+  background: transparent;
+  border-color: #7e5239;
+}
+.tt-root--formal .tt-scouting-tabletop .leave-choice {
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+.tt-root--formal .leave-choice > p {
+  font-weight: 600;
+  color: #ffd3aa;
+  border-left: 3px solid #e2754b;
+  background: #412018;
+  padding: 8px 12px;
+}
+.leave-choice .exit-preview {
+  padding-block: 6px;
+  gap: 6px;
+  color: #e5d8c3;
+}
+.tt-root--formal .tt-scouting-tabletop .leave-options button:not(.tt-detail__zoom-btn) {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 10px 14px;
+  background: #251b14;
+  text-align: left;
+  border-color: #986a41;
+}
+.leave-options b {
+  color: #ffe0aa;
+}
+.leave-options small {
+  color: #d1c4b3;
+  font-size: 13px;
+}
+.tt-root--formal .tt-scouting-tabletop .leave-choice button.cancel-exit {
+  background: none;
+  color: #b1e3d6;
+  border-color: #548178;
+  padding: 8px 20px;
+  margin-top: 10px;
+}
+@container (min-width:746px) {
+  .tt-root--formal .tt-formal-exploration[data-layout="briefing"] {
+    grid-template-columns: minmax(300px, 0.87fr) minmax(410px, 1.13fr);
+  }
+}
+.tt-formal-exploration[data-layout="briefing"] .room-brief {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+}
+[data-layout="briefing"] .room-brief h3 {
+  color: #ffe0a8;
+  font-size: 19px;
+}
+[data-layout="briefing"] .room-brief .dungeon-room-card-row > div {
+  width: 100%;
+  min-width: 0;
+}
+[data-layout="briefing"] .room-brief .room-rules {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+}
+[data-layout="briefing"] .room-brief .room-enemies {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+[data-layout="briefing"] .room-brief .dungeon-monster-deploy-row {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 10px;
+  background: linear-gradient(90deg, #382018, #17120f);
+  padding: 4px 10px;
+  min-width: 0;
+}
+.tt-root--formal .room-brief .dungeon-monster-deploy-row p {
+  margin: 0;
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.room-brief .dungeon-monster-deploy-row p span {
+  white-space: nowrap;
+  color: #eec480;
+}
+.tt-root--formal
+  [data-layout="briefing"]
+  .room-brief
+  .dungeon-monster-deploy-row
+  :is(img, figure, .card-face, .corebox-print-card-face) {
+  max-width: 40px;
+  max-height: 36px;
+  object-fit: contain;
+}
+.tt-root--formal [data-layout="briefing"] .map-actions .deployment-controls {
+  grid-template-columns: 1fr 1fr;
+}
+.tt-root--formal .tt-scouting-tabletop .map-actions .deployment-controls button:only-child {
+  grid-column: 1/-1;
+}
+[data-layout="briefing"] .map-actions {
+  margin: 12px 0;
+}
+[data-layout="briefing"] .room-danger {
+  font-size: 14px;
+  line-height: 1.45;
+}
+[data-layout="briefing"] .tt-formal-exploration__room-pick .tt-formal-exploration__room-img {
+  max-height: 80px;
+}
+@media (max-height: 725px) {
+  [data-layout="briefing"] .room-brief .dungeon-monster-deploy-row {
+    padding-block: 2px;
+  }
+  .tt-root--formal [data-layout="briefing"] .tt-scouting-tabletop {
+    padding: 12px;
+    gap: 5px;
+  }
+}
+
+/* 已确认要休息时，把主要空间留给分配操作。 */
+.tt-root--formal .tt-formal-exploration[data-layout="camp"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.tt-root--formal [data-layout="camp"] .tt-scouting-tabletop {
+  max-width: 1160px;
+  margin: auto;
+}
+.tt-root--formal [data-layout="camp"] .tt-scouting-tabletop [data-testid="dungeon-pending-choice"] {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.camp-choice {
+  container-type: inline-size;
+}
+.camp-choice header,
+.camp-choice footer,
+.camp-choice .point-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+}
+.camp-choice header {
+  justify-content: space-between;
+  color: var(--cream);
+  padding-block: 8px;
+}
+.camp-choice progress::-webkit-progress-bar {
+  background: #382d20;
+}
+.camp-choice progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #9b632e, #ffce78);
+}
+.camp-choice progress {
+  appearance: none;
+  accent-color: #e6bf78;
+  flex: 1 1 130px;
+  height: 12px;
+}
+.camp-choice > div {
+  padding: 10px 12px;
+  border-block-start: 1px solid #70533688;
+  display: grid;
+  grid-template-columns: minmax(5em, 0.42fr) minmax(0, 1.15fr) minmax(0, 2fr);
+  align-items: center;
+  gap: 6px 12px;
+}
+.camp-choice > div:nth-child(odd) {
+  background: #ffffff04;
+}
+.camp-choice > [data-current="true"] {
+  box-shadow: inset 3px 0 #efa154;
+  background: #412519;
+}
+.camp-choice > [data-available="false"] {
+  color: var(--tt-muted);
+}
+.camp-choice > div b {
+  color: #ffda9c;
+  font: bold 18px var(--display);
+}
+.camp-choice > div > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.camp-choice .point-controls {
+  gap: 5px;
+}
+.camp-choice .point-controls small {
+  margin-left: auto;
+  color: #deccb2;
+  font-size: 13px;
+}
+.camp-choice .camp-outcome {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: #eedfc3;
+}
+.tt-root--formal .tt-scouting-tabletop .camp-choice .point-controls button {
+  margin: 0;
+  min-height: 34px;
+  min-width: 32px;
+  padding: 5px 9px;
+}
+.camp-choice footer {
+  border-top: 1px solid #6e5434;
+  padding-top: 10px;
+  justify-content: flex-end;
+}
+.camp-choice > p {
+  font-size: 13px;
+  text-align: right;
+  color: #cbbeab;
+}
+.tt-root--formal .tt-scouting-tabletop .camp-choice footer .camp-confirm {
+  order: 1;
+  font-weight: 700;
+  background: #792316;
+  border-color: #dc9e4d;
+  color: #ffe2aa;
+  padding: 10px 22px;
+}
+@container (max-width:855px) {
+  .camp-choice > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .camp-choice > div b {
+    grid-column: 1;
+  }
+  .camp-choice .camp-outcome {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .camp-choice > div > div {
+    grid-area: 1/2/3/3;
+  }
+  .camp-choice .point-controls {
+    gap: 3px;
+  }
+}
+@container (max-width:585px) {
+  .camp-choice > div {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .camp-choice > div > div {
+    width: 100%;
+  }
+}
+
+@media (max-height: 680px) and (min-width: 941px) {
+  .tt-root--formal .tt-scouting-tabletop:has(.leave-choice, .camp-choice) {
+    gap: 3px;
+    padding-block: 9px;
+  }
+  .tt-root--formal .leave-choice .exit-preview {
+    padding-block: 2px;
+    gap: 4px;
+  }
+  .camp-choice > div {
+    padding-block: 5px;
+    row-gap: 2px;
+  }
+  .camp-choice header {
+    padding-block: 5px;
+  }
+  .camp-choice footer {
+    padding-top: 6px;
+  }
+}
+
+.tt-root--atmosphere.tt-root--formal
+  .tt-formal-exploration:not(.tt-formal-exploration--hub, [data-layout])
+  .tt-formal-exploration__actions {
+  background:
+    linear-gradient(175deg, #221a12 0%, #100d0b 43%, #0b0908ce 78%, #0b0908a8),
+    var(--corridor-scene) 47% bottom / auto 64% no-repeat,
+    #100d0b;
+}
+@media (min-width: 1550px) and (min-height: 860px) {
+  .tt-root--formal .tt-formal-exploration:not(.tt-formal-exploration--hub) .tt-scouting-tabletop {
+    font-size: 16px;
+    gap: 16px;
+  }
+  .tt-root--formal .tt-scouting-tabletop__decisions > h2 {
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+  .tt-root--formal .tt-scouting-tabletop .map-actions button:not(.tt-detail__zoom-btn) {
+    min-height: 52px;
+    font-size: 16px;
+  }
+  .tt-root--formal .tt-scouting-tabletop .map-actions button.map-primary:not(.tt-detail__zoom-btn) {
+    font-size: 21px;
+  }
+  .tt-root--formal .expedition-ledger {
+    padding: 7px 12px 10px;
+  }
+  .tt-root--formal .expedition-ledger > button,
+  .tt-root--formal .expedition-ledger > div,
+  .tt-root--formal .expedition-ledger .map-threat,
+  .tt-root--formal .tt-scouting-tabletop__commands .exploration-tool summary {
+    font-size: 16px;
+  }
+  .tt-root--formal .expedition-ledger > div {
+    gap: 8px 20px;
+    margin-top: 7px;
+  }
+  .tt-root--formal .map-legend {
+    font-size: 14px;
+  }
+  .tt-root--formal .tt-scouting-tabletop__commands .exploration-tool summary {
+    padding-block: 15px;
+  }
 }

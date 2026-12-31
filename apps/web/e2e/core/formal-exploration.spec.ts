@@ -38,8 +38,32 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await expect(page.getByTestId("dungeon-exploration-decisions")).toBeVisible();
   await expect(page.getByTestId("dungeon-exploration-commands")).toBeVisible();
 
-  await click("选择下一段探索");
+  const offered = page.locator('g[data-offered="true"]').first();
+  await expect(offered).toHaveAttribute("aria-description", /未揭示|灰点/);
+  await offered.dblclick();
   const route = page.locator('[data-route="true"]').first();
+  await expect(route).toBeVisible();
+  await expect(page.locator('g[data-planned="true"]')).toHaveCount(0);
+  // 收起顶栏、日志时，背后的选路预览应保持原样。
+  for (const control of [
+    page.getByTestId("tabletop-flow-step"),
+    page.getByRole("button", { name: "存档管理", exact: true }),
+    page.getByRole("button", { name: "日志", exact: true }),
+  ]) {
+    await control.click();
+    await page.keyboard.press("Escape");
+    await expect(control).toBeFocused();
+    await expect(route).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(offered).toBeVisible();
+  await offered.focus();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(route).toBeVisible();
+  await page.keyboard.press("Escape");
+  await click("选择下一段探索");
   await expect(route).toBeVisible();
   await route.focus();
   for (const { width, height, tag } of [
@@ -51,6 +75,7 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
       path: testInfo.outputPath(`ux02a-exploration-${tag}.png`),
     });
   }
+  await click("存档管理");
   await click("存档位");
   await click("写入 1");
   const slots = page.getByRole("dialog", { name: "本机存档位" });
@@ -62,7 +87,7 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("status")).toContainText("已保存到存档位 1");
   await page.reload();
-  await click("存档位");
+  await click("存档管理");
   await click("读取 1");
   await expect(page.getByRole("status")).toContainText("已读取存档位 1", { timeout: 30000 });
   await expect(route).toHaveCount(0);

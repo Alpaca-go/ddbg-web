@@ -133,28 +133,25 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
           {game.battle.infectedOakDisinfected && (
             <span data-testid="infected-oak-completed">本场橡树已消毒 · </span>
           )}
-          {formal &&
-          last?.battleLog &&
-          ![
-            "turnStarted",
-            "turnEnded",
-            "statusTurnStarted",
-            "passiveTriggered",
-            "casualtyRemoved",
-            "dungeonUpdated",
-          ].includes(last.type)
-            ? [
-                game.battle.roomName ?? "房间战斗",
-                last.battleLog.round && "第 " + last.battleLog.round + " 轮",
-              ]
-                .filter(Boolean)
-                .join(" · ")
-            : last && playerEvent(game, last)}
+          {last &&
+            (!last.battleLog ||
+              [
+                "turnStarted",
+                "turnEnded",
+                "statusTurnStarted",
+                "passiveTriggered",
+                "casualtyRemoved",
+                "commandRefused",
+              ].includes(last.type)) && (
+              <span data-error={last.type === "commandRefused"}>
+                {last.type !== "commandRefused" && "上一步 · "}
+                {playerEvent(game, last)}
+              </span>
+            )}
           {questStart && last?.type === "commandRefused" && last.blockedDisplacement && (
-            <span> 可在「存档文件」另存本战开局。</span>
+            <span> 可在「存档管理」另存本战开局。</span>
           )}
         </div>
-        <CampaignSaveControls />
       </div>
       <AppErrorBoundary fallback={<CampaignRecovery view="战斗" />}>
         <Suspense fallback={<p role="status">正在加载战斗版图…</p>}>
@@ -172,7 +169,6 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     </>
   ) : formalTabletopExploration && !preview ? (
     <main className="shell shell--formal-exploration">
-      <CampaignSaveControls />
       <FormalDungeonExplorationView
         game={game}
         dispatch={dispatch}
@@ -185,7 +181,6 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     </main>
   ) : (
     <main className="shell">
-      {formal && <CampaignSaveControls />}
       {showDungeonMap && (
         <DungeonHeader
           game={game}
