@@ -89,6 +89,9 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await expect(hand.getByRole("button")).toHaveCount(3);
   await page.setViewportSize({ width: 1024, height: 768 });
   await expect(hand.getByRole("button").last()).toBeInViewport({ ratio: 0.98 });
+  await expect(dock.getByText(/仅有空区可选/)).toBeInViewport({ ratio: 0.98 });
+  await expect(dock.getByRole("button", { name: "使用技能", exact: true })).toHaveCount(0);
+  await hand.getByRole("button", { name: "Zealous Accusation I", exact: true }).click();
   await expect(dock.getByRole("button", { name: "使用技能", exact: true })).toBeInViewport({
     ratio: 0.98,
   });
@@ -180,10 +183,10 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await page.keyboard.press("Escape");
   await expect(chosenTarget).toHaveValue("");
   for (const [tab, legend] of [
-    ["移动", "移动 · Speed"],
+    ["移动", "移动 · 速度"],
     ["换姿态", "向后换姿态"],
     ["战利品", "拾取同区宝箱"],
-    ["补给", "免费使用补给"],
+    ["补给", "耗 1 药水 · 十字军 压力 −1（不耗行动）"],
   ]) {
     await dock.getByRole("tab", { name: tab!, exact: true }).click();
     await expect(dock.getByRole("tabpanel")).toContainText(legend!);
@@ -266,6 +269,31 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await quick.check();
   let fastMonster = false;
   let pickedPawn = false;
+  const resolveEstate = async () => {
+    const estate = page.getByTestId("estate-decision");
+    if (await estate.count()) {
+      const candidate = estate.getByRole("button", { name: /^选择 / }).first();
+      if (await candidate.count()) {
+        await candidate.click();
+        await estate.getByRole("button", { name: /^确认招募/ }).click();
+      } else if (await estate.getByRole("button", { name: "确认初始技能" }).count()) {
+        const confirm = estate.getByRole("button", { name: "确认初始技能" });
+        for (let i = 0; i < 5 && !(await confirm.isEnabled()); i++)
+          await estate
+            .getByRole("button", { name: /^装备 /, pressed: false })
+            .first()
+            .click();
+        await confirm.click();
+      } else if (await estate.getByRole("group", { name: "确认遗物去向" }).count()) {
+        await estate.getByRole("button", { name: /^确认弃置/ }).click();
+      } else if (await estate.getByRole("button", { name: /^弃置死者饰品/ }).count()) {
+        await estate.getByRole("button", { name: /^弃置死者饰品/ }).click();
+      } else await estate.getByRole("button").first().click();
+
+      return true;
+    }
+    return false;
+  };
   const finishBattle = async () => {
     for (let step = 0; step < 240; step++) {
       if (
@@ -274,6 +302,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
       )
         fastMonster = true;
       if (await page.getByRole("button", { name: "返回地牢地图", exact: true }).count()) break;
+      if (await resolveEstate()) continue;
       const choice = page.locator("fieldset.choice button").first();
       if (await choice.count()) {
         await choice.click();
@@ -357,6 +386,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
       .count());
     step++
   ) {
+    if (await resolveEstate()) continue;
     const choice = page.getByTestId("dungeon-pending-choice").getByRole("button");
     if (await choice.count()) await choice.first().click();
     else

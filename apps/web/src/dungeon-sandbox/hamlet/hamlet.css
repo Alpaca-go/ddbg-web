@@ -676,3 +676,118 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.day-pass {
+  position: sticky;
+  top: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 3;
+  background: #211710;
+  padding: 4px 8px;
+  border-bottom: 1px solid #826243;
+}
+
+.market-choice .discard-trinket {
+  color: #ffb1a1;
+  background: #381a17;
+  border-color: #bd6448;
+  margin-inline-start: 10px;
+}
+.market-choice .button-row:has(.discard-trinket) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.market-choice .market-rule {
+  overflow-wrap: anywhere;
+}
+.market-choice details summary {
+  cursor: pointer;
+  color: #efc57b;
+}
+.tt-root--formal .town-services .service-caution,
+.forge-panel .service-caution {
+  color: #ffaf8e;
+  display: block;
+}
+.town-day-summary .visit-warning {
+  grid-column: 1/-1;
+  color: #f0cf89;
+}
+.day-pass .handoff-action {
+  margin-right: auto;
+  font-size: 13px;
+  align-self: center;
+}
+.town-services {
+  scroll-margin-top: 70px;
+}
+
+.tt-root--formal .tt-scouting-tabletop .market-choice .button-row button.discard-trinket {
+  color: #ffb9a9;
+  background: #401a14;
+  border-color: #a8533a;
+  margin-inline-start: auto;
+}
+.loadout {
+  padding: 6px 0;
+}
+.loadout-skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 6px;
+  margin: 6px 0;
+}
+.loadout-skills button {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  gap: 5px;
+  line-height: 1.35;
+}
+.loadout-skills .skill-emblem {
+  width: 32px;
+  height: 32px;
+}
+.loadout-skills [aria-pressed="true"] {
+  border-color: #deb473;
+  background: #412d1c;
+}
+.loadout-skills button small {
+  white-space: normal;
+}
+.last-visit {
+  grid-column: 1/-1;
+  color: #efd8aa;
+}
+.training-options > div .training-upgrade:only-child {
+  grid-column: 1/-1;
+  width: 100%;
+}
+
+.tt-root--formal .stance-order[data-compact="false"] ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+.tt-root--formal .stance-order[data-compact="false"] li {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+  gap: 3px;
+}
+.tt-root--formal .stance-order[data-compact="false"] li .dungeon-stance-order__card {
+  display: none;
+}
+.tt-root--formal .stance-order[data-compact="false"] .swap-stance {
+  grid-column: 1/-1;
+}
+.tt-root--formal .town-services .button-row {
+  gap: 5px;
+}
+.tt-root--formal .loadout {
+  scroll-margin-block: 12px;
+}

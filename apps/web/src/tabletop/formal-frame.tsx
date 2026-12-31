@@ -72,6 +72,7 @@ export function FormalFrame({
   events = [],
   logLimit,
   loadHistory,
+  journal,
   describeEvent,
   detailOpen = false,
   children,
@@ -83,11 +84,17 @@ export function FormalFrame({
   events?: readonly GameEvent[];
   logLimit?: number;
   loadHistory?: HistoryLoader | undefined;
+  journal?: import("@ddbg/engine").CampaignJournal;
   describeEvent?: (event: GameEvent) => string;
   detailOpen?: boolean;
   children: ReactNode;
 }) {
-  const owner = useTabletopFormalUi()?.currentOwner;
+  // 分席设置只决定显示名。同一玩家操控的不同英雄也需要独立提交。
+  const owner = useTabletopFormalUi()?.decisionActor ?? "team";
+  const protectedInput = (target: EventTarget) =>
+    target instanceof Element &&
+    !!target.closest(".gear-warning, .loadout, .battle-finish, .next-expedition");
+  const previousProtected = useRef(false);
   const firstClickOwner = useRef<string | undefined>(undefined);
   const keyOwner = useRef<string | undefined>(undefined);
   // 只阻止同一次连续输入越过交接。单击、独立按键和同一人的连选不受影响。
@@ -95,11 +102,15 @@ export function FormalFrame({
   return (
     <div
       onMouseDownCapture={(e) => {
-        if (e.detail > 1 && crossed(firstClickOwner.current)) e.preventDefault();
+        if (e.detail > 1 && (previousProtected.current || crossed(firstClickOwner.current)))
+          e.preventDefault();
       }}
       onClickCapture={(e) => {
-        if (e.detail === 1) firstClickOwner.current = owner;
-        if (e.detail > 1 && crossed(firstClickOwner.current)) {
+        if (e.detail === 1) {
+          firstClickOwner.current = owner;
+          previousProtected.current = protectedInput(e.target);
+        }
+        if (e.detail > 1 && (previousProtected.current || crossed(firstClickOwner.current))) {
           e.preventDefault();
           e.stopPropagation();
         }
@@ -107,7 +118,7 @@ export function FormalFrame({
       onKeyDownCapture={(e) => {
         if (e.key !== "Enter" && e.key !== " ") return;
         if (!e.repeat) keyOwner.current = owner;
-        else if (crossed(keyOwner.current)) {
+        else if (protectedInput(e.target) || crossed(keyOwner.current)) {
           e.preventDefault();
           e.stopPropagation();
         }
@@ -135,6 +146,7 @@ export function FormalFrame({
       {children}
       {tools.logOpen && (
         <CampaignLog
+          journal={journal}
           describe={describeEvent}
           events={events}
           limit={logLimit}

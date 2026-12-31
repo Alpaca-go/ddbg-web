@@ -1,3 +1,6 @@
+import { useState } from "react";
+import type { DungeonDispatch } from "../view-props";
+import { byStance } from "../../shared/party-order";
 import { readCampPlan, type GameState, type PendingChoice } from "@ddbg/engine";
 import { partyName } from "../../shared/hero-name";
 
@@ -5,13 +8,17 @@ export function CampChoice({
   game,
   choice,
   choose,
+  dispatch,
 }: {
   game: GameState;
   choice: PendingChoice;
   choose: (id: string) => void;
+  dispatch: DungeonDispatch;
 }) {
   const d = game.dungeon!;
-  const plan = readCampPlan(d);
+  const [picks, setPicks] = useState<string[]>([]);
+  const counts = (id: string) => picks.filter((p) => p === id).length;
+  const plan = readCampPlan(d, picks);
   if (!plan || !plan.mode)
     return (
       <div className="camp-start">
@@ -23,6 +30,53 @@ export function CampChoice({
         ))}
       </div>
     );
+  const budget = plan.total - plan.spent;
+  const actor = plan.heroes.find((h) => h.id === choice.actorId);
+  const available = actor ? plan.total / 4 - actor.heal - actor.stress : budget;
+  const overflow =
+    available > 0 &&
+    plan.heroes.every(
+      (a, i) =>
+        (actor && a.id !== actor.id) || (a.afterLife === d.heroes[i]?.life && a.afterStress === 0),
+    );
+  const surplus = overflow ? choice.options.find((o) => o.id.startsWith("stress:")) : undefined;
+  function control(optionId: string, label: string, missing: number, who: string) {
+    const full = missing <= 0;
+    const bulk = Math.min(available, missing);
+    const append = (n: number) => {
+      if (full && !window.confirm(who + "的" + label + "当前没有主要收益，仍要分配吗？")) return;
+      setPicks([...picks, ...Array<string>(n).fill(optionId)]);
+    };
+    return (
+      <>
+        <button
+          type="button"
+          disabled={!available}
+          aria-label={who + "分配1点" + label}
+          onClick={() => append(1)}
+        >
+          {label} +1{full ? "（无收益）" : ""}
+        </button>
+        {bulk > 1 && (
+          <button
+            type="button"
+            aria-label={who + "分配" + bulk + "点" + label}
+            onClick={() => append(bulk)}
+          >
+            +{bulk}
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label={who + "撤回1点" + label}
+          disabled={!counts(optionId)}
+          onClick={() => setPicks(picks.filter((_, i) => i !== picks.lastIndexOf(optionId)))}
+        >
+          −
+        </button>
+      </>
+    );
+  }
   return (
     <section className="camp-choice" aria-label="营火分配">
       <header>
@@ -32,8 +86,10 @@ export function CampChoice({
           {plan.spent}/{plan.total}
         </span>
       </header>
-      {plan.heroes.map((allocation, i) => {
-        const h = d.heroes[i]!;
+      {byStance(d.heroes).map((h) => {
+        const i = d.heroes.indexOf(h);
+        const allocation = plan.heroes[i]!;
+
         const heal = choice.options.find((o) => o.id === "heal:" + i);
         const stress = choice.options.find((o) => o.id === "stress:" + i);
         const name = partyName(game, h.id);
@@ -47,31 +103,51 @@ export function CampChoice({
               {allocation.afterStress}
             </span>
             <div>
-              {heal && (
-                <button
-                  type="button"
-                  aria-label={name + "分配1点治疗"}
-                  onClick={() => choose(heal.id)}
-                >
-                  治疗 +1
-                </button>
-              )}
-              <small>已分 {allocation.heal}</small>
-              {stress && (
-                <button
-                  type="button"
-                  aria-label={name + "分配1点减压"}
-                  onClick={() => choose(stress.id)}
-                >
-                  减压 +1
-                </button>
-              )}
-              <small>已分 {allocation.stress}</small>
+              <div className="point-controls">
+                {heal &&
+                  control(heal.id, "治疗", (h.life ?? 0) - (allocation.afterLife ?? 0), name)}
+                <small>已分 {allocation.heal}</small>
+              </div>
+              <div className="point-controls">
+                {stress && control(stress.id, "减压", allocation.afterStress, name)}
+                <small>已分 {allocation.stress}</small>
+              </div>
             </div>
           </div>
         );
       })}
-      <p>预览按已分配点数和被动效果计算，未计可选饰品。分完后结算并弃柴火。</p>
+      <footer>
+        {surplus && (
+          <button
+            type="button"
+            onClick={() => setPicks([...picks, ...Array<string>(available).fill(surplus.id)])}
+          >
+            余下 {available} 点无收益 · 全部分给
+            {partyName(game, d.heroes[Number(surplus.id.split(":")[1])]!.id)}减压（可撤回）
+          </button>
+        )}
+        <button type="button" disabled={!picks.length} onClick={() => setPicks([])}>
+          重分
+        </button>
+        <button
+          type="button"
+          disabled={!picks.length || available !== 0}
+          onClick={() => {
+            dispatch(
+              { type: "resolveChoice", choiceId: choice.id, optionId: picks[0]! },
+              { camp: picks },
+            );
+          }}
+        >
+          {plan.mode === "equal" && budget
+            ? "确认本人的分配"
+            : d.darkest?.excavation?.stage === "rest"
+              ? "确认免费恢复"
+              : "确认恢复并弃柴火"}
+        </button>{" "}
+        {available > 0 && <>还需分配 {available} 点</>}
+      </footer>
+      <p>确认前可撤回，刷新会清空未确认的分配。未计可选饰品。</p>
     </section>
   );
 }

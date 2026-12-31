@@ -32,6 +32,10 @@ function isFormalDungeonTabletopExploration(game: GameState, formal: boolean): b
 export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
   const {
     game,
+    journal,
+    endingNotice,
+    backupStep,
+    draftStep,
     events,
     eventLog,
     commands,
@@ -51,6 +55,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     return (
       <>
         <Panel
+          journal={journal}
           overview={
             questStart && (
               <>
@@ -71,6 +76,8 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
             questStart
               ? {
                   steps: commands.length,
+                  endingNotice,
+                  recoveryStep: Math.max(backupStep ?? -1, draftStep ?? -1),
                   download: async (compressed) => {
                     const save = await saveQuest(questStart, commands, game);
                     downloadQuestFile(
@@ -85,6 +92,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
         />
         {questStart && tools.logOpen && (
           <CampaignLog
+            journal={journal}
             events={eventLog}
             describe={(event) => playerEvent(game, event)}
             limit={QUEST_EVENT_LOG_LIMIT}

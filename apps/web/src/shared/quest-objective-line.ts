@@ -1,4 +1,5 @@
 import {
+  skippedFormLabel,
   isDeepHorrors,
   baitThemOutActive,
   type GameState,
@@ -57,6 +58,29 @@ function settledObjective(s: DungeonQuestSummary, kind: QuestXpKind | undefined)
 /** 结算后物资和饰品可能已经兑换，目标数量只读当次摘要。 */
 export function questSettlementLine(d: DungeonState, kind: QuestXpKind | undefined) {
   const total = d.rooms.filter((room) => room.cleared).length;
+  const quest = readBasicQuest(d.questDistribution);
+  if (quest && d.questSummary && (quest.xpKind === "camp" || quest.xpKind === "all")) {
+    const camp = quest.xpKind === "camp";
+    const count = camp
+      ? "forwardCampSetups" in d.questSummary
+        ? d.questSummary.forwardCampSetups
+        : (d.forwardCampSetups ?? 0)
+      : d.questSummary.clearedRoomIds.length;
+    const gap = quest.roomsPerXp - (count % quest.roomsPerXp);
+    return (
+      "已清理 " +
+      total +
+      " 间房 · " +
+      (camp ? "已设营 " : "已计 ") +
+      count +
+      "/" +
+      quest.maxRooms +
+      (camp ? " 次" : " 间") +
+      (d.questSummary.xpPerHero < questPrintedXpCap(quest)
+        ? " · 距下一档还差 " + gap + (camp ? " 次设营" : " 间房")
+        : " · 已达上限")
+    );
+  }
   const objective = d.questSummary && settledObjective(d.questSummary, kind);
   return [`已清理 ${total} 间房`, objective].filter(Boolean).join(" · ");
 }
@@ -73,7 +97,8 @@ export function questObjectiveProgressLine(game: GameState): string {
   // 特殊任务的计数器来自当前战役，不以已清理的目标房代替样本、击杀或捐款。
   if (quest.xpKind === "gold") {
     const lairs = d.rooms.filter((r) => r.cleared && r.kind === "lair").length;
-    if (!lairs) return `${quest.name} · 任务 XP 0 · 尚未清理巢穴，现在离开不捐献`;
+    if (!lairs)
+      return `${quest.name} · 任务 XP 0 · 已清宝藏 ${d.rooms.filter((r) => r.cleared && r.kind === "treasure").length} · ${d.gold} 金 · 尚未清理巢穴，现在离开不捐献`;
     return `${quest.name} · 任务 XP 待捐献 · 已清理 ${lairs} 间巢穴 · 每捐 20 金得 1 XP`;
   }
   const counter = (label: string, count = 0, perXp = 1) =>
@@ -107,7 +132,17 @@ export function questObjectiveProgressLine(game: GameState): string {
   }
 
   if (quest.xpKind === "flat") {
-    return `${quest.name} · 任务 XP —/${quest.flatXp} · 击败 Boss 后固定 ${quest.flatXp} XP`;
+    const skip = d.darkest && skippedFormLabel(quest.id);
+    return [
+      quest.name,
+      d.bossQuestVictory ? "首领已击败" : "首领尚未击败",
+      d.bossQuestVictory
+        ? "回村领 " + quest.flatXp + " XP"
+        : "击败后回村领 " + quest.flatXp + " XP",
+      skip && "最终战跳过 " + skip,
+    ]
+      .filter(Boolean)
+      .join(" · ");
   }
   if (quest.xpKind === "returnedTrinkets") {
     const returned =
@@ -138,7 +173,7 @@ export function questObjectiveProgressLine(game: GameState): string {
   const progressDetail =
     quest.xpKind === "camp"
       ? `已设营 ${clearedForXp}/${quest.maxRooms} 次`
-      : `已计 ${clearedForXp}/${quest.maxRooms} ${unit}`;
+      : `已计 ${clearedForXp}/${quest.maxRooms} ${unit}${quest.roomsPerXp > 1 && xpEarned < maxXp ? " · 再计 " + (quest.roomsPerXp - (clearedForXp % quest.roomsPerXp)) + " 间得 1 XP" : ""}`;
 
   return `${quest.name} · 任务 XP ${xpEarned}/${maxXp} · ${progressDetail}`;
 }
@@ -146,7 +181,7 @@ export function questObjectiveProgressLine(game: GameState): string {
 export function questXpProgressShort(game: GameState): string {
   const line = questObjectiveProgressLine(game);
   const xpPart = line.split(" · ").find((part) => part.startsWith("任务 XP"));
-  return xpPart ?? "—";
+  return xpPart ?? (line.includes("首领") ? line.split(" · ").slice(1, 3).join(" · ") : "—");
 }
 
 export function exitConsequences(game: GameState, history?: CampaignJournal["quests"]) {

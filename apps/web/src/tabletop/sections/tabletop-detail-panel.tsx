@@ -1,3 +1,4 @@
+import { QuirkAdvice } from "../../shared/condition-advice";
 import { HeroSheet } from "../hero/hero-sheet";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
@@ -241,6 +242,11 @@ function HeroDetail({
       {" "}
       {(quirkIds.length > 0 || hero.quirkCount > 0) && (
         <>
+          {quirkIds.filter((id) => lookupQuirkRule(id)?.polarity === "negative").length === 3 && (
+            <strong className="estate-risk">
+              已有三张负面怪癖，再获得一张负面怪癖会发疯阵亡。
+            </strong>
+          )}
           <h4 className="tt-detail__section">怪癖（{quirkIds.length || hero.quirkCount}）</h4>
           {quirkIds.length > 0 ? (
             <div className="tt-detail__rule-list" data-testid="tabletop-detail-hero-quirks">
@@ -269,7 +275,7 @@ function HeroDetail({
                       </span>{" "}
                       {quirk.name}
                     </p>
-                    <SemanticSegmentsLines lines={quirk.effectLines} />
+                    <QuirkAdvice id={id} level={hero.heroLevel} />
                   </div>
                 );
               })}
@@ -287,7 +293,11 @@ function HeroDetail({
               <p className="tt-rule-box__title">
                 <SemanticIconBadge iconKey="disease" bracketed={false} /> {disease.name}
               </p>
-              <SemanticSegmentsLines lines={disease.effectLines} />
+              {disease.name === "Vertigo" ? (
+                <p>被强制位移（Shuffle）后，自身基础压力 +2。</p>
+              ) : (
+                <SemanticSegmentsLines lines={disease.effectLines} />
+              )}
             </div>
           ) : (
             <p className="tt-detail__muted muted">已感染 {hero.diseaseCount} 项疾病</p>
@@ -478,7 +488,7 @@ function MonsterDetail({
           )}
         </div>
       ) : (
-        <p className="muted">引擎尚未保存本回合选招</p>
+        <p className="muted">本回合尚未确定招式</p>
       )}
     </div>
   );

@@ -1,7 +1,7 @@
 import type { SlotSummary } from "./save-summary";
 import { heroTitles } from "../../shared/hero-name";
 import { questSaveKey, decodeLocalQuestSave } from "./quest-save-storage";
-import { isDraft, recoveries } from "./automatic-storage";
+import { isDraft, recoveries, latestEndingRecord } from "./automatic-storage";
 
 export type Row = {
   key: string;
@@ -21,6 +21,10 @@ function validSummary(summary: SlotSummary | undefined): summary is SlotSummary 
     [summary.mode, summary.act, summary.packs, summary.quest, summary.phase].every(
       (s) => typeof s === "string" && s.length <= 160,
     ) &&
+    (summary.task === undefined ||
+      (typeof summary.task === "string" && summary.task.length <= 100)) &&
+    (summary.context === undefined ||
+      (typeof summary.context === "string" && summary.context.length <= 160)) &&
     Number.isFinite(summary.gold) &&
     Array.isArray(summary.party) &&
     summary.party.length <= 4 &&
@@ -63,6 +67,10 @@ async function parseSlot(
   }
 }
 
+export async function latestEnding(storage: Parameters<typeof recoveries>[0]) {
+  const { key, raw, json } = latestEndingRecord(storage);
+  if (raw !== null) return parseSlot(key, raw, json);
+}
 export async function latestRecovery(storage: Parameters<typeof recoveries>[0]) {
   const latest = recoveries(storage)[0];
   return latest && parseSlot(latest.key, latest.raw, latest.json);

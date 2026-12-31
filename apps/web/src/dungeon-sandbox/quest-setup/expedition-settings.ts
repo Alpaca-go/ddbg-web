@@ -10,6 +10,7 @@ export function modeSummary(mode: keyof typeof expeditionModes) {
 
 export type ExpeditionPlan = {
   questId: BasicQuestId;
+  picked?: boolean;
   seedText: string;
   drawMode: HamletQuestDrawOptionId;
   drawnMode: HamletQuestDrawOptionId | null;

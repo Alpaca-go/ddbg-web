@@ -192,10 +192,8 @@
   text-align: left;
   padding: 7px 10px;
 }
-.tt-root--formal .quest-pair button[data-quest]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+.tt-root--formal .quest-pair article {
+  cursor: pointer;
 }
 .tt-root--formal .quest-pair button[data-quest][aria-pressed="true"] {
   background: #623c17;
@@ -217,7 +215,7 @@
 }
 .tt-root--formal .quest-pair .quest-art-inspect {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   padding: 4px 10px;
   margin: 3px auto 0;
   font-size: 13px;
@@ -303,4 +301,40 @@
     font-size: 14px;
     line-height: 1.45;
   }
+}
+
+.tt-root--formal .quest-pair article {
+  position: relative;
+  isolation: isolate;
+}
+.tt-root--formal .quest-pair article > button[data-quest] {
+  position: static;
+}
+.tt-root--formal .quest-pair article .quest-start-card .corebox-print-card-face {
+  height: auto;
+  max-height: none;
+  width: auto;
+}
+.tt-root--formal .quest-pair article .quest-start-card img {
+  height: clamp(156px, 28vh, 320px);
+  max-height: none;
+  object-fit: contain;
+}
+
+.tt-root--formal .quest-pair article .quest-start-card img {
+  height: clamp(180px, 31vh, 344px);
+}
+.quest-mix {
+  display: block;
+  color: #ecd69d;
+  line-height: 1.5;
+}
+.draw-mode-options .location-picks {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.draw-mode-options .location-picks button[aria-pressed="true"] {
+  border-color: #e0b477;
+  color: #ffd899;
 }

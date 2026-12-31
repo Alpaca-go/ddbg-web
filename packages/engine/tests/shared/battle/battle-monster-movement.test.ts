@@ -4,6 +4,7 @@ import {
   applyCommand,
   createBattleState,
   readPreparedMonsterPlan,
+  monsterForecast,
   roomTileBattleAreas,
 } from "../../../src/index";
 import { nextBattleRoll } from "../../../src/shared/dungeon/encounter";
@@ -307,6 +308,11 @@ describe("普通怪单目标 Speed 定位", () => {
     expect(positioned.events[0]).toMatchObject({ from: "b", to: "b", steps: 0, skipped: false });
     expect(positioned.state.battle!.rngCursor).toBe(initial.battle!.rngCursor);
     expect(applyCommand(positioned.state, move).state).toBe(positioned.state);
+    const snapshot = structuredClone(positioned.state);
+    const preview = monsterForecast(positioned.state);
+    expect(preview.map((r) => r.id)).toEqual(["h0"]);
+    expect(preview).toEqual(monsterForecast({ ...positioned.state, seed: 42 }));
+    expect(positioned.state).toEqual(snapshot);
     const attacked = applyCommand(positioned.state, play);
     expect(attacked.events[0]?.type).toBe("monsterSkillResolved");
     expect(attacked.state.battle!.rngCursor).toBe(initial.battle!.rngCursor + 1);

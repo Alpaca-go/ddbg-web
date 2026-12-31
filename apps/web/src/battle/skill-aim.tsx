@@ -35,31 +35,51 @@ export function SkillAim({
   const selected = aim.ids.length;
   const selectedLabel =
     selected > 1
-      ? `已选 ${selected} 名 · 调整目标`
+      ? `已选 ${selected} 名 · ${aim.ids.map((id) => name(id).split(" · ")[0]).join("、")} 号`
       : selected
         ? "已选 " + aim.ids.map(name).join("、")
         : max > 1
           ? "选择同区角色（最多 " + max + " 名）"
           : "选择目标";
-  const status =
-    chosen?.reason ??
-    (self
-      ? "目标为自身"
-      : aim.empty
-        ? aim.empty + " 区无目标效果，仍消耗行动和技能"
-        : selected
-          ? canAdd
-            ? "已选 " + selected + "/" + max + "，可施放或继续同区多选"
-            : max > selected
-              ? "本区无其他可选目标，可施放"
-              : "目标已选，可施放"
-          : canPickUnit
-            ? emptyAreaIds.length
-              ? "选择亮框角色或合法空区"
-              : "选择亮框角色"
-            : emptyAreaIds.length
-              ? "仅可对空区使用，仍消耗行动和技能"
-              : targeting.problem);
+  const wasted = forecast?.some(
+    (f) =>
+      f.effect === "heal" && battle.entities.some((e) => e.id === f.targetId && e.wounds === 0),
+  );
+  const chests = battle.loot?.placed ?? [];
+  const lastEnemies = battle.entities.filter((e) => e.side === "monster" && !e.dead);
+  const mayFinish =
+    chests.length > 0 &&
+    lastEnemies.length > 0 &&
+    lastEnemies.every((e) =>
+      forecast?.some(
+        (f) =>
+          f.targetId === e.id &&
+          f.effect === "damage" &&
+          Object.values(f.remaining).some((values) => values.includes(0)),
+      ),
+    );
+  const status = wasted
+    ? "含满血目标，实际恢复 0，仍消耗行动"
+    : mayFinish
+      ? "可能结束战斗 · 未取宝箱 " + chests.map((t) => t.areaId).join("、")
+      : (chosen?.reason ??
+        (self
+          ? "目标为自身"
+          : aim.empty
+            ? aim.empty + " 区无目标效果，仍消耗行动和技能"
+            : selected
+              ? canAdd
+                ? "已选 " + selected + "/" + max + "，可施放或继续同区多选"
+                : max > selected
+                  ? "本区无其他可选目标，可施放"
+                  : "目标已选，可施放"
+              : canPickUnit
+                ? emptyAreaIds.length
+                  ? "选择亮框角色或合法空区"
+                  : "选择亮框角色"
+                : emptyAreaIds.length
+                  ? "仅可对空区使用，仍消耗行动和技能"
+                  : targeting.problem));
   return (
     <div className="skill-aim">
       <div className="skill-preview">
@@ -104,10 +124,18 @@ export function SkillAim({
             <option value="">{selectedLabel}</option>
             {battle.entities
               .filter((e) => !e.dead && options.get(e.id)?.choose)
+              .sort(
+                (a, b) =>
+                  ["aggressive", "defensive", "ranged", "support"].indexOf(a.stance ?? "") -
+                  ["aggressive", "defensive", "ranged", "support"].indexOf(b.stance ?? ""),
+              )
               .map((e) => (
                 <option key={e.id} value={e.id}>
                   {options.get(e.id)?.selected ? "取消 " : ""}
                   {name(e.id)} · {e.areaId}
+                  {e.side === "hero" && e.life !== undefined
+                    ? " · " + (e.life - e.wounds) + "/" + e.life
+                    : ""}
                 </option>
               ))}
           </select>
@@ -129,7 +157,7 @@ export function SkillAim({
           </select>
         )}
       </div>
-      <p role="status">
+      <p role="status" className={wasted || mayFinish ? "risk-alert" : undefined}>
         {status} {alternative}
       </p>
       <div className="aim-controls">

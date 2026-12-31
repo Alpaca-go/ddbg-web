@@ -19,8 +19,9 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   const settings = page.getByRole("region", { name: "本次战役设置" });
   await expect(settings).toContainText("起始 20 金", { timeout: 30000 });
   await expect(settings).toContainText("支援修女");
+  await click("抽取首趟任务");
+  await click("Scout Ahead I");
   await click(
-    "抽取首趟任务",
     "进入地牢",
     "抽取迫近威胁",
     "掷开局补给骰",
@@ -42,7 +43,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     "用 1 份食物 抵消危险 · 余 1 份",
   );
   await expect(step).toContainText("玩家 4 · 修女");
-  await expect(button("食物：为十字军治疗 1")).toBeVisible();
+  await expect(button("食物：为修女治疗 1")).toBeVisible();
   await page.getByRole("combobox", { name: "探索补给接收英雄" }).selectOption({ label: "恶女" });
   await expect(button("食物：为恶女治疗 1")).toBeVisible();
   await expect(button("药水：为恶女减压 1")).toBeVisible();
@@ -98,10 +99,13 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await viewport(reference);
   expect(await dock.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
   await page.getByRole("button", { name: /查看补给 ·/ }).click();
-  await expect(dock.getByRole("group", { name: /免费补给/ })).toHaveAttribute("disabled", "");
-  await expect(button("免费使用补给")).toBeDisabled();
+  await expect(dock.getByRole("group", { name: /补给 · 不耗行动/ })).toHaveAttribute(
+    "disabled",
+    "",
+  );
+  await expect(button("使用补给（不耗行动）")).toBeDisabled();
   await page.getByRole("button", { name: /收起补给 ·/ }).click();
-  await expect(dock.getByRole("group", { name: /免费补给/ })).toHaveCount(0);
+  await expect(dock.getByRole("group", { name: /补给 · 不耗行动/ })).toHaveCount(0);
   await reference.click();
   await expect(dock.getByTestId("skill-card-text")).toContainText("Bump in the Night");
   await reference.click();

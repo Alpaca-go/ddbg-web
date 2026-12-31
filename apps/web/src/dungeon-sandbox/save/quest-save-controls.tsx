@@ -2,7 +2,7 @@ import type { ReplayProgress } from "./quest-replay";
 import type { slotInfo } from "./save-summary";
 import { useOtherCampaignTab } from "./other-campaign-tab";
 import { QuestSlots } from "./quest-slots";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import type { Command, GameState, QuestStart, QuestSaveV2 } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
 import { saveStatus, type Restore, type SaveMark, type SaveTarget } from "./save-mark";
@@ -39,11 +39,31 @@ export function QuestSaveControls({
     backupWarning: string;
     info: () => ReturnType<typeof slotInfo>;
     saved: (target: SaveTarget, origin?: SaveMark["origin"]) => void;
+    assertSession?: () => void;
     assertCurrent: () => void;
   } | null;
   restore: Restore;
 }) {
   const shared = useOtherCampaignTab(active?.questStart);
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!active?.fileMenuOpen) return;
+    const outside = (e: Event) => {
+      if (!menu.current?.contains(e.target as Node)) active.toggleFiles();
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        active.toggleFiles();
+        menu.current?.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [active]);
   const [expanded, setExpanded] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const [notice, setNotice] = useState("");
@@ -158,7 +178,7 @@ export function QuestSaveControls({
                   localStorage,
                   questSaveKey,
                   () => {
-                    active.assertCurrent();
+                    (active.assertSession ?? active.assertCurrent)();
                     unchanged();
                   },
                 );
@@ -166,7 +186,7 @@ export function QuestSaveControls({
               })
             }
           >
-            保存进度
+            保存进度<span aria-hidden="true"> · 快捷档</span>
           </button>
         )}
         <button
@@ -213,7 +233,7 @@ export function QuestSaveControls({
               : undefined
           }
         />
-        <details className="save-more" open={!active || active.fileMenuOpen}>
+        <details ref={menu} className="save-more" open={!active || active.fileMenuOpen}>
           <summary
             onClick={
               active
@@ -236,6 +256,7 @@ export function QuestSaveControls({
                     active.assertCurrent();
                     downloadQuestFile(save);
                     active.saved("file");
+                    active.toggleFiles();
                   })
                 }
               >
@@ -253,6 +274,7 @@ export function QuestSaveControls({
                     active.assertCurrent();
                     downloadQuestFile(save, bytes);
                     active.saved("file");
+                    active.toggleFiles();
                     setNotice(
                       "已发起第 " +
                         save.commands.length +
@@ -318,6 +340,8 @@ export function QuestSaveControls({
                 }
               >
                 {status}
+                {active?.game.dungeon?.replacementPreparation?.stage === "skills" &&
+                  " · 未确认的选招不保存"}
               </span>
             )}
             {shared && (

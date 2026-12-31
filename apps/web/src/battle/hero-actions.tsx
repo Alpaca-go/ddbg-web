@@ -9,7 +9,7 @@ import {
 } from "@ddbg/engine";
 import { stanceLabelZh } from "../tabletop/tabletop-stance-label";
 import type { BattleTab } from "../tabletop/sections/battle-actions-surface";
-import { movementOptions } from "./battle-intent";
+import { currentSkillTargets, movementOptions } from "./battle-intent";
 
 const directions = ["forward", "backward"] as const;
 type Actions = {
@@ -18,12 +18,18 @@ type Actions = {
 };
 
 export function StanceActions({
+  game,
   battle,
   formal,
   send,
   name,
   skillName,
-}: Actions & { battle: BattleState; formal: boolean; skillName: (id: string) => string }) {
+}: Actions & {
+  game?: GameState;
+  battle: BattleState;
+  formal: boolean;
+  skillName: (id: string) => string;
+}) {
   const turn = battle.encounter?.turn;
   if (turn?.type !== "hero") return null;
   const cost = turn.actions === 1 ? "结束回合" : `剩余 ${turn.actions - 1} 行动`;
@@ -61,8 +67,33 @@ export function StanceActions({
         const target = partner
           ? `与${name(partner.id)}交换`
           : change && "移入" + stanceLabelZh(change.stance) + "空位";
+        const projected =
+          change && formal && game && turn.actions > 1 && battle.encounter
+            ? currentSkillTargets({
+                ...game,
+                battle: {
+                  ...battle,
+                  entities: battle.entities.map((e) =>
+                    e === change.actor
+                      ? { ...e, stance: change.stance }
+                      : e === partner
+                        ? { ...e, stance: change.from }
+                        : e,
+                  ),
+                  encounter: { ...battle.encounter, turn: { ...turn, actions: turn.actions - 1 } },
+                },
+              })
+            : undefined;
+        const usable =
+          projected &&
+          [...projected]
+            .filter(([, v]) => v === "角色" || v === "自身")
+            .map(([id]) => skillName(id));
         const detail = change && [
           describe(change.actor.id, change.actor.areaId, change.from, change.stance),
+          ...(usable
+            ? [usable.length ? "换后有目标 · " + usable.join("、") : "换后无可选角色，无法对敌出手"]
+            : []),
           ...(partner ? [describe(partner.id, partner.areaId, change.stance, change.from)] : []),
         ];
         return (
@@ -122,7 +153,9 @@ export function OtherHeroActions({
   });
   return (
     <div className="other-actions">
-      <strong>暂无可用技能 · 剩余 {turn.actions} 行动</strong>
+      <strong>
+        {reason?.includes("空区") ? "当前仅可选空区" : "暂无可用技能"} · 剩余 {turn.actions} 行动
+      </strong>
       {reason && <p>{reason}</p>}
       <div className="button-row">
         {next

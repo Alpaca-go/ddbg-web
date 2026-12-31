@@ -5,7 +5,7 @@ import { HeroPortrait } from "../../card-art/hero-portrait";
 import { heroTitles } from "../../shared/hero-name";
 import { localSaveUsage, removeDraft, isDraft, type SavedRecord } from "./automatic-storage";
 import type { SaveTarget } from "./save-mark";
-import { latestRecovery, readRows, slotTarget, type Row } from "./slot-record";
+import { latestEnding, latestRecovery, readRows, slotTarget, type Row } from "./slot-record";
 import "./quest-slots.css";
 
 function origin(row: Row): SavedRecord | undefined {
@@ -31,6 +31,7 @@ function SlotDetail({ row }: { row: Row }) {
           <div className="slot-resources">
             {s.mode} · {s.packs} · {s.gold} 金
           </div>
+          {s.context && <small className="slot-context">{s.context}</small>}
           <ol aria-label="保存时队伍">
             {s.party.map((hero, i) => {
               const name = hero.name as FormalHeroName;
@@ -38,7 +39,7 @@ function SlotDetail({ row }: { row: Row }) {
                 <li key={i} data-dead={hero.dead}>
                   <HeroPortrait name={name} key={name} />
                   <span>
-                    {heroTitles[name]}
+                    席{i + 1} · {heroTitles[name]}
                     <br />
                     {hero.dead ? (
                       "已阵亡"
@@ -99,6 +100,7 @@ export function QuestSlots({
   const [rows, setRows] = useState<Row[]>([]);
   const [automatic, setAutomatic] = useState(false);
   const [latest, setLatest] = useState<Row>();
+  const [ending, setEnding] = useState<Row>();
   const [revision, setRevision] = useState(0);
   const home = !writeSlot;
   useEffect(() => {
@@ -107,8 +109,14 @@ export function QuestSlots({
     const refresh = async () => {
       const current = ++sequence;
       try {
-        const row = await latestRecovery(localStorage);
-        if (current === sequence) setLatest(row);
+        const [row, last] = await Promise.all([
+          latestRecovery(localStorage),
+          latestEnding(localStorage),
+        ]);
+        if (current === sequence) {
+          setLatest(row);
+          setEnding(last);
+        }
       } catch {
         if (current === sequence) setLatest(undefined);
       }
@@ -196,16 +204,44 @@ export function QuestSlots({
       <button type="button" disabled={disabled} onClick={() => show(false)}>
         存档位
       </button>
+      {home && ending?.save && (
+        <button
+          className="restore-latest ending-replay"
+          type="button"
+          disabled={disabled}
+          title={ending.title}
+          onClick={() => resume(ending.save!, "file")}
+        >
+          回看最近终局 · {ending.summary?.phase} <small>{ending.progress}</small>
+        </button>
+      )}
       {home && latest?.save && (
         <button
-          className="resume-campaign"
+          className={
+            latest.summary?.phase === "待确认战败"
+              ? "resume-campaign lost-resume"
+              : "resume-campaign"
+          }
           type="button"
           disabled={disabled}
           title={latest.title}
           onClick={() => resume(latest.save!, slotTarget(latest, 1, true), origin(latest))}
         >
-          <span>继续上次</span>
+          <span>
+            {latest.summary?.phase === "待确认战败"
+              ? "查看战败结算"
+              : ending?.save
+                ? "继续战役存档"
+                : "继续上次"}
+          </span>
           {latest.summary && <span className="resume-stage">{latest.summary.phase}</span>}
+          {latest.summary && (
+            <small className="resume-task" title={latest.summary.context}>
+              {latest.summary.task || latest.summary.act}
+              {" · "}
+              {latest.summary.quest}
+            </small>
+          )}
           {latest.progress && <small>{latest.progress}</small>}
         </button>
       )}

@@ -52,10 +52,11 @@ const eventTerms: Record<string, string> = {
   shuffleIntoSpikes: "被迫移入尖刺区",
   "Stressful Darkness": explorationFaces.darkness,
   Hunger: explorationFaces.hunger,
+  ...explorationFaces,
   Trap: explorationFaces.trap,
   Rubble: explorationFaces.rubble,
   Curio: explorationFaces.curio,
-  curio: explorationFaces.curio,
+
   Torch: provisionLabels.torch,
   Wild: "自选",
 };
@@ -94,6 +95,7 @@ function dungeonReport(
       return [
         name(report.actorId),
         report.card,
+        report.acquisition?.replace(/\b(?:hero|replacement)-\d+\b/g, name),
         report.prevented > 0 && "火把抵消 " + report.prevented + " 项负面效果",
         report.interrupted ? "英雄阵亡，取消剩余效果" : report.inRoom ? "房间已清理" : "奇物已结算",
       ]
@@ -137,6 +139,40 @@ function readableMessage(text: string) {
     ? text.replace(/\b(?:manAtArms|highwayman|vestal)\b/g, (id) => collected[id]!)
     : text;
   return conditionCardNames(message)
+    .replace(
+      /\b(bleed|blight|buff|debuff|mark|stun|protection) (\d+)t\b/gi,
+      (_, key: string, n: string) =>
+        (
+          ({
+            bleed: "流血",
+            blight: "腐蚀",
+            buff: "增益",
+            debuff: "减益",
+            mark: "标记",
+            stun: "眩晕",
+            protection: "防护",
+          }) as Record<string, string>
+        )[key.toLowerCase()] +
+        " " +
+        n +
+        " 回合",
+    )
+    .replace(/\bTool\b/g, "工具")
+    .replace(
+      /(De)?Buff (\d+)t/g,
+      (_m, negative: string | undefined, n: string) => (negative ? "减益 " : "增益 ") + n + " 回合",
+    )
+    .replace(/(增益|减益|反击|腐蚀|流血|眩晕) *(\d+)t/g, "$1 $2 回合")
+    .replace(/\bHL(\d+)/g, "$1 级")
+    .replace("当前幕普通任务已完成", "本幕普通任务次数已用完")
+    .replace("进入 Ranged", "进入远程位")
+    .replace(
+      /(增益 \d+ 回合)＋(反击 \d+ 回合)/g,
+      "$1（暴击值 +1） · $2（受攻击伤害会反弹，等其回合开始移除后再出手）",
+    )
+    .replace(/（DL (\d+)）/g, "（地牢等级 $1）")
+    .replace("Acc 8 − Dodge ", "精准 8 − 闪避 ")
+    .replace("，Crit 2", "，暴击阈值 2")
     .replace(/\bTorch (?=[−+-]\d+（\d+）)/g, "光照 ")
     .replace(/\bBleed (\d+)·(\d+)t\b/g, "流血 $1 · $2 回合")
     .replace(/等待 (\w+) 房间效果/, (original, kind: keyof typeof roomKindLabels) =>
@@ -186,7 +222,21 @@ function provisionOutcome(event: Extract<GameEvent, { type: "provisionConsumed" 
 function healthOutcome(event: Extract<GameEvent, { type: "heroHealthResolved" }>) {
   const { state, deathblow, enteredDeathDoor, leftDeathDoor, face } = event.resolution;
   return [
+    event.origin?.source === "passiveStress"
+      ? (event.origin.trigger === "critTaken"
+          ? "承受暴击"
+          : event.origin.trigger === "critNearby"
+            ? "同区暴击"
+            : "技能压力") + " · 被动追加伤口"
+      : event.origin?.source === "attack"
+        ? "攻击伤害"
+        : event.origin?.source === "riposte"
+          ? "反击"
+          : undefined,
     event.effect.type === "heal" ? "治疗后" : "受伤后",
+    event.effect.type === "wounds"
+      ? "本次伤口 " + event.effect.amounts.reduce((a, n) => a + n, 0)
+      : undefined,
     `生命 ${Math.max(0, state.life - state.wounds)}/${state.life}`,
     face && (face === "skull" ? "死门骰 · 骷髅" : "死门骰 · 空白"),
     deathblow
@@ -273,7 +323,15 @@ export function playerEvent(game: GameState, event: GameEvent) {
   if (event.type === "diseaseAcquired") {
     const disease = lookupDiseaseRule(event.diseaseId)?.name;
     const quirk = event.quirkId && lookupQuirkRule(event.quirkId)?.name;
-    return [name(event.entityId), "感染疾病", disease, quirk && "获得怪癖 " + quirk]
+    return [
+      name(event.entityId),
+      quirk ? "新疾病替换旧病" : "感染疾病",
+      disease,
+      quirk && "追加负面怪癖 " + quirk,
+      quirk &&
+        game.dungeon?.heroes.some((h) => h.id === event.entityId && h.deathReason === "madness") &&
+        "第四张负面怪癖，发疯阵亡",
+    ]
       .filter(Boolean)
       .join(" · ");
   }
@@ -336,15 +394,54 @@ export function playerEvent(game: GameState, event: GameEvent) {
   return readableMessage(text.replace(/\b(?:hero|replacement)-\d+\b/g, name));
 }
 
-export function explorationResult(game: GameState, events: readonly GameEvent[]) {
+export function explorationResult(
+  game: GameState,
+  events: readonly GameEvent[],
+  log: readonly GameEvent[] = events,
+) {
   const reports = events.flatMap((e) =>
     e.type === "dungeonUpdated" && e.report ? [e.report] : [],
   );
   const curio = reports.find((r) => r.kind === "curioEnd");
+  if (reports.some((r) => r.kind === "discard")) {
+    const tossed: string[] = [];
+    for (const e of [...log].reverse()) {
+      if (e.type !== "dungeonUpdated" || e.report?.kind !== "discard") break;
+      tossed.unshift(provisionLabels[e.report.face]);
+    }
+    if (tossed.length > 1)
+      return (
+        "本次已弃 " +
+        tossed.length +
+        " 份 · " +
+        tossed.join("、") +
+        " · 库存 " +
+        (game.dungeon?.explorationSetup?.provisions.length ?? 0) +
+        "/16"
+      );
+  }
   // 合并同一次奇物的收益和防护。跨选择窗口的奖励保留在各自发生时的日志里。
   const lines = events.flatMap((event) => {
     if (event.type === "dungeonUpdated") {
       const r = event.report;
+      if (!r && event.message.includes("胜利返回地图"))
+        return [
+          game.dungeon?.bossQuestVictory
+            ? "战斗胜利 · 剩余补给 " +
+              (game.dungeon.explorationSetup?.provisions.length ?? 0) +
+              " 份，可核对返程收益"
+            : "战斗胜利，返回地图",
+        ];
+      if (
+        !r &&
+        /宝藏奖励|Curio 抽到|Curio：(?:bleed|blight|获得补给|未获得新状态|buff|debuff|stun)/i.test(
+          event.message,
+        )
+      )
+        return [playerEvent(game, event)];
+      if (!r && event.message.includes(" · 伤口 ") && event.message.includes(" → "))
+        return [playerEvent(game, event)];
+      if (!r && event.message.includes("Trap：d10=")) return [playerEvent(game, event)];
       if (!r || !["curioGold", "curioEnd", "guard", "hazard", "discard"].includes(r.kind))
         return [];
       if (r.kind === "curioGold" && r.actorId === curio?.actorId) return [];
@@ -357,6 +454,7 @@ export function explorationResult(game: GameState, events: readonly GameEvent[])
             [
               partyName(game, r.actorId),
               r.card,
+              r.acquisition?.replace(/\b(?:hero|replacement)-\d+\b/g, (id) => partyName(game, id)),
               r.prevented > 0 && `火把抵消 ${r.prevented} 项负面效果`,
               ...gold,
               r.interrupted ? "英雄阵亡，取消剩余效果" : r.inRoom && "房间已清理",
@@ -377,5 +475,45 @@ export function explorationResult(game: GameState, events: readonly GameEvent[])
       return [];
     return [playerEvent(game, event)];
   });
-  return lines.join(" ｜ ");
+  if (curio) {
+    const offset = [...log]
+      .reverse()
+      .findIndex(
+        (e) =>
+          e.type === "dungeonUpdated" &&
+          e.report?.kind === "curioDraw" &&
+          e.report.card === curio.card,
+      );
+    const first = log[log.length - offset - 1];
+    if (
+      first?.type === "dungeonUpdated" &&
+      first.report?.kind === "curioDraw" &&
+      first.report.actorId === curio.actorId
+    ) {
+      const from = first.report.startingStress,
+        to = game.dungeon?.heroes.find((h) => h.id === curio.actorId)?.stress;
+      if (from !== undefined && to !== undefined && from !== to)
+        lines.unshift("压力 " + from + " → " + to);
+    }
+    if (offset >= 0) {
+      const chain = log.slice(log.length - offset);
+      const ordered = chain
+        .filter(
+          (e) =>
+            e.type === "diseaseAcquired" ||
+            (e.type === "dungeonUpdated" &&
+              (e.report?.kind === "curioGold" ||
+                /Curio 抽到|Curio：(?:bleed|blight|获得补给|未获得新状态|buff|debuff|stun)/i.test(
+                  e.message,
+                ))),
+        )
+        .map((e) => playerEvent(game, e));
+      lines.splice(
+        lines[0]?.startsWith("压力 ") ? 1 : 0,
+        0,
+        ...ordered.filter((t) => !t.includes("金币") || !lines.some((s) => s.includes("金币"))),
+      );
+    }
+  }
+  return [...new Set(lines)].join(" ｜ ");
 }

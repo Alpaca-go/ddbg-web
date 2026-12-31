@@ -1,3 +1,5 @@
+import { seatOwner, usePlayers } from "../../shared/table-players";
+import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
 import { AidIcon } from "../../card-art/player-aid-icon";
 import {
   stagecoachRoster,
@@ -48,6 +50,8 @@ export function Stagecoach({ game }: { game: GameState }) {
 export function PartyReadiness({ game, send }: { game: GameState; send: (c: Command) => void }) {
   const d = game.dungeon!;
   const pool = stagecoachRoster(game);
+  const table = usePlayers((s) => s.table);
+  const seats = useTabletopFormalUi()?.seats ?? d.heroes.map((h) => h.id);
   const party = campaignParty(game);
   const eligible: string[] = [];
   const door = party.filter((h) => !h.dead && h.life !== undefined && h.wounds >= h.life);
@@ -65,6 +69,8 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
       <ol>
         {party.map((h, i) => {
           const raw = d.heroes[i]!;
+          const seat = seats.indexOf(h.id);
+          const owner = seatOwner(table, seat);
           const danger = door.includes(h);
           const profile = readHeroProfile(game, raw.id);
           const next = profile?.skills?.filter((s) => s.next && s.equipped).length;
@@ -83,7 +89,7 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
               {h.name && <HeroPortrait name={h.name as FormalHeroName} />}
               <div>
                 <b>
-                  {partyName(game, h.id)}
+                  {owner && owner + " · "}席{(seat < 0 ? i : seat) + 1} · {partyName(game, h.id)}
                   {danger && " · 死门"}
                 </b>
                 <p>
@@ -98,7 +104,16 @@ export function PartyReadiness({ game, send }: { game: GameState; send: (c: Comm
                   </p>
                 )}
                 {!!raw.nextQuestSkillUpgrades?.length && (
-                  <p>下趟临时强化 × {raw.nextQuestSkillUpgrades.length}</p>
+                  <p>
+                    {d.hamlet?.finalPreparation ? "最终战强化" : "下趟临时强化"} ×{" "}
+                    {raw.nextQuestSkillUpgrades.length} ·{" "}
+                    {raw.nextQuestSkillUpgrades
+                      .map(
+                        (u) =>
+                          d.battleCatalog?.skills.find((s) => s.id === u.temporarySkillId)?.name,
+                      )
+                      .join("、")}
+                  </p>
                 )}
               </div>
             </li>

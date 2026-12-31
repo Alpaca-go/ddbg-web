@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { reachFirstBattle } from "../helpers/first-battle";
 
-test("回放期间继续操作，旧结果不能覆盖快捷档或当前战役", async ({ page }) => {
+test("继续操作保留点击时快捷档，过期读取和跨页写入不覆盖当前进度", async ({ page }) => {
   // 拦住一次真实的 Worker 请求，避免依赖 CPU 速度和任意等待时间。
   await page.addInitScript(() => {
     const post = Worker.prototype.postMessage;
@@ -37,8 +37,8 @@ test("回放期间继续操作，旧结果不能覆盖快捷档或当前战役",
   await expect(page.locator("body")).not.toHaveAttribute("data-hold-replay", "");
   await click("开始战斗");
   await release();
-  await expect(status).toContainText("保存期间进度已变化");
-  expect(await count()).toBe(before);
+  await expect(status).toContainText("本机快捷档 · 第 " + (before + 1) + " 步后有未保存操作");
+  expect(await count()).toBe(before + 1);
   await hold();
   await click("读取快捷档");
   await expect(page.locator("body")).not.toHaveAttribute("data-hold-replay", "");
@@ -105,6 +105,7 @@ test("战役加载中断可带编队重载，地牢加载中断仍可保存和�
   await expect(party).toHaveText(roster, { useInnerText: true });
   await click("前往出征准备");
   await click("抽取首趟任务");
+  await page.locator("button[data-quest]").first().click();
   expect(campaign.recovered()).toBeGreaterThan(0);
   await click("进入地牢");
   await expect(page.getByRole("alert")).toContainText("地牢版图暂时无法显示");
@@ -161,8 +162,10 @@ test("读取快捷档时先打开存档位，版图就绪后仍保留名称和�
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
   await page.goto("/?seed=15");
-  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "保存进度"])
+  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "保存进度"]) {
     await click(name);
+    if (name === "抽取首趟任务") await page.locator("button[data-quest]").first().click();
+  }
   await expect(status).toContainText("已保存到本机快捷档");
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
@@ -196,8 +199,10 @@ test("压缩档可续玩，版图载入后文件菜单保持打开，损坏的�
   const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
   const input = page.getByLabel("导入存档文件", { exact: true });
   await page.goto("/?seed=15");
-  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "保存进度"])
+  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "保存进度"]) {
     await click(name);
+    if (name === "抽取首趟任务") await page.locator("button[data-quest]").first().click();
+  }
   await expect(status).toContainText("已保存到本机快捷档");
   const quick = await page.evaluate(() => localStorage.getItem("ddbg.core-quest.save.v1")!);
   await page.getByText("存档文件", { exact: true }).click();

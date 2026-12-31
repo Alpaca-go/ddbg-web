@@ -6,7 +6,7 @@ import { resolveMonsterSkillAction } from "./battle-monster";
 import { resolveBattleShuffles, resolveBalancedShuffle } from "./battle-shuffle";
 import { resolveDamageStone } from "./battle-damage-stone";
 import { resolveHeroTrinket, type HeroTrinketAttack } from "./battle-trinket-ability";
-import { resolveAttackTrinkets } from "./battle-attack-trinkets";
+import { compareAttackOffers, resolveAttackTrinkets } from "./battle-attack-trinkets";
 
 type HeroAttack = Exclude<SkillPrefix["command"], { type: "playMonsterSkill" }>;
 
@@ -34,6 +34,7 @@ export const applyBattleShuffles = bindSkillStep(resolveBattleShuffles);
 export const chooseBalancedShuffle = bindSkillStep(resolveBalancedShuffle);
 export const chooseDamageStone = bindSkillStep(resolveDamageStone);
 export const chooseHeroTrinket = bindSkillStep(resolveHeroTrinket);
+export const attackOfferPreview = (state: GameState) => compareAttackOffers(flow, state);
 export const chooseAttackTrinkets = bindSkillStep(resolveAttackTrinkets);
 
 const flow: SkillFlow = {

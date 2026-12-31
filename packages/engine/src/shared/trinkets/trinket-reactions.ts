@@ -1,3 +1,4 @@
+import { monsterStatusResistances, monsterStatusImmunities } from "../core/monster-defence";
 import {
   CORE_TRINKET_BINDINGS,
   hasReviewedCoreTrinketIdentity,
@@ -567,7 +568,18 @@ export function defenceTrinketReaction(
     for (const [id, , n] of applicable)
       options.push({
         id,
-        label: CORE_TRINKET_BINDINGS[id].name + "：本次Dodge" + (n > 0 ? "+" : "") + n,
+        label:
+          CORE_TRINKET_BINDINGS[id].name +
+          "：本次闪避" +
+          (n > 0 ? "+" : "") +
+          n +
+          (outcome === "crit"
+            ? " · 仍为暴击"
+            : threshold !== null && roll !== null
+              ? roll <= threshold - n
+                ? " · 使用后命中"
+                : " · 使用后闪避"
+              : ""),
       });
     if (
       roll !== null &&
@@ -589,7 +601,10 @@ export function defenceTrinketReaction(
       b,
       heroId,
       "defence",
-      (roll === null ? "自动命中，无技能骰" : "技能骰 d10=" + roll) + "；选择防御/受击饰品",
+      (roll === null ? "自动命中，无技能骰" : "技能骰 d10=" + roll) +
+        " · 你是受击者，当前" +
+        (outcome === "crit" ? "暴击" : outcome === "miss" ? "闪避" : "命中") +
+        "，选择防御/受击饰品",
       options,
     );
     if (chosen === "continue") return { outcome, halve, statuses, hitThreshold: threshold };
@@ -605,3 +620,22 @@ export function defenceTrinketReaction(
 }
 
 export type TrinketScope = Scope;
+
+export function charmPreview(b: BattleState, id: string, label: string) {
+  if (!isStatusCharm(id) || !label.includes("追加状态到 ")) return;
+  const targetId = label.split("追加状态到 ")[1];
+  const entity = b.entities.find((e) => e.id === targetId);
+  const card = b.monsters?.find((c) => c.id === entity?.monsterCardId);
+  const effect = STATUS_CHARM_RULES[id];
+  const immune = card && monsterStatusImmunities(card),
+    resist = card && monsterStatusResistances(card);
+  const actual = immune?.includes(effect.kind)
+    ? 0
+    : Math.max(0, effect.duration - Number(!!resist?.includes(effect.kind)));
+  return {
+    ...effect,
+    actual: immune && resist ? actual : undefined,
+    immune: immune?.includes(effect.kind),
+    resistant: resist?.includes(effect.kind),
+  };
+}

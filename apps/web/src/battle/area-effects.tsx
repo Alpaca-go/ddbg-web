@@ -54,7 +54,7 @@ export function AreaEffects({
       {!compact && area.feelingThePresence && (
         <p>
           Feeling the Presence：英雄结束回合先压力 +
-          {area.feelingThePresenceStressPerNegativeQuirk ?? 1} × 负面怪癖数，存活再治疗 HL ×
+          {area.feelingThePresenceStressPerNegativeQuirk ?? 1} × 负面怪癖数，存活再治疗 英雄等级 ×
           正面怪癖数。
         </p>
       )}

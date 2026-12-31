@@ -289,7 +289,7 @@ export function chooseReplacementPreparation(
     return present(
       { ...state, dungeon: { ...d, waitingHeroTokens: tokens - 1 } },
       { deadHeroId: p.deadHeroId, hero, stage: "upgrades", upgrades: 0 },
-      "选择替补：扣1枚等待代币，继承全部驿站XP；驿站XP不扣",
+      "选择替补 " + stat.name + " · 消耗 1 枚等待代币 · 继承 " + hero.xp + " XP，驿站保留原经验",
     );
   }
   let hero = p.hero!,
@@ -327,7 +327,17 @@ export function chooseReplacementPreparation(
         upgrades: count,
         stage: optionId === "finish-upgrades" || count === 2 ? "skills" : "upgrades",
       },
-      "替补免费升级已处理，剩余XP保留",
+      (d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)?.name ?? "替补") +
+        " · " +
+        (optionId === "finish-upgrades"
+          ? "结束升级"
+          : p.hero!.level !== hero.level
+            ? "英雄等级 " + p.hero!.level + " → " + hero.level
+            : p.choice.options.find((o) => o.id === optionId)!.label) +
+        " · XP " +
+        p.hero!.xp +
+        " → " +
+        hero.xp,
     );
   }
   hero = { ...hero, skillIds: [...hero.skillIds!, optionId] };
@@ -335,7 +345,10 @@ export function chooseReplacementPreparation(
     return present(
       state,
       { deadHeroId: p.deadHeroId, hero, upgrades: count, stage: "skills" },
-      "已选择一张初始技能",
+      p.choice.options.find((o) => o.id === optionId)!.label +
+        " · 已选 " +
+        hero.skillIds!.length +
+        " 项",
     );
   const { replacementPreparation: _p, ...rest } = d;
   void _p;

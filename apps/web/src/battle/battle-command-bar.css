@@ -24,7 +24,8 @@
 }
 .tt-root--formal.tt-root--phase-battle .effect-tray .tt-condition-chip {
   display: inline-flex;
-  max-width: 56px;
+  max-width: none;
+  white-space: nowrap;
   padding: 0;
   align-items: center;
   border: 0;
@@ -775,4 +776,165 @@
   grid-template-columns: minmax(90px, 145px) minmax(0, 1fr);
   align-items: start;
   gap: 6px 12px;
+}
+
+.tt-root--formal .tt-battle-actions .risk-alert {
+  display: block;
+  color: #ffca98;
+  background: #50211d;
+  border-left: 3px solid #ff9062;
+  padding: 3px 6px;
+  font-weight: 700;
+}
+.tt-root--formal .tt-battle-actions .skill-aim {
+  align-content: space-between;
+  min-height: 130px;
+}
+.tt-root--formal .tt-battle-actions .skill-aim .aim-controls:last-child {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: #1a130d;
+}
+.tt-root--formal .rank-hero .unit-life {
+  display: inline-block;
+  white-space: nowrap;
+  color: #ffdfbe;
+}
+
+.tt-root--formal .battle-ability .ability-ranks i {
+  font: 600 11px/15px system-ui;
+  width: 15px;
+  height: 15px;
+  text-align: center;
+  color: #ac9c88;
+  border-radius: 2px;
+}
+.tt-root--formal .ability-ranks i[data-lit="true"] {
+  color: #1d120a;
+  background: #edc17a;
+}
+.tt-root--formal .ability-ranks i[data-current="true"] {
+  outline: 2px solid #83dfdc;
+}
+.tt-root--formal .tt-hero-row--active:not(.tt-hero-row--turn):not([data-decision]) {
+  box-shadow: inset 3px 0 #80bcd2;
+  border-color: #699bb0;
+}
+.tt-root--formal .tt-battle-actions .ability-ready {
+  font-weight: 700;
+}
+.tt-root--formal .tt-battle-actions .battle-ability:has(.ability-ready) {
+  gap: 3px;
+}
+
+.battle-debrief {
+  order: -2;
+  display: grid;
+  gap: 3px;
+  padding: 6px 10px;
+  color: #f1d7b1;
+  border-left: 3px solid #cba161;
+  background: #261e15;
+  font-size: 14px;
+}
+.battle-debrief strong {
+  color: #ffda8e;
+}
+.door-watch {
+  font-size: 13px;
+  line-height: 1.35;
+  background: #521e16;
+  padding: 4px;
+  color: #ffe1b0;
+}
+
+.tt-root--formal .tt-battle-actions .choice button[data-unnecessary="true"] {
+  background: #251d16;
+  color: #dfcaaa;
+  border-color: #8f704d;
+}
+.tt-root--formal .tt-battle-actions .choice button[data-unnecessary="true"]:hover {
+  background: #50361e;
+}
+
+.tt-root--formal .tt-battle-actions .battle-finish {
+  order: -5;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  align-self: start;
+  background: #663520;
+  color: #fff1ce;
+  border: 1px solid #e6b677;
+  padding: 9px 18px;
+  font-weight: bold;
+}
+.tt-root--formal .tt-battle-actions .auto-initiative {
+  order: 6;
+  color: #dcc9af;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.tt-root--formal .tt-battle-actions .fold-item {
+  font-size: 12px;
+  padding: 3px 6px;
+  min-height: 28px;
+}
+.battle-debrief details {
+  max-height: 7rem;
+  overflow: auto;
+}
+.battle-loading {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  z-index: 3;
+  background: #211914ed;
+  padding: 4px 10px;
+  color: #ffd69a;
+  pointer-events: none;
+}
+
+.tt-root--phase-battle .tt-battle-actions__body:has(.monster-controls):has(.battle-supply-picker) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: center;
+  column-gap: 6px;
+}
+.tt-root--phase-battle
+  .tt-battle-actions__body:has(.monster-controls):has(.battle-supply-picker)
+  > :not(.monster-controls, .monster-plan) {
+  grid-column: 1/-1;
+}
+.tt-root--phase-battle .tt-battle-actions__body:has(.battle-supply-picker) .monster-plan {
+  gap: 5px;
+  font-size: 13px;
+}
+.tt-root--phase-battle .tt-battle-actions__body:has(.battle-supply-picker) .monster-plan li {
+  padding: 3px 7px;
+}
+.tt-root--phase-battle
+  .tt-battle-actions__body:has(.battle-supply-picker)
+  .monster-plan
+  li:not([aria-current]) {
+  display: none;
+}
+.tt-root--phase-battle .tt-battle-actions__body:has(.monster-controls) .battle-supply-picker {
+  margin: 0;
+}
+.tt-root--phase-battle
+  .tt-battle-actions__body:has(.monster-controls)
+  fieldset[data-action-group="provisions"]:has(.battle-supply-picker) {
+  row-gap: 2px;
+  padding: 2px 6px;
+}
+.tt-root--phase-battle .tt-battle-actions__body:has(.monster-controls) .supply-recipient {
+  padding: 1px 0;
+}
+.tt-root--phase-battle .tt-hero-row .effect-tray {
+  flex-wrap: wrap;
+  column-gap: 6px;
 }

@@ -76,6 +76,7 @@ export function groupStatuses(stacks: readonly StatusStack[]) {
   return [...groups].map(([kind, entries]) => ({
     kind,
     count: entries.length,
+    entries,
     label: entries.map(formatStatusStackLabel).join("、"),
     title:
       entries.length === 1
@@ -89,12 +90,15 @@ export function groupStatuses(stacks: readonly StatusStack[]) {
 export function StatusTray({ stacks, id }: { stacks: readonly StatusStack[]; id?: string }) {
   const sources = useTabletopFormalUi()?.conditions;
   const [hover, setHover] = useState<{ kind: Kind; rect: DOMRect }>();
-  const groups = groupStatuses(stacks);
+  const harm = (k: Kind) => Number(k === "bleed" || k === "blight");
+  const groups = groupStatuses(stacks).sort((a, b) => harm(b.kind) - harm(a.kind));
+  const compact = stacks.length > 3;
+  const limit = compact ? 2 : 4;
   if (!groups.length) return null;
-  const rest = groups.length > 4 ? groups.slice(3) : [];
+  const rest = groups.length > limit ? groups.slice(limit) : [];
   return (
     <span className="effect-tray" onMouseLeave={() => setHover(undefined)}>
-      {groups.slice(0, rest.length ? 3 : 4).map(({ kind, label, count }) => (
+      {groups.slice(0, limit).map(({ kind, label, count, entries }) => (
         <span
           key={kind}
           className={"tt-condition-chip sem-badge sem-badge--" + iconBadgeTone(kind, "effect")}
@@ -109,7 +113,19 @@ export function StatusTray({ stacks, id }: { stacks: readonly StatusStack[]; id?
         >
           <StatusImage kind={kind} compact />
           <span className="sr-only">{label}</span>
-          {count > 1 && <small aria-hidden="true">×{count}</small>}
+          {kind === "bleed" || kind === "blight" ? (
+            <small
+              aria-hidden="true"
+              title={label}
+              data-ticks={
+                compact && entries.length > 1
+                  ? "下回合 " + entries.reduce((n, s) => n + (s.amount ?? 0), 0)
+                  : entries.map((s) => s.amount + "×" + s.remaining).join("+")
+              }
+            />
+          ) : (
+            count > 1 && <small aria-hidden="true">×{count}</small>
+          )}
         </span>
       ))}
       {rest.length > 0 && (

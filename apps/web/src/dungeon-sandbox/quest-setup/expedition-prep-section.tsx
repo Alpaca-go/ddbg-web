@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 export function ExpeditionPrepSection({
   summary,
+  startingGold,
   quests,
   questId,
   onQuestIdChange,
@@ -21,7 +22,8 @@ export function ExpeditionPrepSection({
 }: {
   readonly quests: readonly QuestCardOption[];
   readonly summary?: ReactNode;
-  readonly questId: BasicQuestId;
+  readonly questId: BasicQuestId | null;
+  readonly startingGold?: number;
   readonly onQuestIdChange: (id: BasicQuestId) => void;
   readonly onBack: () => void;
   readonly onEmbark: () => void;
@@ -47,25 +49,33 @@ export function ExpeditionPrepSection({
     >
       <header className="expedition-prep-header">
         <div>
-          <p className="eyebrow">EXPEDITION</p>
+          <p className="eyebrow">第 1 步 · 选择任务</p>
           <h1>出征准备</h1>
           <p>
             {awaitingDraw
               ? "抽取 2 张任务卡，选择一张出征。"
               : choosing
-                ? "点任务名选择保留的卡。进入地牢后，另一张将永久弃置。"
+                ? `点卡保留一张，出征时永久弃置另一张。${startingGold !== undefined ? `起始 ${startingGold} 金 · 公会基础升级费为技能 2 XP 和 1 金，英雄 4 XP 和 2 金。` : ""}`
                 : "选择任务，进入地牢后领取开局补给。"}
           </p>
         </div>
       </header>
       <div className="expedition-plan__settings">
         <details>
-          <summary>高级选项 · 战役种子 {seed ?? "待填写"}</summary>
+          <summary>高级选项 · 战役种子</summary>
+          <small>当前种子 {seed ?? "待填写"}</small>
           {seedControls}
         </details>
         {drawControls}
       </div>
-      {awaitingDraw && summary}
+      {awaitingDraw ? (
+        summary
+      ) : (
+        <details className="team-check">
+          <summary>核对玩家、姿态与模式</summary>
+          {summary}
+        </details>
+      )}
       {!awaitingDraw && (
         <QuestCardField quests={quests} questId={questId} onQuestIdChange={onQuestIdChange} />
       )}

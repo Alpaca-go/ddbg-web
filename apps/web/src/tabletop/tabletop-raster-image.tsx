@@ -10,6 +10,7 @@ export function TabletopRasterImage({
   className = "",
   testId,
   onLoadError,
+  onReady,
 }: {
   readonly src?: string;
   /** 加载成功时 alt 等用；缺图时若未提供 placeholderLabel 则用作占位文案 */
@@ -20,6 +21,7 @@ export function TabletopRasterImage({
   readonly className?: string;
   readonly testId?: string;
   readonly onLoadError?: () => void;
+  readonly onReady?: () => void;
 }) {
   const [failed, setFailed] = useState(!src);
   const showImg = Boolean(src) && !failed;
@@ -36,6 +38,7 @@ export function TabletopRasterImage({
 
   return (
     <img
+      onLoad={onReady}
       src={src}
       alt=""
       className={className}

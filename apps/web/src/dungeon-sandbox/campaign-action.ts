@@ -1,4 +1,7 @@
+import { startBattleCommand } from "../battle/battle-command-options";
+import type { Follow } from "./view-props";
 import {
+  hamletActionOptions,
   applyCommand,
   campaignEvents,
   QUEST_EVENT_LOG_LIMIT,
@@ -23,6 +26,7 @@ type Progress = {
 
 const steps: Partial<Record<Command["type"], string>> = {
   resolveChoice: "回合开始",
+  drawInitiative: "抽先攻",
   prepareMonsterAction: "选招",
   moveMonsterToRange: "定位",
   playMonsterSkill: "结算",
@@ -47,16 +51,16 @@ function readyForExchange(game: GameState) {
 }
 
 /** 每步先落日志再向引擎询问下一步，快速战斗至多续接同一角色的四个步骤。 */
-export function campaignAction(
-  initial: Progress,
-  input: Command,
-  quick: boolean,
-  follow?: "returnIfReady",
-) {
+export function campaignAction(initial: Progress, input: Command, quick: boolean, follow?: Follow) {
   let progress = initial;
   let command: Command | undefined = input;
   const followed: string[] = [];
-  for (let index = 0; command && index <= 4; index++) {
+  for (
+    let index = 0;
+    command &&
+    index < (typeof follow === "object" && "camp" in follow ? Math.max(1, follow.camp.length) : 5);
+    index++
+  ) {
     const { game, journal, commands, eventLog, revealedInitiative } = progress;
     try {
       const recorded: Command = campaignCommand(game, command);
@@ -81,6 +85,120 @@ export function campaignAction(
         commands: refused ? commands : [...commands, recorded],
       };
       if (refused) break;
+      const next = result.state.dungeon;
+      const choice = next?.pending;
+      if (follow === "passDay" && recorded.type === "passHamletDay") {
+        if (
+          result.pendingChoice ||
+          next?.hamlet?.phase !== "heroActions" ||
+          next.hamlet.day !== initial.game.dungeon?.hamlet?.day ||
+          next.pending ||
+          result.state.trinketChoice
+        )
+          break;
+        command = hamletActionOptions(result.state).find(
+          (o) => o.command.type === "passHamletDay",
+        )?.command;
+        continue;
+      }
+      if (
+        follow === "returnIfReady" &&
+        recorded.type === "resolveChoice" &&
+        recorded.choiceId.startsWith("dungeon-exit:") &&
+        recorded.optionId === "agree" &&
+        next?.phase === "exited" &&
+        !next.pending &&
+        !result.pendingChoice &&
+        !next.questSummary
+      ) {
+        command = { type: "summarizeDungeonQuest" };
+        continue;
+      }
+      if (typeof follow === "object" && "recruit" in follow) {
+        const draft = next?.replacementPreparation,
+          id = follow.recruit[index + 1];
+        if (
+          !id ||
+          !draft ||
+          draft.stage !== "skills" ||
+          draft.hero?.id !== follow.heroId ||
+          recorded.type !== "resolveChoice" ||
+          recorded.optionId !== follow.recruit[index] ||
+          recorded.choiceId !== game.dungeon?.replacementPreparation?.choice.id ||
+          next?.deathTrinketChoice ||
+          result.state.trinketChoice ||
+          !draft.choice.options.some((o) => o.id === id)
+        )
+          break;
+        command = { type: "resolveChoice", choiceId: draft.choice.id, optionId: id };
+        continue;
+      }
+      if (typeof follow === "object" && "nextChoice" in follow) {
+        if (
+          index !== 0 ||
+          !choice ||
+          choice.id !== follow.nextChoice ||
+          result.state.trinketChoice ||
+          !choice.options.some((o) => o.id === follow.optionId)
+        )
+          break;
+        command = { type: "resolveChoice", choiceId: choice.id, optionId: follow.optionId };
+        continue;
+      }
+      if (typeof follow === "object") {
+        const optionId = follow.camp[index + 1];
+        if (
+          !optionId ||
+          !choice?.id.startsWith("dungeon-rest:") ||
+          !choice.options.some((o) => o.id === optionId) ||
+          result.state.trinketChoice ||
+          next?.rest?.used
+        )
+          break;
+        command = { type: "resolveChoice", choiceId: choice.id, optionId };
+        continue;
+      }
+      if (
+        follow === "enterBattle" &&
+        recorded.type === "startDungeonBattle" &&
+        result.state.battle &&
+        !result.state.battle.encounter &&
+        !result.pendingChoice &&
+        !result.state.trinketChoice &&
+        !next?.pending
+      ) {
+        command = startBattleCommand;
+        continue;
+      }
+      if (follow === "onlyRoute") {
+        if (
+          recorded.type === "beginDungeonExploration" &&
+          choice?.id.startsWith("dungeon-route:") &&
+          choice.options.length === 1
+        ) {
+          command = { type: "resolveChoice", choiceId: choice.id, optionId: choice.options[0]!.id };
+          continue;
+        }
+        break;
+      }
+      if (follow === "blanks") {
+        const roll = next?.exploration?.rolls?.find(
+          (r) => !r.resolved && r.face === "blank" && choice?.options.some((o) => o.id === r.id),
+        );
+        const original = initial.game.dungeon?.exploration?.rolls?.find(
+          (r) => input.type === "resolveChoice" && r.id === input.optionId,
+        );
+        if (
+          choice?.id.startsWith("dungeon-die:") &&
+          roll &&
+          roll.heroId === original?.heroId &&
+          !result.state.trinketChoice
+        ) {
+          command = { type: "resolveChoice", choiceId: choice.id, optionId: roll.id };
+          continue;
+        }
+        break;
+      }
       if (
         follow === "returnIfReady" &&
         recorded.type === "summarizeDungeonQuest" &&
@@ -92,7 +210,14 @@ export function campaignAction(
       }
       if (!quick || recorded.type === "beginReturnToHamlet") break;
       if (index > 0) followed.push(steps[recorded.type]!);
-      command = nextQuickStep(game, recorded, result);
+      command = nextQuickStep(
+        game,
+        recorded,
+        result,
+        follow === "fastMonster",
+        follow === "fastDraw",
+        follow === "autoDraw" && !followed.includes("抽先攻") && index < 4,
+      );
     } catch (error) {
       const message = error instanceof Error ? error.message : "命令执行发生未预期错误";
       const refused: GameEvent = { type: "commandRefused", message };

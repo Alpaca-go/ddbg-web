@@ -2,14 +2,18 @@ import { establishInitialThreatIfShown } from "../helpers/initial-threat-setup";
 import { expect, test } from "@playwright/test";
 
 test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, testInfo) => {
-  test.setTimeout(90_000);
+  test.setTimeout(120_000);
   page.setDefaultTimeout(10_000);
 
   await page.goto("/?seed=1");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await page.getByTestId("embark-mode-radiant").click();
   await click("前往出征准备");
+  await expect(page.getByRole("button", { name: "抽取首趟任务", exact: true })).toBeEnabled({
+    timeout: 45000,
+  });
   await click("抽取首趟任务");
+  await page.locator("button[data-quest]").first().click();
   await click("进入地牢");
   await establishInitialThreatIfShown(page);
   await click("掷开局补给骰");
@@ -60,10 +64,16 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await page.reload();
   await click("存档位");
   await click("读取 1");
+  await expect(page.getByRole("status")).toContainText("已读取存档位 1", { timeout: 30000 });
+  await expect(route).toHaveCount(0);
+  await click("选择下一段探索");
   await expect(route).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(route).toHaveCount(0);
+  await click("选择下一段探索");
   await expect(page.getByRole("status")).toContainText("已读取存档位 1");
   await route.press("Enter");
-  await expect(page.getByRole("status")).toContainText("步后有未保存操作");
+  await expect(page.getByRole("status")).toContainText("自动备份 · 第 8 步", { timeout: 15000 });
   await expect(page.getByRole("button", { name: "掷探索骰并开始结算" })).toBeVisible();
   const routeSummary = page.getByTestId("formal-dungeon-actions").getByText(/S → .*结算危险后抵达/);
   const selected = await routeSummary.innerText();

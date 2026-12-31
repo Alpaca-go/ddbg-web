@@ -15,6 +15,10 @@ export const DARKEST_QUEST_IDS = ["quest:p016", "quest:p017", "quest:p018"] as c
 export type DarkestQuestId = (typeof DARKEST_QUEST_IDS)[number];
 
 /** 印刷形态名（英文卡面；本文件的文案是中文 UI + 英文卡名）。 */
+export function skippedFormLabel(questId: string) {
+  const form = readDarkestBossEncounter(questId)?.skipFinalForm;
+  return form && SKIPPED_FORM_LABELS[form];
+}
 const SKIPPED_FORM_LABELS = {
   ancestor1: "Ancestor 1st Form",
   ancestor2: "Ancestor 2nd Form",
@@ -95,8 +99,7 @@ export function enterDarkestDungeon(state: GameState): ApplyResult {
   }
   const quest = basicQuests.find((entry) => entry.id === drawn.questId);
   if (!quest) return rejectBattleCommand(state, "最暗任务卡缺失，未进入最暗地牢");
-  const encounter = readDarkestBossEncounter(drawn.questId);
-  const skipped = encounter ? SKIPPED_FORM_LABELS[encounter.skipFinalForm] : undefined;
+  const skipped = skippedFormLabel(drawn.questId);
   if (!skipped) return rejectBattleCommand(state, "最暗任务缺少最终形态取消数据，未进入最暗地牢");
   const pending = {
     id: `hamlet-next-quest:${d.decision}`,

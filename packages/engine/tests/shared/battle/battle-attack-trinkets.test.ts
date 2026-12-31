@@ -210,6 +210,34 @@ it("预估落点技能只看未用手牌和存活角色，不能改变或提前�
     roll.mockRestore();
   }
 });
+it("对同一名 Pliskin 比较手枪等级与增益，暴击优先于普通命中", () => {
+  const compare = (n: number, skill = "hero_skill:core:h04:p067") => {
+    const { state, command } = fixture([], "ranged", skill, "upright", 4, "monster_medium:p046", 5);
+    const before = structuredClone(state);
+    const entities = state.battle.entities.map((h) =>
+      h.id !== command.actorId
+        ? h
+        : {
+            ...h,
+            buffStacks: n,
+            statusStacks: Array.from({ length: n }, (_, i) => ({
+              kind: "buff" as const,
+              remaining: i < 4 ? 5 : 2,
+            })),
+          },
+    );
+    const forecast = heroSkillForecast(
+      { ...state, battle: { ...state.battle, entities } },
+      command,
+    )[0]!;
+    expect(state).toEqual(before);
+    return [forecast.hits, forecast.criticals, forecast.faces.filter((o) => o === "hit").length];
+  };
+  expect(compare(0)).toEqual([8, 1, 7]);
+  expect(compare(4)).toEqual([8, 5, 3]);
+  expect(compare(8)).toEqual([9, 9, 0]);
+  expect(compare(4, "hero_skill:core:h04:p068")).toEqual([9, 5, 4]);
+});
 it("单目标试算枚举十面，排除待选饰品加成，不消费下一次掷骰", () => {
   const { state, command } = fixture([armlet]);
   const original = structuredClone(state);

@@ -1,4 +1,10 @@
+import { partyName } from "../../shared/hero-name";
+import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
+import { exitConsequences } from "../../shared/quest-objective-line";
+import { dungeonThreatHint } from "./threat-brief";
 import {
+  passiveStress,
+  stagecoachRoster,
   explorationCost,
   isQuestProvisionId,
   readCampPlan,
@@ -41,7 +47,28 @@ export function publicSite(d: DungeonState, id: string) {
   return {
     state: visited ? "visited" : "revealed",
     label: dig ? "挖掘点" : roomKindLabels[room.kind],
-    hint: dig ? "按最暗任务处理挖掘" : knownRisk[room.kind],
+    hint: dig
+      ? "按最暗任务处理挖掘"
+      : room.kind === "trap" && d.explorationSetup
+        ? "每人分配 " + d.explorationSetup.dungeonLevel + " 点伤口或压力，工具无效，再进仍触发"
+        : knownRisk[room.kind],
+  };
+}
+export function pressureRisk(d: DungeonState, h: DungeonState["heroes"][number], cost: number) {
+  const effect = passiveStress(h, cost, d.explorationSetup?.light ?? 5);
+  const stress = Math.min(10, h.stress + effect.amount);
+  const extra = effect.wounds.reduce((a, n) => a + n, 0);
+  return {
+    stress,
+    extra,
+    label:
+      stress < 10
+        ? ""
+        : h.resolveCardId
+          ? "已有意志卡 · 心脏病致死"
+          : h.resolveTested
+            ? "达到压力上限"
+            : "需意志检定",
   };
 }
 export function RouteOptions({
@@ -56,6 +83,21 @@ export function RouteOptions({
   const back = choice.id.startsWith("dungeon-backtrack:");
   return (
     <div className="route-options">
+      {back &&
+        d.heroes
+          .filter((h) => !h.dead)
+          .map((h) => {
+            const risk = pressureRisk(d, h, 1);
+            return (
+              (risk.label || risk.extra > 0) && (
+                <strong key={h.id} className="estate-risk" role="alert">
+                  {partyName({ dungeon: d }, h.id)} · 压力 {h.stress} → {risk.stress}{" "}
+                  {risk.extra > 0 ? " · 追加伤口 " + risk.extra : ""} {risk.label}
+                  。可取消返回，先检查药水与休息。
+                </strong>
+              )
+            );
+          })}
       {choice.options.map((o) => {
         const node = d.layout.nodes.find((n) => n.id === o.id);
         if (!node)
@@ -66,6 +108,15 @@ export function RouteOptions({
           );
         const site = publicSite(d, o.id);
         const cost = explorationCost(d, o.id);
+        const exits = d.layout.edges
+          .flatMap(([a, b]) => (a === o.id ? [b] : b === o.id ? [a] : []))
+          .filter((id) => id !== d.position);
+        const route = exits.length
+          ? "另连 " +
+            exits.length +
+            " 点 · " +
+            exits.map((id) => id + ((d.visited ?? []).includes(id) ? "（走过）" : "")).join("、")
+          : "尽头，原路返回";
         const effort = back
           ? "全员基础压力 +1 · 不掷骰"
           : cost.immediate
@@ -77,7 +128,7 @@ export function RouteOptions({
             type="button"
             data-site-state={site.state}
             aria-label={o.label}
-            aria-description={site.label + " · " + effort + " · " + site.hint}
+            aria-description={site.label + " · " + effort + " · " + route + " · " + site.hint}
             onClick={() => choose(o.id)}
           >
             <b>
@@ -90,7 +141,7 @@ export function RouteOptions({
                 : site.state === "revealed"
                   ? "已揭示 · "
                   : ""}
-              {site.hint}
+              {site.hint} · {route}
             </small>
           </button>
         );
@@ -113,14 +164,28 @@ export function ExpeditionLedger({ game, openQuest }: { game: GameState; openQue
         ? camp.total + " 点"
         : "无";
   const objective = questObjectiveProgressLine(game);
+  const history = useTabletopFormalUi()?.quests;
+  const slot = exitConsequences(game, history)?.slot;
+  const threat = dungeonThreatHint(d);
   const details = objective.split(" · ").slice(1).join(" · ") || objective;
   return (
     <div className="expedition-ledger">
       <button type="button" onClick={openQuest} aria-label="查看当前任务目标" title={objective}>
         <CampaignIcon name="map" />
-        <span>{details}</span>
+        <span>
+          {details.replace("首领已击败 · ", "")}
+          {slot && <small>{slot}</small>}
+        </span>
         <b>任务卡 ›</b>
       </button>
+      {!d.finalFormSequence && stagecoachRoster(game)?.remaining === 0 && (
+        <strong className="estate-risk">驿站已无替补 · 再有人阵亡将无法补齐队伍</strong>
+      )}
+      {threat && (
+        <small className="map-threat" title={threat}>
+          迫近威胁 · {threat}
+        </small>
+      )}
       <div aria-label="探索补给">
         {supplyFaces.map((id) => {
           const label = provisionLabels[id];

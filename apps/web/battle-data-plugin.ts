@@ -481,6 +481,15 @@ export function buildEmbarkRoster(catalog: Pick<BattleData, "heroStats" | "skill
           name: skill.name,
           stances: HERO_SKILL_STANCE_DISPLAY_ORDER.filter((stance) => marks?.[stance] === "lit"),
           attack: Boolean(skill.rules?.directAttack),
+          reach:
+            range.kind === "exact"
+              ? range.distance === 0
+                ? "同区"
+                : "距离 " + range.distance
+              : range.kind === "interval"
+                ? "距离 " + range.min + "–" + range.max
+                : "",
+          targets: skill.rules?.targets,
           heal: Boolean(support?.hit?.heal),
           ...(support?.hit?.heal && {
             healing: {

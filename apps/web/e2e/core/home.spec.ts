@@ -9,6 +9,7 @@ test("正式开局可选完整 Stygian 并以 0 金出征", async ({ page }) => 
   await expect(page.getByTestId("embark-begin-btn")).toBeInViewport({ ratio: 1 });
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
+  await page.locator("button[data-quest]").first().click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   await expect(page.getByTestId("tabletop-gold")).toHaveText("0");
 });
@@ -48,7 +49,7 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
     await expect(page.getByTestId(`embark-hero-next-${seat - 1}`)).toBeVisible();
   }
   await expect(page.getByRole("link", { name: "打开战斗沙盒" })).toBeHidden();
-  await page.getByText("调试入口", { exact: true }).click();
+  await page.getByText("练习与自由选关", { exact: true }).click();
   await page.getByRole("link", { name: "打开战斗沙盒" }).click();
   await expect(page).toHaveURL(/view=battle/);
   await expect(page.getByTestId("turn-status")).toHaveText("尚未开始", { timeout: 20000 });
@@ -90,6 +91,7 @@ test("首页：四人建队可开始任务，旧沙盒与桌面预览保留入�
   await expect(page.getByTestId("tabletop-party")).not.toContainText(/buff|protection|mark/);
   await expect(page.getByTestId("tabletop-gold")).toHaveText("—");
   await expect(page.getByTestId("tabletop-top-bar")).not.toContainText(/占位|8\/16|柴火 2/);
+  await page.locator("button[data-quest]").first().click();
   const questName = await page.locator('button[data-quest][aria-pressed="true"]').innerText();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   await expect(page.getByTestId("tabletop-view")).toBeVisible();

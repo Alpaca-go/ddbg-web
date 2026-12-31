@@ -11,7 +11,7 @@ import { passiveHeal, passiveStress } from "../core/passive";
 import { applyPassiveStatus } from "../core/passive-runtime";
 import { statusProjection } from "../core/status";
 import { useScoutAhead } from "./hamlet-scout-ahead";
-import { useExperimentalVapours, experimentalVapoursHealing } from "./hamlet-experimental-vapours";
+import { useExperimentalVapours, vapoursEstimate } from "./hamlet-experimental-vapours";
 import { useDarkRitual, darkRitualHealing } from "./hamlet-dark-ritual";
 import { usePilfer } from "./hamlet-pilfer";
 import {
@@ -554,6 +554,7 @@ export function applyHamletAction(state: GameState, command: HamletActionCommand
     };
   next = finishHamletAction(next, hero.id, endDay);
   const hamletAfter = next.hamlet;
+  if (command.type === "useHamletSkill") message = hero.id + " · " + message;
   const dayEnded =
     hamletAfter &&
     (hamletAfter.phase === "awaitingCaretaker" || hamletAfter.phase === "preparationComplete");
@@ -623,6 +624,37 @@ export function chooseAbbeyQuirk(
   };
 }
 /** UI只展示引擎接受的完整行动；修道院选择具体牌组合，包含正负怪癖。 */
+/** 只比较有明确对象和固定效果的技能。不会替玩家试抽随机奖励。 */
+export function previewHamletSkill(state: GameState, command: HamletActionCommand) {
+  if (
+    command.type !== "useHamletSkill" ||
+    !["pray", "chant", "cleanGuns", "sharpenSpear", "zealousSpeech", "angerManagement"].includes(
+      command.skill,
+    )
+  )
+    return [];
+  const after = applyHamletAction(state, command).state.dungeon;
+  const count = (h: Hero, kind: string) =>
+    (h.statusStacks ?? h.combat?.statusStacks ?? []).filter((s) => s.kind === kind).length;
+  return (state.dungeon?.heroes ?? []).flatMap((h) => {
+    const next = after?.heroes.find((t) => t.id === h.id);
+    if (!next || next.dead) return [];
+    const buff = count(next, "buff") - count(h, "buff"),
+      debuff = count(next, "debuff") - count(h, "debuff");
+    return next.stress !== h.stress || buff || debuff
+      ? [{ id: h.id, before: h.stress, after: next.stress, buff, debuff }]
+      : [];
+  });
+}
+export function serviceMinimum(d: DungeonState, building: string) {
+  const services = [...recoveryServices(d), ...survivalistServices(d), ...graveyardServices].filter(
+    (s) => s.building === building,
+  );
+  const extra = hamletServiceGoldDeltaFromActiveBossThreat(d);
+  return services.length
+    ? Math.min(...services.map((s) => servicePrice(s, 1, extra).total))
+    : undefined;
+}
 export function hamletActionOptions(state: GameState) {
   const hero = currentHamletHero(state);
   if (!hero) return [];
@@ -794,7 +826,7 @@ export function hamletActionOptions(state: GameState) {
     });
   for (const target of state.dungeon!.heroes)
     options.push({
-      label: `Experimental Vapours：${target.id}治疗${experimentalVapoursHealing(hero.heroStatId ?? "")}、移除疾病、压力+3`,
+      label: `Experimental Vapours：${target.id} · ${vapoursEstimate(state.dungeon!, hero, target)}`,
       command: {
         type: "useHamletSkill",
         actorId: hero.id,

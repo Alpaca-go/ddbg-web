@@ -115,3 +115,99 @@ it("输入拒绝不进入日志，确认失败不继续选招", () => {
   expect(result.events.at(-1)?.type).toBe("commandRefused");
   expect(result.quickSummary).toBe("");
 });
+
+it("明确放弃本次怪物补给时只衔接当前回合，仍停在可用的饰品前", () => {
+  for (const trinket of [false, true]) {
+    const s = ready("monster", [{ face: "food", id: "f" }], trinket);
+    const open = campaignAction(s, draw, true);
+    const finish = campaignAction(
+      open,
+      {
+        type: "resolveChoice",
+        choiceId: open.game.battle!.pending!.choice.id,
+        optionId: "continue",
+      },
+      true,
+      "fastMonster",
+    );
+    expect(finish.commands.at(-1)?.type).toBe(trinket ? "moveMonsterToRange" : "playMonsterSkill");
+    expect(finish.game.battle?.provisions).toEqual(s.game.battle?.provisions);
+    expect(finish.revealedInitiative).toEqual(["monster"]);
+  }
+});
+it("无补给时普通持续伤害不增加确认，可能进入死门时仍需确认", () => {
+  const s = ready("hero");
+  const first = campaignAction(s, draw, false);
+  const b = first.game.battle!;
+  const pendingChoice = b.pending!.choice;
+  for (const hp of [0, 2, 3]) {
+    const battle: BattleState = {
+      ...b,
+      entities: b.entities.map((e) =>
+        e.side === "hero"
+          ? {
+              ...e,
+              life: 10,
+              wounds: 10 - hp,
+              statusStacks: [{ kind: "bleed", remaining: 2, amount: 2 }],
+            }
+          : e,
+      ),
+    };
+    const next = nextQuickStep(s.game, draw, {
+      state: { ...first.game, battle },
+      events: first.events,
+      pendingChoice,
+    });
+    expect(next?.type).toBe(hp > 2 ? "resolveChoice" : undefined);
+  }
+});
+
+it("主动合并先攻与起手补给不消耗道具，保留怪物掷骰前的干预", () => {
+  const initial = ready("monster", [{ face: "food", id: "food" }]);
+  const result = campaignAction(initial, draw, true, "fastDraw");
+  expect(result.commands.map((c) => c.type)).toEqual([
+    "drawInitiative",
+    "resolveChoice",
+    "prepareMonsterAction",
+    "moveMonsterToRange",
+  ]);
+  expect(result.game.battle?.provisions).toEqual(initial.game.battle?.provisions);
+  expect(result.game.battle?.monsterAction?.positioned).toBe(true);
+});
+
+it("开启续抽后仅在无待选、无可用补给、无死门时抽下一张，普通操作照常停下", () => {
+  const s = ready("monster");
+  const sequence = campaignAction(s, draw, true).commands;
+  const edge = sequence
+    .slice(0, -1)
+    .reduce<Parameters<typeof campaignAction>[0]>((p, c) => campaignAction(p, c, false), s);
+  const command = sequence.at(-1)!;
+  const normal = campaignAction(edge, command, true);
+  expect(normal.commands).toEqual(sequence);
+  const next = campaignAction(edge, command, true, "autoDraw");
+  expect(next.commands.slice(0, sequence.length)).toEqual(sequence);
+  expect(next.commands[sequence.length]).toMatchObject(draw);
+  expect(next.commands.filter((c) => c.type === "drawInitiative")).toHaveLength(2);
+  const state = normal.game;
+  for (const battle of [
+    { ...state.battle!, provisions: [{ id: "reserve", face: "food" as const }] },
+    {
+      ...state.battle!,
+      entities: state.battle!.entities.map((h) =>
+        h.side === "hero" ? { ...h, wounds: h.life! } : h,
+      ),
+    },
+  ]) {
+    expect(
+      nextQuickStep(
+        edge.game,
+        command,
+        { state: { ...state, battle }, events: [] },
+        false,
+        false,
+        true,
+      ),
+    ).toBeUndefined();
+  }
+});

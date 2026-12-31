@@ -15,7 +15,13 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   const embark = page.getByRole("button", { name: "前往出征准备" });
   await expect(embark).toBeInViewport({ ratio: 1, timeout: 20000 });
   await waitForArt(page);
-  await expect(page.getByText("当前姿态 9/12")).toBeVisible();
+  await expect(page.getByRole("button", { name: "治疗 1 项", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Mace Bash", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "替换技能" })
+    .getByRole("button", { name: /换出 Divine Grace/ })
+    .click();
+  await expect(page.getByText("姿态符合 9/12")).toBeVisible();
   const healing = page.getByRole("button", { name: "治疗 0 项", exact: true });
   await expect(healing).toBeVisible();
   const guide = page.getByRole("button", { name: "新手指引", exact: true });
@@ -29,7 +35,7 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await page.getByRole("button", { name: "进攻 · 十字军" }).click();
   await page.getByRole("button", { name: "支援 · 修女" }).click();
   await expect(page.getByRole("alert")).toContainText("十字军建议换到");
-  await expect(page.getByTestId("embark-party-grid")).toContainText("此位可用 0/3");
+  await expect(page.getByTestId("embark-party-grid")).toContainText("姿态符合 0/3");
   await expect(embark).toBeEnabled();
   await page.screenshot({ path: testInfo.outputPath("swap.png") });
   await page.getByRole("button", { name: "队伍战术" }).click();
@@ -38,7 +44,7 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await page.screenshot({ path: testInfo.outputPath("tactics.png") });
   await tactics.getByRole("button", { name: "采用建议阵型" }).click();
   await expect(page.getByTestId("embark-hero-next-0")).toBeDisabled();
-  await expect(page.getByText("当前姿态 10/12")).toBeVisible();
+  await expect(page.getByText("姿态符合 10/12")).toBeVisible();
   await healing.click();
   await expect(tactics.getByRole("button", { name: /十字军.*Battle Heal/ })).toBeDisabled();
   await expect(tactics.getByRole("combobox")).toContainText("Mace Bash");
@@ -65,7 +71,17 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   const book = page.getByRole("dialog");
   await expect(book.locator("button[aria-pressed]")).toHaveCount(18);
   await book.getByRole("button", { name: /修女/ }).click();
-  await expect(book.getByRole("button", { name: "已在席位 4" })).toBeDisabled();
+  await book.getByRole("button", { name: /与席位 4 互换英雄/ }).click();
+  await expect(page.getByRole("button", { name: "进攻 · 修女" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("group", { name: /VESTAL 起始技能/ })
+      .getByRole("button", { name: "Divine Grace", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "查看或更换修女" }).click();
+  await book.getByRole("button", { name: /十字军/ }).click();
+  await book.getByRole("button", { name: /与席位 4 互换英雄/ }).click();
+  await page.getByRole("button", { name: "查看或更换十字军" }).click();
   await book.getByRole("button", { name: /小丑/ }).click();
   await waitForArt(page);
   await page.screenshot({ path: testInfo.outputPath("heroes.png") });
@@ -93,6 +109,12 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await expect(enter).toBeInViewport();
   await waitForArt(page);
   await page.screenshot({ path: testInfo.outputPath("expedition.png") });
+  await expect(enter).toBeDisabled();
+  await page
+    .locator(".quest-pair article .quest-start-card")
+    .last()
+    .click({ position: { x: 14, y: 14 } });
+  await expect(page.locator("button[data-quest]").last()).toHaveAttribute("aria-pressed", "true");
   await enter.click();
   await expect(page.getByRole("button", { name: "抽取迫近威胁", exact: true })).toBeInViewport();
   await waitForArt(page);
@@ -151,6 +173,8 @@ test("没有私有图片时仍能用键盘换英雄和开局", async ({ page }) 
   await expect(page.getByRole("button", { name: "查看或更换小丑" })).toBeFocused();
   await page.getByTestId("embark-begin-btn").press("Enter");
   await page.getByRole("button", { name: "抽取首趟任务" }).press("Enter");
+  await page.locator("button[data-quest]").first().click();
+  await page.locator("button[data-quest]").first().press("Enter");
   await page.getByRole("button", { name: "进入地牢", exact: true }).press("Enter");
   await expect(page.getByRole("button", { name: "抽取迫近威胁" })).toBeVisible();
 });

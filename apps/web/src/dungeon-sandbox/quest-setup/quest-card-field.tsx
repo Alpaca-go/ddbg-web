@@ -1,3 +1,5 @@
+import { roomKindLabels } from "../labels";
+import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { useState } from "react";
 import "./expedition-prep.css";
 import { CampaignIcon } from "../../card-art/campaign-art";
@@ -6,6 +8,14 @@ import { lookupPrintQuestFace, cachedPrintQuestUrl } from "../../card-art/resolv
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import type { BasicQuestId } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { testTheWatersQuest } from "../../../../../packages/data/src/cove/quests/p001-test-the-waters";
+
+export function roomMix(id: BasicQuestId) {
+  const dist = basicQuests.find((q) => q.id === id)?.distribution;
+  if (!dist) return "";
+  const rooms = dist.counts.map(({ kind, count }) => roomKindLabels[kind] + " ×" + count);
+  if (dist.randomizeNonObjective) rooms.push("随机非目标房 ×" + dist.randomizeNonObjective);
+  return rooms.join(" · ");
+}
 
 export type QuestCardOption = {
   readonly id: BasicQuestId;
@@ -46,7 +56,7 @@ const questGoals: Partial<Record<BasicQuestId, string>> = {
     "目标房生成 1 只 III 级 Bone Bearer。若死灵法师 II 的首战威胁生效，先额外生成 Bone Captain。每清理一间目标房得 1 XP。",
   "quest:p010": "3 瓶任务药水只用于净化。守卫战获胜后花 2 行动和 1 瓶任务药水净化喷泉，每座 1 XP。",
   "quest:weald:p001": "每带回一个坏死真菌得 1 XP。目标房战斗获胜时至少保留一个未被砸碎的真菌。",
-  "quest:weald:p002": "目标房固定为 9 号房，开战部署 II 级 Crone。每击杀一只得 1 XP。",
+  "quest:weald:p002": "揭示目标房时使用 9 号房间卡，开战部署 II 级 Crone。每击杀一只得 1 XP。",
   "quest:weald:p003":
     "额外携带 3 枚药水。到 5 号目标房的指定区域花 1 行动和 1 枚药水消毒，每棵橡树 1 XP。",
   "quest:weald:p004": "每清理一个巢穴得 1 XP。巢穴只部署怪物。",
@@ -141,7 +151,7 @@ export function QuestPair({
   choose,
 }: {
   quests: readonly QuestCardOption[];
-  selected: BasicQuestId;
+  selected: BasicQuestId | null;
   choose: (id: BasicQuestId) => void;
 }) {
   const [inspect, setInspect] = useState<CardInspectPayload | null>(null);
@@ -154,7 +164,13 @@ export function QuestPair({
       data-testid="quest-pair"
     >
       {quests.map((quest) => (
-        <article key={quest.id} data-kept={selected === quest.id}>
+        <article
+          key={quest.id}
+          data-kept={selected === quest.id}
+          onClick={(e) => {
+            if (!(e.target as HTMLElement).closest("button")) choose(quest.id);
+          }}
+        >
           <button
             type="button"
             data-quest={quest.id}
@@ -165,7 +181,9 @@ export function QuestPair({
           >
             {quest.name}
           </button>
-          <strong>{selected === quest.id ? "已选 · 保留" : "出征时永久弃置"}</strong>
+          <strong>
+            {!selected ? "点卡选择" : selected === quest.id ? "已选 · 保留" : "出征时永久弃置"}
+          </strong>
           <div className="quest-start-card">
             <CoreboxPrintCardFace
               deck="quest"
@@ -191,6 +209,7 @@ export function QuestPair({
               {quest.restPoints !== null && <span>休息 {quest.restPoints} 点</span>}
             </div>
             <p>{questReward(quest)}</p>
+            <small className="quest-mix">{roomMix(quest.id)}</small>
           </div>
         </article>
       ))}
@@ -204,7 +223,7 @@ export function QuestSelectionSummary({
   selected,
 }: {
   quests: readonly QuestCardOption[];
-  selected: BasicQuestId;
+  selected: BasicQuestId | null;
 }) {
   const kept = quests.find((q) => q.id === selected);
   const discarded = quests.find((q) => q.id !== selected);
@@ -225,13 +244,20 @@ export function NextQuestChoice({
   quests: readonly QuestCardOption[];
   confirm: (id: BasicQuestId) => void;
 }) {
-  const [selected, select] = useState(quests[0]!.id);
+  const [selected, select] = useState<BasicQuestId | null>(
+    quests.length === 1 ? quests[0]!.id : null,
+  );
   return (
     <div className="next-quest">
       <QuestPair quests={quests} selected={selected} choose={select} />
       <div className="expedition-prep-actions">
         <QuestSelectionSummary quests={quests} selected={selected} />
-        <button className="campaign-primary" type="button" onClick={() => confirm(selected)}>
+        <button
+          className="campaign-primary"
+          type="button"
+          disabled={!selected}
+          onClick={() => selected && confirm(selected)}
+        >
           确认出征
         </button>
       </div>
@@ -246,13 +272,13 @@ export function QuestCardField({
   readOnly = false,
 }: {
   readonly quests: readonly QuestCardOption[];
-  readonly questId: BasicQuestId;
+  readonly questId: BasicQuestId | null;
   readonly onQuestIdChange?: (id: BasicQuestId) => void;
   readonly readOnly?: boolean;
 }) {
   const selected = quests.find((q) => q.id === questId) ?? quests[0]!;
   if (!readOnly && quests.length === 2 && onQuestIdChange)
-    return <QuestPair quests={quests} selected={selected.id} choose={onQuestIdChange} />;
+    return <QuestPair quests={quests} selected={questId} choose={onQuestIdChange} />;
   return (
     <div className="quest-card-field" data-testid="quest-card-field">
       <label>

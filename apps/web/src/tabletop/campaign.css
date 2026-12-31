@@ -1126,7 +1126,7 @@ button:enabled:active {
 }
 .tt-root--formal.tt-root--phase-battle .tt-hero-row {
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: visible;
 }
 .tt-root--formal.tt-root--phase-battle .tt-hero-row__body {
   align-self: safe center;
@@ -1625,7 +1625,7 @@ button:enabled:active {
   min-height: 100dvh;
   background: center/cover no-repeat;
 }
-.campaign-end section {
+.campaign-end > section {
   width: min(780px, 94vw);
   margin: 18px auto;
   padding: clamp(16px, 2vw, 34px);
@@ -2336,4 +2336,111 @@ button:enabled:active {
 }
 .return-tally b {
   color: #f5c17e;
+}
+
+.deployment-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tt-root--formal .deployment-controls button:first-child {
+  background: #702518;
+  color: #ffe3b0;
+}
+@media (max-height: 850px) {
+  .return-inventory[data-complete="true"] > div:last-child {
+    display: none;
+  }
+}
+
+.tt-root--formal.tt-root--phase-battle .tt-hero-row__turn-tag {
+  color: #ffde97;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.tt-root--formal.tt-root--phase-battle .tt-hero-row__meta {
+  gap: 2px 4px;
+}
+@container (max-width:745px) {
+  .tt-root--formal.tt-root--detail-open .tt-formal-exploration:not(.tt-formal-exploration--hub) {
+    grid-template-rows: minmax(340px, 66%) minmax(180px, 1fr);
+    overflow: auto;
+  }
+}
+.map-threat {
+  display: block;
+  font-size: 12px;
+  color: #f2bc87;
+  line-height: 1.3;
+  margin: 2px 0 5px;
+}
+.trap-allocation > div {
+  border-top: 1px solid #675340;
+  padding: 7px 0;
+}
+.trap-allocation .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 4px;
+}
+
+.journey {
+  border-block: 1px solid #786244;
+  color: #ecdcc0;
+  padding: 8px 12px;
+  margin-block: 8px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.journey strong,
+.journey h3 {
+  color: #f0cb88;
+}
+.journey summary {
+  cursor: pointer;
+}
+.journey p,
+.journey h3 {
+  margin: 2px 0;
+}
+.campaign-end .journey {
+  max-height: 22vh;
+  overflow-y: auto;
+}
+.campaign-end .end-actions .campaign-primary {
+  border: 1px solid #e4b466;
+  background: #7e361d;
+  color: #ffe5b4;
+}
+@media (max-height: 820px) {
+  .campaign-end > section {
+    line-height: 1.4;
+    padding-block: 16px;
+    margin-block: 8px;
+  }
+  .campaign-end > section > .campaign-icon {
+    height: 38px;
+    width: 38px;
+  }
+  .campaign-end ul {
+    margin-block: 10px;
+    padding-block: 8px;
+  }
+  .campaign-end .hero-figure {
+    max-height: 68px;
+  }
+  .end-actions {
+    margin: 10px auto 5px;
+    gap: 7px;
+  }
+  .end-actions button {
+    min-width: 0;
+    padding: 7px 11px;
+  }
+  .campaign-end .journey {
+    font-size: 13px;
+  }
 }

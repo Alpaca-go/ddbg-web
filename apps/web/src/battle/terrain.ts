@@ -144,6 +144,21 @@ export function routeWarnings(game: GameState, steps: readonly string[], start: 
     if (steps.length && t.landing) notes.push(dest.id + " 落点 · " + t.landing);
     if (t.standing) notes.push(dest.id + " · " + t.standing);
     if (t.end) notes.push(dest.id + " 若在此结束回合 · " + t.end);
+    const turn = b.encounter?.turn;
+    const hero = turn?.type === "hero" ? b.entities.find((e) => e.id === turn.actorId) : undefined;
+    if (dest.feelingThePresence && hero) {
+      const quirks = (hero.quirkIds ?? []).map((id) =>
+        (b.conditions ?? game.dungeon?.conditions)?.quirks.find((q) => q.id === id),
+      );
+      if (quirks.every(Boolean)) {
+        const stress =
+          quirks.filter((q) => q?.polarity === "negative").length *
+          (dest.feelingThePresenceStressPerNegativeQuirk ?? 1);
+        const heal =
+          quirks.filter((q) => q?.polarity === "positive").length * (hero.heroLevel ?? 1);
+        notes.push("本人基础效果 · 压力 +" + stress + "，存活后治疗 " + heal + "（未计修正）");
+      }
+    }
     if (t.benefit) notes.push(dest.id + " · " + t.benefit);
   }
   return notes;

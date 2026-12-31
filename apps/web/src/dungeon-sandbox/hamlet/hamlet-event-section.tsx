@@ -1,8 +1,14 @@
+import { provisionGroups } from "../../shared/provision-groups";
+import { Loadout } from "./loadout";
+import { DungeonStanceOrder } from "../expedition/dungeon-stance-order";
+import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
+import { byStance } from "../../shared/party-order";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import { AidIcon } from "../../card-art/player-aid-icon";
 import type { FormalHeroName } from "@ddbg/engine";
 import { eventSummary } from "./event-summary";
-import { BuildingService, GuildVisit, ServiceAction } from "./building-services";
+import { playerEvent } from "../player-event";
+import { BuildingService, ForgePurchase, GuildVisit, ServiceAction } from "./building-services";
 import { PartyReadiness } from "./party-readiness";
 import "./hamlet.css";
 import { EmbarkGearWarning, embarkGearIssues } from "./embark-gear";
@@ -17,8 +23,7 @@ import {
   hamletActionOptions,
   blacksmithOptions,
   guildVisitPreview,
-  canSetEquippedSkills,
-  ownedHeroSkills,
+  serviceMinimum,
   heroSkillSlotCount,
   canVisitNomadWagon,
   nomadWagonBuyPrice,
@@ -48,11 +53,13 @@ function serviceIcon(service: string) {
 
 export function HamletEventSection({
   game,
+  events,
   dispatch,
   formal,
   pendingChoice,
 }: DungeonViewProps & { pendingChoice: PendingChoice | null | undefined }) {
   const [view, select] = useState<{ game: typeof game; building: string }>();
+  const origins = useTabletopFormalUi()?.conditions;
   const services = useRef<HTMLDivElement>(null);
   const buildingTrigger = useRef<HTMLButtonElement>(null);
   const showAll = () => {
@@ -62,13 +69,22 @@ export function HamletEventSection({
   const d = game.dungeon!;
   const caretaker = useRef<HTMLButtonElement>(null);
   const embarkActions = useRef<HTMLElement>(null);
+  const incomplete =
+    formal &&
+    !pendingChoice &&
+    d.hamlet?.phase === "preparationComplete" &&
+    !d.finalBattleProvisions
+      ? embarkGearIssues(game)[0]?.id
+      : undefined;
   const readyToDepart = formal && !pendingChoice && d.hamlet?.phase === "preparationComplete";
   useEffect(() => {
     if (!readyToDepart || !embarkActions.current || document.querySelector("dialog[open]")) return;
-    const section = embarkActions.current;
+    const section =
+      (incomplete && document.getElementById("compare-gear-" + incomplete)) ||
+      embarkActions.current;
     section.focus({ preventScroll: true });
-    section.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [readyToDepart]);
+    section.scrollIntoView({ block: incomplete ? "start" : "nearest", inline: "nearest" });
+  }, [readyToDepart, incomplete]);
   const newDay =
     formal && !pendingChoice && d.hamlet?.phase === "awaitingCaretaker" ? d.hamlet.day : undefined;
   useEffect(() => {
@@ -76,6 +92,24 @@ export function HamletEventSection({
     caretaker.current.focus({ preventScroll: true });
     caretaker.current.scrollIntoView({ block: "center" });
   }, [newDay]);
+  const actorId = currentHamletHero(game)?.id;
+  const handoff = useRef<HTMLDivElement>(null);
+  const previous = useRef(actorId);
+  const openService = (id: string) => {
+    select({ game, building: id });
+    requestAnimationFrame(() => {
+      services.current?.focus({ preventScroll: true });
+      services.current?.scrollIntoView({ block: "start" });
+    });
+  };
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = actorId;
+    if (formal && before && actorId && actorId !== before && !pendingChoice && handoff.current) {
+      handoff.current.focus({ preventScroll: true });
+      handoff.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [actorId, formal, pendingChoice]);
   const hamletCard = currentHamletEvent(game);
   const sequence = readFinalFormSequence(game);
   const darkestEntry = readDarkestDungeonEntryReadiness(game);
@@ -84,9 +118,13 @@ export function HamletEventSection({
   const drawn = pendingChoice?.id.startsWith("hamlet-next-quest:");
   const gear =
     day.phase === "preparationComplete" && (!pendingChoice || drawn) ? embarkGearIssues(game) : [];
+  const receipt = [...new Set(events.slice(-5).map((ev) => playerEvent(game, ev)))].filter(
+    (t) => t && (!pendingChoice || !t.includes(playerText(game, pendingChoice.prompt))),
+  );
   const remaining = day.heroOrder.filter((id) => !day.actedHeroes?.includes(id));
   const current = currentHamletHero(game);
   const options = hamletActionOptions(game);
+  const pass = options.find((o) => o.command.type === "passHamletDay");
   const buildings = [...upgradableBuildings, "guild", "graveyard"] as const;
   const selected = view?.game === game ? view.building : "";
   const smith = blacksmithOptions(game);
@@ -115,14 +153,94 @@ export function HamletEventSection({
               );
     return available ? "可访问" : "无可用服务";
   };
+  const costHint = (id: string) => {
+    const state = status(id);
+    if (state !== "无可用服务" && state !== "可访问") return "";
+    if (guarding && id !== "graveyard") return " · 守卫中";
+    const min =
+      id === "blacksmith"
+        ? smith.length
+          ? Math.min(...smith.map((o) => o.cost))
+          : undefined
+        : id === "nomadWagon"
+          ? nomadWagonBuyPrice(d, 1)
+          : serviceMinimum(d, id);
+    if (min !== undefined && d.gold < min)
+      return (
+        (id === "nomadWagon" ? " · 买入" : " · ") + min + " 金起，差 " + (min - d.gold) + " 金"
+      );
+    return state === "无可用服务" ? " · 无合适项目" : "";
+  };
   const guardHero = d.heroes.find((h) => h.id === d.hamlet!.hauntedGraveyard?.guardHeroId);
   const guardName =
     d.battleCatalog?.heroStats.find((s) => s.id === guardHero?.heroStatId)?.name ?? guardHero?.id;
   return (
-    <section className="town-week" aria-label="村庄事件" data-testid="hamlet-event">
+    <section
+      onClickCapture={(e) => {
+        if (e.detail > 1 && (e.target as HTMLElement).closest(".town-services, .day-pass")) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      onKeyDownCapture={(e) => {
+        if (e.repeat && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }}
+      className="town-week"
+      aria-label="村庄事件"
+      data-testid="hamlet-event"
+    >
       {formal && day.phase !== "preparationComplete" && (
         <>
-          <div className="day-plan" aria-live="polite">
+          {pass && current && !pendingChoice && (
+            <div className="day-pass">
+              <span className="handoff-action">
+                轮到 {partyName(game, current.id)} · 访问后本日其他人不能再用该建筑
+              </span>
+              <label>
+                服务速查{" "}
+                <select
+                  aria-label="跳至可访问服务"
+                  value={selected}
+                  onChange={(e) => openService(e.target.value)}
+                >
+                  <option value="">全部服务</option>
+                  {buildings
+                    .filter((id) => status(id) === "可访问")
+                    .map((id) => (
+                      <option key={id} value={id}>
+                        {buildingLabels[id]}
+                        {costHint(id)}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <button type="button" onClick={() => dispatch(pass.command)}>
+                跳过{partyName(game, current.id)}今天的行动
+              </button>
+              {remaining.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        "全队同意跳过今天剩余行动吗？" +
+                          remaining.map((id) => partyName(game, id)).join("、") +
+                          " 今天将不再行动。",
+                      )
+                    )
+                      dispatch(pass.command, "passDay");
+                  }}
+                >
+                  跳过今日剩余 {remaining.length} 人
+                </button>
+              )}
+            </div>
+          )}
+          <div className="day-plan" ref={handoff} tabIndex={-1} aria-live="polite">
+            {receipt.length > 0 && <p className="last-visit">上一步 · {receipt.join(" ｜ ")}</p>}
             {day.phase === "heroActions" ? (
               <>
                 <strong>今日剩余 {remaining.length} 人行动</strong>
@@ -154,9 +272,9 @@ export function HamletEventSection({
             )}
           </div>
           <div className="care-list" aria-label="需要照料的英雄">
-            {d.heroes
+            {byStance(d.heroes)
               .filter((h) => !h.dead && (h.wounds || h.stress || h.diseaseId))
-              .sort((a, b) => b.stress - a.stress)
+
               .map((h) => (
                 <p key={h.id}>
                   <strong>{partyName(game, h.id)}</strong>
@@ -183,6 +301,30 @@ export function HamletEventSection({
           </div>
         </>
       )}
+      {day.day === 1 &&
+        day.phase === "heroActions" &&
+        d.heroes.some((h) => origins?.[h.id]?.some((s) => s.skill && s.kind === "debuff")) && (
+          <p className="service-caution">
+            入村减益 ·{" "}
+            {byStance(d.heroes)
+              .flatMap(
+                (h) =>
+                  origins?.[h.id]
+                    ?.filter((s) => s.skill && s.kind === "debuff")
+                    .map(
+                      (s) => partyName(game, h.id) + " " + s.remaining + " 回合（" + s.skill + "）",
+                    ) ?? [],
+              )
+              .join("、")}
+          </p>
+        )}
+      {events
+        ?.filter((e) => e.type === "dungeonUpdated" && e.message.includes("迫近威胁"))
+        .map((e, i) => (
+          <p key={i} className="service-caution">
+            {playerEvent(game, e)}
+          </p>
+        ))}
       <div className="town-event-text">
         <h3>{d.hamlet.finalPreparation ? "最后村庄准备" : hamletCard!.name}</h3>
         {d.hamlet.finalPreparation ? (
@@ -202,19 +344,20 @@ export function HamletEventSection({
           </>
         )}
       </div>
-      {d.hamlet.phase === "eventBlocked" && (
-        <p>
-          {pendingChoice?.id.startsWith("hamlet-medical:")
-            ? "请在下方选择一名英雄移除疾病；结算后开始三天准备。"
-            : pendingChoice?.id.startsWith("hamlet-caregivers:")
-              ? "请逐个英雄选择免费移除一张怪癖，或放弃；全部结算后开始两天准备。"
-              : pendingChoice?.id.startsWith("hamlet-labor-force:")
-                ? "请选择免费升级一栋建筑，或放弃；事件永久移出后开始三天准备。"
-                : pendingChoice
-                  ? playerText(game, pendingChoice.prompt)
-                  : "本事件效果尚未接通，保留原卡；准备天数与看守人尚未开始。"}
-        </p>
-      )}
+      {d.hamlet.phase === "eventBlocked" &&
+        !(formal && pendingChoice && /^hamlet-(guild-training|feast):/.test(pendingChoice.id)) && (
+          <p>
+            {pendingChoice?.id.startsWith("hamlet-medical:")
+              ? "请在下方选择一名英雄移除疾病；结算后开始三天准备。"
+              : pendingChoice?.id.startsWith("hamlet-caregivers:")
+                ? "请逐个英雄选择免费移除一张怪癖，或放弃；全部结算后开始两天准备。"
+                : pendingChoice?.id.startsWith("hamlet-labor-force:")
+                  ? "请选择免费升级一栋建筑，或放弃；事件永久移出后开始三天准备。"
+                  : pendingChoice
+                    ? playerText(game, pendingChoice.prompt)
+                    : "本事件效果尚未接通，保留原卡；准备天数与看守人尚未开始。"}
+          </p>
+        )}
       {d.hamlet.phase === "awaitingCaretaker" && (
         <button
           ref={caretaker}
@@ -255,6 +398,7 @@ export function HamletEventSection({
                 </b>
                 <span>
                   {status(id)}
+                  {costHint(id)}
                   {day.buildingWounds?.[id] ? " · 伤口 " + day.buildingWounds[id] : ""}
                 </span>
               </button>
@@ -275,6 +419,15 @@ export function HamletEventSection({
             </p>
           )}
           <div className="town-day-summary">
+            {current && remaining.length > 1 && (
+              <p className="visit-warning">
+                今日建筑共享一次 · 后续{" "}
+                {remaining
+                  .slice(1)
+                  .map((id) => partyName(game, id))
+                  .join("、")}
+              </p>
+            )}
             <p>
               准备 {d.hamlet.preparationDays} 天 · 当前第 {d.hamlet.day} 天 · 剩余{" "}
               {d.hamlet.remainingDays ?? d.hamlet.preparationDays} 天
@@ -334,7 +487,10 @@ export function HamletEventSection({
                 />
                 <div>
                   <h3>{buildingLabels[selected]}</h3>
-                  <p>{status(selected)}</p>
+                  <p>
+                    {status(selected)}
+                    {costHint(selected)} · 余额 {d.gold} 金
+                  </p>
                   <button type="button" onClick={showAll}>
                     显示全部行动
                   </button>
@@ -377,20 +533,19 @@ export function HamletEventSection({
               {!guarding &&
                 !selected &&
                 smith.map((option) => (
-                  <button
+                  <ForgePurchase
                     key={option.command.skillId}
-                    disabled={
-                      d.gold < option.cost ||
-                      d.hamlet?.blockedBuildings.includes("blacksmith") ||
-                      d.hamlet?.visitedBuildings?.includes("blacksmith")
+                    game={game}
+                    send={dispatch}
+                    option={option}
+                    enabled={
+                      !d.hamlet?.blockedBuildings.includes("blacksmith") &&
+                      !d.hamlet?.visitedBuildings?.includes("blacksmith")
                     }
-                    onClick={() => dispatch(option.command)}
-                  >
-                    <CampaignIcon name="blacksmith" />
-                    {playerText(game, option.label)}
-                  </button>
+                  />
                 ))}
               {options.map((option) => {
+                if (formal && option === pass) return null;
                 const icon =
                   option.command.type === "visitHamletBuilding" &&
                   serviceIcon(option.command.serviceId);
@@ -435,95 +590,36 @@ export function HamletEventSection({
           )}
         </div>
       )}
-      {d.hamlet.phase !== "eventBlocked" && !pendingChoice && d.battleCatalog && (
-        <details
-          data-testid="hamlet-skill-loadout"
-          open={d.heroes.some(
-            (h) => !!h.level && (h.skillIds?.length ?? 0) < heroSkillSlotCount(h.level),
-          )}
-        >
-          <summary>村庄技能换装（7 选 2+HL，随时免费更换）</summary>
-          {d.heroes.map((hero) => {
-            const owned = ownedHeroSkills(hero, d.battleCatalog!);
-            if (!owned || !hero.level || !hero.id) return null;
-            const slots = heroSkillSlotCount(hero.level);
-            const equippedIds = hero.skillIds ?? [];
-            const unequipped = owned.filter((s) => !equippedIds.includes(s.id));
-            const fillCandidate = [...equippedIds, ...unequipped.map((s) => s.id)].slice(0, slots);
-            const needsFill =
-              fillCandidate.length === slots &&
-              !(
-                equippedIds.length === slots &&
-                equippedIds.every((id, i) => id === fillCandidate[i])
-              ) &&
-              canSetEquippedSkills(game, hero.id, fillCandidate);
-            const heroName =
-              d.battleCatalog!.heroStats.find((s) => s.id === hero.heroStatId)?.name ?? hero.id;
-            return (
-              <div key={`loadout-${hero.id}`}>
-                <p>
-                  <strong>
-                    {heroName}（{partyName(game, hero.id)} · {equippedIds.length}/{slots} 槽）
-                  </strong>
-                  ：已装备{" "}
-                  {equippedIds
-                    .map((id) => {
-                      const s = owned.find((entry) => entry.id === id);
-                      return s ? `${s.name} ${["I", "II", "III"][s.level - 1] ?? s.level}` : id;
-                    })
-                    .join(" / ") || "无"}
-                </p>
-                {needsFill && (
-                  <button
-                    type="button"
-                    data-testid={`set-skills-${hero.id}`}
-                    onClick={() =>
-                      dispatch({
-                        type: "setEquippedSkills",
-                        actorId: hero.id,
-                        skillIds: fillCandidate,
-                      })
-                    }
-                  >
-                    {partyName(game, hero.id)}装满{slots}个技能槽
-                  </button>
-                )}
-                {equippedIds.length === slots &&
-                  unequipped.map((candidateSkill) =>
-                    equippedIds.map((replaceId) => {
-                      const nextIds = equippedIds.map((id) =>
-                        id === replaceId ? candidateSkill.id : id,
-                      );
-                      if (!canSetEquippedSkills(game, hero.id, nextIds)) return null;
-                      const oldName =
-                        owned.find((entry) => entry.id === replaceId)?.name ?? replaceId;
-                      return (
-                        <button
-                          key={`swap-${hero.id}-${replaceId}-${candidateSkill.id}`}
-                          type="button"
-                          onClick={() =>
-                            dispatch({
-                              type: "setEquippedSkills",
-                              actorId: hero.id,
-                              skillIds: nextIds,
-                            })
-                          }
-                        >
-                          {partyName(game, hero.id)}：{oldName} → {candidateSkill.name}{" "}
-                          {["I", "II", "III"][candidateSkill.level - 1] ?? candidateSkill.level}
-                        </button>
-                      );
-                    }),
-                  )}
-              </div>
-            );
-          })}
-        </details>
-      )}
+      {d.hamlet.phase !== "eventBlocked" &&
+        !pendingChoice &&
+        !d.finalBattleProvisions &&
+        d.battleCatalog && (
+          <details
+            data-testid="hamlet-skill-loadout"
+            open={d.heroes.some(
+              (h) => !!h.level && (h.skillIds?.length ?? 0) < heroSkillSlotCount(h.level),
+            )}
+          >
+            <summary>村庄技能换装（免费，出征前可调整）</summary>
+            {byStance(d.heroes).map((hero) => (
+              <Loadout
+                key={hero.id + ":" + hero.level + ":" + hero.skillIds?.join(",")}
+                game={game}
+                id={hero.id}
+                send={dispatch}
+              />
+            ))}
+          </details>
+        )}
       {formal &&
         day.phase === "preparationComplete" &&
         !pendingChoice &&
-        !d.finalBattleProvisions && <PartyReadiness game={game} send={dispatch} />}
+        !d.finalBattleProvisions && (
+          <>
+            <PartyReadiness game={game} send={dispatch} />
+            <DungeonStanceOrder game={game} dispatch={dispatch} />
+          </>
+        )}
       {drawn && gear.length > 0 ? (
         <div role="alert" className="gear-warning">
           <h4>抽牌时有技能尚未装回</h4>
@@ -548,7 +644,11 @@ export function HamletEventSection({
         >
           {d.hamlet.finalPreparation ? (
             <div>
-              <p>最后四天准备已完成。继续准备最终战补给与形态。</p>
+              <p>
+                {d.finalBattleProvisions
+                  ? "已出征 · 技能与姿态已锁定，各场连续战斗之间无法补员。"
+                  : "开始准备最终战补给后将锁定技能与姿态，请先确认全队装备。"}
+              </p>
               {!d.finalBattleProvisions && (
                 <button
                   disabled={gear.length > 0 || !!pendingChoice}
@@ -562,10 +662,17 @@ export function HamletEventSection({
                   掷最终战补给骰
                 </button>
               )}
-              {d.finalBattleProvisions === "ready" && <p>最终战补给已就绪，等待开战。</p>}
+              {d.finalBattleProvisions === "ready" && (
+                <p>
+                  最终战补给已就绪 ·{" "}
+                  {provisionGroups(d.explorationSetup?.provisions ?? [])
+                    .groups.map((g) => g.label + " " + g.items.length)
+                    .join(" · ")}
+                </p>
+              )}
               {d.finalBattleProvisions === "ready" && !d.finalFormSequence && (
                 <button onClick={() => dispatch({ type: "prepareFinalBattleForms" })}>
-                  准备最终战形态流程
+                  确认补给，查看迎战顺序
                 </button>
               )}
               {sequence && (
@@ -583,7 +690,7 @@ export function HamletEventSection({
                     <button
                       onClick={() => dispatch({ type: "deployFinalBattleForm", startBattle: true })}
                     >
-                      部署并开始当前形态
+                      部署并开始第一战
                     </button>
                   )}
                 </div>

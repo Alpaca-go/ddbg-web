@@ -23,9 +23,20 @@ export function TabletopStatusList({
   if (!stacks.length) {
     return <p className="tt-detail__muted muted">无状态堆叠</p>;
   }
+  const groups = stacks
+    .map((s, i) => ({ s, i, key: formatStatusStack(s) }))
+    .filter((r, i, rows) => rows.findIndex((t) => t.key === r.key) === i);
+  const buffs = stacks.filter((s) => s.kind === "buff");
   return (
     <ul className="tt-detail__status-list" {...(testId ? { "data-testid": testId } : {})}>
-      {stacks.map((stack, index) => {
+      {buffs.length > 1 && (
+        <li>
+          增益 {buffs.length} 堆 · 当前自身暴击值 +{buffs.length} · 最早在{" "}
+          {Math.min(...buffs.map((b) => b.remaining))} 次本人回合开始后到期
+        </li>
+      )}
+      {groups.map(({ s: stack, i: index, key }) => {
+        const count = stacks.filter((s) => formatStatusStack(s) === key).length;
         const tone = iconBadgeTone(stack.kind, "effect");
         const tip = formatStatusStack(stack) + "\n" + conditionNote(stack.kind, sources, entityId);
         return (
@@ -42,6 +53,12 @@ export function TabletopStatusList({
           >
             <StatusImage kind={stack.kind} />
             {formatStatusStack(stack)}
+            {count > 1 && " × " + count + " 堆"}
+            {stack.kind === "buff"
+              ? " · 自身暴击值 +" + count
+              : stack.kind === "debuff"
+                ? " · 敌人攻击自己时暴击值 +" + count
+                : null}
             {focus?.index === index && (
               <ConditionPopover
                 rect={focus.rect}

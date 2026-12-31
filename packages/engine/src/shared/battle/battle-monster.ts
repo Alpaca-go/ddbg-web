@@ -25,15 +25,10 @@ import {
 } from "../../../../data/src/core/bosses/mammoth-cyst/mammoth-cyst";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { isInvokingMonster } from "../../core/rooms/ruins-08-invocation-chamber-battle";
-import {
-  distance,
-  rejectBattleCommand,
-  writeResolution,
-  skillTargetView,
-  type BattleEntity,
-} from "./battle";
+import { rejectBattleCommand, writeResolution, skillTargetView, type BattleEntity } from "./battle";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
+import { monsterAttackContexts } from "./monster-forecast";
 import { playMonsterSkillTargets } from "./battle-monster-targets";
 import { readPrintedTargets, resolveMonsterAttackEffects } from "../../core/heroes/hero-skill";
 import type {
@@ -296,46 +291,9 @@ export function resolveMonsterSkillAction(
   const count = readPrintedTargets(attack.view);
   if (count.kind === "exact" && count.max > 1)
     return playMonsterSkillTargets(flow, state, command, actor, target, card, count.max, resume);
-  const areaDistance = distance(battle.areas, actor.areaId, target.areaId);
-  if (areaDistance === null) return rejectBattleCommand(state, "英雄目标区域不可达");
-  const heights = { low: 0, normal: 1, high: 2 };
-  const actorArea = battle.areas.find((entry) => entry.id === actor.areaId)!;
-  const targetArea = battle.areas.find((entry) => entry.id === target.areaId)!;
-  // MonsterCombatState 不含英雄专用的压力 / 形态 / 姿态字段。
-  const combat: MonsterCombatState = {
-    actor: {
-      id: actor.id,
-      wounds: actor.wounds,
-      ...(actor.buffStacks === undefined ? {} : { buffStacks: actor.buffStacks }),
-      ...(actor.shuffleResist === undefined ? {} : { shuffleResist: actor.shuffleResist }),
-    },
-    target: skillTargetView(target, battle),
-    areaDistance,
-    ...(battle.areas.some((area) => area.id === target.areaId && area.monsterAttackAccuracyBonus)
-      ? { roomAccuracyBonus: 1 as const }
-      : {}),
-    light: battle.light,
-    targetAreaLower: heights[actorArea.elevation] > heights[targetArea.elevation],
-    guardedHeroOmitted:
-      !target.guard &&
-      battle.entities.some((entry) => entry.side === "hero" && !entry.dead && entry.guard),
-    untargetedHeroesBesideTarget: battle.entities
-      .filter(
-        (entry) =>
-          entry.side === "hero" &&
-          !entry.dead &&
-          entry.id !== target.id &&
-          entry.areaId === target.areaId,
-      )
-      .map((entry) => ({ ...entry, stress: entry.stress! })),
-    ...(command.shuffleChoice === undefined ? {} : { shuffleChoice: command.shuffleChoice }),
-    threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
-    roomDamageBonus: warrensRoomAttackBonus(state, actor.id),
-    stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
-    questMonsterCritBonus:
-      alphaSwineCritBonus(state.dungeon, card.id) +
-      warrensStygianBossCritBonus(state.dungeon, card.id),
-  };
+  const targetPlan = monsterAttackContexts(state, battle, actor, target, card, 1, command);
+  if (typeof targetPlan === "string") return rejectBattleCommand(state, targetPlan);
+  const combat = targetPlan.contexts[0]!;
   const needsChoice =
     command.shuffleChoice === undefined && needsMonsterSkillShuffleChoice(card, command.skillSlot);
   const probe = resolveMonsterSkill(

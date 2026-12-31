@@ -21,7 +21,7 @@ it("回合开始前的免费补给提示排除任务药水和工具，普通药�
     expect(
       battleStep({ ...battle, pending, provisions: [...provisions, { id: "p", face: "potion" }] })
         .hint,
-    ).toContain("可先免费使用补给");
+    ).toContain("可先使用补给（不耗行动）");
   }
 });
 

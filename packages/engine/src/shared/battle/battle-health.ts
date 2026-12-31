@@ -112,6 +112,10 @@ export function applySkillHealth(
     rollEvents.push(
       ...rolled.steps.map((step): GameEvent => ({
         type: "heroHealthResolved",
+        origin: {
+          source: step.effect.source,
+          ...(step.effect.passiveKey ? { trigger: step.effect.passiveKey } : {}),
+        },
         entityId: step.effect.entityId,
         effect: step.effect.effect,
         resolution: step.resolution,
@@ -179,6 +183,10 @@ export function applySkillHealth(
       ...result.steps.map((step): GameEvent => ({
         type: "heroHealthResolved",
         message: "已按有序生命效果结算英雄伤口与死门",
+        origin: {
+          source: step.effect.source,
+          ...(step.effect.passiveKey ? { trigger: step.effect.passiveKey } : {}),
+        },
         entityId: step.effect.entityId,
         effect: step.effect.effect,
         resolution: step.resolution,

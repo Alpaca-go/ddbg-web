@@ -34,7 +34,7 @@ import type { FlowPhaseId } from "./phase/flow-phase";
 import { TabletopDetailPanel } from "./sections/tabletop-detail-panel";
 import { FormalBattleInitiative } from "./sections/formal-battle-initiative";
 import { usePlayers } from "../shared/table-players";
-import { handoff } from "../dungeon-sandbox/handoff";
+import { handoff, responsibleHero } from "../dungeon-sandbox/handoff";
 import { TabletopPartyColumn } from "./sections/tabletop-party-column";
 import { TabletopTopBar } from "./sections/tabletop-top-bar";
 import { createFormalDisplayState, formalDetailIsValid } from "./phase/formal-display-state";
@@ -110,6 +110,8 @@ export function TabletopFormalShell({
   const storeGame = useDungeonStore((s) => s.game);
   const send = useDungeonStore((s) => s.dispatch);
   const quickBattle = useDungeonStore((s) => s.quickBattle);
+  const autoDraw = useDungeonStore((s) => s.autoDraw);
+  const safeStart = useDungeonStore((s) => s.safeStart);
   const quickSummary = useDungeonStore((s) => s.quickSummary);
   const table = usePlayers((s) => s.table);
   const journal = useDungeonStore((s) => s.journal);
@@ -194,8 +196,10 @@ export function TabletopFormalShell({
     detailTrigger.current =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }, []);
+  const partyClick = useRef<((id: string) => boolean) | null>(null);
   const selectHero = useCallback(
     (heroId: string) => {
+      if (partyClick.current?.(heroId)) return;
       rememberTrigger();
       dispatchUi({ type: "selectHero", heroId });
     },
@@ -276,10 +280,18 @@ export function TabletopFormalShell({
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
   const canReplay = useDungeonStore((s) => !!s.questStart);
 
+  const decisionActor = (engineGame && responsibleHero(engineGame)) || undefined;
   const formalUiApi = useMemo(
     () => ({
+      partyClick,
+      seats: journal.seats ?? engineGame?.dungeon?.heroes.map((h) => h.id) ?? [],
+      autoDraw,
+      safeStart,
+      decisionActor,
+      owners: currentPlayer?.owners,
       currentOwner: currentPlayer?.owner,
       quests: journal.quests,
+      lastBattle: journal.last,
       selectBattleEntity,
       selectRoomCard,
       selectRoomNode,
@@ -288,8 +300,15 @@ export function TabletopFormalShell({
       conditions: journal.conditions,
     }),
     [
+      decisionActor,
+      engineGame,
+      journal.seats,
+      autoDraw,
+      safeStart,
+      currentPlayer?.owners,
       currentPlayer?.owner,
       journal.quests,
+      journal.last,
       selectBattleEntity,
       selectRoomCard,
       selectRoomNode,
@@ -332,9 +351,13 @@ export function TabletopFormalShell({
   const lastEvent = storeEvents.at(-1);
   const step =
     engineGame?.battle &&
-    (lastEvent?.type === "commandRefused" && lastEvent.blockedDisplacement
-      ? { label: "挤出受阻", hint: "可保留进度并重试本战" }
-      : battleStep(engineGame.battle));
+    (engineGame.dungeon?.deathTrinketChoice
+      ? { label: "分配遗物", hint: "由存活英雄接收，或确认弃置" }
+      : engineGame.dungeon?.replacementPreparation
+        ? { label: "准备替补", hint: "战斗暂停，补员决定完成后继续" }
+        : lastEvent?.type === "commandRefused" && lastEvent.blockedDisplacement
+          ? { label: "挤出受阻", hint: "可保留进度并重试本战" }
+          : battleStep(engineGame.battle));
   const dungeon = engineGame?.dungeon;
   const intermission =
     engineGame && dungeon?.finalFormSequence?.status === "awaitingDeployment"
@@ -364,6 +387,7 @@ export function TabletopFormalShell({
         engineGame={engineGame}
         events={engineGame ? storeEvents : []}
         logLimit={QUEST_EVENT_LOG_LIMIT}
+        journal={journal}
         loadHistory={canReplay ? loadCampaignHistory : undefined}
         describeEvent={(event) => (engineGame ? playerEvent(engineGame, event) : event.message)}
         detailOpen={detailOpen}
@@ -400,9 +424,11 @@ export function TabletopFormalShell({
             phaseCaption={plan.party}
             heroes={state.heroes}
             activeHeroId={
-              detailOpen || flowPhase === "battle"
+              detailOpen
                 ? state.ui.activeHeroId
-                : (dungeonChoiceActor(engineGame?.dungeon) ?? state.ui.activeHeroId)
+                : flowPhase === "battle"
+                  ? (currentPlayer?.actor ?? state.heroes.find((h) => h.isCurrentActor)?.id ?? "")
+                  : (dungeonChoiceActor(engineGame?.dungeon) ?? state.ui.activeHeroId)
             }
             compact
             dataSource={beforeEmbark ? "setup" : "engine"}
@@ -437,6 +463,27 @@ export function TabletopFormalShell({
           <FormalBattleInitiative
             quick={{
               enabled: quickBattle,
+              settings: (
+                <div className="initiative-speed">
+                  <label title="仅在手动完成行动后续抽一张。可用补给、主动饰品或死门会暂停续抽。">
+                    <input
+                      type="checkbox"
+                      aria-label="无资源与风险时自动抽先攻"
+                      checked={autoDraw}
+                      onChange={(e) => useDungeonStore.setState({ autoDraw: e.target.checked })}
+                    />
+                    安全时续抽先攻
+                  </label>
+                  <label title="手动抽先攻时，全队满血、零压力、无流血腐蚀且光照已满时，跳过起手补给；仍可随时关闭。">
+                    <input
+                      type="checkbox"
+                      checked={safeStart}
+                      onChange={(e) => useDungeonStore.setState({ safeStart: e.target.checked })}
+                    />
+                    全员无损时跳过补给
+                  </label>
+                </div>
+              ),
               summary: quickSummary,
               change: (enabled) =>
                 useDungeonStore.setState({ quickBattle: enabled, quickSummary: "" }),

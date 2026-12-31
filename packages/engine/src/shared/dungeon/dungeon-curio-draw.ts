@@ -130,7 +130,13 @@ export function drawCurio(
     },
     `${fromRoom ? "房间 Curio" : heroId} ${protectedCard ? `先弃 ${tokenId}，忽略已核实负面效果；` : "未用 Torch；"}抽到 ${cardId} ${card.name}（印刷 p${card.source.page}）`,
     undefined,
-    { kind: "curioDraw", actorId: heroId!, card: card.name, protected: protectedCard },
+    {
+      kind: "curioDraw",
+      actorId: heroId!,
+      card: card.name,
+      protected: protectedCard,
+      startingStress: d.heroes.find((h) => h.id === heroId)?.stress,
+    },
   );
   if (fromRoom) {
     const pending = {

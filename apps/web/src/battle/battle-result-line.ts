@@ -17,6 +17,13 @@ function resultLine(
       !target.shared &&
       target.from !== undefined &&
       target.to !== undefined &&
+      r.damageDealt !== null &&
+      target.from - target.to > r.damageDealt &&
+      "额外失去 " + (target.from - target.to - r.damageDealt) + " 生命",
+    target &&
+      !target.shared &&
+      target.from !== undefined &&
+      target.to !== undefined &&
       target.from !== target.to &&
       `生命 ${target.from} → ${target.to}`,
     r.effect === "heal" && r.printedAmount !== null && "卡面治疗 " + r.printedAmount,
@@ -37,6 +44,7 @@ export function battleResultLine(
   skill: (id: string) => string,
 ) {
   const lines: string[] = [];
+  const doom = events.map((e) => e.message.match(/Impending Doom：d10=(\d+)/)?.[1]).find(Boolean);
   for (const e of events) {
     switch (e.type) {
       case "stanceChanged": {
@@ -64,9 +72,10 @@ export function battleResultLine(
           ("phase" in e && e.phase === "afterOwn") || e.roll === null ? "" : " · d10 " + e.roll;
         lines.push(
           name(e.actorId) +
+            (doom ? " · 本次选招 " + doom : "") +
             " · " +
             skill(rows[0]!.skillId) +
-            roll +
+            (doom ? roll.replace("d10", "攻击骰") : roll) +
             " → " +
             rows.map((r) => resultLine(r, name, e.battleLog)).join(" ｜ "),
         );

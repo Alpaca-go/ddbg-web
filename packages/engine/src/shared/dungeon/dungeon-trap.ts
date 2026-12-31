@@ -17,6 +17,17 @@ import { criticalStress, hasQuirk, passiveDamageWounds } from "../core/passive";
 import { createRng, rollD10 } from "../core/rng";
 import { statusProjection, statusStackProblem } from "../core/status";
 
+export function trapForecast(state: GameState, heroId: string) {
+  const d = state.dungeon,
+    hero = d?.heroes.find((h) => h.id === heroId),
+    stat = d?.battleCatalog?.heroStats.find((s) => s.id === hero?.heroStatId);
+  if (!hero || !stat?.attributesVerified || !d?.explorationSetup) return;
+  const dodge =
+    stat.dodge +
+    lightHeroDodgeBonus(d.explorationSetup.light) +
+    trapReflexModifiers(hero).reduce((sum, mod) => sum + mod.value, 0);
+  return { dodge, accuracy: 8, critical: 2, hit: Math.min(10, Math.max(2, 8 - dodge)) };
+}
 /** 官方 环境攻击只结算掷探索骰的英雄。 */
 export function resolveDungeonTrap(
   completeDungeonHazard: typeof CompleteHazard,
@@ -72,16 +83,13 @@ export function resolveDungeonTrap(
   const rng = createRng(state.seed);
   for (let i = 0; i < d.cursor; i++) rng.next();
   const roll = rollD10(rng);
-  const dodge =
-    stat.dodge +
-    lightHeroDodgeBonus(config.light) +
-    trapReflexModifiers(hero).reduce((sum, mod) => sum + mod.value, 0);
+  const { dodge, accuracy, critical: crit } = trapForecast(state, heroId)!;
   const defence = defenceTrinketReaction(
     d,
     heroId,
     roll,
-    8 - dodge,
-    roll <= 2 ? "crit" : roll <= 8 - dodge ? "hit" : "miss",
+    accuracy - dodge,
+    roll <= crit ? "crit" : roll <= accuracy - dodge ? "hit" : "miss",
   );
   const critical = defence.outcome === "crit";
   const hit = critical || defence.outcome === "hit";

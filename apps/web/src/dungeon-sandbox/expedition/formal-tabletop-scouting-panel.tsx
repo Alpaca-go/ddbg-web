@@ -1,3 +1,6 @@
+import { useDungeonStore } from "../store";
+import { dungeonChoiceActor } from "../../shared/dungeon-choice-actor";
+import { useTabletopFormalUi as usePartyControls } from "../../tabletop/tabletop-formal-ui-context";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { ExplorationRolls, rollLabel } from "./exploration-dice";
 import { AreaEffects } from "../../battle/area-effects";
@@ -39,6 +42,7 @@ import { provisionTallyLine } from "./provision-tally";
 import { CurioRowItem } from "./curio-row-item";
 import type { CurioCard } from "../../../../../packages/data/src/shared/curios/curio";
 import type { DungeonViewProps } from "../view-props";
+import { CurioRisk } from "../../shared/condition-advice";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
 import {
@@ -47,6 +51,7 @@ import {
   ScoutingPendingChoice,
   ScoutingProvisionFieldset,
   ScoutingRoomResolutionNotice,
+  ScoutingRoomEntryActions,
   formatConditionsLine,
   formatStatusStacksLine,
 } from "./scouting-shared-blocks";
@@ -167,7 +172,24 @@ export function FormalTabletopScoutingPanel({
 }: Pick<DungeonViewProps, "game" | "dispatch" | "events" | "commands"> & {
   readonly pendingChoice: PendingChoice | null | undefined;
 }) {
-  const [provisionTarget, setProvisionTarget] = useState("hero-0");
+  const acting = dungeonChoiceActor(game.dungeon);
+  const [selectedReceiver, pickReceiver] = useState<{ actor: string | undefined; id: string }>();
+  const provisionTarget =
+    selectedReceiver?.actor === acting && selectedReceiver
+      ? selectedReceiver.id
+      : (acting ?? "hero-0");
+  const setProvisionTarget = (id: string) => pickReceiver({ actor: acting, id });
+  const partyClick = usePartyControls()?.partyClick;
+  useLayoutEffect(() => {
+    if (!partyClick) return;
+    partyClick.current = (id) => {
+      pickReceiver({ actor: acting, id });
+      return false;
+    };
+    return () => {
+      partyClick.current = null;
+    };
+  }, [partyClick, acting]);
   const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
   const d = game.dungeon!;
 
@@ -197,7 +219,8 @@ export function FormalTabletopScoutingPanel({
   );
 
   const eventLine = events.map((event) => playerEvent(game, event)).join("；");
-  const result = explorationResult(game, events);
+  const log = useDungeonStore((s) => s.eventLog);
+  const result = explorationResult(game, events, log);
 
   return (
     <div className="tt-scouting-tabletop panel">
@@ -221,6 +244,14 @@ export function FormalTabletopScoutingPanel({
             战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
           </p>
         )}
+        {d.phase === "awaitingRoom" &&
+          !pendingChoice &&
+          d.rooms.some((r) => r.revealed && r.id === d.position && r.kind === "trap") && (
+            <p>
+              陷阱房 · 每人分配 {d.explorationSetup?.dungeonLevel}{" "}
+              点到伤口或压力。不能用工具抵消，再次进入仍会触发。
+            </p>
+          )}
         {pendingBlock}
         {events.at(-1)?.type === "commandRefused" && (
           <p role="alert">{playerText(game, events.at(-1)!.message)}</p>
@@ -241,7 +272,13 @@ export function FormalTabletopScoutingPanel({
         {d.phase === "blockedPressure" && (
           <button onClick={() => dispatch({ type: "resolveDungeonPressure" })}>恢复意志检定</button>
         )}
-        <ScoutingRoomResolutionNotice d={d} alertStyle />
+        <ScoutingRoomEntryActions
+          d={d}
+          currentRoom={d.rooms.find((r) => r.id === d.position)}
+          pendingChoice={pendingChoice}
+          dispatch={dispatch}
+        />
+        <ScoutingRoomResolutionNotice d={d} alertStyle log={log} />
         {d.roomCards?.active &&
           (() => {
             const active = d.roomCards.active;
@@ -264,6 +301,7 @@ export function FormalTabletopScoutingPanel({
             const stygianCard = readActiveStygianRoom(d);
             const label = stygianCard ? `${stygianCard.name} · Stygian` : roomCard.name;
             const layout = roomLayoutPreview(active.tileId);
+            const presence = areas.filter((a) => a.feelingThePresence);
             const expansion = layout && !["ruins", "darkest"].includes(layout.location);
             return (
               <div className="panel" data-testid="dungeon-room-card">
@@ -301,10 +339,19 @@ export function FormalTabletopScoutingPanel({
                   </div>
                 </div>
                 {areas.map((area) => {
+                  const same =
+                    area.feelingThePresence && !expansion
+                      ? presence.filter(
+                          (a) =>
+                            a.feelingThePresenceStressPerNegativeQuirk ===
+                            area.feelingThePresenceStressPerNegativeQuirk,
+                        )
+                      : [];
+                  if (same.length && same[0] !== area) return null;
                   const terrain = expansion ? areaTerrain(game, area) : undefined;
                   return (
                     <div className="room-danger" key={area.id}>
-                      <strong>{area.id} 区</strong>
+                      <strong>{same.length ? same.map((a) => a.id).join("、") : area.id} 区</strong>
                       {terrain ? (
                         [...terrainNotes(terrain), terrain.benefit].map(
                           (note) => note && <p key={note}>{note}</p>,
@@ -320,18 +367,6 @@ export function FormalTabletopScoutingPanel({
                     </div>
                   );
                 })}
-                {!roomCard.boss &&
-                  active.tileId &&
-                  !(d.darkest ? d.darkest.ordinaryDeployment : d.monsterPool?.active) && (
-                    <button onClick={() => dispatch({ type: "prepareDungeonMonsters" })}>
-                      {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
-                    </button>
-                  )}
-                {active.tileId && d.darkest?.ordinaryDeployment && (
-                  <button onClick={() => dispatch({ type: "startDungeonBattle" })}>
-                    进入房间战斗
-                  </button>
-                )}
                 {d.monsterPool?.active && (
                   <div data-testid="dungeon-monsters">
                     <h3>守卫 · {d.monsterPool.active.monsters.length} 名</h3>
@@ -358,17 +393,12 @@ export function FormalTabletopScoutingPanel({
                           )
                         : "进入后按当前站位部署，战斗结束后再结算房间。"}
                     </p>
-                    <button
-                      disabled={!!pendingChoice}
-                      onClick={() => dispatch({ type: "startDungeonBattle" })}
-                    >
-                      进入房间战斗
-                    </button>
                   </div>
                 )}
               </div>
             );
           })()}
+        {activeCurio && !pendingChoice && <CurioRisk game={game} />}
         {activeCurioCard && activeCurio && (
           <CurioBlock
             card={activeCurioCard}

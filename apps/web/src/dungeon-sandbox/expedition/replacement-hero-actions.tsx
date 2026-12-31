@@ -1,4 +1,4 @@
-import type { DungeonState } from "@ddbg/engine";
+import { stagecoachRoster, type DungeonState } from "@ddbg/engine";
 import type { DungeonViewProps } from "../view-props";
 
 export function replacementHeroActionsVisible(d: DungeonState): boolean {
@@ -39,7 +39,10 @@ export function ReplacementHeroActions({
           disabled={!!d.deathTrinketChoice || !!d.replacementPreparation || !!d.campaignFailure}
           onClick={() => dispatch({ type: "prepareReplacementHero" })}
         >
-          准备驿站替补
+          {stagecoachRoster(game)?.remaining === 0 &&
+          (!!d.battleCatalog || d.waitingHeroTokens === 0)
+            ? "驿站已无替补，查看战败结算"
+            : "准备驿站替补"}
         </button>
       )}
       {preparedCount > 0 && (

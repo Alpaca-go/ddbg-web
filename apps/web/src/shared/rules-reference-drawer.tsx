@@ -154,6 +154,23 @@ export function RulesReferenceDrawer({
 }) {
   const [category, setCategory] = useState<RulesCategoryId>("all");
   const [query, setQuery] = useState("");
+  const help = [
+    {
+      terms: /死门|死亡|零血|death/i,
+      title: "死门与脱离",
+      text: "生命降到 0 进入死门，仍能行动。在死门再受伤要掷死门骰，可能阵亡。恢复至少 1 点生命才会脱离。流血与腐蚀在回合开始结算，可在起手补给时清除。",
+    },
+    {
+      terms: /高地|低地|高度|射程|high ground/i,
+      title: "高低地与射程",
+      text: "高地高于平地，平地高于低地。从高处向低处使用技能时，精准 +1，射程上限 +1，原射程仍可选。对友方也适用。从低处打高处没有额外惩罚。",
+    },
+    {
+      terms: /末日|doom|黑暗之心/i,
+      title: "末日骰 · Impending Doom",
+      text: "黑暗之心的公开骰面决定下一招。每次行动后重掷，点数可升可降。首领动态显示当前骰面和招式。",
+    },
+  ].filter((row) => row.terms.test(query.trim()));
 
   const drawer = useRef<HTMLDialogElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -309,7 +326,13 @@ export function RulesReferenceDrawer({
             </div>
 
             <div className="rules-drawer__body" role="region" aria-label="图标条目" tabIndex={0}>
-              {groups.length === 0 ? (
+              {help.map((row) => (
+                <section key={row.title}>
+                  <h3>{row.title}</h3>
+                  <p>{row.text}</p>
+                </section>
+              ))}
+              {groups.length === 0 && !help.length ? (
                 <p className="rules-drawer__empty">未找到匹配的图标或规则条目。</p>
               ) : (
                 groups.map((group) => (

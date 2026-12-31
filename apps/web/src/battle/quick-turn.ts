@@ -12,13 +12,15 @@ export function nextQuickStep(
   before: GameState,
   command: Command,
   { state, events, pendingChoice }: ApplyResult,
+  waiveMonsterSupplies = false,
+  waiveStartSupplies = false,
+  autoDraw = false,
 ): Command | undefined {
   const { battle: b, dungeon: d } = state;
   const turn = b?.encounter?.turn;
   if (
     !b ||
     !turn ||
-    (turn.type !== "hero" && turn.type !== "monster") ||
     events.some((e) => e.type === "commandRefused") ||
     d?.pending ||
     d?.campaignFailure ||
@@ -33,13 +35,44 @@ export function nextQuickStep(
   )
     return;
   const supplies = b.provisions?.some((p) => battleProvisionEffects(p).length > 0);
+  if (
+    autoDraw &&
+    turn.type === "awaitingInitiative" &&
+    command.type !== "drawInitiative" &&
+    !pendingChoice &&
+    !b.pending &&
+    !supplies &&
+    !coreTrinketFreeActions(state).some((a) => !a.problem) &&
+    before.battle?.encounter
+  ) {
+    const source = before.battle.encounter.turn;
+    if (
+      (source.type === "hero" || source.type === "monster") &&
+      !b.entities.some(
+        (h) => h.side === "hero" && !h.dead && h.life !== undefined && h.wounds >= h.life,
+      )
+    )
+      return { type: "drawInitiative" };
+  }
+  if (turn.type !== "hero" && turn.type !== "monster") return;
   if (command.type === "drawInitiative") {
     // 唯一可以代为确认的窗口。即使补给主效果已满，仍可能主动使用并触发被动。
     const pending = b.pending;
+    if (turn.type === "hero") {
+      // 无补给也要让玩家看清即将到来的死门风险。普通跳伤无需额外确认。
+      const hero = b.entities.find((e) => e.id === turn.actorId);
+      const damage =
+        hero?.statusStacks?.reduce(
+          (sum, s) => sum + (s.kind === "bleed" || s.kind === "blight" ? (s.amount ?? 0) : 0),
+          0,
+        ) ?? 0;
+      if (hero && hero.life !== undefined && damage > 0 && hero.wounds + damage >= hero.life)
+        return;
+    }
     if (
       pending?.type !== "turnStartProvision" ||
       pending.actorId !== turn.actorId ||
-      supplies ||
+      (supplies && !waiveStartSupplies) ||
       !b.provisionWindows ||
       pendingChoice?.id !== pending.choice.id ||
       pending.choice.options.length !== 1 ||
@@ -79,7 +112,11 @@ export function nextQuickStep(
     return command.type === "prepareMonsterAction"
       ? { type: "moveMonsterToRange", actorId }
       : undefined;
-  if (supplies || coreTrinketFreeActions(state).some((action) => !action.problem)) return;
+  if (
+    (supplies && !waiveMonsterSupplies) ||
+    coreTrinketFreeActions(state).some((action) => !action.problem)
+  )
+    return;
   return {
     type: "playMonsterSkill",
     ...monsterSkillOptions,

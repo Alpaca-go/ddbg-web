@@ -90,7 +90,7 @@ const pendingSteps: Record<
   },
   turnStartProvision: {
     label: "回合开始前补给窗口",
-    hint: "可先免费使用补给，再点「结算回合开始效果」继续。",
+    hint: "可先使用补给（不耗行动），再点「结算回合开始效果」继续。",
   },
   lootReward: {
     label: "等待宝箱奖励选择",
@@ -98,7 +98,7 @@ const pendingSteps: Record<
   },
   resolveProvision: {
     label: "等待意志卡补给选择",
-    hint: "按下方意志卡提示选择补给，完成本次触发效果。",
+    hint: "自私触发 · 必须弃置一颗公共补给，物品效果不会生效。点选即弃置。",
   },
   shuffleDirection: {
     label: "等待推拉方向选择",
@@ -122,7 +122,7 @@ const pendingSteps: Record<
   },
   monsterDisplace: {
     label: "等待怪物挤占选择",
-    hint: "选择被挤出的角色及其去处，再继续当前怪物回合。",
+    hint: "先选被挤出的角色，再选相邻区域。不能被攻击的区域棋子也可能被挤出。",
   },
   monsterRetarget: {
     label: "等待重选怪物攻击目标",
@@ -192,7 +192,9 @@ export function battleStep(battle: BattleState): { readonly label: string; reado
     return battle.monsterAction.positioned
       ? {
           label: "怪物攻击",
-          hint: supplies ? "可先免费使用补给，再点「结算怪物技能」。" : "点击「结算怪物技能」。",
+          hint: supplies
+            ? "可先使用补给（不耗行动），再点「结算怪物技能」。"
+            : "点击「结算怪物技能」。",
         }
       : { label: "怪物移动", hint: "点击「怪物移动到射程」，完成本回合的定位。" };
   }

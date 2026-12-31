@@ -1,7 +1,7 @@
 import { currentHamletHero, type GameState, type CampaignJournal } from "@ddbg/engine";
 import { dungeonChoiceActor } from "../shared/dungeon-choice-actor";
 import { seatOwner, type TablePlayers } from "../shared/table-players";
-import { partyName } from "../shared/hero-name";
+import { partyName, heroName } from "../shared/hero-name";
 
 export function responsibleHero(game: GameState) {
   const d = game.dungeon,
@@ -31,6 +31,10 @@ export function handoff(game: GameState, journal: CampaignJournal, table: TableP
   const actor = id && ids.includes(id) ? id : undefined;
   const owners = new Map(ids.map((id, i) => [id, seatOwner(table, i)]));
   const name = actor && owners.get(actor);
+  const draft = game.dungeon?.replacementPreparation;
+  const incoming =
+    draft?.hero &&
+    game.dungeon?.battleCatalog?.heroStats.find((h) => h.id === draft.hero?.heroStatId);
   return {
     owners,
     seats: ids,
@@ -38,7 +42,10 @@ export function handoff(game: GameState, journal: CampaignJournal, table: TableP
     owner: name,
     text:
       name && actor
-        ? name + " · " + partyName(game, actor)
+        ? name +
+          " · " +
+          partyName(game, actor) +
+          (incoming && draft?.deadHeroId === actor ? " → " + heroName(incoming.name) : "")
         : game.battle?.pending?.type === "turnStartProvision"
           ? "全队 · 补给"
           : "全队协商",

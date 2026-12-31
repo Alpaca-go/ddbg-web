@@ -2,15 +2,17 @@ import { useId, useState } from "react";
 import {
   hamletUpgradeCost,
   currentHamletHero,
+  heroSkillSlotCount,
   readHeroProfile,
   recoveryBuildingLevel,
   upgradableBuildings,
   hamletServicePreview,
+  previewHamletSkill,
   type guildVisitPreview,
   type GameState,
   type Command,
   type blacksmithOptions,
-  type hamletActionOptions,
+  hamletActionOptions,
 } from "@ddbg/engine";
 import { heroName, partyName, playerText } from "../../shared/hero-name";
 import { CampaignIcon } from "../../card-art/campaign-art";
@@ -58,11 +60,36 @@ export function ServiceAction({
   const id = useId();
   const preview = hamletServicePreview(game, option.command);
   const warning = preview && noBenefit(preview);
+  const projected = previewHamletSkill(game, option.command);
+  const dangerous =
+    option.command.type === "visitHamletBuilding" && option.command.serviceId === "graveyardVirtue";
+  const cheaper =
+    preview && !warning && (preview.life !== undefined || preview.stress !== undefined)
+      ? hamletActionOptions(game)
+          .map((o) => hamletServicePreview(game, o.command))
+          .filter(
+            (p) =>
+              p &&
+              p.service.building === preview.service.building &&
+              p.service.effect === preview.service.effect &&
+              p.total < preview.total &&
+              p.life === preview.life &&
+              p.stress === preview.stress &&
+              p.exposure === preview.exposure,
+          )
+          .sort((a, b) => a!.total - b!.total)[0]
+      : undefined;
   const actor = partyName(game, option.command.actorId);
   const label =
     option.command.type === "passHamletDay"
       ? "跳过" + actor + "今天的行动"
-      : playerText(game, option.label);
+      : playerText(game, option.label).replace(
+          /(De)?[Bb]uff (\d+)t/g,
+          (_, negative: string | undefined, turns: string) =>
+            (negative ? "减益（被敌人攻击时对方暴击值 +1）" : "增益（自身暴击值 +1）") +
+            turns +
+            " 回合",
+        );
   return (
     <button
       type="button"
@@ -88,7 +115,26 @@ export function ServiceAction({
       }}
     >
       {icon && <CampaignIcon name={icon} />}
+      {dangerous && <b className="service-caution">压力到 10 将直接死亡</b>}
       {label}
+      {!!projected.length && (
+        <small style={{ display: "block" }}>
+          {projected
+            .map(
+              (p) =>
+                partyName(game, p.id) +
+                (p.before !== p.after ? " 压力 " + p.before + " → " + p.after : "") +
+                (p.buff ? " 增益 +" + p.buff : "") +
+                (p.debuff ? " 减益 +" + p.debuff : ""),
+            )
+            .join(" · ")}
+        </small>
+      )}
+      {cheaper && preview && (
+        <b className="service-caution">
+          相同恢复可选 {cheaper.total} 金，省 {preview.total - cheaper.total} 金
+        </b>
+      )}
       {preview && (
         <ServiceEstimate id={id} game={game} option={option} preview={preview} warning={warning} />
       )}
@@ -205,6 +251,10 @@ export function GrowthSummary({
   compact?: boolean;
 }) {
   const next = p.nextStat;
+  const currentGap = Math.max(
+    0,
+    heroSkillSlotCount(p.stat.level) - (p.skills?.filter((s) => s.equipped).length ?? 0),
+  );
   const [compare, setCompare] = useState("");
   const [inspect, show] = useState<CardInspectPayload | null>(null);
   const selected = p.skills?.find((s) => s.base.id === compare);
@@ -213,9 +263,10 @@ export function GrowthSummary({
       <strong>
         {heroName(p.stat.name)} {level(p.stat.level)} · {p.xp} XP
       </strong>
+      {currentGap > 0 && <p>当前空槽 {currentGap} 个 · 出征前补齐</p>}
       <p>
         {next
-          ? "升级英雄 · " +
+          ? (p.xp < p.prices.hero.xp ? "下一级预览（经验不足） · " : "升级英雄 · ") +
             p.prices.hero.xp +
             " XP + " +
             p.prices.hero.gold +
@@ -226,7 +277,17 @@ export function GrowthSummary({
             " · 闪避 " +
             p.stat.dodge +
             " → " +
-            next.dodge
+            next.dodge +
+            " · 技能槽 " +
+            heroSkillSlotCount(p.stat.level) +
+            " → " +
+            heroSkillSlotCount(next.level) +
+            "，届时需补选 " +
+            Math.max(
+              0,
+              heroSkillSlotCount(next.level) - (p.skills?.filter((s) => s.equipped).length ?? 0),
+            ) +
+            " 招"
           : "英雄已达最高等级"}
       </p>
       <p>
@@ -267,11 +328,55 @@ export function GrowthSummary({
   );
 }
 
+function repeated(game: GameState, option: SmithOption) {
+  const prior = currentHamletHero(game)?.nextQuestSkillUpgrades?.find(
+    (u) => u.originalSkillId === option.original.id,
+  );
+  return prior?.temporarySkillId === option.upgraded.id;
+}
+export function ForgePurchase({
+  game,
+  option,
+  enabled,
+  send,
+}: {
+  game: GameState;
+  option: SmithOption;
+  enabled: boolean;
+  send: Send;
+}) {
+  const same = repeated(game, option);
+  const warning =
+    "已预约 " + option.original.name + " " + level(option.upgraded.level) + " · 本次等级不变";
+  return (
+    <button
+      disabled={!enabled || game.dungeon!.gold < option.cost}
+      type="button"
+      className="campaign-primary"
+      aria-label={option.label}
+      aria-description={same ? warning : undefined}
+      onClick={() => {
+        if (
+          !same ||
+          window.confirm(
+            warning + "。仍要再付 " + option.cost + " 金并占用今日铁匠和本人的行动吗？",
+          )
+        )
+          send(option.command);
+      }}
+    >
+      {same && <b className="service-caution">{warning}</b>}
+      {option.label}
+    </button>
+  );
+}
 function Forge({
+  game,
   options,
   send,
   enabled,
 }: {
+  game: GameState;
   options: SmithOption[];
   send: Send;
   enabled: boolean;
@@ -292,6 +397,7 @@ function Forge({
             aria-pressed={choice === o}
           >
             <SkillEmblem id={o.original.id} />
+            {repeated(game, o) && "已预约 · "}
             {o.original.name} {level(o.original.level)} → {level(o.upgraded.level)}
           </button>
         ))}
@@ -300,14 +406,7 @@ function Forge({
         <SkillComparison label="归还卡" skill={choice.original} inspect={show} />
         <SkillComparison label="临时强化" skill={choice.upgraded} inspect={show} />
       </div>
-      <button
-        disabled={!enabled}
-        type="button"
-        className="campaign-primary"
-        onClick={() => send(choice.command)}
-      >
-        {choice.label}
-      </button>
+      <ForgePurchase game={game} option={choice} enabled={enabled} send={send} />
       <CardInspectModal payload={inspect} onClose={() => show(null)} />
     </div>
   );
@@ -350,7 +449,7 @@ export function BuildingService({
         </header>
       )}
       {id === "guild" && p && <GrowthSummary profile={p} />}
-      {id === "blacksmith" && <Forge options={smith} send={send} enabled={!blocked} />}
+      {id === "blacksmith" && <Forge game={game} options={smith} send={send} enabled={!blocked} />}
       {id === "stagecoach" && <Stagecoach game={game} />}
       {id === "sanitarium" && current && (
         <>

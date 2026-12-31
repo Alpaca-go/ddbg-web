@@ -2,7 +2,14 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { CampaignJournal } from "@ddbg/engine";
 
 export type TabletopFormalUiApi = {
+  readonly partyClick?: { current: ((id: string) => boolean) | null };
+  readonly seats?: readonly string[];
+  readonly autoDraw?: boolean;
+  readonly safeStart?: boolean;
+  readonly decisionActor?: string | undefined;
+  readonly owners?: ReadonlyMap<string, string | undefined> | undefined;
   readonly currentOwner?: string | undefined;
+  readonly lastBattle?: CampaignJournal["last"];
   readonly quests?: CampaignJournal["quests"];
   readonly conditions?: CampaignJournal["conditions"];
   readonly battleActionHost: HTMLDivElement | null;

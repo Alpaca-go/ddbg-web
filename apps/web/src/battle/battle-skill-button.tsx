@@ -76,7 +76,9 @@ export function BattleSkillButton({
           positions.length > 0 && (
             <span className="ability-ranks" aria-hidden="true">
               {HERO_SKILL_STANCE_DISPLAY_ORDER.map((id) => (
-                <i key={id} data-lit={positions.includes(id)} data-current={id === stance} />
+                <i key={id} data-lit={positions.includes(id)} data-current={id === stance}>
+                  {stanceLabelZh(id).slice(0, 1)}
+                </i>
               ))}
             </span>
           )

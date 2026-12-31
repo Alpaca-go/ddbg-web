@@ -279,3 +279,59 @@
     padding: 5px 7px;
   }
 }
+
+.camp-choice > div > div {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.camp-choice footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.camp-choice button {
+  font-size: 13px;
+}
+.day-pass button,
+.first-keys {
+  font-size: 13px;
+}
+
+.camp-choice > div > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.camp-choice .point-controls {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.tt-root--formal .camp-choice .point-controls button {
+  margin: 0;
+  padding: 6px 7px;
+  min-height: 32px;
+}
+
+.expedition-ledger > button small {
+  display: block;
+  line-height: 1.4;
+  color: #d3b791;
+}
+.expedition-ledger > .estate-risk {
+  display: block;
+  font-size: 13px;
+}
+.trap-allocation button small {
+  display: block;
+  color: #e1ccab;
+}
+.tt-scouting-tabletop__decisions > button {
+  padding: 9px 15px;
+  color: #ffdfa2;
+}
+.tt-root .stance-order .swap-stance[aria-pressed="true"] {
+  outline: 2px solid #eecc84;
+}

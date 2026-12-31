@@ -107,6 +107,8 @@ export function canSetEquippedSkills(
     !d ||
     state.battle ||
     d.phase !== "inHamlet" ||
+    d.finalBattleProvisions ||
+    d.finalFormSequence ||
     d.hamletReturn?.phase !== "complete" ||
     d.pending ||
     d.hamlet?.phase === "eventBlocked" ||

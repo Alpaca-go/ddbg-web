@@ -26,6 +26,7 @@ export function BattleMonsterControls({
   optionalActions,
   monsterCard,
   monsterSkill,
+  intended,
   entityName,
   send,
 }: {
@@ -38,9 +39,12 @@ export function BattleMonsterControls({
   readonly optionalActions: readonly string[];
   readonly monsterCard: DisplayMonsterCard | undefined;
   readonly monsterSkill: (MonsterSkillView & { readonly name?: string | undefined }) | undefined;
+  readonly intended?: readonly string[] | undefined;
   readonly entityName: (id: string) => string;
   readonly send: (command: Command) => void;
 }) {
+  const rule = monsterSkill?.rules;
+  const attack = rule?.coreAttack ?? rule?.wealdAttack ?? rule?.warrensAttack;
   const target = action && battle.entities.find((e) => e.id === action.targetId);
   return (
     <>
@@ -58,8 +62,14 @@ export function BattleMonsterControls({
           </ol>
           {action && (
             <span>
+              {attack && "damage" in attack && attack.damage !== undefined && (
+                <strong>
+                  卡面伤害 {attack.damage} / 暴击 {attack.criticalDamage} · 未计修正 ·
+                </strong>
+              )}
               {action.selectionRoll === null ? "固定技能" : "选招 d10 = " + action.selectionRoll}
-              {" · "}技能 {action.skillSlot} → {entityName(action.targetId)}
+              {" · "}技能 {action.skillSlot} → {!action.positioned ? "待定位，可能波及 " : ""}
+              {intended?.length ? intended.map(entityName).join("、") : entityName(action.targetId)}
               {monsterSkill?.name && " · " + monsterSkill.name}
               {" · "}
               自身 {actor.areaId} 区

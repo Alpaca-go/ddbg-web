@@ -362,7 +362,24 @@ export function lookupTrinketHalfRule(
     name: half.name,
     level: half.level,
     face,
-    effectLines: half.effect_lines,
+    effectLines:
+      half.name === "Dark Crown" || half.name === "Solar Crown"
+        ? [
+            [
+              {
+                type: "text",
+                text:
+                  (half.name === "Dark Crown" ? "光照 ≤ 3" : "光照 ≥ 3") +
+                  " · " +
+                  (face === "inverted"
+                    ? "意志检定结果确定时，美德阈值 −2"
+                    : half.name === "Dark Crown"
+                      ? "自身压力 −9"
+                      : "自身压力 −3"),
+              },
+            ],
+          ]
+        : half.effect_lines,
   };
 }
 

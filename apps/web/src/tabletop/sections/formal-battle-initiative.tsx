@@ -1,3 +1,4 @@
+import { useBattleShortcuts } from "../../shared/battle-shortcuts";
 import { heroName } from "../../shared/hero-name";
 import type { EncounterState } from "@ddbg/engine";
 
@@ -11,7 +12,12 @@ export function FormalBattleInitiative({
   candidateIds,
   quick,
 }: {
-  readonly quick?: { enabled: boolean; summary: string; change: (enabled: boolean) => void };
+  readonly quick?: {
+    enabled: boolean;
+    settings?: import("react").ReactNode;
+    summary: string;
+    change: (enabled: boolean) => void;
+  };
   readonly fourRoundLimit?: boolean;
   readonly intermission?: { completed: number; total: number };
   readonly encounter: EncounterState | undefined;
@@ -19,6 +25,7 @@ export function FormalBattleInitiative({
   readonly candidateIds: Readonly<Partial<Record<"hero" | "monster", string>>>;
   readonly entityName: (id: string) => string;
 }) {
+  const shortcuts = useBattleShortcuts();
   if (intermission) {
     return (
       <section
@@ -65,6 +72,21 @@ export function FormalBattleInitiative({
         )}
       </div>
 
+      {quick?.enabled && quick.settings}
+      <label
+        className="first-keys"
+        title="D 先攻 · M 移动 · S 技能 · P 补给 · 数字键选技 · Esc 取消"
+      >
+        <input
+          type="checkbox"
+          checked={shortcuts.enabled}
+          onChange={(e) => shortcuts.change(e.target.checked)}
+        />{" "}
+        启用快捷键
+      </label>
+      {(!turn || (!revealed.length && encounter?.round === 1)) && (
+        <small>D 先攻 · M 移动 · S 技能 · P 补给</small>
+      )}
       <div className="tt-init__round">
         第 <strong>{encounter?.round ?? "—"}</strong>
         {fourRoundLimit ? " / 4 轮" : " 轮"}

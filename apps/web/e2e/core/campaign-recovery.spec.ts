@@ -5,6 +5,7 @@ async function enter(page: Page, seed = 15) {
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await click("前往出征准备");
   await click("抽取首趟任务");
+  await page.locator("button[data-quest]").first().click();
   await click("进入地牢");
   return click;
 }
@@ -159,22 +160,24 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   for (let i = 0; i < 3; i++)
     await page.getByTestId("dungeon-pending-choice").getByRole("button").first().click();
   await click("选择下一段探索");
-  await expect(status).toContainText("自动备份 · 第 6 步");
+  await expect(page.getByRole("button", { name: "返回探索 · Esc" })).toBeVisible();
+  await page.locator('[data-route="true"]').first().click();
+  await expect(status).toContainText("自动备份 · 第 7 步");
   await click("存档位");
   await click("自动备份");
   const dialog = page.getByRole("dialog", { name: "本机存档位" });
   await expect(dialog.locator('[data-source="draft"]')).toHaveCount(0);
-  await expect(dialog.locator('[data-source="auto"]').first()).toContainText("种子 15 · 6 步");
+  await expect(dialog.locator('[data-source="auto"]').first()).toContainText("种子 15 · 7 步");
   const other = await context.newPage();
   for (const seed of [16, 17, 18]) {
     await enter(other, seed);
     await expect(other.getByRole("status")).toContainText("自动备份 · 第 0 步");
   }
-  await expect(dialog.locator('[data-source="auto"]').first()).toContainText("种子 15 · 6 步");
+  await expect(dialog.locator('[data-source="auto"]').first()).toContainText("种子 15 · 7 步");
   await click("刷新列表");
-  await expect(dialog.locator('[data-source="draft"]')).toContainText("种子 15 · 6 步");
+  await expect(dialog.locator('[data-source="draft"]')).toContainText("种子 15 · 7 步");
   await dialog.getByRole("button", { name: "关闭", exact: true }).click();
-  await expect(status).toContainText("恢复草稿 · 第 6 步");
+  await expect(status).toContainText("恢复草稿 · 第 7 步");
   await page.reload();
   await expect(page.getByRole("button", { name: /继续上次.*种子 18/ })).toBeVisible();
   await click("恢复进度");
@@ -182,10 +185,9 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   await dialog.getByRole("checkbox", { name: /只看草稿/ }).check();
   const draft = dialog.locator("article");
   await expect(draft).toHaveCount(1);
-  await expect(draft).toContainText("种子 15 · 6 步");
+  await expect(draft).toContainText("种子 15 · 7 步");
   await draft.getByRole("button", { name: /^读取/ }).click();
-  await expect(status).toContainText("已读取恢复草稿 · 第 6 步");
-  await page.locator('[data-route="true"]').first().click();
+  await expect(status).toContainText("已读取恢复草稿 · 第 7 步");
   await click("掷探索骰并开始结算");
   await click("存档位");
   await dialog.getByLabel("战役名称").fill("宿营前");
@@ -206,8 +208,16 @@ test("两名玩家按席位接手开局补给，读档后还能修改或关闭�
   await page.getByLabel("玩家 1 昵称").fill("甲");
   await page.getByLabel("玩家 2 昵称").fill("乙");
   await click("确认分配");
-  for (const label of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "掷开局补给骰"])
+  for (const label of [
+    "前往出征准备",
+    "抽取首趟任务",
+    "进入地牢",
+    "抽取迫近威胁",
+    "掷开局补给骰",
+  ]) {
     await click(label);
+    if (label === "抽取首趟任务") await page.locator("button[data-quest]").first().click();
+  }
   const cue = page.getByTestId("player-handoff");
   await expect(cue).toHaveText("乙 · 恶女");
   await page.getByTestId("dungeon-pending-choice").getByRole("button").first().click();
@@ -240,8 +250,10 @@ test("四人补给双击和长按不能替下一位选择，修女仍可连续�
     "抽取迫近威胁",
     "掷开局补给骰",
     "火把",
-  ])
+  ]) {
     await button(name).click();
+    if (name === "抽取首趟任务") await page.locator("button[data-quest]").first().click();
+  }
   const tray = page.getByRole("region", { name: "开局补给" });
   const cue = page.getByTestId("player-handoff");
   await expect(cue).toHaveText("玩家 2 · 恶女");
@@ -280,8 +292,10 @@ test("提前回村后双击或长按不能连续升级，支付一次只升一�
     "全员同意离开",
     "核对本次任务收益",
     "兑换剩余补给并完成回村",
-  ])
+  ]) {
     await button(action).click();
+    if (action === "抽取首趟任务") await page.locator("button[data-quest]").first().click();
+  }
   const shop = button("升级铁匠（10 金）");
   const quote = page.getByRole("dialog", { name: "升级铁匠" });
   const buildings = page.getByTestId("hamlet-buildings");
@@ -339,8 +353,10 @@ test("读回入口后提前离开，村庄无收益消费可取消，跨日与�
     "前往出征准备",
     "抽取首趟任务",
     "进入地牢",
-  ])
+  ]) {
     await click(name);
+    if (name === "抽取首趟任务") await click("Scout Ahead I");
+  }
   await expect(status).toContainText("自动备份 · 第 0 步");
   await page.reload();
   await page.getByRole("button", { name: /继续上次.*进入地牢.*第 0 步/ }).click();

@@ -61,7 +61,8 @@ export function HealingReview({ party, names, locked, healing, onApply }: Props)
     })
     .sort((a, b) => Number(!!a.blocked) - Number(!!b.blocked) || a.priority - b.priority);
   const selected =
-    candidates.find((c) => !c.blocked && c.s.id === choice) ?? candidates.find((c) => !c.blocked);
+    candidates.find((c) => !c.blocked && c.s.id === choice) ??
+    (!healing ? candidates.find((c) => !c.blocked) : undefined);
   const loss = selected?.full
     ? (selected.outgoing.find((s) => s.id === replace) ?? selected.outgoing[0])
     : undefined;
@@ -78,28 +79,44 @@ export function HealingReview({ party, names, locked, healing, onApply }: Props)
     <>
       <h2>起手治疗 · {healing} 项</h2>
       <p>只统计已装备、起手姿态点亮且卡面有治疗命中值的技能。实战仍需满足距离、目标与命中条件。</p>
+      {healing > 0 && (
+        <section className="active-healers">
+          {candidates
+            .filter((c) => c.blocked === "已装备")
+            .map(({ s, i }) => (
+              <div key={s.id}>
+                <b>
+                  {heroTitles[names[i]!]} · {s.name}
+                </b>{" "}
+                · {s.reach} · 治疗 {s.healing?.amount} × {s.healing?.targets} 人
+              </div>
+            ))}
+        </section>
+      )}
       <div className="healing-options" role="group" aria-label="本队治疗技能">
-        {candidates.map(({ s, i, blocked }) => (
-          <button
-            key={s.id}
-            type="button"
-            disabled={!!blocked}
-            aria-pressed={selected?.s.id === s.id}
-            onClick={() => {
-              setChoice(s.id);
-              setReplace("");
-            }}
-          >
-            <SkillEmblem id={s.id} />
-            <b>
-              {heroTitles[names[i]!]} · {s.name}
-            </b>
-            <span>{s.stances.map((p) => stanceLabels[p]).join(" / ")}</span>
-            <small>
-              {blocked || (s.id === candidates[0]?.s.id && !healing ? "新手建议" : "可换入")}
-            </small>
-          </button>
-        ))}
+        {candidates
+          .filter((c) => c.blocked !== "已装备")
+          .map(({ s, i, blocked }) => (
+            <button
+              key={s.id}
+              type="button"
+              disabled={!!blocked}
+              aria-pressed={selected?.s.id === s.id}
+              onClick={() => {
+                setChoice(s.id);
+                setReplace("");
+              }}
+            >
+              <SkillEmblem id={s.id} />
+              <b>
+                {heroTitles[names[i]!]} · {s.name}
+              </b>
+              <span>{s.stances.map((p) => stanceLabels[p]).join(" / ")}</span>
+              <small>
+                {blocked || (s.id === candidates[0]?.s.id && !healing ? "新手建议" : "可换入")}
+              </small>
+            </button>
+          ))}
       </div>
       {selected ? (
         <section className="healing-preview" aria-label="治疗配置预览">
@@ -146,9 +163,11 @@ export function HealingReview({ party, names, locked, healing, onApply }: Props)
         </section>
       ) : (
         <p>
-          {candidates.length
-            ? "当前没有直接可换入的技能。可先解锁技能或调整姿态。"
-            : "本队没有符合条件的治疗技能。可更换英雄，也可照常出征。"}
+          {candidates.some((c) => !c.blocked)
+            ? "可点选备用技能比较换入效果。"
+            : candidates.length
+              ? "当前没有直接可换入的技能。可先解锁技能或调整姿态。"
+              : "本队没有符合条件的治疗技能。可更换英雄，也可照常出征。"}
         </p>
       )}
     </>

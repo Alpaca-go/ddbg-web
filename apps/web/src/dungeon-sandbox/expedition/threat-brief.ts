@@ -20,7 +20,7 @@ export function dungeonThreatHint(d: DungeonState) {
   if (rule.status !== "ok") return;
   switch (rule.effect) {
     case "skipCurioDrawInCurioRooms":
-      return "奇物房跳过抽卡，探索骰的奇物照常处理。";
+      return "奇物房仍判守卫，只跳过奇物抽卡。探索骰的奇物照常处理。";
     case "stressOnDungeonEntryPerHero":
       return "进入地牢时，每名英雄基础压力 +" + rule.stressDelta + "。";
     case "markOnBattleStartLowestD10":
@@ -55,7 +55,7 @@ export function dungeonThreatHint(d: DungeonState) {
             rule.buffTurns +
             " 回合和反击 " +
             rule.riposteTurns +
-            " 回合。"
+            " 回合。增益每堆暴击值 +1。反击会反弹攻击伤害，可等其回合开始移除后再出手。"
         : undefined;
     case "shriekerProvisionTheft":
       return d.shriekerBossBattles ? "尖啸魔会干扰补给获取，留意实际入池数量。" : undefined;

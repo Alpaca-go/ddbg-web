@@ -62,3 +62,6 @@
 .tt-detail__status-list .effect-symbol {
   vertical-align: middle;
 }
+.effect-tray [data-ticks]::after {
+  content: attr(data-ticks);
+}

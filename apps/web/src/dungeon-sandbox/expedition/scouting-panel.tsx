@@ -164,7 +164,9 @@ export function ScoutingPanel({
             <p data-testid="dungeon-provisions">剩余补给：{provisionTallyLine(d)}</p>
           </>
         )}
-        <DungeonStanceOrder game={game} dispatch={dispatch} />
+        {(!formal || d.hamlet?.phase !== "preparationComplete") && (
+          <DungeonStanceOrder game={game} dispatch={dispatch} />
+        )}
         {d.hamletReturn?.phase !== "awaitingReplacement" && (
           <ReplacementHeroActions game={game} dispatch={dispatch} />
         )}
@@ -197,7 +199,9 @@ export function ScoutingPanel({
           events={events}
           commands={commands}
         />
-        <DungeonStanceOrder game={game} dispatch={dispatch} />
+        {(!formal || d.hamlet?.phase !== "preparationComplete") && (
+          <DungeonStanceOrder game={game} dispatch={dispatch} />
+        )}
         <p data-testid="dungeon-checkpoint">{dungeonFlowStep(game)}</p>
         <p data-testid="dungeon-provision-count">
           公共补给（{d.explorationSetup?.provisions.length ?? 0}/16）
@@ -219,7 +223,8 @@ export function ScoutingPanel({
           aria-label="出征准备"
           data-testid="expedition-prep-inline"
         >
-          <h2>出征准备</h2>
+          <h2>开局补给</h2>
+          <small>领完补给后进入地图</small>
           {activeQuest ? (
             <QuestCardField quests={[activeQuest]} questId={activeQuest.id} readOnly />
           ) : (

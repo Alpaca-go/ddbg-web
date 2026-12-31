@@ -1,3 +1,4 @@
+import { getBossScript } from "../../core/bosses/registry";
 import type { GameState, Command, GameEvent } from "../core/command";
 import type { BattleState } from "../battle/battle";
 import type { DungeonState } from "../dungeon/dungeon";
@@ -21,10 +22,11 @@ function attendance(b: BattleState) {
 function opening(b: BattleState) {
   return {
     party: attendance(b),
-    gold: b.loot?.gold ?? 0,
+    gold: b.loot?.gold ?? b.lootPool?.gold ?? 0,
     supplies: b.provisions?.length ?? 0,
     damage: 0,
     spent: 0,
+    rescues: [] as { saved: string; by: string; round: number }[],
   };
 }
 type Opening = ReturnType<typeof opening>;
@@ -36,9 +38,10 @@ function report(start: Opening, b: BattleState, step: number) {
     room: b.roomName,
     round: b.encounter!.round,
     outcome: turn.type === "finished" ? turn.outcome : ("halted" as const),
-    gold: (b.loot?.gold ?? 0) - start.gold,
+    gold: (b.loot?.gold ?? b.lootPool?.gold ?? 0) - start.gold,
     supplies: (b.provisions?.length ?? 0) - start.supplies,
     damage: start.damage,
+    rescues: start.rescues,
     spent: start.spent,
     party: start.party.flatMap((old) => {
       const now = end.find((h) => h.id === old.id);
@@ -58,16 +61,31 @@ function report(start: Opening, b: BattleState, step: number) {
     }),
   };
 }
+type Balance = { curio: number; exchange: number; battle: number; other: number; cost: number };
+type Loss = {
+  id: string;
+  name: string;
+  step: number;
+  where: string;
+  cause: string;
+  successor?: string;
+};
 export type CampaignJournal = {
+  readonly losses?: readonly Loss[];
+  readonly finals?: readonly (ReturnType<typeof report> & { form: string })[];
+  readonly balance?: Balance;
   readonly conditions?: StatusOrigins | undefined;
   /** 建队席位对应的当前英雄。换位不换玩家，补员按确认的替换关系接手。 */
   readonly seats?: readonly string[];
   readonly quests: readonly {
+    readonly step?: number;
+    readonly balance?: Balance;
     readonly act: number;
     readonly name: string;
     readonly xp: number;
     readonly cleared: number;
     readonly boss: DungeonState["activeBossThreatScriptId"];
+    readonly bossName?: string | undefined;
     readonly bossVictory: boolean;
   }[];
   readonly current?: Opening;
@@ -114,21 +132,103 @@ export function updateCampaignJournal(
     if (seats !== previous || (!journal.seats && seats.some((id, i) => d.heroes[i]?.id !== id)))
       journal = { ...journal, seats };
   }
+  const delta = d.gold - (before.dungeon?.gold ?? d.gold);
+  if (delta) {
+    const key =
+      delta < 0
+        ? "cost"
+        : command.type === "finishReturnToHamlet"
+          ? "exchange"
+          : events.some((e) => e.type === "dungeonUpdated" && e.report?.kind === "curioGold")
+            ? "curio"
+            : before.battle
+              ? "battle"
+              : "other";
+    const balance = journal.balance ?? { curio: 0, exchange: 0, battle: 0, other: 0, cost: 0 };
+    journal = { ...journal, balance: { ...balance, [key]: balance[key] + delta } };
+  }
+  const identify = (h: DungeonState["heroes"][number]) =>
+    d.battleCatalog?.heroStats.find((s) => s.id === h.heroStatId)?.name ?? h.id;
+  const newlyLost = d.heroes.filter((h) => {
+    const old = before.dungeon?.heroes.find((t) => t.id === h.id);
+    if (!old || old.dead || before.battle?.entities.some((e) => e.id === h.id && e.dead))
+      return false;
+    return h.dead || b?.entities.some((e) => e.side === "hero" && e.dead && e.id === h.id);
+  });
+  if (newlyLost.length) {
+    const attack = before.battle?.monsterAction;
+    const card = before.battle?.entities.find((e) => e.id === attack?.actorId)?.monsterCardId;
+    const ability = before.battle?.monsters
+      ?.find((c) => c.id === card)
+      ?.skills.find((s) => s.slot === attack?.skillSlot)?.name;
+    const route = before.dungeon?.exploration;
+    const source = before.dungeon?.curio?.active;
+    const cardName =
+      source && before.dungeon?.curio?.cards.find((c) => c.id === source.cardId)?.name;
+    const losses = newlyLost.map((h) => ({
+      id: h.id,
+      name: identify(h),
+      step,
+      where:
+        (d.darkest ? "最暗地牢" : "第 " + (d.campaignLevel ?? 1) + " 幕") +
+        " · " +
+        (b?.roomName ??
+          (d.hamletReturn
+            ? "回村"
+            : route && route.to !== d.position
+              ? route.from + " → " + route.to + " 途中" + (cardName ? " · " + cardName : "")
+              : d.position + " 区")),
+      cause:
+        h.deathReason === "madness"
+          ? "第四张负面怪癖，发疯阵亡"
+          : events.some(
+                (e) =>
+                  e.type === "heroHealthResolved" && e.entityId === h.id && e.resolution.deathblow,
+              )
+            ? (ability ? ability + " · " : "") + "死门骰骷髅，致命一击阵亡"
+            : events.some((e) => e.type === "heartAttack" && e.entityId === h.id)
+              ? "压力达到 10，心脏病阵亡"
+              : ability
+                ? "在 " + ability + " 结算期间阵亡"
+                : "阵亡",
+    }));
+    journal = { ...journal, losses: [...(journal.losses ?? []), ...losses] };
+  }
+  if (
+    before.dungeon?.preparedReplacements?.length &&
+    journal.losses &&
+    d.heroes !== before.dungeon.heroes
+  ) {
+    const replacements = before.dungeon.preparedReplacements;
+    journal = {
+      ...journal,
+      losses: journal.losses.map((row) => {
+        const joined = replacements.find(
+          (r) => r.deadHeroId === row.id && d.heroes.some((h) => h.id === r.hero.id),
+        );
+        return joined && !row.successor ? { ...row, successor: identify(joined.hero) } : row;
+      }),
+    };
+  }
   const summary = d.questSummary;
   if (summary?.awarded && !before.dungeon?.questSummary?.awarded) {
+    const boss =
+      d.faceTheThreatEmbarkPlan?.resolvedScriptId ?? d.darkest?.bossDeployment?.resolvedScriptId;
     return {
       ...journal,
+      balance: { curio: 0, exchange: 0, battle: 0, other: 0, cost: 0 },
       quests: [
         ...journal.quests,
         {
+          step,
+          ...(journal.balance && { balance: journal.balance }),
           act: d.darkest ? 4 : (d.campaignLevel ?? 1),
           name: summary.name,
           xp: summary.xpPerHero,
           // 摘要可能只含符合任务条件的房间，战役概览记录本趟实际清房总数。
           cleared: d.rooms.filter((room) => room.cleared).length,
-          boss:
-            d.faceTheThreatEmbarkPlan?.resolvedScriptId ??
-            d.darkest?.bossDeployment?.resolvedScriptId,
+          boss,
+          ...(boss && { bossName: getBossScript(boss)?.displayName }),
           bossVictory: d.bossQuestVictory === true,
         },
       ],
@@ -145,20 +245,52 @@ export function updateCampaignJournal(
     if (event.type === "provisionConsumed") spent++;
     if (event.type === "heroSkillResolved" || event.type === "heroSkillTargetsResolved") {
       if ("phase" in event && event.phase === "ownPending") continue;
-      for (const row of "resolutions" in event ? event.resolutions : [event.resolution])
+      for (const row of "resolutions" in event ? event.resolutions : [event.resolution]) {
+        const was = before.battle?.entities.find((h) => h.side === "hero" && h.id === row.targetId);
+        const now = b.entities.find((h) => h.id === row.targetId);
+        if (
+          row.effect === "heal" &&
+          was?.life &&
+          was.wounds >= was.life &&
+          now &&
+          !now.dead &&
+          now.wounds < was.life
+        ) {
+          current = {
+            ...current,
+            rescues: [
+              ...current.rescues,
+              {
+                saved: row.targetId,
+                by: event.actorId,
+                round: before.battle?.encounter?.round ?? 1,
+              },
+            ],
+          };
+        }
         if (b.entities.some((e) => e.id === row.targetId && e.side === "monster"))
           damage += row.damageDealt ?? 0;
+      }
     }
   }
   if (damage || spent)
     current = { ...current, damage: current.damage + damage, spent: current.spent + spent };
   const turn = b.encounter?.turn;
-  if (turn?.type === "finished" || turn?.type === "halted")
+  if (turn?.type === "finished" || turn?.type === "halted") {
+    const { current: _current, ...rest } = journal;
+    void _current;
+    const last = report(current, b, step);
+    const sequence = d.finalFormSequence;
     return {
-      quests: journal.quests,
-      ...(journal.seats && { seats: journal.seats }),
-      ...(journal.conditions && { conditions: journal.conditions }),
-      last: report(current, b, step),
+      ...rest,
+      last,
+      ...(sequence && {
+        finals: [
+          ...(journal.finals ?? []),
+          { ...last, form: b.entities.find((e) => e.side === "monster")?.monsterCardId ?? "" },
+        ],
+      }),
     };
+  }
   return current === journal.current ? journal : { ...journal, current };
 }

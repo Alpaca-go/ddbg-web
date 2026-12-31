@@ -140,6 +140,45 @@ function readOffers(
     ),
   };
 }
+/** 只看这次已公开的骰面，复用攻击预览，不花费或翻转饰品。 */
+export function compareAttackOffers(flow: SkillFlow, state: GameState) {
+  const b = state.battle,
+    p = b?.pending;
+  if (!b || p?.type !== "heroAttackTrinkets") return [];
+  const base = { ...state, battle: { ...b, pending: null } };
+  const available = readOffers(flow, base, p.command, p.roll, p.selected);
+  if ("problem" in available) return [];
+  const { offers } = available;
+  const preview = (chosen: readonly HeroSkillTrinketId[]) => {
+    const { events } = flow.attack(base, p.command, {
+      roll: p.roll,
+      preview: true,
+      modifiers: modifiersFor(offers, chosen),
+    });
+    return events.flatMap((e) =>
+      e.type === "heroSkillResolved"
+        ? [e.resolution]
+        : e.type === "heroSkillTargetsResolved"
+          ? [...e.resolutions]
+          : [],
+    );
+  };
+  const before = preview(p.selected);
+  if (!before.length) return [];
+  return offers
+    .filter((o) => !p.selected.includes(o.cardId))
+    .flatMap((o) => {
+      const after = preview([...p.selected, o.cardId]);
+      if (!after.length) return [];
+      const rule = readAttackTrinketRule(
+        b.trinkets?.cards.find((c) => c.id === o.cardId),
+        o.cardId,
+      );
+      return [
+        { id: o.cardId, before, after, penalty: o.face === "upright" ? rule?.penalty : undefined },
+      ];
+    });
+}
 function present(
   state: GameState,
   command: Attack,

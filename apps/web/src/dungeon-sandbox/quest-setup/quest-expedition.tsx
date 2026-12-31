@@ -1,3 +1,4 @@
+import { startingGoldForMode } from "@ddbg/engine";
 import { useState } from "react";
 import { ExpeditionSummary } from "./expedition-summary";
 import { createCampaignQuest, initialQuestDrawModes, drawInitialQuestOffers } from "@ddbg/engine";
@@ -44,6 +45,7 @@ export function QuestExpedition({
 }) {
   const beginTask = useDungeonStore((s) => s.beginTask);
   const [questId, setQuestId] = useState(plan.questId);
+  const [picked, setPicked] = useState(!!plan.drawnMode && !!plan.picked);
   const [seedText, setSeedText] = useState(plan.seedText);
   const [error, setError] = useState("");
   const [drawMode, setDrawMode] = useState(plan.drawMode);
@@ -53,6 +55,17 @@ export function QuestExpedition({
     ? CURRENT_WARRENS_LEVEL_ONE_QUESTS
     : undefined;
   const drawModes = initialQuestDrawModes(contentPacks, warrensLevelOneQuests);
+  const [deck, selectDeck] = useState("");
+  const locationLabel = (s: string) =>
+    s
+      .replaceAll("Weald", "荒野")
+      .replaceAll("Cove", "海湾")
+      .replaceAll("Warrens", "兽窟")
+      .replaceAll(" ", "")
+      .split("：")[0]!;
+  const locations = drawModes
+    .filter((p) => p.optionId.endsWith("-two"))
+    .map((p) => locationLabel(p.label));
   const hasLocationOptions = drawModes.length > 0;
   const effectiveDrawMode = drawModes.some((plan) => plan.optionId === drawMode)
     ? drawMode
@@ -83,6 +96,8 @@ export function QuestExpedition({
       ? availableQuests
       : availableQuests.filter((q) => q.level === 1 && !("bossQuest" in q));
   const selectedQuest = startQuests.find((q) => q.id === questId) ?? startQuests[0]!;
+  const choosingPair = !!initialDraw && startQuests.length === 2;
+  const needsPick = choosingPair && (!picked || questId !== selectedQuest.id);
   const setupHeroes = projectQuestSetupHeroes(party, partyNames);
   const setupQuest = {
     questCardId: selectedQuest.id,
@@ -103,6 +118,10 @@ export function QuestExpedition({
 
   const embark = () => {
     setError("");
+    if (needsPick) {
+      setError("请先选择保留的任务");
+      return;
+    }
     if (!sandbox && !initialDraw) {
       setError("请先抽取首趟任务");
       return;
@@ -161,7 +180,9 @@ export function QuestExpedition({
       setupQuest={
         !sandbox && !initialDraw
           ? { questLabel: "待抽选首趟任务", questCardId: "", layoutId: "" }
-          : setupQuest
+          : needsPick
+            ? { questLabel: "选择保留的任务", questCardId: "", layoutId: "" }
+            : setupQuest
       }
     >
       <ExpeditionPrepSection
@@ -174,7 +195,8 @@ export function QuestExpedition({
           />
         }
         quests={startQuests}
-        questId={selectedQuest.id}
+        questId={needsPick ? null : selectedQuest.id}
+        startingGold={startingGoldForMode(mode)}
         seed={seed}
         awaitingDraw={!sandbox && !initialDraw}
         drawControls={
@@ -183,6 +205,28 @@ export function QuestExpedition({
           ) : hasLocationOptions ? (
             <fieldset className="draw-mode-options">
               <legend>首趟任务抽选</legend>
+              {!activeDrawnMode && (
+                <div className="location-picks" aria-label="先选地点">
+                  {locations.map((name) => (
+                    <button
+                      key={name}
+                      type="button"
+                      aria-pressed={deck === name}
+                      onClick={() => {
+                        selectDeck(name);
+                        setDrawMode(
+                          drawModes.find((p) => locationLabel(p.label) === name)!.optionId,
+                        );
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => selectDeck("")}>
+                    全部抽法
+                  </button>
+                </div>
+              )}
               <label>
                 首趟任务抽法
                 <select
@@ -193,11 +237,14 @@ export function QuestExpedition({
                     setDrawMode(event.target.value as ExpeditionPlan["drawMode"])
                   }
                 >
-                  {drawModes.map((plan) => (
-                    <option key={plan.optionId} value={plan.optionId}>
-                      {plan.label}
-                    </option>
-                  ))}
+                  {drawModes
+                    .filter((p) => !deck || locationLabel(p.label).includes(deck))
+                    .map((plan) => (
+                      <option key={plan.optionId} value={plan.optionId}>
+                        {locationLabel(plan.label)} ·{" "}
+                        {plan.optionId.endsWith("-two") ? "抽 2 张" : "各抽 1 张"}
+                      </option>
+                    ))}
                 </select>
               </label>
               <button
@@ -208,7 +255,7 @@ export function QuestExpedition({
               >
                 抽取首趟任务
               </button>
-              {!initialDraw && <p>抽取后，本次抽法将锁定。</p>}
+              {!initialDraw && <p>启用地点不会混洗。抽取后锁定抽法。</p>}
             </fieldset>
           ) : (
             <fieldset>
@@ -238,6 +285,7 @@ export function QuestExpedition({
                 aria-label="战役随机种子"
                 value={seedText}
                 onChange={(event) => {
+                  setPicked(false);
                   setDrawnMode(null);
                   setSeedText(event.target.value);
                 }}
@@ -246,6 +294,7 @@ export function QuestExpedition({
             <button
               type="button"
               onClick={() => {
+                setPicked(false);
                 setDrawnMode(null);
                 setSeedText(String(randomQuestSeed()));
               }}
@@ -258,11 +307,14 @@ export function QuestExpedition({
             </a>
           </fieldset>
         }
-        onQuestIdChange={setQuestId}
-        onBack={() => onBack({ questId, seedText, drawMode, drawnMode })}
+        onQuestIdChange={(id) => {
+          setQuestId(id);
+          setPicked(true);
+        }}
+        onBack={() => onBack({ questId, seedText, drawMode, drawnMode, picked })}
         onEmbark={embark}
         error={seed === null ? "战役种子必须为 0 到 4294967295 之间的整数" : error}
-        canEmbark={seed !== null}
+        canEmbark={seed !== null && !needsPick}
       />
       <QuestSaveControls restore={restore} />
     </TabletopFormalShell>

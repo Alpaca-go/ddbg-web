@@ -272,6 +272,7 @@ export function readPreparedMonsterPlan(state: GameState) {
     battle.shuffleIntents.length ||
     (battle.pending &&
       battle.pending.type !== "monsterMove" &&
+      battle.pending.type !== "allTrinkets" &&
       battle.pending.type !== "monsterDisplace")
   )
     return;

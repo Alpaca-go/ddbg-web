@@ -1,8 +1,15 @@
+import { QuirkChoice, ReturnRisk } from "../../shared/condition-advice";
+import { provisionLabels } from "../../shared/provision-labels";
+import { EstateDecision } from "../estate-decision";
 import {
   confirmProvision,
   provisionWarning,
+  healLabel,
   provisionStress,
 } from "../../shared/provision-feedback";
+import { byStance } from "../../shared/party-order";
+import { campaignCommand } from "../campaign-command";
+import { applyCommand } from "@ddbg/engine";
 import { ExplorationRolls, HazardChoice, hazardAction } from "./exploration-dice";
 import { focusNewDecision } from "./focus-new-decision";
 import { curioGuardAction } from "../../tabletop/phase/dungeon-flow-step";
@@ -11,7 +18,7 @@ import { DiscardSupplies, isFaceChoice, SupplyTray } from "./opening-provisions"
 import { lostShipment, supplyExchange } from "./special-provisions";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { provisionGroups } from "../../shared/provision-groups";
-import { RouteOptions } from "./exploration-overview";
+import { RouteOptions, pressureRisk } from "./exploration-overview";
 import { useEffect, useRef } from "react";
 import { GuildChoice, NomadChoice } from "../hamlet/hamlet-choice";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
@@ -27,6 +34,7 @@ import {
   missingObjectivePotion,
   readObjectiveRecoveryStepLabel,
   canResumeDrawnCurio,
+  explorationCost,
   forwardDestinations,
   backtrackDestinations,
   canLeaveDungeon,
@@ -94,12 +102,22 @@ export function ScoutingPendingChoice({
   readonly dispatch: DungeonViewProps["dispatch"];
 }) {
   const choiceRef = useRef<HTMLDivElement>(null);
-  const history = useTabletopFormalUi()?.quests;
+  const context = useTabletopFormalUi();
+  const history = context?.quests;
   const choiceId = pendingChoice?.id;
   useEffect(() => {
     if (choiceId) focusNewDecision(choiceRef.current);
   }, [choiceId]);
   if (!pendingChoice) return null;
+  if (
+    game.dungeon?.deathTrinketChoice?.id === choiceId ||
+    game.dungeon?.replacementPreparation?.choice.id === choiceId
+  )
+    return (
+      <div data-testid="dungeon-pending-choice">
+        <EstateDecision game={game} dispatch={dispatch} key={choiceId} />
+      </div>
+    );
   if (game.dungeon && canResumeDrawnCurio(game.dungeon))
     return (
       <div data-testid="dungeon-pending-choice">
@@ -114,8 +132,115 @@ export function ScoutingPendingChoice({
   if (game.dungeon && isFaceChoice(pendingChoice)) {
     return <SupplyTray d={game.dungeon} selection={{ game, choice: pendingChoice, choose }} />;
   }
+  if (
+    game.dungeon?.conditions?.incomingQuirk &&
+    /^(hamlet-quirk|dungeon-condition):/.test(pendingChoice.id)
+  )
+    return (
+      <div ref={choiceRef} tabIndex={-1} data-testid="dungeon-pending-choice">
+        <QuirkChoice game={game} choice={pendingChoice} choose={choose} />
+      </div>
+    );
+  const feast =
+    choiceId?.startsWith("hamlet-feast:") &&
+    game.dungeon?.heroes.find((h) => h.id === pendingChoice.actorId);
+  const dig = game.dungeon?.darkest?.excavation;
+  const digStock = game.dungeon?.explorationSetup?.provisions ?? [];
+  const blanks =
+    game.dungeon?.exploration?.rolls?.filter(
+      (r) => !r.resolved && r.face === "blank" && pendingChoice.options.some((o) => o.id === r.id),
+    ) ?? [];
   const die = choiceId?.startsWith("dungeon-die:") && game.dungeon?.exploration?.rolls?.length;
   const hazard = hazardAction(game, pendingChoice);
+  // 相同骰面只预览第一颗。若有饰品拦截，仍走逐颗选择。
+  const same =
+    die && pendingChoice.options.length > 1
+      ? game.dungeon?.exploration?.rolls?.filter(
+          (r) =>
+            !r.resolved && r.face !== "blank" && pendingChoice.options.some((o) => o.id === r.id),
+        )
+      : [];
+  const lead = same?.[0];
+  const preview =
+    lead &&
+    same?.length === pendingChoice.options.length &&
+    same.every((r) => r.heroId === lead.heroId && r.face === lead.face)
+      ? applyCommand(
+          game,
+          campaignCommand(game, {
+            type: "resolveChoice",
+            choiceId: pendingChoice.id,
+            optionId: lead.id,
+          }),
+        )
+      : undefined;
+  const following = !preview?.state.trinketChoice && preview?.state.dungeon?.pending;
+  const samePlan = following ? hazardAction(preview!.state, following) : undefined;
+  if (pendingChoice.id.startsWith("dungeon-trap-hero:") && game.dungeon?.roomResolution) {
+    const total = game.dungeon.roomResolution.dungeonLevel;
+    return (
+      <div
+        ref={choiceRef}
+        tabIndex={-1}
+        data-testid="dungeon-pending-choice"
+        className="trap-allocation"
+        onClickCapture={(e) => {
+          if (e.detail > 1) e.stopPropagation();
+        }}
+        onKeyDownCapture={(e) => {
+          if (e.repeat) e.preventDefault();
+        }}
+      >
+        <p>陷阱房 · 每人分配 {total} 点，任选顺序。点选即生效，先压力后伤口，工具无效。</p>
+        {byStance(game.dungeon.heroes)
+          .filter((h) => pendingChoice.options.some((o) => o.id === h.id))
+          .map((h) => {
+            const first = {
+              type: "resolveChoice" as const,
+              choiceId: pendingChoice.id,
+              optionId: h.id,
+            };
+            const split = applyCommand(game, campaignCommand(game, first)).state.dungeon?.pending;
+            const hp = (h.life ?? 0) - (h.wounds ?? 0);
+            return (
+              <div key={h.id}>
+                <strong>
+                  {context?.owners?.get(h.id)} {partyName(game, h.id)} · 生命 {hp} · 压力 {h.stress}
+                </strong>
+                <div className="button-row">
+                  {split?.id.startsWith("dungeon-trap-split:") && split.actorId === h.id ? (
+                    split.options.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        aria-label={partyName(game, h.id) + " " + o.label}
+                        onClick={() => dispatch(first, { nextChoice: split.id, optionId: o.id })}
+                      >
+                        {o.label}
+                        {(() => {
+                          const hit = Number(o.id),
+                            risk = pressureRisk(game.dungeon!, h, total - hit);
+                          return (
+                            <small>
+                              {" "}
+                              → 生命 {Math.max(0, hp - hit - risk.extra)} · 压力 {risk.stress}{" "}
+                              {risk.label}
+                              {hp === 0 && risk.extra + hit > 0 ? " · 死门判定" : ""}
+                            </small>
+                          );
+                        })()}
+                      </button>
+                    ))
+                  ) : (
+                    <button onClick={() => choose(h.id)}>选择分配</button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+      </div>
+    );
+  }
   if (die || hazard)
     return (
       <div
@@ -125,6 +250,35 @@ export function ScoutingPendingChoice({
         role="group"
         aria-label={die ? "选择探索骰" : "选择处理方式"}
       >
+        {samePlan && following && lead && (
+          <>
+            <p>本人的 {same!.length} 颗相同，先处理第一颗</p>
+            <HazardChoice
+              game={preview!.state}
+              choice={following}
+              plan={samePlan}
+              choose={(optionId) =>
+                dispatch(
+                  { type: "resolveChoice", choiceId: pendingChoice.id, optionId: lead.id },
+                  { nextChoice: following.id, optionId },
+                )
+              }
+            />
+          </>
+        )}
+        {die && blanks.length > 1 && blanks.length === pendingChoice.options.length && (
+          <button
+            type="button"
+            onClick={() =>
+              dispatch(
+                { type: "resolveChoice", choiceId: pendingChoice.id, optionId: blanks[0]!.id },
+                "blanks",
+              )
+            }
+          >
+            一起结算本人的 {blanks.length} 颗空白
+          </button>
+        )}
         {die ? (
           <ExplorationRolls game={game} selection={{ choice: pendingChoice, choose }} />
         ) : (
@@ -155,22 +309,71 @@ export function ScoutingPendingChoice({
   return (
     <div ref={choiceRef} tabIndex={-1} data-testid="dungeon-pending-choice">
       <p>
-        {playerText(
-          game,
-          pendingChoice.id.startsWith("hamlet-guild:")
-            ? guildChoiceSummary(pendingChoice.options, game.dungeon?.hamlet?.guildUpgrades)
-            : pendingChoice.id.startsWith("cove-provision-flip:")
-              ? "净化异界印记 · 可把任意补给改为药水"
-              : conditionCardNames(pendingChoice.prompt),
-        )}
+        {pendingChoice.id.startsWith("dungeon-rest:") && game.dungeon?.rest?.plan
+          ? "分配休息点，确认后生效"
+          : playerText(
+              game,
+              pendingChoice.id.startsWith("hamlet-guild:")
+                ? guildChoiceSummary(pendingChoice.options, game.dungeon?.hamlet?.guildUpgrades)
+                : pendingChoice.id.startsWith("cove-provision-flip:")
+                  ? "净化异界印记 · 可把任意补给改为药水"
+                  : conditionCardNames(pendingChoice.prompt)
+                      .replace("当前幕普通任务已完成", "本幕普通任务次数已用完")
+                      .replace("挖掘点 Wild", "挖掘点自选奖励"),
+            )}
       </p>
+      {dig && (
+        <p>
+          挖掘点 · 已领 {dig.heroIndex}/4（
+          {digStock
+            .filter((p) => p.id.startsWith("excavation:" + dig.roomId + ":"))
+            .map((p) => provisionLabels[p.face])
+            .join("、") || "暂无"}
+          ） · 库存 {digStock.length}/16{" "}
+          {dig.stage === "provisions" &&
+            " · 当前" +
+              (dig.reward === "wild"
+                ? "自选一份"
+                : dig.reward
+                  ? provisionLabels[dig.reward]
+                  : "待定") +
+              " · 未掷 " +
+              (3 - dig.heroIndex) +
+              " 颗"}
+        </p>
+      )}
+      {choiceId?.startsWith("siren-blank-reroll:") && (
+        <p>
+          塞壬的威胁 ·
+          保留空白可安全结算这颗骰。重掷仅一次，可能得到奇物，也可能触发陷阱或消耗补给。
+        </p>
+      )}
+      {pendingChoice.id.startsWith("dungeon-scout:") && game.dungeon && (
+        <ScoutEstimate d={game.dungeon} />
+      )}
       {leaving && (
         <aside className="exit-preview" aria-label="离开前核对">
           <span>{leaving.progress}</span>
+          <ReturnRisk game={game} />
           {leaving.reward && <span>{leaving.reward}</span>}
           {leaving.pending && <span>{leaving.pending}</span>}
           {leaving.supplies && <span>{leaving.supplies}</span>}
           {leaving.slot && <strong>{leaving.slot}</strong>}
+          {pendingChoice.options.some((o) => o.id === "agree") && (
+            <button
+              type="button"
+              className="campaign-primary"
+              aria-label="全员同意，离开并核对收益"
+              onClick={() =>
+                dispatch(
+                  { type: "resolveChoice", choiceId: pendingChoice.id, optionId: "agree" },
+                  "returnIfReady",
+                )
+              }
+            >
+              直接离开至兑换预览 · 有待选时暂停
+            </button>
+          )}
         </aside>
       )}
       {shipment || exchange ? (
@@ -178,12 +381,20 @@ export function ScoutingPendingChoice({
       ) : discard && supplies ? (
         <DiscardSupplies choice={pendingChoice} items={supplies} choose={choose} />
       ) : pendingChoice.id.startsWith("dungeon-rest:") ? (
-        <CampChoice game={game} choice={pendingChoice} choose={choose} />
+        <CampChoice
+          key={pendingChoice.id}
+          dispatch={dispatch}
+          game={game}
+          choice={pendingChoice}
+          choose={choose}
+        />
       ) : /^(dungeon-route|dungeon-backtrack):/.test(pendingChoice.id) && game.dungeon ? (
         <RouteOptions d={game.dungeon} choice={pendingChoice} choose={choose} />
-      ) : pendingChoice.id.startsWith("hamlet-guild:") ? (
+      ) : /^(hamlet-guild|hamlet-guild-training):/.test(pendingChoice.id) ? (
         <GuildChoice key={pendingChoice.id} choice={pendingChoice} game={game} choose={choose} />
-      ) : pendingChoice.id.startsWith("hamlet-nomad:") && game.dungeon?.trinkets ? (
+      ) : (pendingChoice.id.startsWith("hamlet-nomad:") ||
+          pendingChoice.id.startsWith("dungeon-trinket:")) &&
+        game.dungeon?.trinkets ? (
         <NomadChoice choice={pendingChoice} game={game} choose={choose} />
       ) : quests.length > 0 && quests.length === pendingChoice.options.length ? (
         <NextQuestChoice
@@ -204,6 +415,7 @@ export function ScoutingPendingChoice({
         pendingChoice.options.map((o) => (
           <button
             key={o.id}
+            aria-label={leaving && o.id === "agree" ? "全员同意离开" : undefined}
             onClick={() =>
               dispatch({
                 type: "resolveChoice",
@@ -212,7 +424,22 @@ export function ScoutingPendingChoice({
               })
             }
           >
-            {playerText(game, humanizeChoiceOptionLabel(o.label, o.id))}
+            {leaving && o.id === "agree"
+              ? "离开并先看回村清单"
+              : playerText(game, humanizeChoiceOptionLabel(o.label, o.id)).replace("Tool", "工具")}
+            {feast && o.id === "wounds" && (
+              <>
+                {" "}
+                · 生命 {(feast.life ?? 0) - (feast.wounds ?? 0)} → {feast.life}
+                {!feast.wounds && "（已满）"}
+              </>
+            )}
+            {feast && o.id === "stress" && (
+              <>
+                {" "}
+                · 压力 {feast.stress} → 0{!feast.stress && "（无变化）"}
+              </>
+            )}
           </button>
         ))
       )}
@@ -245,10 +472,12 @@ export function roomDeckSummary(
 
 export function ScoutingRoomResolutionNotice({
   d,
+  log = [],
   alertStyle = false,
 }: {
   readonly d: DungeonState;
   readonly alertStyle?: boolean;
+  readonly log?: readonly GameEvent[];
 }) {
   if (d.roomResolution?.roomId !== d.position || (missingObjectivePotion(d) && d.pending))
     return null;
@@ -276,6 +505,30 @@ export function ScoutingRoomResolutionNotice({
               : "陷阱待分配"}
           {d.roomResolution.completed ? "；全员完成，保留代币" : "；仍需完成房间结算"}
           {d.roomResolution.kind !== "dark" && "；先压力，再对存活英雄结算分配伤口"}
+          {d.roomResolution.kind !== "dark" &&
+            d.roomResolution.resolvedHeroIds.map((id) => {
+              const hero = d.heroes.find((h) => h.id === id);
+              const paid = [...log]
+                .reverse()
+                .find(
+                  (e) => e.type === "dungeonUpdated" && e.message.startsWith(id + "：Trap 承受 "),
+                );
+              return (
+                hero &&
+                paid && (
+                  <span key={id} style={{ display: "block" }}>
+                    {partyName({ dungeon: d }, id)} · {paid.message.split("Trap 承受 ")[1]} →{" "}
+                    {hero.dead
+                      ? "阵亡"
+                      : "生命 " +
+                        Math.max(0, (hero.life ?? 0) - (hero.wounds ?? 0)) +
+                        " · 压力 " +
+                        hero.stress +
+                        (hero.resolveCardId ? " · 有意志卡" : "")}
+                  </span>
+                )
+              );
+            })}
           {d.roomResolution.pendingAllocation &&
             `；${partyName({ dungeon: d }, d.roomResolution.pendingAllocation.heroId)} 尚待 ${d.roomResolution.pendingAllocation.wounds} 伤口`}
         </>
@@ -360,6 +613,7 @@ export function ScoutingNavigationButtons({
     const nextId = a === d.position ? b : b === d.position ? a : null;
     return nextId ? d.rooms.find((r) => r.id === nextId)?.revealed === false : false;
   });
+  const routes = forwardDestinations(d);
   const atRoom = d.layout.nodes.find((n) => n.id === d.position)?.kind === "room";
   const scoutRedundant = Boolean(d.scoutBonus && !hasUnrevealedAdjacent);
   return (
@@ -385,13 +639,22 @@ export function ScoutingNavigationButtons({
           侦察
         </button>
       )}{" "}
+      {routes.length === 1 && d.phase === "ready" && !pendingChoice && (
+        <button
+          className="map-primary"
+          onClick={() => dispatch({ type: "beginDungeonExploration" }, "onlyRoute")}
+        >
+          选路至 {routes[0]}
+        </button>
+      )}
       <button
-        className="map-primary"
-        disabled={!!pendingChoice || d.phase !== "ready" || !forwardDestinations(d).length}
+        aria-label="选择下一段探索"
+        className={routes.length === 1 ? "" : "map-primary"}
+        disabled={!!pendingChoice || d.phase !== "ready" || !routes.length}
         title={forwardDestinations(d).length ? undefined : "没有可探索的新走廊"}
         onClick={() => dispatch({ type: "beginDungeonExploration" })}
       >
-        选择下一段探索
+        {routes.length === 1 ? "查看唯一路线风险" : "选择下一段探索"}
       </button>{" "}
       <button
         disabled={!!pendingChoice || d.phase !== "ready" || !backtrackDestinations(d).length}
@@ -471,7 +734,7 @@ export function ScoutingProvisionFieldset({
     d.battleCatalog?.heroStats.find((stat) => stat.id === target?.heroStatId)?.name ?? "该英雄",
   );
   const info = target && {
-    wounds: target.wounds,
+    ...target,
     stress: target.stress,
     statusStacks: target.statusStacks ?? target.combat?.statusStacks,
   };
@@ -536,7 +799,11 @@ export function ScoutingProvisionFieldset({
                   ? torchAction
                   : "为" +
                     actor +
-                    (effect === "reduceStress" ? "减压 1" : provisionEffectLabels[effect]);
+                    (effect === "reduceStress"
+                      ? "减压 1"
+                      : effect === "heal"
+                        ? healLabel(info)
+                        : provisionEffectLabels[effect]);
                 const warning = torch
                   ? undefined
                   : provisionWarning(info, effect, d.explorationSetup!.light);
@@ -568,5 +835,19 @@ export function ScoutingProvisionFieldset({
       })}
       {!supplies.length && <small>公共补给已用完</small>}
     </fieldset>
+  );
+}
+
+function ScoutEstimate({ d }: { d: DungeonState }) {
+  const adjacent = d.layout.edges.flatMap(([a, b]) =>
+    a === d.position ? [b] : b === d.position ? [a] : [],
+  );
+  const unknown = d.rooms.filter((r) => !r.revealed && adjacent.includes(r.id));
+  return (
+    <p>
+      揭示相邻房间 {unknown.length} 间 {unknown.map((r) => r.id).join("、")} · 下段通常每人{" "}
+      {explorationCost(d).dicePerHero} → {explorationCost({ ...d, scoutBonus: true }).dicePerHero}{" "}
+      骰
+    </p>
   );
 }

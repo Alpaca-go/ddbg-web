@@ -679,6 +679,7 @@ type RuleEvent =
       readonly type: "heroHealthResolved";
       readonly message: string;
       readonly entityId: string;
+      readonly origin?: { readonly source: string; readonly trigger?: string };
       readonly effect: HeroHealthEffect;
       readonly resolution: Extract<HeroHealthResolution, { status: "resolved" }>;
     }

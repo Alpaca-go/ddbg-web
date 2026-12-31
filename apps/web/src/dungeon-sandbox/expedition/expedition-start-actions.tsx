@@ -37,6 +37,14 @@ export function ExpeditionStartActions({
   const packs = dungeon.contentPacks;
   const command = initialThreatCommand(dungeon);
   const unavailable = dungeon.bossLocationSources && !!dungeon.unregisteredImminentThreatHold;
+  const upgrades = dungeon.heroes.flatMap((h) =>
+    (h.nextQuestSkillUpgrades ?? []).flatMap((u) => {
+      const skill = dungeon.battleCatalog?.skills.find((s) => s.id === u.temporarySkillId);
+      return skill && h.skillIds?.includes(skill.id)
+        ? [skill.name + " " + (skill.level === 2 ? "II" : "III")]
+        : [];
+    }),
+  );
   const threat = dungeon.activeBossThreatScriptId
     ? getBossScript(dungeon.activeBossThreatScriptId)
     : undefined;
@@ -74,6 +82,7 @@ export function ExpeditionStartActions({
           {hint && <small>{hint}</small>}
         </p>
       )}
+      {upgrades.length > 0 && <p>铁匠强化已装备 · {upgrades.join("、")}</p>}
       {unavailable && <p role="status">抽到的 Boss 尚未开放，已保留抽取结果，可保存战役。</p>}
       {!pending && (
         <button

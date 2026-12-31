@@ -18,6 +18,7 @@ import { GrowthSummary } from "./building-services";
 type Props = { game: GameState; choice: PendingChoice; choose: (id: string) => void };
 type Option = PendingChoice["options"][number];
 
+const isDiscard = (o: Option) => o.id === "discard-new" || o.id.startsWith("discard:");
 function OptionButton({
   game,
   option,
@@ -27,9 +28,34 @@ function OptionButton({
   option: Option;
   choose: Props["choose"];
 }) {
+  const label = playerText(game, humanizeChoiceOptionLabel(option.label, option.id));
+  const discard = isDiscard(option);
+  const d = game.dungeon,
+    incoming = d?.trinkets?.incoming;
+  const paid =
+    d?.pending?.id.startsWith("hamlet-nomad:equip:") &&
+    incoming &&
+    d.trinkets?.cards.find((c) => c.id === incoming.cardId);
   return (
-    <button type="button" onClick={() => choose(option.id)}>
-      {playerText(game, humanizeChoiceOptionLabel(option.label, option.id))}
+    <button
+      type="button"
+      className={discard ? "discard-trinket" : undefined}
+      onClick={() => {
+        if (
+          discard &&
+          !window.confirm(
+            label +
+              "？" +
+              (paid && option.id === "discard-new"
+                ? "已付 " + nomadWagonBuyPrice(d!, paid.level) + " 金，弃置不退款，本次访问结束。"
+                : "弃置后无法撤回。"),
+          )
+        )
+          return;
+        choose(option.id);
+      }}
+    >
+      {label}
     </button>
   );
 }
@@ -39,6 +65,7 @@ export function GuildChoice({ game, choice, choose }: Props) {
   const [inspect, show] = useState<CardInspectPayload | null>(null);
   const p = choice.actorId && readHeroProfile(game, choice.actorId);
   const selected = choice.options.find((o) => o.id === focus);
+  const free = choice.id.startsWith("hamlet-guild-training:");
   const preview = selected && p && p.skills?.find((s) => "upgrade:" + s.base.id === selected.id);
   const closeButton = useRef<HTMLButtonElement>(null);
   const previous = useRef<HTMLButtonElement | null>(null);
@@ -52,17 +79,23 @@ export function GuildChoice({ game, choice, choose }: Props) {
   }, [focus]);
   const toLevel = (n: number) => ["I", "II", "III"][n - 1] ?? n;
   return (
-    <div className="guild-choice">
-      {p && <GrowthSummary profile={p} compact />}
+    <div
+      className="guild-choice"
+      onClickCapture={(e) => {
+        if (e.detail > 1) e.stopPropagation();
+      }}
+    >
+      {!free && p && <GrowthSummary profile={p} compact />}
+      {free && <p>本次免费永久升级一招 · 备用技能升级后仍需手动装备</p>}
       <div className="training-options" hidden={!!(preview && preview.next)}>
         {choice.options.map((option) => {
           const skill = p && p.skills?.find((s) => "upgrade:" + s.base.id === option.id);
           return (
             <div key={option.id}>
-              {skill && skill.next && (
+              {skill && skill.next ? (
                 <button
                   type="button"
-                  aria-pressed={focus === option.id}
+                  className="training-upgrade"
                   aria-label={"比较 " + skill.base.name}
                   onClick={(event) => {
                     previous.current = event.currentTarget;
@@ -70,22 +103,12 @@ export function GuildChoice({ game, choice, choose }: Props) {
                   }}
                 >
                   <SkillEmblem id={skill.base.id} />
-                  <small>比较</small>
-                </button>
-              )}
-              {skill && skill.next ? (
-                <button
-                  type="button"
-                  className="training-upgrade"
-                  aria-label={option.label}
-                  onClick={() => choose(option.id)}
-                >
                   <strong>{skill.base.name}</strong>
                   <span>
                     {toLevel(skill.base.level)} → {toLevel(skill.next.level)} ·{" "}
                     {skill.equipped ? "已装备" : "备用"}
                   </span>
-                  <small>升级</small>
+                  <small>比较</small>
                 </button>
               ) : (
                 <OptionButton game={game} option={option} choose={choose} />
@@ -112,8 +135,13 @@ export function GuildChoice({ game, choice, choose }: Props) {
             <button type="button" ref={closeButton} onClick={() => setFocus("")}>
               返回技能列表 <kbd>Esc</kbd>
             </button>
-            <button type="button" className="training-upgrade" onClick={() => choose(selected.id)}>
-              {selected.label}
+            <button
+              type="button"
+              className="training-upgrade"
+              aria-label={selected.label}
+              onClick={() => choose(selected.id)}
+            >
+              {free ? "确认免费升级" : "确认支付"} · {selected.label}
             </button>
           </div>
         </section>
@@ -123,7 +151,13 @@ export function GuildChoice({ game, choice, choose }: Props) {
   );
 }
 
-function TrinketEffects({ id, face = "upright" }: { id: string; face?: "upright" | "inverted" }) {
+export function TrinketEffects({
+  id,
+  face = "upright",
+}: {
+  id: string;
+  face?: "upright" | "inverted";
+}) {
   const rule = lookupTrinketHalfRule(id, face);
   return rule ? (
     <div className="market-rule">
@@ -141,16 +175,31 @@ export function NomadChoice({ game, choice, choose }: Props) {
   const incoming = pool.incoming?.cardId;
   const buying = (pool.display ?? []).filter(() => !incoming);
   const actor = choice.actorId ?? pool.incoming?.actorId;
-  const comparing = pool.held.filter((t) => incoming || t.heroId === actor);
+  const comparing = pool.held;
   return (
     <div className="market-choice">
       <p>
         共享 {d.gold} 金{actor && " · " + partyName(game, actor)}
       </p>
+      <p>
+        可用槽位 ·{" "}
+        {d.heroes
+          .filter((h) => !h.dead)
+          .map(
+            (h) =>
+              partyName(game, h.id) +
+              " " +
+              Math.max(0, (h.level ?? 1) - pool.held.filter((t) => t.heroId === h.id).length),
+          )
+          .join("　")}
+      </p>
       {incoming && (
         <div className="paid-item">
           <CoreboxPrintCardFace deck="trinket" cardId={incoming} size="sm" />
-          <TrinketEffects id={incoming} />
+          <div>
+            <TrinketEffects id={incoming} />
+            <TrinketEffects id={incoming} face="inverted" />
+          </div>
         </div>
       )}
       {!incoming && (
@@ -176,6 +225,10 @@ export function NomadChoice({ game, choice, choose }: Props) {
                   }
                 />
                 <TrinketEffects id={id} />
+                <details>
+                  <summary>查看翻面代价</summary>
+                  <TrinketEffects id={id} face="inverted" />
+                </details>
                 {option ? (
                   <>
                     <p>购后余 {d.gold - price} 金</p>
@@ -196,10 +249,10 @@ export function NomadChoice({ game, choice, choose }: Props) {
         </div>
       )}
       <div className="held-comparison">
-        <strong>{incoming ? "队伍已装备" : "当前英雄已装备"}</strong>
+        <strong>队伍已装备</strong>
         {comparing.map((t) => (
           <section key={t.cardId}>
-            {incoming && <b>{partyName(game, t.heroId)}</b>}
+            <b>{partyName(game, t.heroId)}</b>
             <TrinketEffects id={t.cardId} face={t.face} />
           </section>
         ))}
@@ -208,6 +261,7 @@ export function NomadChoice({ game, choice, choose }: Props) {
       <div className="button-row">
         {choice.options
           .filter((o) => !buying.some((id) => o.id === "buy:" + id))
+          .sort((a, b) => Number(isDiscard(a)) - Number(isDiscard(b)))
           .map((o) => (
             <OptionButton key={o.id} game={game} option={o} choose={choose} />
           ))}

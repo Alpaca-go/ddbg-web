@@ -7,7 +7,9 @@ import { preserveBeforeRetry, refreshSaveMarks, sessionKey } from "./automatic-s
 
 export function CampaignSaveControls({ onSaving }: { onSaving?: (busy: boolean) => void }) {
   const {
+    session,
     game,
+    journal,
     commands,
     questStart,
     saveMark,
@@ -56,10 +58,16 @@ export function CampaignSaveControls({ onSaving }: { onSaving?: (busy: boolean) 
           onDraftRemoved: refreshSaveMarks,
           onSaving,
           backupWarning,
-          info: () => slotInfo(game, questStart, commands.length),
+          info: () => slotInfo(game, questStart, commands.length, undefined, journal.seats),
           assertCurrent,
+          assertSession: () => {
+            if (useDungeonStore.getState().session !== session)
+              throw new Error("战役已切换，取消写入原进度。");
+          },
           saved: (target, origin) => {
-            assertCurrent();
+            if (target === "quick") {
+              if (useDungeonStore.getState().session !== session) return;
+            } else assertCurrent();
             useDungeonStore.setState({
               saveMark: { target, action: "save", step: commands.length, origin },
             });

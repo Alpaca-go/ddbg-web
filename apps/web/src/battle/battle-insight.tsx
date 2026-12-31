@@ -1,3 +1,4 @@
+import { impendingDoomSkillLabelFromDie, type readPounderRuntimeContext } from "@ddbg/engine";
 import { AidIcon } from "../card-art/player-aid-icon";
 import { battleAreaDistance, hasBossAbilities } from "@ddbg/engine";
 import { ChangeNote, type UnitChanges } from "./unit-changes";
@@ -64,7 +65,7 @@ export function unitConditions(e: Entity) {
       [
         e.guard && "守护",
         e.innateProtection && "防护",
-        e.untargetable && "不可选中",
+        e.untargetable && "不可作为攻击目标",
         ...(e.statusStacks ?? []).map(formatStatusStack),
       ].filter(Boolean),
     ),
@@ -136,6 +137,7 @@ export function TargetForecast({
             f.fixed.join("/"),
             f.hit.join("/"),
             f.critical.length && "暴击 " + f.critical.join("/"),
+            f.remaining.hit.length > 0 && "命中余 " + f.remaining.hit.join("/"),
           ]
             .filter(Boolean)
             .join(" · ");
@@ -193,6 +195,36 @@ export function TargetForecast({
                 {values.join(" · ")}
               </span>
             )}
+            {!compact && actor && f.rolled && (
+              <p className="roll-detail">
+                {[
+                  f.printed?.accuracy != null && "卡面精准 " + f.printed.accuracy,
+                  "目标闪避 " + (e.dodge ?? 0),
+                  f.printed?.crit != null && "卡面暴击值 " + f.printed.crit,
+                  actor.buffStacks && "自身增益 +" + actor.buffStacks,
+                  e.side !== actor.side && e.debuffStacks && "目标减益 · 暴击值 +" + e.debuffStacks,
+                  e.side !== actor.side && e.markStacks && "标记 · 精准 +" + e.markStacks,
+                  battle.light <= 4 && "光照 · 暴击值 +1",
+                  battle.light === 0 && e.side === "monster" && "黑暗 · 闪避 +1",
+                  battle.light === 5 && e.side === "hero" && "光照 · 闪避 +1",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                <br />
+                按实际骰面计算（先判暴击） ·{" "}
+                {(["crit", "hit", "miss"] as const)
+                  .map((k) => {
+                    const numbers = f.faces.flatMap((v, i) => (v === k ? [i + 1] : []));
+                    return numbers.length
+                      ? { crit: "暴击", hit: "普通命中", miss: "落空" }[k] +
+                          " " +
+                          numbers.join("、")
+                      : "";
+                  })
+                  .filter(Boolean)
+                  .join(" ｜ ")}
+              </p>
+            )}
             {!compact && f.possibleStatuses.length > 0 && (
               <small className="possible-effects">
                 {" "}
@@ -226,7 +258,7 @@ const encounters: Record<string, string> = {
   "room_tile:darkest:12": "先祖 · 最终战",
   "room_tile:weald:10": "女巫 · 关注锅内英雄与释放决定",
   "room_tile:weald:11": "尖啸魔 · 鸟巢限制进入",
-  "room_tile:weald:12": "火炮 · 留意点火手与点火",
+  "room_tile:weald:12": "火炮 · 点火手与火炮同区时可触发炮击",
   "room_tile:cove:10": "塞壬 · 留意控制与英雄站位",
   "room_tile:cove:11": "跛行者 · 留意触手和祭坛",
   "room_tile:cove:12": "溺亡船员 · 留意锚手与溺水区",
@@ -248,6 +280,7 @@ export function bossVitals(battle: BattleState) {
 }
 
 export function BossWatch({
+  pounder,
   changes,
   room,
   battle: b,
@@ -259,16 +292,57 @@ export function BossWatch({
   room: string | undefined;
   battle: BattleState;
   phase: { current: number; total: number } | undefined;
+  pounder?: ReturnType<typeof readPounderRuntimeContext> | undefined;
 }) {
-  const title = room && encounters[room];
+  if (b.encounter?.turn.type === "finished" || b.encounter?.turn.type === "halted") return null;
+  const title = pounder ? "火炮" : room && encounters[room];
+  const matchman =
+    pounder && b.entities.find((e) => !e.dead && e.monsterCardId === pounder.matchmanCardId);
+  const gun =
+    pounder && b.entities.find((e) => !e.dead && e.monsterCardId === pounder.pounderCardId);
   if (!title) return null;
   const details = [
-    phase && "形态 " + phase.current + " / " + phase.total,
+    phase && "本局第 " + phase.current + " / " + phase.total + " 战",
     b.hagCauldron && "锅中 · " + heroName(b.hagCauldron.hero.hero ?? "英雄"),
-    b.pounderFire && "火炮待发",
+    b.pounderFire
+      ? "已点火 · 正在炮击"
+      : gun &&
+        (matchman
+          ? "点火手在 " +
+            matchman.areaId +
+            " 区 · " +
+            (matchman.areaId === gun.areaId
+              ? "已与火炮同区"
+              : "需到火炮所在 " + gun.areaId + " 区") +
+            "，在其行动点火前击杀可阻止炮击"
+          : "点火手已倒下 · 当前无法点火，留意增援"),
     b.vvulfBarrelAreaId && "炸药桶 · " + b.vvulfBarrelAreaId,
-    b.woodenPews?.length && "木长椅 · " + b.woodenPews.map((p) => p.areaId).join(" / "),
-    b.impendingDoomDie !== undefined && "末日骰 " + b.impendingDoomDie,
+    room === "room_tile:ruins:13" &&
+      (() => {
+        const pyre = b.entities.find(
+          (e) => !e.dead && e.side === "monster" && /pyre|火刑架/i.test(name(e)),
+        );
+        return pyre
+          ? "火刑架 · " +
+              pyre.areaId +
+              " 区 · 同区英雄 " +
+              (b.entities
+                .filter((e) => e.side === "hero" && !e.dead && e.areaId === pyre.areaId)
+                .map((e) => name(e))
+                .join("、") || "无")
+          : "当前无火刑架";
+      })(),
+    b.woodenPews?.length &&
+      "木长椅 · " +
+        [...new Set(b.woodenPews.map((p) => p.areaId))]
+          .map((a) => a + " ×" + b.woodenPews!.filter((p) => p.areaId === a).length)
+          .join(" / "),
+    b.impendingDoomDie !== undefined &&
+      "待用末日骰 " +
+        b.impendingDoomDie +
+        " → " +
+        impendingDoomSkillLabelFromDie(b.impendingDoomDie) +
+        " · 每次行动后重掷",
     ...[
       b.prophetActionsThisRound,
       b.hagActionsThisRound,
@@ -281,17 +355,18 @@ export function BossWatch({
   ].filter(Boolean);
   return (
     <aside className="boss-watch" aria-label="首领动态">
-      <b>{title}</b>
-      {details.length > 0 && <span>{details.join(" · ")}</span>}
+      <b>{title}</b> {details.length > 0 && <span>{details.join(" · ")}</span>}
       <div className="boss-vitals">
         {bossVitals(b).map(({ entity: e, text, percent }) => (
           <div key={e.id}>
             <strong>{e.oneBodyPoolId ? "共享生命" : name(e)}</strong>
             {e.oneBodyPoolId && <ChangeNote change={changes?.pools.get(e.oneBodyPoolId)} />}
             <div className="boss-meter" aria-hidden="true">
-              {percent !== undefined && <i style={{ width: percent + "%" }} />}
+              {percent !== undefined && (
+                <i style={{ width: percent + "%", minWidth: percent > 0 ? 4 : 0 }} />
+              )}
             </div>
-            <strong>{text}</strong>
+            <strong className={percent && percent < 5 ? "last-health" : undefined}>{text}</strong>
           </div>
         ))}
       </div>

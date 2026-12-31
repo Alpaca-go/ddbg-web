@@ -818,6 +818,12 @@ function threshold(skill: HeroSkillCardView, label: "Crit" | "Acc"): number | nu
   return value;
 }
 
+export function skillCardThresholds(card: HeroSkillCardView, face: "front" | "back") {
+  const selected = selectFace(card, face);
+  if (!selected.ok) return;
+  return { accuracy: threshold(selected.skill, "Acc"), crit: threshold(selected.skill, "Crit") };
+}
+
 /** 判断技能是否声明该骰面判定，旧技能仍支持从卡面标签读取。 */
 export function hasHeroSkillRoll(skill: HeroSkillCardView, label: "Crit" | "Acc"): boolean {
   if (skill.rules?.special) return skill.rules.special.kind === "flare" && label === "Acc";

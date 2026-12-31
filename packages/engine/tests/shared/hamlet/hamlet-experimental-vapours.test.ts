@@ -190,6 +190,13 @@ it("先治疗脱离死门，再结算Soft追加伤口，不因旧伤口掷死门
   const game = fixture(),
     soft = game.dungeon!.conditions!.quirks.find((q) => q.name === "Soft")!;
   const ready = patch(game, "hero-1", { wounds: hero(game).life!, quirkIds: [soft.id] });
+  const estimate = hamletActionOptions(ready).find(
+    (o) =>
+      o.command.type === "useHamletSkill" &&
+      o.command.skill === "experimentalVapours" &&
+      o.command.targetId === "hero-1",
+  );
+  expect(estimate?.label).toContain("压力额外造成 1 创伤，生命降至 3");
   const next = ok(ready);
   expect(hero(next)).toMatchObject({ wounds: hero(game).life! - 3, stress: 4, dead: false });
   expect(next.dungeon!.cursor).toBe(game.dungeon!.cursor);

@@ -1,3 +1,4 @@
+import "../web-catalogs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { HamletEventSection } from "../../../src/dungeon-sandbox/hamlet/hamlet-event-section";
@@ -11,7 +12,7 @@ import { ruinsActReadyFixture } from "../../../../../packages/engine/tests/helpe
 import { useDungeonStore } from "../../../src/dungeon-sandbox/store";
 import { dungeonFlowStep } from "../../../src/tabletop/phase/dungeon-flow-step";
 
-// 本测试直接安装明确的回村夹具，不加载 Vite 沙盒虚拟模块。
+// 村庄结果沿用正式战役的卡名目录。开局状态仍由下面的回村夹具提供。
 vi.mock("../../../src/dungeon-sandbox/fixture-setup", () => ({
   setup: () => ({ game: { seed: 1, notes: [] } }),
 }));

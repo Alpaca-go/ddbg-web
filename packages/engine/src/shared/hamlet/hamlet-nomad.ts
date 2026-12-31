@@ -264,7 +264,22 @@ export function chooseNomadWagon(
     const applied = chooseTrinket(pool, d.heroes, optionId);
     if (applied.status === "refused") return rejectBattleCommand(state, applied.reason);
     const next = { ...state, dungeon: { ...d, trinkets: applied.pool, pending: null } };
-    return applied.pool.incoming ? shopping(next) : finish(next, actorId);
+    const result = applied.pool.incoming ? shopping(next) : finish(next, actorId);
+    const label = p.options.find((o) => o.id === optionId)!.label;
+    const receipt = applied.pool.incoming
+      ? label
+      : actorId +
+        " · 游商实付 " +
+        buyGold(d, pool, pool.incoming.cardId) +
+        " 金 · " +
+        label +
+        (optionId === "discard-new" ? "（未退款）" : "");
+    return {
+      ...result,
+      events: result.events.map((e) =>
+        e.type === "dungeonUpdated" ? { ...e, message: receipt + " · " + e.message } : e,
+      ),
+    };
   }
   if (!p.id.startsWith("hamlet-nomad:shop:")) return rejectBattleCommand(state, "游商购买阶段无效");
   if (optionId === "leave") return finish({ ...state, dungeon: { ...d, pending: null } }, actorId);

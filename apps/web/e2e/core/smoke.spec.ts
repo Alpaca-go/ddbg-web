@@ -23,7 +23,7 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.goto("/?view=battle");
   await expect(page).toHaveTitle("暗黑地牢桌游");
-  await expect(page.getByRole("heading", { name: "暗黑地牢桌游" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "暗黑地牢桌游" })).toBeVisible({ timeout: 45000 });
   await expect(page.getByTestId("turn-status")).toHaveText("尚未开始");
   await expect(page.getByTestId("step-hint")).toContainText("准备战斗");
   await expect(page.getByTestId("area-A")).toContainText("4/4 格");
@@ -308,11 +308,12 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
     path: testInfo.outputPath("judgement-range-result.png"),
     fullPage: true,
   });
-  // 正式探索入口免费换位，存档刷新后保留；已选路线前后冻结窗口一致。
+  // 免费换位保存后保留。预览和选定路线都未掷骰，正式结算危险时才冻结。
   await page.goto("/?phase=3&play=1&seed=31");
   await page.getByTestId("embark-mode-radiant").click();
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
+  await page.locator("button[data-quest]").first().click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   const forward = page.getByRole("button", { name: "VESTAL 前移", exact: true });
   await expect(page.getByRole("region", { name: "开局补给" })).toBeVisible();
@@ -330,6 +331,10 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   const moveOther = page.getByRole("button", { name: "CRUSADER 前移", exact: true });
   await expect(moveOther).toBeEnabled();
   await page.getByRole("button", { name: "选择下一段探索", exact: true }).click();
+  await expect(moveOther).toBeEnabled();
+  await page.locator('[data-route="true"]').first().click();
+  await expect(moveOther).toBeEnabled();
+  await page.getByRole("button", { name: "掷探索骰并开始结算", exact: true }).click();
   await expect(moveOther).toHaveCount(0);
   // 从已保存的空闲探索回村，免费换位及正式存档在村庄同样可用。
   await page.reload();

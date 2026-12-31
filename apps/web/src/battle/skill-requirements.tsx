@@ -33,7 +33,15 @@ export function skillPreview(skill: HeroSkillCardView) {
       : range.kind === "interval"
         ? "距离 " + range.min + "–" + range.max
         : null,
-    attack && "伤害 " + attack.hit.damage + " / 暴击 " + attack.critical.damage,
+    attack &&
+      "精准 " +
+        attack.hit.threshold +
+        " · 暴击值 " +
+        attack.critical.threshold +
+        " · 伤害 " +
+        attack.hit.damage +
+        " / 暴击 " +
+        attack.critical.damage,
     heal !== undefined && "治疗 " + heal,
     ...ignores.map((i) => "无视" + effect(i)),
     ...statuses.map(

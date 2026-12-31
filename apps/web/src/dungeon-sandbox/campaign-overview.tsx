@@ -1,3 +1,4 @@
+import { Journey, questBalance } from "./quest-return/journey";
 import { dungeonThreatHint } from "./expedition/threat-brief";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -126,7 +127,7 @@ export function LastBattle({
       </h3>
       <div className="recap-values">
         <span>
-          <AidIcon kind="damage" /> 对敌技能伤害 <b>{report.damage}</b>
+          <AidIcon kind="damage" /> 对敌技能伤害 <b>{report.damage}</b>（含溢出）
         </span>
         <span>
           <CampaignIcon name="supplies" /> 使用补给 <b>{report.spent}</b> 颗
@@ -134,9 +135,11 @@ export function LastBattle({
         <span>
           补给净变化 <b>{change(report.supplies)}</b>
         </span>
-        <span>
-          <CampaignIcon name="gold" /> 金币净变化 <b>{change(report.gold)}</b>
-        </span>
+        {report.gold !== 0 && (
+          <span>
+            <CampaignIcon name="gold" /> 金币净变化 <b>{change(report.gold)}</b>
+          </span>
+        )}
       </div>
       <ul>
         {report.party.map((p) => (
@@ -182,6 +185,7 @@ function OverviewBody({
 }) {
   const shortcuts = useBattleShortcuts();
   const table = usePlayers((s) => s.table);
+  const autoDraw = useDungeonStore((s) => s.autoDraw);
   const quickBattle = useDungeonStore((s) => s.quickBattle);
   const d = game.dungeon!;
   const meta = adaptQuestMetaFromGame(game);
@@ -222,10 +226,15 @@ function OverviewBody({
           {reserved > 0 && <span>净化专用 × {reserved}</span>}
         </div>
       </section>
+      <Journey game={game} journal={journal} />
       {battleFirst && recap}
       <div className="overview-main">
         <section aria-label="各幕任务记录">
-          <h3>战役进度</h3>
+          <h3>战役进度 · 历次个人奖励合计 {journal.quests.reduce((n, q) => n + q.xp, 0)} XP</h3>
+          <small>金币按两次回村结算之间统计，包含村庄准备。</small>
+          {(d.hamlet?.finalPreparation || d.finalFormSequence) && journal.balance && (
+            <p>最终准备与决战 · {questBalance({ balance: journal.balance })}</p>
+          )}
           <p>{actGoal(game, journal)}</p>
           {threat && (
             <p className="overview-threat">
@@ -248,6 +257,7 @@ function OverviewBody({
                       <span>{(q.boss && getBossScript(q.boss)?.displayName) || q.name}</span>
                       <small>
                         清理 {q.cleared} 间 · 每人 +{q.xp} XP
+                        {q.balance && <small style={{ display: "block" }}>{questBalance(q)}</small>}
                       </small>
                     </div>
                   ))}
@@ -309,7 +319,10 @@ function OverviewBody({
           />
           快速战斗{" "}
           <span>
-            仅本页 · 自动衔接本回合步骤，遇补给、饰品或待选决定暂停。下一张先攻仍由你抽取。
+            仅本页 · 遇到待选决定暂停。
+            {quickBattle && autoDraw
+              ? "无可用补给、主动饰品和死门风险时，完成行动可续抽一张先攻。"
+              : "下一张先攻由你抽取。"}
           </span>
         </label>
       )}
@@ -350,7 +363,7 @@ export function CampaignOverview() {
         }}
       >
         <CampaignIcon name="map" />
-        {title}
+        {loaded ? "战役概览" : title}
       </button>
       {typeof document !== "undefined" &&
         createPortal(
@@ -363,7 +376,7 @@ export function CampaignOverview() {
             {open && (
               <>
                 <header>
-                  <h2>{title}</h2>
+                  <h2>{loaded ? "战役概览 · 正在回看读入的存档" : title}</h2>
                   <span>
                     {
                       { radiant: "Radiant", standard: "标准", stygian: "Stygian" }[

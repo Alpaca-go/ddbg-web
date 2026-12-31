@@ -1,3 +1,4 @@
+import { seatOwner, usePlayers } from "../../shared/table-players";
 import { StatusTray } from "../../shared/status-tray";
 import { heroName } from "../../shared/hero-name";
 import { HeroFigure, sceneArt } from "../../card-art/campaign-art";
@@ -8,7 +9,11 @@ import { PhasePlaceholder } from "../phase/phase-placeholder";
 import type { FlowPhaseId } from "../phase/flow-phase";
 import { StandeeToken } from "../standee-token";
 import { stanceLabelZh } from "../tabletop-stance-label";
-import { iconBadgeTone, statusStackTooltip } from "../../shared/semantic-icon-badge";
+import {
+  iconBadgeTone,
+  statusStackTooltip,
+  formatStatusStackLabel,
+} from "../../shared/semantic-icon-badge";
 import { atDeathsDoor, deathsDoorHint } from "../tabletop-detail-status";
 import type { TabletopHeroState } from "../tabletop-types";
 
@@ -115,6 +120,7 @@ export function TabletopPartyColumn({
   readonly compact?: boolean;
   readonly onSelectHero: (id: string) => void;
 }) {
+  const table = usePlayers((s) => s.table);
   const ordered = [...heroes].sort(
     (a, b) =>
       ["aggressive", "defensive", "ranged", "support"].indexOf(a.stance) -
@@ -150,7 +156,9 @@ export function TabletopPartyColumn({
             );
           }
           const standee = lookupHeroStandeeArt(hero.hero);
-          const owner = handoff?.owners.get(hero.id);
+          const owner =
+            handoff?.owners.get(hero.id) ??
+            (dataSource === "setup" ? seatOwner(table, hero.seat - 1) : undefined);
           const active = hero.id === activeHeroId;
           const danger = compact && atDeathsDoor(hero);
           const woundsLabel = hero.lifeKnown
@@ -213,6 +221,9 @@ export function TabletopPartyColumn({
               </div>
               <div className="tt-hero-row__body">
                 <div className="tt-hero-row__title">
+                  {phase === "battle" && hero.isCurrentActor && (
+                    <span className="tt-hero-row__turn-tag">行动中</span>
+                  )}
                   <span className="tt-hero-row__name">
                     {compact ? heroName(hero.hero) : hero.hero}
                   </span>
@@ -283,7 +294,7 @@ export function TabletopPartyColumn({
                           title={tip}
                           data-tooltip={tip}
                         >
-                          {`${s.kind}/${s.remaining}t`}
+                          {formatStatusStackLabel(s)}
                         </span>
                       );
                     })
@@ -300,7 +311,9 @@ export function TabletopPartyColumn({
                     <span>{hero.inCauldron ? "锅内" : "区" + hero.areaId}</span>
                   )}
                   {compact && hero.trinkets.length > 0 && <span>饰品×{hero.trinkets.length}</span>}
-                  {hero.isCurrentActor && <span className="tt-hero-row__turn-tag">行动中</span>}
+                  {hero.isCurrentActor && phase !== "battle" && (
+                    <span className="tt-hero-row__turn-tag">行动中</span>
+                  )}
                 </div>
               </div>
             </button>

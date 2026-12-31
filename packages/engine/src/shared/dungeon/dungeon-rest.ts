@@ -21,7 +21,7 @@ function effectiveRestPoints(d: DungeonState, rest: ScoutRest) {
 }
 
 /** 营火界面只投影已分配的点数，不运行可选饰品、不掷骰。老档已开始的分配沿用原预算。 */
-export function readCampPlan(d: DungeonState) {
+export function readCampPlan(d: DungeonState, preview: readonly string[] = []) {
   const rest = d.rest;
   if (!rest || rest.used || !scoutRestSchema.safeParse(rest).success) return;
   const next =
@@ -29,15 +29,25 @@ export function readCampPlan(d: DungeonState) {
       ? { ...rest, printedRestBudget: true as const }
       : rest;
   const total = effectiveRestPoints(d, next);
-  const spent = rest.plan?.spend.reduce((sum, s) => sum + s.heal + s.stress, 0) ?? 0;
+  // 最后一点也可预览，不把它写成非法的未结算满额存档。
+  const spent =
+    (rest.plan?.spend.reduce((sum, s) => sum + s.heal + s.stress, 0) ?? 0) + preview.length;
+  if (spent > total || preview.some((id) => !d.pending?.options.some((o) => o.id === id))) return;
+  if (preview.length) {
+    if (!rest.plan || !d.pending?.id.startsWith("dungeon-rest:")) return;
+    if (rest.plan.mode === "equal") {
+      const row = rest.plan.spend.find((r) => r.heroId === d.pending?.actorId);
+      if (!row || row.heal + row.stress + preview.length > total / 4) return;
+    }
+  }
   return {
     mode: rest.plan?.mode,
     total,
     spent,
-    heroes: d.heroes.map((hero) => {
+    heroes: d.heroes.map((hero, i) => {
       const row = rest.plan?.spend.find((s) => s.heroId === hero.id);
-      const heal = row?.heal ?? 0,
-        stress = row?.stress ?? 0;
+      const heal = (row?.heal ?? 0) + preview.filter((p) => p === "heal:" + i).length,
+        stress = (row?.stress ?? 0) + preview.filter((p) => p === "stress:" + i).length;
       const recovery = heal > 0 ? passiveHeal(hero, heal) : 0;
       return {
         id: hero.id,

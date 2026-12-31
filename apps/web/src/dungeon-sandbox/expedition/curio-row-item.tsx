@@ -22,9 +22,15 @@ export function CurioRowItem({
 
   return (
     <li className="curio-row-item" data-protected={torchProtected}>
-      <span className="curio-row-item__printed">
-        <SemanticTextLine text={row.printed} />
-      </span>
+      {effect?.type === "status" ? (
+        <SemanticIconBadge iconKey={effect.kind} bracketed={false} />
+      ) : (
+        !effect && (
+          <span className="curio-row-item__printed">
+            <SemanticTextLine text={row.printed} />
+          </span>
+        )
+      )}
       <span className="curio-row-item__summary">
         {torchProtected ? <s>{summary}</s> : summary}
         {torchProtected && (

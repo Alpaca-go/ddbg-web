@@ -14,12 +14,15 @@ export const useDungeonStore = create<{
   session: number;
   fileMenuOpen: boolean;
   quickBattle: boolean;
+  autoDraw: boolean;
+  safeStart: boolean;
   quickSummary: string;
   journal: CampaignJournal;
   saveMark: SaveMark | null;
   backupStep: number | null;
   draftStep: number | null;
   backupWarning: string;
+  endingNotice: string;
   game: GameState;
   page: number;
   fixture: Fixture;
@@ -44,11 +47,14 @@ export const useDungeonStore = create<{
   session: 0,
   fileMenuOpen: false,
   quickBattle: false,
+  autoDraw: false,
+  safeStart: false,
   quickSummary: "",
   journal: { quests: [] },
   backupStep: null,
   draftStep: null,
   backupWarning: "",
+  endingNotice: "",
   saveMark: null,
   eventLog: [],
   questStart: null,
@@ -59,11 +65,14 @@ export const useDungeonStore = create<{
     set((s) => ({
       journal: { quests: [] },
       session: s.session + 1,
+      autoDraw: false,
+      safeStart: false,
       fileMenuOpen: false,
       quickSummary: "",
       backupStep: null,
       draftStep: null,
       backupWarning: "",
+      endingNotice: "",
       saveMark: null,
       game,
       questStart,
@@ -78,11 +87,14 @@ export const useDungeonStore = create<{
   restoreTask: (loaded, source, origin) =>
     set((s) => ({
       session: s.session + 1,
+      autoDraw: false,
+      safeStart: false,
       fileMenuOpen: false,
       quickSummary: "",
       backupStep: source === "auto" && origin ? loaded.commands.length : null,
       draftStep: null,
       backupWarning: "",
+      endingNotice: "",
       saveMark: { target: source, action: "load", step: loaded.commands.length, origin },
       game: loaded.game,
       journal: loaded.journal,
@@ -104,6 +116,7 @@ export const useDungeonStore = create<{
       backupStep: null,
       draftStep: null,
       backupWarning: "",
+      endingNotice: "",
       saveMark: null,
       eventLog: [],
       questStart: null,
@@ -118,6 +131,7 @@ export const useDungeonStore = create<{
       backupStep: null,
       draftStep: null,
       backupWarning: "",
+      endingNotice: "",
       saveMark: null,
       eventLog: [],
       questStart: null,

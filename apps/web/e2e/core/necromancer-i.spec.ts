@@ -30,6 +30,7 @@ for (const mode of ["standard", "radiant"] as const) {
     await page.goto("/");
     await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
     await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
+    await page.locator("button[data-quest]").first().click();
     await page.getByRole("button", { name: "进入地牢", exact: true }).click();
     await page.evaluate(async (game) => {
       const path = "/src/dungeon-sandbox/store.ts";

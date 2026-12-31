@@ -5,6 +5,8 @@ import {
   writeLocalQuestSave,
 } from "./quest-save-storage";
 
+// 仅保留最近一次正式完成的战役，不参与节点轮换或草稿清理。
+export const endingKey = questSaveKey + ".ending";
 export const draftKey = questSaveKey + ".draft";
 const autoKeys = [1, 2, 3].map((n) => questSaveKey + ".auto." + n);
 type LocalSaves = Pick<Storage, "getItem" | "setItem" | "key" | "length">;
@@ -30,6 +32,10 @@ function record(storage: LocalSaves, key: string) {
     time: Number.isSafeInteger(time) && time > 0 ? time : 0,
     json: raw?.slice(separator + 1),
   };
+}
+
+export function latestEndingRecord(storage: LocalSaves) {
+  return record(storage, endingKey);
 }
 
 function automatic(storage: LocalSaves) {

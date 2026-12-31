@@ -38,8 +38,10 @@ export function EmbarkSkillIconPicker({
   onAuto: () => void;
   readonly skillsConfirmed: boolean;
   readonly onSkillsConfirmedChange: (confirmed: boolean) => void;
-  readonly onToggleSkill: (skillId: string) => void;
+  readonly onToggleSkill: (skillId: string, replace?: string) => void;
 }) {
+  const swap = useRef<HTMLDialogElement>(null);
+  const [incoming, setIncoming] = useState<EmbarkSkill>();
   return (
     <div
       className={[
@@ -61,7 +63,7 @@ export function EmbarkSkillIconPicker({
           title={skillsConfirmed ? "重新选择英雄和技能" : "锁定英雄与技能，保持站位"}
           onClick={() => onSkillsConfirmedChange(!skillsConfirmed)}
         >
-          {skillsConfirmed ? "解锁技能" : "锁定技能"}
+          {skillsConfirmed ? "解锁本席" : "锁定本席"}
         </button>
       </div>
       <div className="embark-skill-icons-row">
@@ -80,13 +82,45 @@ export function EmbarkSkillIconPicker({
                   selected={selected}
                   full={selectedSkillIds.length === 3}
                   locked={skillsConfirmed}
-                  onToggle={() => onToggleSkill(skill.id)}
+                  onToggle={() => {
+                    if (!selected && selectedSkillIds.length === 3) {
+                      setIncoming(skill);
+                      swap.current?.showModal();
+                    } else onToggleSkill(skill.id);
+                  }}
                 />
               );
             })}
           </div>
         </div>
       </div>
+      <dialog className="swap-skill" aria-label="替换技能" ref={swap}>
+        {incoming && (
+          <>
+            <h3>换入 {incoming.name}</h3>
+            <p>
+              {incoming.stances.includes(stance) ? "当前姿态可用" : "需要换姿态"} · 选择要卸下的一招
+            </p>
+            {skills
+              .filter((s) => selectedSkillIds.includes(s.id))
+              .map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => {
+                    onToggleSkill(incoming.id, s.id);
+                    swap.current?.close();
+                  }}
+                >
+                  换出 {s.name} {s.stances.includes(stance) ? "" : "（当前未点亮）"}
+                </button>
+              ))}
+            <button type="button" onClick={() => swap.current?.close()}>
+              取消
+            </button>
+          </>
+        )}
+      </dialog>
       <EmbarkSkillStanceSummary
         title={heroTitles[heroName]!}
         stance={stance}
@@ -95,10 +129,10 @@ export function EmbarkSkillIconPicker({
       />
       <div className="preferred-stances">
         <strong>
-          此位可用 {counts[stance]}/{selectedSkillIds.length}
+          姿态符合 {counts[stance]}/{selectedSkillIds.length}
         </strong>{" "}
         <button type="button" onClick={onAuto} disabled={selectedSkillIds.length !== 3}>
-          自动站位
+          本席选位
         </button>
       </div>
     </div>
@@ -175,11 +209,11 @@ function EmbarkSkillIcon({
         aria-pressed={selected}
         data-in-position={inPosition}
         aria-label={skillName}
-        aria-disabled={locked || (full && !selected)}
+        aria-disabled={locked}
         aria-description={
           (inPosition ? "当前姿态可用。" : "需要换位。") +
           positions +
-          (locked ? "，技能已锁定" : full && !selected ? "，先取消一项已选技能" : "")
+          (locked ? "，技能已锁定" : full && !selected ? "，点击选择替换哪一招" : "")
         }
         onClick={(e) => {
           if (locked) return;
@@ -239,7 +273,7 @@ function EmbarkSkillIcon({
               {positions || "查阅卡面"}
             </p>
             <HeroSkillCardFace skillId={skillId} size="md" />
-            {full && !selected && !locked && <p>技能已满，先取消一项已选技能。</p>}
+            {full && !selected && !locked && <p>点击后选择要替换的技能。</p>}
           </div>,
           document.body,
         )}

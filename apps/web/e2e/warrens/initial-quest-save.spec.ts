@@ -43,6 +43,7 @@ test("Warrens Stygian 从地点池抽到 Brigand Vvulf，严格重载后仍是�
     .selectOption("hamlet-quest-draw:warrens-two");
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
   await expect(page.locator("button[data-quest]")).toHaveCount(2);
+  await page.locator("button[data-quest]").first().click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   const pool = page.getByTestId("initial-threat-setup");
   await expect(pool).toContainText(/Warrens|兽窟/);

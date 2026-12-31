@@ -1,4 +1,17 @@
-import { confirmProvision, provisionWarning, provisionStress } from "../shared/provision-feedback";
+import { DisplacementChoice, DefenceForecast } from "./decision-brief";
+import { charmPreview } from "@ddbg/engine";
+import { areaTerrain, terrainNotes } from "./terrain";
+import { byStance } from "../shared/party-order";
+import { formatStatusStackLabel } from "../shared/semantic-icon-badge";
+import { EstateDecision } from "../dungeon-sandbox/estate-decision";
+import { attackOfferPreview } from "@ddbg/engine";
+import { StartRisk } from "./start-risk";
+import {
+  confirmProvision,
+  provisionWarning,
+  provisionStress,
+  healLabel,
+} from "../shared/provision-feedback";
 import { battleResultLine } from "./battle-result-line";
 import { useBattleShortcuts } from "../shared/battle-shortcuts";
 import { unitChanges, type UnitChanges } from "./unit-changes";
@@ -66,7 +79,7 @@ export function BattleView({
   quickBattle = false,
 }: {
   game: GameState;
-  dispatch: (command: Command) => void;
+  dispatch: import("../dungeon-sandbox/view-props").DungeonDispatch;
   reset?: (seed: number, layout: SandboxLayout) => void;
   layout: SandboxLayout | "dungeon";
   events: readonly GameEvent[];
@@ -75,6 +88,7 @@ export function BattleView({
   formal?: boolean;
   quickBattle?: boolean;
 }) {
+  const [folded, fold] = useState<string[]>([]);
   const [seed, setSeed] = useState("1");
   const shortcuts = useBattleShortcuts((s) => s.enabled);
   const [selectedLayout, setSelectedLayout] = useState<SandboxLayout>("basic");
@@ -88,7 +102,7 @@ export function BattleView({
   const [aim, setAim] = useState<Aim>({ ids: [] });
   const [path, setPath] = useState<string[]>([]);
   const [provisionId, setProvisionId] = useState("");
-  const [provisionTargetId, setProvisionTargetId] = useState("hero-0");
+  const [provisionTargetId, setProvisionTargetId] = useState(formal ? "" : "hero-0");
   const [provisionEffect, setProvisionEffect] = useState<ProvisionEffect>("heal");
   const [previousGame, setPreviousGame] = useState(game);
   const [changes, setChanges] = useState<UnitChanges>();
@@ -96,6 +110,8 @@ export function BattleView({
   if (formal && game !== previousGame) {
     setChanges(unitChanges(previousGame.battle, game.battle));
     setPreviousGame(game);
+    if (game.battle?.monsterAction?.targetId !== previousGame.battle?.monsterAction?.targetId)
+      setProvisionTargetId("");
     setAim({ ids: [] });
     setPath([]);
     // 只保留连续行动仍可使用的选牌。移动后的目标和路径必须按新位置重选。
@@ -107,11 +123,22 @@ export function BattleView({
       before.round === after.round &&
       before.turn.actorId === after.turn.actorId &&
       !after.turn.mustMove;
+    if (!sameActor && after?.turn.type !== "monster") setProvisionTargetId("");
     if (!sameActor || !skillId || after.turn.usedSkillIds.includes(skillId)) setSkillId("");
-    setTab(sameActor && tabChoice?.tab === "room" ? { game, tab: "room" } : undefined);
+    setTab(
+      sameActor &&
+        tabChoice?.tab === "provisions" &&
+        commands.at(-1)?.type === "useProvision" &&
+        game.battle?.provisions?.some((p) => battleProvisionEffects(p).length > 0)
+        ? { game, tab: "provisions" }
+        : sameActor && tabChoice?.tab === "room"
+          ? { game, tab: "room" }
+          : undefined,
+    );
   }
   const battle = game.battle!;
   const formalUi = useTabletopFormalUi();
+  const { safeStart, autoDraw } = formalUi ?? {};
   const collectorLootPending = game.dungeon?.roomCards?.active?.tileId === "room_tile:ruins:12";
   const displayData = formal ? questBattleData : battleData;
   const displayMonsters: readonly MonsterDisplayEntry[] = [
@@ -120,10 +147,25 @@ export function BattleView({
     ...coveBossDisplayCards,
     ...(battle.monsters ?? []),
   ];
-  const livingHeroes = battle.entities.filter((entity) => entity.side === "hero" && !entity.dead);
+  const heroes = byStance(battle.entities.filter((e) => e.side === "hero"));
+  const livingHeroes = heroes.filter((e) => !e.dead);
+  const losses = heroes.filter((h) => h.dead);
+  const atDoor = livingHeroes.filter((h) => h.life !== undefined && h.wounds >= h.life);
+  const rescues = new Map<string, { by: string; saved: string; rounds: number[] }>();
+  for (const r of formalUi?.lastBattle?.rescues ?? []) {
+    const key = JSON.stringify([r.by, r.saved]);
+    const row = rescues.get(key) ?? { ...r, rounds: [] as number[] };
+    row.rounds.push(r.round);
+    rescues.set(key, row);
+  }
   const activeProvisionTargetId = livingHeroes.some((entity) => entity.id === provisionTargetId)
     ? provisionTargetId
-    : (livingHeroes[0]?.id ?? "");
+    : (livingHeroes.find((h) => h.id === battle.monsterAction?.targetId)?.id ??
+      (formal && battle.encounter?.turn.type === "hero"
+        ? battle.encounter.turn.actorId
+        : undefined) ??
+      livingHeroes[0]?.id ??
+      "");
   const roomTileId = resolveBattleRoomTileId(
     game,
     battle.roomName ?? (formal ? undefined : displayData.tileName),
@@ -157,11 +199,12 @@ export function BattleView({
     turn && "actorId" in turn ? battle.entities.find((e) => e.id === turn.actorId) : undefined;
 
   const dungeonChoice = game.dungeon?.pending;
+  const estate = game.dungeon?.deathTrinketChoice ?? game.dungeon?.replacementPreparation?.choice;
   const pending =
-    game.dungeon?.deathTrinketChoice ??
-    game.dungeon?.replacementPreparation?.choice ??
+    estate ??
     battle.pending?.choice ??
     (dungeonChoice?.id.startsWith("cove-shipwreck-provision:") ? dungeonChoice : undefined);
+  const comparisons = useMemo(() => (formal ? attackOfferPreview(game) : []), [formal, game]);
   const pendingArea =
     battle.pending?.type === "shuffleArea" || battle.pending?.type === "monsterMove";
   const shuffled = battle.shuffleIntents[0];
@@ -174,12 +217,20 @@ export function BattleView({
     .filter((s) => actor?.skillIds.includes(s.id) && battle.skills.some((c) => c.id === s.id))
     .map((s) => ({ ...s, ...battle.skills.find((c) => c.id === s.id)! }));
   const noSkill = opportunities && [...opportunities.values()].every((value) => value === "未找到");
+  const emptyOnly =
+    opportunities &&
+    !noSkill &&
+    ![...opportunities.values()].some((v) => v === "角色" || v === "自身") &&
+    !skillId;
   const skill =
-    formal && skillId === null
+    formal && (skillId === null || emptyOnly)
       ? undefined
       : (actorSkills.find((s) => s.id === skillId) ??
         (formal && turn?.type === "hero"
           ? (actorSkills.find(
+              (s) => opportunities?.get(s.id) === "角色" || opportunities?.get(s.id) === "自身",
+            ) ??
+            actorSkills.find(
               (s) => opportunities?.has(s.id) && opportunities.get(s.id) !== "未找到",
             ) ??
             (!noSkill ? actorSkills.find((s) => !turn.usedSkillIds.includes(s.id)) : undefined))
@@ -232,7 +283,7 @@ export function BattleView({
     if (formal) {
       if (!number) return label;
       const title = label === entity?.monsterCardId || label === id ? "怪物" : label;
-      return number + " · " + title;
+      return (finalSequence ? "棋子 " : "") + number + " · " + title;
     }
     const duplicates = battle.entities.filter(
       (e) => e.monsterCardId && e.monsterCardId === entity?.monsterCardId,
@@ -243,7 +294,24 @@ export function BattleView({
   };
   const actorName = (id: string) => (formal ? heroName(entityName(id)) : entityName(id));
   const send = (command: Command) => {
-    dispatch(command);
+    dispatch(
+      command,
+      formal &&
+        quickBattle &&
+        command.type === "drawInitiative" &&
+        safeStart &&
+        battle.light === 5 &&
+        livingHeroes.every(
+          (h) =>
+            h.wounds === 0 &&
+            h.stress === 0 &&
+            !h.statusStacks?.some((s) => s.kind === "bleed" || s.kind === "blight"),
+        )
+        ? "fastDraw"
+        : formal && quickBattle && autoDraw
+          ? "autoDraw"
+          : undefined,
+    );
     setPath([]);
     if (formal) setAim({ ids: [] });
   };
@@ -258,21 +326,24 @@ export function BattleView({
       )
       .find((s) => s.id === id)?.name ??
     id;
-  const turnText = !turn
-    ? "尚未开始"
-    : turn.type === "hero"
-      ? `${entityName(turn.actorId)} · 剩余 ${turn.actions} 行动${turn.mustMove ? " · 必须移动离开" : ""}`
-      : turn.type === "monster"
-        ? `${entityName(turn.actorId)} · 怪物回合`
-        : turn.type === "finished"
-          ? turn.outcome === "victory"
-            ? "胜利"
-            : `第 ${battle.encounter?.round} 轮结束：撤退`
-          : turn.type === "halted"
-            ? turn.reason === "mutualWipeout"
-              ? "双方同次全灭：单场停止，无胜利／撤退奖励"
-              : "英雄全灭 · 结算驿站人数"
-            : "等待抽取先攻";
+  const turnText =
+    battle.pending?.type === "turnStartProvision"
+      ? "全队补给 · 回合开始效果待结算"
+      : !turn
+        ? "尚未开始"
+        : turn.type === "hero"
+          ? `${entityName(turn.actorId)} · 剩余 ${turn.actions} 行动${turn.mustMove ? " · 必须移动离开" : ""}`
+          : turn.type === "monster"
+            ? `${entityName(turn.actorId)} · 怪物回合`
+            : turn.type === "finished"
+              ? turn.outcome === "victory"
+                ? "胜利"
+                : `第 ${battle.encounter?.round} 轮结束：撤退`
+              : turn.type === "halted"
+                ? turn.reason === "mutualWipeout"
+                  ? "双方同次全灭：单场停止，无胜利／撤退奖励"
+                  : "英雄全灭 · 结算驿站人数"
+                : "等待抽取先攻";
   const endpoint = path.at(-1) ?? actor?.areaId;
   const adjacent = battle.areas.find((a) => a.id === endpoint)?.adjacent ?? [];
   const stat = displayData.heroStats.find((s) => s.id === actor?.heroStatId);
@@ -280,13 +351,23 @@ export function BattleView({
   const { reserved, groups } = provisionGroups(battle.provisions ?? []);
   const provision =
     supplies.find((item) => (formal ? item.face : item.id) === provisionId) ??
+    supplies.find((item) =>
+      battleProvisionEffects(item).some(
+        (effect) =>
+          !provisionWarning(
+            livingHeroes.find((h) => h.id === activeProvisionTargetId),
+            effect,
+            battle.light,
+          ),
+      ),
+    ) ??
     supplies.find((item) => battleProvisionEffects(item).length > 0) ??
     supplies[0];
   const provisionEffects: readonly ProvisionEffect[] = provision
     ? battleProvisionEffects(provision)
     : [];
   const effect = provisionEffects.includes(provisionEffect) ? provisionEffect : provisionEffects[0];
-  const provisionWindow = battle.pending?.type === "turnStartProvision";
+  const provisionWindow = !estate && battle.pending?.type === "turnStartProvision";
   const canUseProvision =
     !!turn &&
     (provisionWindow ||
@@ -302,11 +383,21 @@ export function BattleView({
   const recipient = livingHeroes.find((h) => h.id === activeProvisionTargetId);
   const unhealable = effect === "heal" && healingForbidden(battle, activeProvisionTargetId);
   const warning = provisionWarning(recipient, effect, battle.light);
+  const provisionSummary =
+    formal && provision && effect && recipient
+      ? "耗 1 " +
+        provisionLabels[provision.face] +
+        " · " +
+        (effect === "raiseLight" ? "全队" : actorName(recipient.id)) +
+        " " +
+        (effect === "heal" ? healLabel(recipient) : provisionEffectLabels[effect]) +
+        "（不耗行动）"
+      : undefined;
   const price = provision && provisionStress(game.dungeon, provision.face);
   const provisionHint = !provision
     ? reserved
       ? null
-      : "队伍没有剩余补给，无法免费使用补给。"
+      : "队伍没有剩余补给。"
     : !effect
       ? "工具 × " + supplies.length + " · 仅供探索或房间交互使用"
       : !turn
@@ -326,6 +417,23 @@ export function BattleView({
     ? battleIntent(game, tab, skill, aim, setAim, path, setPath, pending, send)
     : undefined;
   const targeting = intent?.skill;
+  const partyClick = formalUi?.partyClick;
+  useEffect(() => {
+    if (!partyClick || !formal) return;
+    partyClick.current = (id) => {
+      if (tab === "provisions" && showSupplyInputs) {
+        setProvisionTargetId(id);
+        return false;
+      }
+      const choose = targeting?.options.get(id)?.choose;
+      if (!choose) return false;
+      choose();
+      return true;
+    };
+    return () => {
+      partyClick.current = null;
+    };
+  }, [formal, partyClick, targeting, tab, showSupplyInputs]);
   const alternative =
     targeting?.problem &&
     !targeting.chosen &&
@@ -411,11 +519,16 @@ export function BattleView({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [formal, frozen, cancel, tab, turn, actorSkills, pickSkill, shortcuts, changeTab, send]);
   const nextForm = finalSequence?.progress.status === "awaitingDeployment";
+  const finale = !!finalSequence && !nextForm && finalSequence.current?.id === "heartOfDarkness";
+  const remainingForms = finalSequence
+    ? finalSequence.forms.length - finalSequence.progress.completedForms.length - Number(!nextForm)
+    : 0;
   const finishAction = layout === "dungeon" &&
     (turn?.type === "finished" || (turn?.type === "halted" && turn.reason === "heroesDefeated")) &&
     !game.dungeon?.campaignFailure && (
       <button
         type="button"
+        className="battle-finish"
         onClick={() =>
           send(
             nextForm
@@ -543,7 +656,11 @@ export function BattleView({
           {frozen && (
             <span data-testid="pending-status">
               {step.label} ·
-              {provisionWindow ? "可免费使用补给；其他行动暂不可用" : "其他行动已冻结"}
+              {provisionWindow
+                ? formal
+                  ? "可使用补给（不耗行动），其他行动暂不可用"
+                  : "可免费使用补给，其他行动暂不可用"
+                : "其他行动已冻结"}
             </span>
           )}
         </section>
@@ -594,22 +711,161 @@ export function BattleView({
           heroTurn={turn?.type === "hero"}
           concluding={!!finishAction && !pending && !canUseProvision}
           actor={actor}
-          actions={turn?.type === "hero" ? turn.actions : undefined}
+          actions={!provisionWindow && turn?.type === "hero" ? turn.actions : undefined}
           supplies={battle.provisions?.length ?? 0}
           caption={
-            nextForm
-              ? "形态交接"
-              : actor?.hero
-                ? turnText.replace(actor.hero, heroName(actor.hero))
-                : turnText
+            estate
+              ? game.dungeon?.deathTrinketChoice
+                ? "分配遗物"
+                : "准备替补"
+              : nextForm
+                ? "形态交接"
+                : actor?.hero
+                  ? turnText.replace(actor.hero, heroName(actor.hero))
+                  : turnText
           }
         >
           <h2>行动面板</h2>
           {formal && !pending && finishAction}
-          {formal && nextForm && <p>保留伤口、压力、姿态与剩余补给，直接进入下一形态。</p>}
+
+          {formal &&
+            !pending &&
+            finishAction &&
+            formalUi?.lastBattle &&
+            turn?.type === "finished" && (
+              <div className="battle-debrief" aria-label="本场收支">
+                <strong>
+                  {turn.outcome === "victory" ? "战斗胜利" : "撤退"} · {formalUi.lastBattle.round}{" "}
+                  轮{" "}
+                  {formalUi.lastBattle.gold !== 0 &&
+                    " · 金币 " +
+                      (formalUi.lastBattle.gold > 0 ? "+" : "") +
+                      formalUi.lastBattle.gold}{" "}
+                  · 消耗补给 {formalUi.lastBattle.spent}
+                </strong>
+                {losses.length > 0 && (
+                  <b className="estate-risk">
+                    阵亡 {losses.map((h) => actorName(h.id)).join("、")}{" "}
+                    {!finalSequence && " · 队伍缺 " + losses.length + " 人"}
+                  </b>
+                )}
+                {finale && (
+                  <b>
+                    {livingHeroes.length} 人幸存 · {atDoor.length} 人仍在死门
+                  </b>
+                )}
+                {!finale && atDoor.length > 0 && (
+                  <b>
+                    {atDoor.length} 人在死门 · 恢复至少 1 点生命可脱离
+                    {battle.provisions?.some((p) => battleProvisionEffects(p).includes("heal"))
+                      ? " · 有治疗补给，留意下一次使用时机"
+                      : " · 暂无治疗补给"}
+                  </b>
+                )}
+                {nextForm &&
+                  livingHeroes.map((h) => {
+                    const stacks =
+                      h.statusStacks?.filter((s) => s.kind === "bleed" || s.kind === "blight") ??
+                      [];
+                    return (
+                      stacks.length > 0 && (
+                        <b key={h.id}>
+                          {actorName(h.id)} · 持续伤害 {stacks.length} 层，合计{" "}
+                          {stacks.reduce((n, s) => n + (s.amount ?? 0), 0)}，回合开始时结算
+                          {atDoor.includes(h) ? "，须判定死门" : ""} · 绷带{" "}
+                          {supplies.filter((p) => p.face === "bandage").length} · 药水{" "}
+                          {supplies.filter((p) => p.face === "potion").length}
+                        </b>
+                      )
+                    );
+                  })}
+                <span>
+                  {livingHeroes
+                    .map(
+                      (h) =>
+                        actorName(h.id) +
+                        " " +
+                        (h.life === undefined
+                          ? "—"
+                          : Math.max(0, h.life - h.wounds) + "/" + h.life) +
+                        (atDoor.includes(h) ? "（死门）" : ""),
+                    )
+                    .join("　")}
+                </span>
+                {turn.outcome === "victory" && (
+                  <small>
+                    {finalSequence
+                      ? remainingForms > 0
+                        ? "还剩 " + remainingForms + " 战 · 英雄状态和姿态保留，不休息、不恢复。"
+                        : "确认后结束战役，查看完整战报。"
+                      : "返回地图后结算房间收益"}
+                  </small>
+                )}
+                {!!rescues.size && (
+                  <details>
+                    <summary>
+                      脱离死门 ·{" "}
+                      {[...rescues.values()]
+                        .map(
+                          (r) =>
+                            actorName(r.by) +
+                            (r.by === r.saved ? "自救" : "救助" + actorName(r.saved)) +
+                            " " +
+                            r.rounds.length +
+                            " 次",
+                        )
+                        .join(" · ")}
+                    </summary>
+                    {[...rescues].map(([key, r]) => (
+                      <p key={key}>
+                        {actorName(r.by)} → {actorName(r.saved)} · 第 {r.rounds.join("、")} 轮
+                      </p>
+                    ))}
+                  </details>
+                )}
+              </div>
+            )}
+          {formal &&
+            heroTurn &&
+            actor?.life !== undefined &&
+            actor &&
+            actor.wounds >= actor.life && (
+              <p className="door-watch" role="alert">
+                仍在死门 · 治疗至少 1 点可脱离。
+                {actor.statusStacks
+                  ?.filter((s) => s.kind === "bleed" || s.kind === "blight")
+                  .map(
+                    (s) =>
+                      (s.kind === "bleed" ? "流血" : "腐蚀") +
+                      " " +
+                      s.amount +
+                      " × " +
+                      s.remaining +
+                      " 回合",
+                  )
+                  .join("、")}{" "}
+                再受伤须掷死门骰。
+              </p>
+            )}
+          {formal && nextForm && finalSequence.current && (
+            <p>
+              下一战 ·{" "}
+              {
+                {
+                  ancestor1: "先祖第一形态",
+                  ancestor2: "先祖第二形态",
+                  gestatingHeart: "孕育之心",
+                  heartOfDarkness: "黑暗之心",
+                }[finalSequence.current.id]
+              }{" "}
+              · 直接部署，不补人
+            </p>
+          )}
           {(!formal || !turn || canUseProvision || checkingSupplies) && (
             <fieldset data-action-group="provisions" disabled={!canUseProvision}>
-              <legend>免费补给 · {battle.provisions?.length ?? 0}/16</legend>
+              <legend>
+                {formal ? "补给 · 不耗行动" : "免费补给"} · {battle.provisions?.length ?? 0}/16
+              </legend>
               {formal && provisionHint && <p className="supply-hint">{provisionHint}</p>}
               {reserved > 0 && (
                 <p className="supply-hint" role="note">
@@ -662,20 +918,22 @@ export function BattleView({
                       </select>
                     </label>
                   )}
-                  <label>
-                    接收英雄
-                    <select
-                      aria-label="补给接收英雄"
-                      value={activeProvisionTargetId}
-                      onChange={(event) => setProvisionTargetId(event.target.value)}
-                    >
-                      {livingHeroes.map((entity) => (
-                        <option key={entity.id} value={entity.id}>
-                          {actorName(entity.id)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
+                  {effect !== "raiseLight" && (
+                    <label>
+                      接收英雄
+                      <select
+                        aria-label="补给接收英雄"
+                        value={activeProvisionTargetId}
+                        onChange={(event) => setProvisionTargetId(event.target.value)}
+                      >
+                        {livingHeroes.map((entity) => (
+                          <option key={entity.id} value={entity.id}>
+                            {actorName(entity.id)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   <label>
                     效果
                     <select
@@ -687,17 +945,20 @@ export function BattleView({
                     >
                       {provisionEffects.map((effect) => (
                         <option key={effect} value={effect}>
-                          {provisionEffectLabels[effect]}
+                          {effect === "heal" ? healLabel(recipient) : provisionEffectLabels[effect]}
                         </option>
                       ))}
                     </select>
                   </label>
                   <button
+                    aria-label={formal ? "使用补给（不耗行动）" : "免费使用补给"}
                     disabled={
                       !provision || !effect || !activeProvisionTargetId || (formal && unhealable)
                     }
                     data-limited={formal && !!warning}
-                    aria-description={formal ? warning : undefined}
+                    aria-description={
+                      formal ? [provisionSummary, warning].filter(Boolean).join(" · ") : undefined
+                    }
                     onClick={() =>
                       provision &&
                       effect &&
@@ -716,20 +977,22 @@ export function BattleView({
                       })
                     }
                   >
-                    免费使用补给
+                    {provisionSummary ?? (formal ? "使用补给（不耗行动）" : "免费使用补给")}
                   </button>
                   {formal && canUseProvision && recipient && effect && (
                     <p className="supply-hint supply-recipient" aria-live="polite">
-                      <span>
-                        {actorName(recipient.id)} ·{" "}
-                        {recipient.life !== undefined &&
-                          "生命 " +
-                            Math.max(0, recipient.life - recipient.wounds) +
-                            "/" +
-                            recipient.life +
-                            " · "}
-                        压力 {recipient.stress}/10
-                      </span>
+                      {effect !== "raiseLight" && (
+                        <span>
+                          {actorName(recipient.id)} ·{" "}
+                          {recipient.life !== undefined &&
+                            "生命 " +
+                              Math.max(0, recipient.life - recipient.wounds) +
+                              "/" +
+                              recipient.life +
+                              " · "}
+                          压力 {recipient.stress}/10
+                        </span>
+                      )}
                       {unhealable ? (
                         <strong>当前禁止治疗，可换英雄或换效果</strong>
                       ) : (
@@ -742,15 +1005,17 @@ export function BattleView({
               )}
             </fieldset>
           )}
-          {(!formal || !finishAction || coreTrinketFreeActions(game).some((a) => !a.problem)) && (
-            <CoreTrinketActions game={game} send={send} />
-          )}
+          {!estate &&
+            (!formal || !finishAction || coreTrinketFreeActions(game).some((a) => !a.problem)) && (
+              <CoreTrinketActions game={game} send={send} />
+            )}
           {!turn && (
             <button disabled={frozen} onClick={() => send(startBattleCommand)}>
               开始战斗
             </button>
           )}
-          {game.dungeon &&
+          {!estate &&
+            game.dungeon &&
             !game.dungeon.finalFormSequence &&
             battle.entities.some(
               (h) =>
@@ -789,53 +1054,248 @@ export function BattleView({
               抽取先攻
             </button>
           )}
-          {pending && (
-            <fieldset className="choice" key={pending.id}>
-              <legend>
-                待选决策 ·{" "}
-                {pending.actorId
-                  ? actorName(pending.actorId)
-                  : provisionWindow && actor
-                    ? actorName(actor.id)
-                    : "当前玩家"}
-              </legend>
-              {(!formal || !provisionWindow) && (
-                <p>{playerText(game, pending.prompt, actorName)}</p>
-              )}
-              {battle.pending?.type === "shuffleArea" && shuffled && (
-                <p>
-                  被位移：{actorName(shuffled.entityId)} · 当前区域{" "}
-                  {battle.entities.find((e) => e.id === shuffled.entityId)?.areaId}
-                  {battle.pending.path.length > 0 &&
-                    ` · 已选路径 ${battle.pending.path.join(" → ")}`}
+          {formal &&
+            quickBattle &&
+            turn?.type === "awaitingInitiative" &&
+            !frozen &&
+            supplies.some((p) => battleProvisionEffects(p).length > 0) && (
+              <button
+                type="button"
+                title="只放弃本次抽牌后、回合开始前的补给。持续伤害可能进入死门时仍暂停。"
+                onClick={() => dispatch({ type: "drawInitiative" }, "fastDraw")}
+              >
+                抽先攻并跳过本次起手补给
+              </button>
+            )}
+          {estate ? (
+            <EstateDecision key={estate.id} game={game} dispatch={dispatch} />
+          ) : (
+            pending && (
+              <fieldset className="choice" key={pending.id}>
+                <legend>
+                  待选决策 ·{" "}
+                  {pending.actorId
+                    ? actorName(pending.actorId)
+                    : provisionWindow && actor
+                      ? actorName(actor.id)
+                      : "当前玩家"}
+                </legend>
+                {(!formal || !provisionWindow) && (
+                  <p>{playerText(game, pending.prompt, actorName)}</p>
+                )}
+                {formal && battle.pending?.type === "monsterMove" && (
+                  <p>
+                    由目标玩家选择等效落点 · 同区角色{" "}
+                    {pending.options
+                      .map((o) => {
+                        const a = battle.areas.find((a) => a.id === o.id);
+                        const terrain = a ? areaTerrain(game, a) : {};
+                        const hints = a
+                          ? [
+                              a.elevation === "high"
+                                ? "高地"
+                                : a.elevation === "low"
+                                  ? "低地"
+                                  : "平地",
+                              ...terrainNotes(terrain),
+                              terrain.benefit,
+                              "相邻 " + a.adjacent.join("、"),
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")
+                          : "";
+                        return (
+                          o.label +
+                          " · " +
+                          hints +
+                          "：" +
+                          (battle.entities
+                            .filter((e) => !e.dead && e.areaId === o.id && e.id !== actor?.id)
+                            .map(
+                              (e) =>
+                                actorName(e.id) +
+                                (e.statusStacks?.some((s) => s.kind === "riposte")
+                                  ? "（可反击）"
+                                  : ""),
+                            )
+                            .join("、") || "无人")
+                        );
+                      })
+                      .join(" ｜ ")}
+                  </p>
+                )}
+                {formal &&
+                  game.trinketChoice?.command.type === "moveHero" &&
+                  !game.trinketChoice.command.path.length && (
+                    <p>本次原地结束移动，增加速度也不会改变落点。仍可选择翻面。</p>
+                  )}
+                {comparisons
+                  .filter((c) => !folded.includes(c.id))
+                  .map((c) => {
+                    const line = (rows: typeof c.before) =>
+                      rows
+                        .map(
+                          (r) =>
+                            actorName(r.targetId) +
+                            " " +
+                            (r.outcome === "crit"
+                              ? "暴击"
+                              : r.outcome === "miss"
+                                ? "落空"
+                                : "命中") +
+                            (r.damageDealt ?? r.printedAmount ?? ""),
+                        )
+                        .join("、");
+                    const old = line(c.before),
+                      next = line(c.after);
+                    return (
+                      <p key={c.id}>
+                        当前 {old} · {battle.trinkets?.cards.find((t) => t.id === c.id)?.name}{" "}
+                        {old === next ? "本次命中和数值不变" : "改为 " + next}
+                        {c.penalty !== undefined &&
+                          c.penalty < 0 &&
+                          " · 翻面后可选精准 " + c.penalty}
+                      </p>
+                    );
+                  })}
+                {battle.pending?.type === "shuffleArea" && shuffled && (
+                  <p>
+                    被位移：{actorName(shuffled.entityId)} · 当前区域{" "}
+                    {battle.entities.find((e) => e.id === shuffled.entityId)?.areaId}
+                    {battle.pending.path.length > 0 &&
+                      ` · 已选路径 ${battle.pending.path.join(" → ")}`}
+                  </p>
+                )}
+                {formal && provisionWindow && actor?.side === "hero" && (
+                  <StartRisk hero={actor} supplies={supplies} />
+                )}
+                <p className="muted">
+                  {formal &&
+                    provisionWindow &&
+                    actor &&
+                    "全队决定补给，随后由" + actorName(actor.id) + "行动。"}
+                  {step.hint}
                 </p>
-              )}
-              <p className="muted">{step.hint}</p>
-              {formal && battle.pending?.type === "inventoryOverflow" && battle.provisions ? (
-                <DiscardSupplies
-                  choice={pending}
-                  items={battle.provisions}
-                  choose={(optionId) =>
-                    send({ type: "resolveChoice", choiceId: pending.id, optionId })
-                  }
-                />
-              ) : (
-                pending.options.map((option) => (
-                  <button
-                    key={option.id}
-                    onClick={() =>
-                      send({ type: "resolveChoice", choiceId: pending.id, optionId: option.id })
+                {formal &&
+                  quickBattle &&
+                  provisionWindow &&
+                  turn?.type === "monster" &&
+                  pending.options.length === 1 &&
+                  pending.options[0]?.id === "continue" && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        dispatch(
+                          { type: "resolveChoice", choiceId: pending.id, optionId: "continue" },
+                          "fastMonster",
+                        )
+                      }
+                    >
+                      本次不用补给，自动结算怪物行动
+                    </button>
+                  )}
+                {formal && game.trinketChoice && (
+                  <DefenceForecast game={game} choice={pending} name={actorName} />
+                )}
+                {formal && battle.pending?.type === "monsterDisplace" ? (
+                  <DisplacementChoice
+                    game={game}
+                    choice={pending}
+                    name={actorName}
+                    choose={(optionId) =>
+                      send({ type: "resolveChoice", choiceId: pending.id, optionId })
                     }
-                  >
-                    {playerText(
-                      game,
-                      humanizeChoiceOptionLabel(option.label, option.id),
-                      actorName,
-                    )}
-                  </button>
-                ))
-              )}
-            </fieldset>
+                  />
+                ) : formal && battle.pending?.type === "inventoryOverflow" && battle.provisions ? (
+                  <DiscardSupplies
+                    choice={pending}
+                    items={battle.provisions}
+                    choose={(optionId) =>
+                      send({ type: "resolveChoice", choiceId: pending.id, optionId })
+                    }
+                  />
+                ) : (
+                  pending.options.map((option) => {
+                    const charm = charmPreview(battle, option.id, option.label);
+                    const optional =
+                      game.trinketChoice &&
+                      pending.options.some((o) => o.id === "continue") &&
+                      (charm || comparisons.some((c) => c.id === option.id));
+                    const hidden = optional && folded.includes(option.id);
+                    const action = (
+                      <button
+                        key={option.id}
+                        data-unnecessary={
+                          comparisons.some(
+                            (c) =>
+                              c.id === option.id &&
+                              c.before.length === c.after.length &&
+                              c.before.every(
+                                (r, i) =>
+                                  r.targetId === c.after[i]?.targetId &&
+                                  r.outcome === c.after[i]?.outcome &&
+                                  r.wounds === c.after[i]?.wounds &&
+                                  r.damageDealt === c.after[i]?.damageDealt,
+                              ),
+                          ) || undefined
+                        }
+                        onClick={() =>
+                          send({ type: "resolveChoice", choiceId: pending.id, optionId: option.id })
+                        }
+                      >
+                        {playerText(
+                          game,
+                          humanizeChoiceOptionLabel(option.label, option.id),
+                          actorName,
+                        )}
+                        {charm && (
+                          <small>
+                            {" "}
+                            ·{" "}
+                            {formatStatusStackLabel({
+                              ...charm,
+                              remaining: charm.duration,
+                            })}{" "}
+                            ·{" "}
+                            {charm.actual === undefined
+                              ? "抗性待判定"
+                              : charm.immune
+                                ? "免疫，追加无效"
+                                : charm.resistant
+                                  ? "抗性 −1，" +
+                                    (charm.actual ? "剩 " + charm.actual + " 回合" : "追加无效")
+                                  : "无对应抗性"}
+                          </small>
+                        )}
+                      </button>
+                    );
+                    if (!optional) return action;
+                    const title =
+                      battle.trinkets?.cards.find((t) => t.id === option.id)?.name ??
+                      option.label.split("：")[0];
+                    return (
+                      <span key={option.id}>
+                        {!hidden && action}
+                        <button
+                          type="button"
+                          className="fold-item"
+                          aria-expanded={!hidden}
+                          onClick={() =>
+                            fold(
+                              hidden
+                                ? folded.filter((k) => k !== option.id)
+                                : [...folded, option.id],
+                            )
+                          }
+                        >
+                          {hidden ? "展开 " + title : "本场收起 " + title}
+                        </button>
+                      </span>
+                    );
+                  })
+                )}
+              </fieldset>
+            )
           )}
           {!pending && battle.shuffleIntents.length > 0 && (
             <button onClick={() => send({ type: "resolveShuffles" })}>结算位移</button>
@@ -843,7 +1303,7 @@ export function BattleView({
           {turn?.type === "hero" && (
             <>
               <fieldset data-action-group="move" disabled={!heroTurn}>
-                <legend>移动 · Speed {stat?.speed}</legend>
+                <legend>移动 · 速度 {stat?.speed}</legend>
                 <p>
                   {formal && (
                     <>
@@ -955,7 +1415,9 @@ export function BattleView({
                       : battle.loot?.placed.length
                         ? "拾取消耗 1 行动 · 宝箱在 " +
                           battle.loot.placed.map((t) => t.areaId).join("、") +
-                          "，须移动至同区"
+                          (battle.loot.placed.some((t) => t.areaId === actor?.areaId)
+                            ? "，当前位置可拾取"
+                            : "，须移动至同区")
                         : "场上没有宝箱"}
                   </p>
                 )}
@@ -966,6 +1428,7 @@ export function BattleView({
                   {formal ? "换姿态 · 消耗 1 行动，区域不变 · 点亮数仅按卡面姿态计算" : "换姿态"}
                 </legend>
                 <StanceActions
+                  game={game}
                   battle={battle}
                   formal={formal}
                   send={send}
@@ -1034,10 +1497,16 @@ export function BattleView({
                     ))}
                   </select>
                 </label>
-                {noSkill && tab === "skills" ? (
+                {(noSkill || emptyOnly) && tab === "skills" ? (
                   <OtherHeroActions
                     game={game}
-                    reason={skillId ? targeting?.problem : undefined}
+                    reason={
+                      emptyOnly
+                        ? "仅有空区可选。先预览移动后的攻击，或点技能选择空区。"
+                        : skillId
+                          ? targeting?.problem
+                          : undefined
+                    }
                     name={actorName}
                     send={send}
                     hasSupplies={
@@ -1290,6 +1759,7 @@ export function BattleView({
               action={action}
               frozen={frozen}
               monsterCard={monsterCard}
+              intended={intent?.board.threats?.map((t) => t.id)}
               monsterSkill={monsterSkill}
               entityName={actorName}
               send={send}

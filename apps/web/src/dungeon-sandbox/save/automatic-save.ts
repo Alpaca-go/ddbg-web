@@ -2,6 +2,7 @@ import { captureQuestRecoveryDraft } from "@ddbg/engine";
 import { checkpoint } from "./checkpoint";
 import { useDungeonStore } from "../store";
 import {
+  endingKey,
   newDraftKey,
   rotateAutomatic,
   writeDraft,
@@ -40,10 +41,13 @@ export function refreshSaveMarks() {
 
 /** 重试前同步保留此会话的原进度。写入失败必须停在原局。 */
 export function preserveBeforeRetry() {
-  const { game, commands, questStart } = useDungeonStore.getState();
+  const { game, commands, questStart, journal } = useDungeonStore.getState();
   if (!questStart) throw new Error("无法保留当前战役");
   const save = captureQuestRecoveryDraft(questStart, commands, game);
-  const json = JSON.stringify({ ...slotInfo(game, questStart, commands.length, "重试前"), save });
+  const json = JSON.stringify({
+    ...slotInfo(game, questStart, commands.length, "重试前", journal.seats),
+    save,
+  });
   try {
     writeDraft(localStorage, sessionKey(questStart), json);
   } catch {
@@ -125,12 +129,12 @@ export function watchAutosaves() {
     try {
       while (current() && pending.length) {
         const {
-          state: { game, commands },
+          state: { game, commands, journal },
           label,
           time,
         } = pending.shift()!;
         try {
-          const info = slotInfo(game, start!, commands.length, label);
+          const info = slotInfo(game, start!, commands.length, label, journal.seats);
           const save = await saveQuest(start!, commands, game);
           if (!current()) return;
           const rotated = await rotateAutomatic(
@@ -179,7 +183,7 @@ export function watchAutosaves() {
     clearTimers();
     if (!current()) return;
     checkShared();
-    const { game, commands } = useDungeonStore.getState();
+    const { game, commands, journal } = useDungeonStore.getState();
     const step = commands.length;
     if (step <= verified || game.dungeon?.campaignVictory || game.dungeon?.campaignFailure) return;
     const stillCurrent = () =>
@@ -188,7 +192,10 @@ export function watchAutosaves() {
       // 玩家明确移除了这一步的草稿。切后台和刷新不再补写，下一条命令恢复保存。
       if (step === drafted) return;
       const save = captureQuestRecoveryDraft(start!, commands, game);
-      const json = JSON.stringify({ ...slotInfo(game, start!, step), save });
+      const json = JSON.stringify({
+        ...slotInfo(game, start!, step, undefined, journal.seats),
+        save,
+      });
       const saved = writeRecoveryDraft(
         localStorage,
         draftKey,
@@ -230,6 +237,41 @@ export function watchAutosaves() {
     if (!current()) return;
     if (state.saveMark?.origin !== prev.saveMark?.origin) refreshSaveMarks();
     if (state.commands === prev.commands || !state.commands.length) return;
+    if (state.game.dungeon?.campaignVictory || state.game.dungeon?.campaignFailure) {
+      clearTimers();
+      // 同步写入可回放的完整草稿。只在真实结算时记录，导入旧终局不会替换本机记录。
+      try {
+        const save = captureQuestRecoveryDraft(start, state.commands, state.game);
+        const info = slotInfo(
+          state.game,
+          start,
+          state.commands.length,
+          undefined,
+          state.journal.seats,
+        );
+        const saved = writeRecoveryDraft(
+          localStorage,
+          endingKey,
+          JSON.stringify({ ...info, save }),
+          timestamp(),
+          current,
+          true,
+        );
+        const update = (ok: boolean) => {
+          if (current())
+            useDungeonStore.setState({
+              endingNotice: ok
+                ? "本机已独立保留最近终局，可从首页回看。"
+                : "最近终局未写入，请导出存档。",
+            });
+        };
+        if (saved === true) update(true);
+        else void saved.then(update, () => update(false));
+      } catch {
+        useDungeonStore.setState({ endingNotice: "无法保存本机终局，请先导出存档。" });
+      }
+      return;
+    }
     const label = checkpoint(prev.game, state.game, state.commands.at(-1)!);
     if (label) enqueue(state, label);
     clearTimeout(quiet);

@@ -1,3 +1,6 @@
+import { questObjectiveProgressLine } from "../../shared/quest-objective-line";
+import { ReturnRisk } from "../../shared/condition-advice";
+import { byStance } from "../../shared/party-order";
 import { AidIcon } from "../../card-art/player-aid-icon";
 import { provisionGroups } from "../../shared/provision-groups";
 import { questSettlementLine } from "../../shared/quest-objective-line";
@@ -31,6 +34,8 @@ export function QuestSummaryPanel({
   formal,
   pendingChoice,
   returnSupplies,
+  events,
+  commands,
 }: DungeonViewProps & {
   pendingChoice: PendingChoice | null | undefined;
   returnSupplies?: ReactNode;
@@ -55,6 +60,9 @@ export function QuestSummaryPanel({
     sick = d.heroes.filter((h) => !h.dead && h.diseaseId);
   const provisions = d.explorationSetup?.provisions.length ?? 0;
   const stock = provisionGroups(d.explorationSetup?.provisions ?? []);
+  const finalStock =
+    !!d.hamlet?.finalPreparation &&
+    !!(d.finalBattleProvisions || pendingChoice?.id.startsWith("dungeon-starting-provisions:"));
   const done = d.hamlet?.phase === "preparationComplete";
   const exchange = d.hamletReturn?.phase === "provisions" && (
     <section
@@ -75,7 +83,7 @@ export function QuestSummaryPanel({
         </details>
       )}
       <button disabled={!!pendingChoice} onClick={() => dispatch({ type: "finishReturnToHamlet" })}>
-        兑换剩余补给并完成回村
+        {provisions ? "兑换剩余补给并完成回村" : "完成回村，结算经验"}
       </button>
     </section>
   );
@@ -86,16 +94,29 @@ export function QuestSummaryPanel({
           <h2>{d.hamlet ? `村庄 · 第 ${d.hamlet.day} 天` : "回村结算"}</h2>
           {!d.hamlet && (
             <nav aria-label="回村快捷导航">
-              <button type="button" onClick={() => jump(exchangeRef.current ?? reportRef.current)}>
+              <button
+                type="button"
+                onClick={() =>
+                  jump(
+                    document.querySelector<HTMLElement>(
+                      '[data-testid="estate-decision"], [data-testid="replacement-hero-actions"] button:enabled',
+                    ) ??
+                      exchangeRef.current ??
+                      reportRef.current,
+                  )
+                }
+              >
                 {d.hamletReturn?.phase === "awaitingReplacement"
-                  ? "前往补员"
+                  ? d.deathTrinketChoice
+                    ? "前往分配遗物"
+                    : "前往补员"
                   : d.hamletReturn?.phase === "provisions"
                     ? "查看兑换"
                     : "回村步骤"}
               </button>
             </nav>
           )}
-          {d.hamlet && d.hamletReturn?.phase === "complete" && (
+          {!finalStock && d.hamlet && d.hamletReturn?.phase === "complete" && (
             <nav aria-label="村庄快捷导航">
               <button type="button" onClick={() => jump(eventRef.current)}>
                 {done ? "出征检查" : "本日安排"}
@@ -127,23 +148,24 @@ export function QuestSummaryPanel({
             dispatch={dispatch}
             formal={formal}
             pendingChoice={pendingChoice}
-            events={[]}
-            commands={[]}
+            events={events}
+            commands={commands}
           />
         </div>
       )}
       {formal && !d.hamlet && (
-        <section className="return-inventory">
+        <section className="return-inventory" data-complete={d.hamletReturn?.phase === "complete"}>
           <h3>
             {quest?.name ?? "本次出征"} · {d.position} 返程
           </h3>
           <aside className="return-tally" aria-label="出征收支">
+            <ReturnRisk game={game} />
             <p>
               <b>当前队伍</b> 清理 {d.rooms.filter((r) => r.cleared).length} 间 · 受伤 {hurt.length}{" "}
               人 · 患病 {sick.length} 人 ·{" "}
               {fallen.length
                 ? "阵亡 " + fallen.map((h) => partyName(game, h.id)).join("、")
-                : "全员存活"}
+                : "在队 " + d.heroes.length + " 人"}
             </p>
             {!!d.fallenHeroes?.some((f) => !f.revived) && (
               <p>
@@ -159,13 +181,15 @@ export function QuestSummaryPanel({
                   .join("、")}
               </p>
             )}
+            {!d.questSummary && quest && <p>{questObjectiveProgressLine(game)}</p>}
             {d.questSummary && (
               <p>
                 <b>{d.questSummary.awarded ? "已得经验" : "待发经验"}</b> 每人 +
-                {d.questSummary.xpPerHero} · 驿站 +{d.questSummary.stagecoachXp}
+                {d.questSummary.xpPerHero} · 驿站 +{d.questSummary.stagecoachXp} ·{" "}
+                {questSettlementLine(d, quest?.xpKind)}
               </p>
             )}
-            {d.hamletReturn?.phase === "provisions" && (
+            {provisions > 0 && d.hamletReturn?.phase === "provisions" && (
               <p>
                 <b>若现在兑换</b> 补给 {provisions} → 0 · 共享金币 {d.gold} → {d.gold + provisions}
                 （+{provisions}）
@@ -201,24 +225,21 @@ export function QuestSummaryPanel({
           </p>
           {exchange}
           <div>
-            {d.heroes.map((h) => {
+            {byStance(d.heroes).map((h) => {
               const items = d.trinkets?.held
                 .filter((t) => t.heroId === h.id)
                 .map((t) => d.trinkets?.cards.find((c) => c.id === t.cardId)?.name)
                 .filter(Boolean);
-              if (
-                !h.dead &&
-                !h.wounds &&
-                !h.stress &&
-                !h.diseaseId &&
-                !h.resolveCardId &&
-                !items?.length
-              )
-                return null;
+
               return (
                 <article key={h.id}>
                   <strong>
-                    {partyName(game, h.id)} {h.dead ? "· 阵亡" : ""}
+                    {partyName(game, h.id)}{" "}
+                    {h.deathReason === "madness"
+                      ? "· 第四张负面怪癖，发疯阵亡"
+                      : h.dead
+                        ? "· 阵亡"
+                        : ""}
                   </strong>
                   <p>
                     生命{" "}
@@ -307,6 +328,10 @@ export function QuestSummaryPanel({
                   </p>
                   {!d.hamlet && advanceRequired && (
                     <div data-testid="ruins-act-advance">
+                      <p>
+                        进入第 {(d.campaignLevel ?? 1) + 1} 幕 ·
+                        战役等级提高，英雄仍需在公会单独升级。
+                      </p>
                       <button
                         disabled={!!pendingChoice || readiness?.kind !== "ready"}
                         onClick={() => dispatch(advanceActCommand(d))}
@@ -334,122 +359,131 @@ export function QuestSummaryPanel({
             </section>
           )}
         </details>
-        {d.hamletReturn?.phase === "complete" && (
-          <>
-            <section
-              ref={buildingsRef}
-              tabIndex={-1}
-              className="town-upgrades"
-              aria-label="村庄建筑升级"
-              data-testid="hamlet-buildings"
-            >
-              <h3>村庄建筑升级</h3>
-              <p>团队共同支付，升级不消耗英雄行动。</p>
-              {upgradableBuildings.map((building) => {
-                const level = recoveryBuildingLevel(d, building);
-                const allowed = canUpgradeHamletBuilding(game, building);
-                const cost = hamletUpgradeCost(building, d);
-                return (
-                  <div key={building}>
-                    <CampaignIcon name={building.toLowerCase()} />
-                    <strong>
-                      {buildingLabels[building]} {["I", "II", "III"][level - 1]}
-                    </strong>
-                    {level < 3 && (
-                      <small>
-                        {buildingBenefit(building, level)}
-                        {allowed && " · 余额 " + (d.gold - cost) + " 金"}
-                      </small>
-                    )}
-                    {!allowed && (
-                      <small>
-                        {level === 3
-                          ? "已满级"
-                          : (d.gold ?? 0) < cost
-                            ? "金币不足"
-                            : "先完成当前决定"}
-                      </small>
-                    )}
-                    <BuildingUpgrade game={game} send={dispatch} building={building}>
-                      升级{buildingLabels[building]}（{cost} 金）
-                    </BuildingUpgrade>
-                  </div>
-                );
-              })}
-            </section>
-            <p>铁匠记录下次任务临时技能；游商按建筑等级陈列 I–III 级饰品。</p>
-            {!!d.hamlet?.weekBlockedBuildings?.length && (
-              <p data-testid="hamlet-week-blocked">
-                Labor Force：本次村庄准备期间不可访问
-                {d.hamlet.weekBlockedBuildings.map((b) => buildingLabels[b] ?? b).join("、")}
+        {!finalStock &&
+          !(
+            d.hamlet?.finalPreparation &&
+            d.hamlet.phase === "preparationComplete" &&
+            !upgradableBuildings.some((b) => canUpgradeHamletBuilding(game, b))
+          ) &&
+          d.hamletReturn?.phase === "complete" && (
+            <>
+              <section
+                ref={buildingsRef}
+                tabIndex={-1}
+                className="town-upgrades"
+                aria-label="村庄建筑升级"
+                data-testid="hamlet-buildings"
+              >
+                <h3>村庄建筑升级</h3>
+                <p>团队共同支付，升级不消耗英雄行动。</p>
+                {upgradableBuildings.map((building) => {
+                  const level = recoveryBuildingLevel(d, building);
+                  const allowed = canUpgradeHamletBuilding(game, building);
+                  const cost = hamletUpgradeCost(building, d);
+                  return (
+                    <div key={building}>
+                      <CampaignIcon name={building.toLowerCase()} />
+                      <strong>
+                        {buildingLabels[building]} {["I", "II", "III"][level - 1]}
+                      </strong>
+                      {level < 3 && (
+                        <small>
+                          {buildingBenefit(building, level)}
+                          {allowed && " · 余额 " + (d.gold - cost) + " 金"}
+                        </small>
+                      )}
+                      {!allowed && (
+                        <small>
+                          {level === 3
+                            ? "已满级"
+                            : (d.gold ?? 0) < cost
+                              ? "金币不足"
+                              : "先完成当前决定"}
+                        </small>
+                      )}
+                      <BuildingUpgrade game={game} send={dispatch} building={building}>
+                        升级{buildingLabels[building]}（{cost} 金）
+                      </BuildingUpgrade>
+                    </div>
+                  );
+                })}
+              </section>
+              <p>铁匠记录下次任务临时技能；游商按建筑等级陈列 I–III 级饰品。</p>
+              {!!d.hamlet?.weekBlockedBuildings?.length && (
+                <p data-testid="hamlet-week-blocked">
+                  Labor Force：本次村庄准备期间不可访问
+                  {d.hamlet.weekBlockedBuildings.map((b) => buildingLabels[b] ?? b).join("、")}
+                </p>
+              )}
+              <p data-testid="stagecoach-tokens">
+                驿站等待英雄代币：{stagecoachWaitingTokens(d) ?? "数据无效"}{" "}
+                枚（战役余额，每名替补消耗 1 枚）。升至 II / III 级各增加 1
+                枚上限；村庄英雄行动中驿站不作为可访问建筑，升级见上方按钮。
               </p>
-            )}
-            <p data-testid="stagecoach-tokens">
-              驿站等待英雄代币：{stagecoachWaitingTokens(d) ?? "数据无效"}{" "}
-              枚（战役余额，每名替补消耗 1 枚）。升至 II / III 级各增加 1
-              枚上限；村庄英雄行动中驿站不作为可访问建筑，升级见上方按钮。
-            </p>
-            <p data-testid="next-quest-provisions">
-              下次任务奖励补给骰：
-              {d.heroes
-                .map((h) => `${partyName(game, h.id)} +${h.nextQuestProvisionDice ?? 0}`)
-                .join(" · ")}
-              。
-              村庄准备结束后在下方抽取下一任务；出征开局时掷出奖励骰，计入开局补给，公共池最多16颗。
-            </p>
-            <p data-testid="blacksmith-plan">
-              下次任务铁匠临时技能：
-              {d.heroes
-                .flatMap((hero) =>
-                  (hero.nextQuestSkillUpgrades ?? []).map(
-                    (u) =>
-                      `${partyName(game, hero.id)} ${d.battleCatalog?.skills.find((c) => c.id === u.temporarySkillId)?.name ?? u.temporarySkillId} ${d.battleCatalog?.skills.find((c) => c.id === u.temporarySkillId)?.level === 2 ? "II" : "III"}`,
-                  ),
-                )
-                .join(" · ") || "无"}
-              。原卡保留；抽取下一任务并入队后，出征开局应用并在任务结束后归还。
-            </p>
-            <p data-testid="guild-skills">
-              公会永久升级：
-              {d.heroes
-                .filter(
-                  (hero) =>
-                    hero.permanentlyRemovedSkillIds?.length ||
-                    (hero.level !== undefined && hero.level > 1),
-                )
-                .map((hero) => {
-                  const owned = d.battleCatalog ? ownedHeroSkills(hero, d.battleCatalog) : null;
-                  const unequipped = owned
-                    ? owned
-                        .filter((s) => !hero.skillIds?.includes(s.id))
-                        .map((s) => `${s.name} ${s.level}`)
-                        .join(" / ")
-                    : "";
-                  return `${partyName(game, hero.id)} HL${hero.level ?? "?"} XP ${hero.xp ?? 0}，永久移除${hero.permanentlyRemovedSkillIds?.length ?? 0}张；装备${heroSkillSlotCount(hero.level ?? 1)}槽 ${hero.skillIds
-                    ?.map((id) => {
-                      const c = d.battleCatalog?.skills.find((s) => s.id === id);
-                      return `${c?.name ?? id} ${c?.level}`;
-                    })
-                    .join(" / ")}${unequipped ? `；未装备 ${unequipped}` : ""}`;
-                })
-                .join(" · ") || "无"}
-              。出征要求技能槽=2+HL（I–III）。
-            </p>
-            <p data-testid="hamlet-virtues">
-              当前美德：
-              {d.heroes
-                .filter(
-                  (h) => d.resolveCards.find((c) => c.id === h.resolveCardId)?.role === "virtue",
-                )
-                .map(
-                  (h) =>
-                    `${partyName(game, h.id)} ${d.resolveCards.find((c) => c.id === h.resolveCardId)!.name}`,
-                )
-                .join(" · ") || "无"}
-              。持有美德后，下次压力到10直接死亡。
-            </p>
-          </>
-        )}
+              <p data-testid="next-quest-provisions">
+                下次任务奖励补给骰：
+                {d.heroes
+                  .map((h) => `${partyName(game, h.id)} +${h.nextQuestProvisionDice ?? 0}`)
+                  .join(" · ")}
+                。
+                村庄准备结束后在下方抽取下一任务；出征开局时掷出奖励骰，计入开局补给，公共池最多16颗。
+              </p>
+              <p data-testid="blacksmith-plan">
+                下次任务铁匠临时技能：
+                {d.heroes
+                  .flatMap((hero) =>
+                    (hero.nextQuestSkillUpgrades ?? []).map(
+                      (u) =>
+                        `${partyName(game, hero.id)} ${d.battleCatalog?.skills.find((c) => c.id === u.temporarySkillId)?.name ?? u.temporarySkillId} ${d.battleCatalog?.skills.find((c) => c.id === u.temporarySkillId)?.level === 2 ? "II" : "III"}`,
+                    ),
+                  )
+                  .join(" · ") || "无"}
+                。原卡保留；抽取下一任务并入队后，出征开局应用并在任务结束后归还。
+              </p>
+              <div data-testid="guild-skills">
+                {byStance(d.heroes).map((h) => {
+                  const owned = d.battleCatalog && ownedHeroSkills(h, d.battleCatalog);
+                  const slots = heroSkillSlotCount(h.level ?? 1);
+                  return (
+                    <details key={h.id}>
+                      <summary>
+                        {partyName(game, h.id)} {h.level ?? 1}级 · 经验 {h.xp ?? 0} · 技能{" "}
+                        {h.skillIds?.length ?? 0}/{slots}{" "}
+                        {(h.skillIds?.length ?? 0) < slots && "需补选"}{" "}
+                        {!!h.nextQuestSkillUpgrades?.length &&
+                          " · 临时强化 " + h.nextQuestSkillUpgrades.length + " 招"}
+                      </summary>
+                      <p>
+                        永久移除{h.permanentlyRemovedSkillIds?.length ?? 0}张 ·{" "}
+                        {owned
+                          ?.map(
+                            (s) =>
+                              (h.skillIds?.includes(s.id) ? "已装备 " : "备用 ") +
+                              s.name +
+                              " " +
+                              s.level,
+                          )
+                          .join("、")}
+                      </p>
+                    </details>
+                  );
+                })}
+              </div>
+              <p data-testid="hamlet-virtues">
+                当前美德：
+                {d.heroes
+                  .filter(
+                    (h) => d.resolveCards.find((c) => c.id === h.resolveCardId)?.role === "virtue",
+                  )
+                  .map(
+                    (h) =>
+                      `${partyName(game, h.id)} ${d.resolveCards.find((c) => c.id === h.resolveCardId)!.name}`,
+                  )
+                  .join(" · ") || "无"}
+                。持有美德后，下次压力到10直接死亡。
+              </p>
+            </>
+          )}
       </section>
     </div>
   );

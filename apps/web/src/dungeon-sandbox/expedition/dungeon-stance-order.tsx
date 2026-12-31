@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { useDungeonStore } from "../store";
+import { partySeats } from "../handoff";
 import { HeroPortrait } from "../../card-art/hero-portrait";
 import type { FormalHeroName } from "@ddbg/engine";
 import { partyName } from "../../shared/hero-name";
@@ -13,7 +16,13 @@ export function DungeonStanceOrder({
   game: GameState;
   dispatch: (command: Command) => void;
 }) {
+  const [origin, select] = useState<{ game: GameState; index: number }>();
+  const first = origin?.game === game ? origin.index : undefined;
   const d = game.dungeon;
+  const seats = partySeats(
+    game,
+    useDungeonStore((s) => s.journal),
+  );
   if (
     !d ||
     d.phase === "exited" ||
@@ -40,7 +49,7 @@ export function DungeonStanceOrder({
       disabled={!(village ? canSetHamletStances(game) : canSetDungeonStances(game))}
     >
       <legend>{village ? "村庄姿态" : "探索姿态"}</legend>
-      <p>{village ? "可免费换位；日中队列处理由玩家协商。" : "掷骰前可免费换位。"}</p>
+      <p>{village ? "可免费换位 · 依次点选两人互换姿态。" : "掷骰前可免费换位。"}</p>
       <ol data-testid={`${prefix}-stance-order`}>
         {heroes.map((hero, i) => {
           const name =
@@ -59,10 +68,21 @@ export function DungeonStanceOrder({
                   />
                 )}
               </span>
-              <span>
+              <button
+                type="button"
+                className="swap-stance"
+                aria-pressed={first === i}
+                onClick={() => {
+                  if (first === undefined) select({ game, index: i });
+                  else {
+                    select(undefined);
+                    if (first !== i) move(first, i);
+                  }
+                }}
+              >
                 {labels[i]} · {partyName(game, hero.id)}{" "}
-                <small>席 {d.heroes.indexOf(hero) + 1}</small>
-              </span>
+                <small>席 {seats.indexOf(hero.id) + 1}</small>
+              </button>
               <button aria-label={`${name} 前移`} disabled={i === 0} onClick={() => move(i, i - 1)}>
                 前移
               </button>

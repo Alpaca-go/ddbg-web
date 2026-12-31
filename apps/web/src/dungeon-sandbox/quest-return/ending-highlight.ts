@@ -1,3 +1,4 @@
+import { campaignParty } from "../campaign-party";
 import { readFinalFormSequence, type GameEvent, type GameState } from "@ddbg/engine";
 import { heroSkillTitle } from "../player-event";
 import { partyName } from "../../shared/hero-name";
@@ -61,10 +62,44 @@ export function endingHighlight(
         (u) => u.id === row.targetId && u.monsterCardId === last.actor.cardId && u.to === 0,
       );
       if (!target) continue;
+      const previous = events
+        .slice(0, i)
+        .reverse()
+        .find(
+          (e) =>
+            e.type === "heroSkillResolved" ||
+            e.type === "heroSkillTargetsResolved" ||
+            e.type === "turnStarted" ||
+            e.type === "roundStarted" ||
+            e.type === "turnEnded",
+        );
+      const second =
+        previous?.type === "heroSkillResolved" &&
+        previous.actorId === event.actorId &&
+        previous.resolution.status !== "refused" &&
+        previous.resolution.skillId === row.skillId &&
+        previous.resolution.targetId === row.targetId &&
+        previous.resolution.outcome === "miss";
+      const survivors = campaignParty(game).filter((h) => !h.dead);
+      const narrow =
+        survivors.length > 0 && survivors.every((h) => h.life && (h.wounds ?? 0) >= h.life);
+      const lead =
+        (narrow ? survivors.length + " 名幸存者全在死门。" : "") +
+        (second
+          ? "首领还剩 " +
+            target.from +
+            " 点生命，上一击 d10 " +
+            previous.roll +
+            " 落空，本击 d10 " +
+            event.roll +
+            " 命中。"
+          : "");
       const damage = row.damageDealt === null ? "" : `造成 ${row.damageDealt} 点伤害，`;
       return {
         label: "致胜一击",
-        text: `${partyName(game, event.actorId)}用 ${heroSkillTitle(row.skillId)} ${damage}击败 Heart of Darkness。`,
+        text:
+          lead +
+          `${partyName(game, event.actorId)}用 ${heroSkillTitle(row.skillId)} ${damage}击败 Heart of Darkness。`,
       };
     }
   }

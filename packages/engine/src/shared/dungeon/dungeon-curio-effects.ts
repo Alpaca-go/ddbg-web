@@ -251,6 +251,7 @@ export function applyCurioRows(flow: DungeonFlow, state: GameState): ApplyResult
       }
       continue;
     } else if (effect.type === "status") {
+      const defence = readHeroPassiveDefence(d.battleCatalog!, holder);
       const applied = applyPassiveStatus(
         { ...holder, statusStacks: holder.statusStacks ?? holder.combat?.statusStacks ?? [] },
         {
@@ -259,15 +260,19 @@ export function applyCurioRows(flow: DungeonFlow, state: GameState): ApplyResult
           ...(effect.amount === undefined ? {} : { amount: effect.amount }),
         },
         "target",
-        readHeroPassiveDefence(d.battleCatalog!, holder),
+        defence,
       );
       if (applied.status === "refused") return block(applied.reason);
+      const added =
+        applied.hero.statusStacks?.slice(
+          (holder.statusStacks ?? holder.combat?.statusStacks ?? []).length,
+        ) ?? [];
       const beforeStatus = d,
         statusEventStart = events.length;
       d = { ...d, heroes: d.heroes.map((h) => (h.id === hero.id ? applied.hero : h)) };
       events.push({
         type: "dungeonUpdated",
-        message: `${hero.id} Curio：${effect.kind === "buff" ? "Buff" : effect.kind} ${effect.duration}t`,
+        message: `${hero.id} Curio：${added.map((s) => s.kind + " " + s.remaining + "t").join("、") || "未获得新状态"}${added.length && defence?.resistances.includes(effect.kind) && effect.duration > added[0]!.remaining ? "（属性抗性 −1 回合）" : ""}`,
       });
       if (applied.wounds.length) {
         const health = triggerDungeonPassive(d, state.seed, [hero.id], {
@@ -410,6 +415,10 @@ export function applyCurioRows(flow: DungeonFlow, state: GameState): ApplyResult
         ...d,
         explorationSetup: { ...d.explorationSetup!, provisions: [...provisions, { id, face }] },
       };
+      events.push({
+        type: "dungeonUpdated",
+        message: hero.id + " Curio：获得补给 " + PROVISION_LABELS[face],
+      });
     }
     advance(i + 1);
   }

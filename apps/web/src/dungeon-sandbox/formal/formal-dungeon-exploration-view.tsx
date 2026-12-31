@@ -4,10 +4,7 @@ import { ExpeditionLedger, publicSite } from "../expedition/exploration-overview
 import { sceneArt } from "../../card-art/campaign-art";
 import type { CSSProperties } from "react";
 import "./exploration.css";
-import {
-  ScoutingNavigationButtons,
-  ScoutingRoomEntryActions,
-} from "../expedition/scouting-shared-blocks";
+import { ScoutingNavigationButtons } from "../expedition/scouting-shared-blocks";
 import { useState, useEffect, useRef } from "react";
 import { readBasicQuest } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import {
@@ -22,34 +19,72 @@ import { DungeonQuestMapFrame } from "../dungeon-map/dungeon-quest-map-frame";
 import { roomKindLabels } from "../labels";
 import { ScoutingPanel } from "../expedition/scouting-panel";
 import type { DungeonViewProps } from "../view-props";
-import { canLeaveDungeon, readActiveStygianRoom, type PendingChoice } from "@ddbg/engine";
+import {
+  applyCommand,
+  canLeaveDungeon,
+  readActiveStygianRoom,
+  type PendingChoice,
+} from "@ddbg/engine";
 
 export function FormalDungeonExplorationView({
   game,
-  dispatch,
+  dispatch: commit,
   events,
   commands,
   reset,
-  pendingChoice,
+  pendingChoice: actualChoice,
 }: DungeonViewProps & {
   readonly reset: (mode: import("@ddbg/engine").DungeonState["mode"]) => void;
   readonly pendingChoice: PendingChoice | null | undefined;
 }) {
   const formalUi = useTabletopFormalUi();
   const d = game.dungeon!;
+  const [routes, setRoutes] = useState<{ source: typeof game; choice: PendingChoice }>();
+  const preview = routes?.source === game && !actualChoice ? routes.choice : undefined;
+  const pendingChoice = actualChoice ?? preview;
+  const dispatch: DungeonViewProps["dispatch"] = (command, follow) => {
+    if (command.type === "beginDungeonExploration" && !follow && !actualChoice) {
+      const choice = applyCommand(game, command).state.dungeon?.pending;
+      if (choice?.id.startsWith("dungeon-route:")) {
+        setRoutes({ source: game, choice });
+        return;
+      }
+    }
+    if (preview && command.type === "resolveChoice" && command.choiceId === preview.id) {
+      setRoutes(undefined);
+      commit(
+        { type: "beginDungeonExploration" },
+        { nextChoice: preview.id, optionId: command.optionId },
+      );
+      return;
+    }
+    commit(command, follow);
+  };
+  useEffect(() => {
+    if (!preview) return;
+    const cancel = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector("dialog[open]"))
+        setRoutes(undefined);
+    };
+    document.addEventListener("keydown", cancel);
+    return () => document.removeEventListener("keydown", cancel);
+  }, [preview]);
   const quest = readBasicQuest(d.questDistribution);
   const region = d.darkest
     ? "darkest"
     : (d.bossExpeditionRegion ?? quest?.expeditionRegion ?? "ruins");
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
+  useEffect(() => setSelectedNodeId(null), [d.position]);
   const navigation = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!pendingChoice && navigation.current?.querySelector("button:enabled"))
       focusNewDecision(navigation.current);
-  }, [d.phase, pendingChoice, d.position, d.roomCards?.active?.cardId]);
+  }, [d.phase, pendingChoice, d.position, d.roomCards?.active?.cardId, d.monsterPool?.active]);
   const currentRoom = d.rooms.find((r) => r.id === d.position);
   const activeRoomCardId = d.roomCards?.active?.cardId;
+  const activeCard = d.roomCards?.cards.find((c) => c.id === activeRoomCardId);
+  const deployed = d.darkest ? d.darkest.ordinaryDeployment : d.monsterPool?.active;
   const roomArt = activeRoomCardId
     ? lookupRoomCardArt(readActiveStygianRoom(d)?.id ?? activeRoomCardId)
     : undefined;
@@ -157,7 +192,7 @@ export function FormalDungeonExplorationView({
             <span>已清理</span>
           </div>
           {route ? (
-            <p className="map-selection">点选亮框目的地 · 右侧可查看每条路线的已知风险</p>
+            <p className="map-selection">点选即确定路线 · 右侧比较已知风险</p>
           ) : (
             selectedRoom && (
               <p className="map-selection" aria-live="polite">
@@ -178,6 +213,7 @@ export function FormalDungeonExplorationView({
             role="group"
             aria-label="地图行动"
           >
+            {preview && <button onClick={() => setRoutes(undefined)}>返回探索 · Esc</button>}
             {d.phase === "ready" && !pendingChoice && (
               <ScoutingNavigationButtons
                 game={game}
@@ -186,12 +222,32 @@ export function FormalDungeonExplorationView({
                 dispatch={dispatch}
               />
             )}
-            <ScoutingRoomEntryActions
-              d={d}
-              currentRoom={currentRoom}
-              pendingChoice={pendingChoice}
-              dispatch={dispatch}
-            />
+            {activeCard &&
+              !activeCard.boss &&
+              d.roomCards?.active?.tileId &&
+              !pendingChoice &&
+              d.phase === "awaitingRoom" &&
+              (deployed ? (
+                <div className="deployment-controls">
+                  {!d.darkest && (
+                    <button onClick={() => dispatch({ type: "startDungeonBattle" }, "enterBattle")}>
+                      直接开战
+                    </button>
+                  )}
+                  <button
+                    aria-label="进入房间战斗"
+                    onClick={() => dispatch({ type: "startDungeonBattle" })}
+                  >
+                    先看部署再开战
+                  </button>
+                  <small>入场后可查看敌我站位</small>
+                </div>
+              ) : (
+                <button onClick={() => dispatch({ type: "prepareDungeonMonsters" })}>
+                  {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
+                </button>
+              ))}
+
             {d.phase === "awaitingHazards" && !pendingChoice && !d.exploration?.rolls && (
               <>
                 <button

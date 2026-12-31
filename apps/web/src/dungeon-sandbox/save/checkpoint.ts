@@ -18,5 +18,12 @@ export function checkpoint(before: GameState, game: GameState, command: Command)
   )
     return "村庄第 " + prev.hamlet.day + " 天结束";
   if (d.phase === "awaitingProvisions" && prev.phase !== "awaitingProvisions") return "进入地牢";
-  if (command.type === "beginDungeonExploration") return "开始探索";
+  if (
+    command.type === "beginDungeonExploration" ||
+    (prev.phase === "ready" &&
+      d.phase === "awaitingHazards" &&
+      d.exploration &&
+      !d.exploration.rolls)
+  )
+    return "开始探索";
 }

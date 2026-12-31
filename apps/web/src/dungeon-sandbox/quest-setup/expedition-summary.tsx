@@ -1,3 +1,4 @@
+import { seatOwner, usePlayers } from "../../shared/table-players";
 import type { ContentPackId, DungeonState, FormalHeroName, QuestParty } from "@ddbg/engine";
 import { EMBARK_ROSTER_SLOT_STANCES } from "../../../../../packages/engine/src/shared/hamlet/embark-roster-slots";
 import { heroTitles } from "../../shared/hero-name";
@@ -17,6 +18,7 @@ export function ExpeditionSummary({
   party: QuestParty;
   partyNames: readonly FormalHeroName[];
 }) {
+  const table = usePlayers((s) => s.table);
   return (
     <section className="expedition-summary" aria-label="本次战役设置">
       <h2>{modeNames[mode]}</h2>
@@ -28,7 +30,7 @@ export function ExpeditionSummary({
           return (
             <li key={stance}>
               <span>{stanceLabels[stance]}</span>
-              {heroTitles[partyNames[seat]!]}
+              {heroTitles[partyNames[seat]!]} <small>{seatOwner(table, seat)}</small>
             </li>
           );
         })}

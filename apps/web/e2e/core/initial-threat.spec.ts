@@ -6,6 +6,7 @@ test("new campaign threat is logged, saved, restored and followed by provisions"
   await page.getByTestId("embark-mode-radiant").click();
   await page.getByRole("button", { name: "前往出征准备", exact: true }).click();
   await page.getByRole("button", { name: "抽取首趟任务", exact: true }).click();
+  await page.locator("button[data-quest]").first().click();
   await page.getByRole("button", { name: "进入地牢", exact: true }).click();
   const roll = page.getByRole("button", { name: "掷开局补给骰", exact: true });
   await expect(roll).toBeDisabled();
@@ -106,8 +107,10 @@ test("开局补给无图时仍能逐面分配，按总数显示并保留空位",
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/?seed=15");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
-  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "掷开局补给骰"])
+  for (const name of ["前往出征准备", "抽取首趟任务", "进入地牢", "抽取迫近威胁", "掷开局补给骰"]) {
     await click(name);
+    if (name === "抽取首趟任务") await page.locator("button[data-quest]").first().click();
+  }
   const tray = page.getByRole("region", { name: "开局补给" });
   await expect(tray).toBeFocused();
   await expect(tray).toContainText("恶女");

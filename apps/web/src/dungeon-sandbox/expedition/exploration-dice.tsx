@@ -1,6 +1,7 @@
 import { provisionStress } from "../../shared/provision-feedback";
 import { activeExplorationRoll } from "../../shared/dungeon-choice-actor";
 import {
+  trapForecast,
   explorationHazardBase,
   explorationTrapBase,
   isQuestProvisionId,
@@ -42,7 +43,10 @@ export function ExplorationRolls({
         <b>
           {selection && active
             ? partyName(game, active.heroId) +
-              (available.size > 1 ? " · 先结算哪一颗？" : " · 结算探索骰")
+              (available.size > 1 &&
+              new Set(rolls.filter((r) => available.has(r.id)).map((r) => r.face)).size > 1
+                ? " · 先结算哪一颗？"
+                : " · 结算探索骰")
             : "本段探索骰"}
         </b>
         <small>
@@ -158,6 +162,18 @@ export function HazardChoice({
 }: { plan: NonNullable<ReturnType<typeof hazardAction>> } & Props) {
   const { roll, hero, uses, face, actions, draw } = plan;
   const use = uses[0];
+  const other =
+    game.dungeon?.exploration?.rolls?.filter(
+      (r) =>
+        !r.resolved &&
+        r.id !== roll?.id &&
+        (face === "tool"
+          ? r.face === "rubble" || r.face === "trap"
+          : face === "food"
+            ? r.face === "hunger"
+            : face === "torch" && (r.face === "curio" || r.face === "darkness")),
+    ) ?? [];
+  const trap = hero && roll?.face === "trap" && trapForecast(game, hero.id);
   const pressure = face && provisionStress(game.dungeon, face);
   return (
     <section className="hazard-plan" aria-label="处理危险" key={choice.id}>
@@ -181,6 +197,34 @@ export function HazardChoice({
           </small>
         )}
       </header>
+      {trap && (
+        <p>
+          精准 {trap.accuracy} − 闪避 {trap.dodge} · 命中 {trap.hit * 10}%（含暴击{" "}
+          {trap.critical * 10}%）· 未计可选饰品
+        </p>
+      )}
+      {face && other.length > 0 && (
+        <p>
+          另有 {other.length} 颗也可用{provisionLabels[face]} ·{" "}
+          {other.map((r) => rollLabel(game, r)).join("、")}
+        </p>
+      )}
+      {actions.some((a) => a.id === "light") && (
+        <p>
+          降光后 ·{" "}
+          {
+            (
+              {
+                5: "全队失去光照闪避 +1，双方暴击阈值 +1",
+                4: "双方暴击阈值仍 +1",
+                3: "全队每次受压额外 +1，双方暴击阈值仍 +1",
+                2: "仍为双方暴击阈值 +1、全队受压额外 +1",
+                1: "怪物闪避和精准再 +1，保留暴击和压力修正",
+              } as Record<number, string>
+            )[game.dungeon!.explorationSetup!.light]
+          }
+        </p>
+      )}
       {draw && (
         <p>
           {uses.length

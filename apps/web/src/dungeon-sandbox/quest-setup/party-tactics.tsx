@@ -54,7 +54,10 @@ function FormationReview({ party, names, onApply }: Props) {
       <h2>
         队伍战术 · 当前可用 {current.ready} / {party.reduce((n, h) => n + h.skillIds.length, 0)}
       </h2>
-      <p>按已选技能的起手姿态统计。点亮的位置是当前站位，实战还需满足目标和距离条件。</p>
+      <p>
+        按起手姿态统计。实战还要满足距离和目标要求，距离 0
+        需同区。进攻位优先行动，换位会改变英雄先后。
+      </p>
       <table>
         <thead>
           <tr>
@@ -107,6 +110,13 @@ function FormationReview({ party, names, onApply }: Props) {
           <h3>
             当前 → 建议阵型 · 可用 {current.ready} → {best.ready} 项
           </h3>
+          {current.placement.indexOf("aggressive") !== best.placement.indexOf("aggressive") && (
+            <p>
+              保留现阵由{heroTitles[names[current.placement.indexOf("aggressive")]!]}站进攻位。
+              采用建议后，{heroTitles[names[best.placement.indexOf("aggressive")]!]}
+              将排在英雄行动顺序首位。
+            </p>
+          )}
           {party.map((hero, i) => {
             const next = best.placement[i]!;
             if (next === hero.stance) return null;
@@ -141,6 +151,10 @@ function FormationReview({ party, names, onApply }: Props) {
 }
 export function PartyTactics(props: Props & { locked: readonly boolean[]; healing: number }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const starts = props.party
+    .map((h, i) => stanceFit(props.names[i]!, h.skillIds, h.stance).picked.filter((s) => s.heal))
+    .filter((a) => a.length);
+  const groups = starts.flat().filter((s) => (s.healing?.targets ?? 1) > 1).length;
   const [view, setView] = useState<"formation" | "healing" | null>(null);
   const apply = (party: QuestParty) => {
     props.onApply(party);
@@ -152,13 +166,20 @@ export function PartyTactics(props: Props & { locked: readonly boolean[]; healin
         type="button"
         className="tactics-trigger healing-trigger"
         aria-haspopup="dialog"
+        aria-label={`治疗 ${props.healing} 项`}
         title="查看符合当前姿态的治疗技能，预览替换"
         onClick={() => {
           setView("healing");
           ref.current?.showModal();
         }}
       >
-        治疗 {props.healing} 项
+        {props.healing ? (
+          <>
+            {starts.length} 人治疗 · 单体 {props.healing - groups} / 群体 {groups}
+          </>
+        ) : (
+          "治疗 0 项 · 查看建议"
+        )}
       </button>
       <button
         type="button"

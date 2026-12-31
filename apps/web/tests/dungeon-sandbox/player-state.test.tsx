@@ -95,7 +95,8 @@ it("探索补给单独标明净化喷泉的任务药水，普通药水仍可按�
   );
   expect(overflow).toContain("任务药水 × 3 · 不能丢弃");
   expect(overflow.match(/<button/g)).toHaveLength(2);
-  expect(overflow.match(/<option/g)).toHaveLength(14);
+  expect(overflow).not.toContain("<select");
+  expect(overflow).toContain("−1 · 剩 6");
   expect(overflow).toContain("药水 × 7");
 });
 

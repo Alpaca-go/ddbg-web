@@ -1,12 +1,14 @@
+import "../web-catalogs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { QuestSummaryPanel } from "./quest-summary-panel";
+import { QuestSummaryPanel } from "../../../src/dungeon-sandbox/quest-return/quest-summary-panel";
 import { ruinsActReadyFixture } from "../../../../../packages/engine/tests/helpers/ruins-act";
-import { useDungeonStore } from "../store";
-import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
+import { useDungeonStore } from "../../../src/dungeon-sandbox/store";
+import { dungeonFlowStep } from "../../../src/tabletop/phase/dungeon-flow-step";
 
-// 本测试直接安装明确的回村夹具，不加载Vite沙盒虚拟模块。
-vi.mock("../fixture-setup", () => ({ setup: () => ({ game: { seed: 1, notes: [] } }) }));
+vi.mock("../../../src/dungeon-sandbox/fixture-setup", () => ({
+  setup: () => ({ game: { seed: 1, notes: [] } }),
+}));
 
 function markup() {
   const s = useDungeonStore.getState();

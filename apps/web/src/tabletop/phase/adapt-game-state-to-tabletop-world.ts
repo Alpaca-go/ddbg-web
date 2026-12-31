@@ -134,13 +134,13 @@ function projectDungeonHero(
 ): TabletopHeroState {
   const combat = hero.combat;
   const level = heroLevelFrom(hero);
-  const life = combat?.life ?? hero.life;
-  const wounds = combat?.wounds ?? hero.wounds ?? 0;
-  const stress = combat?.stress ?? hero.stress ?? 0;
+  const life = hero.life ?? combat?.life;
+  const wounds = hero.wounds ?? combat?.wounds ?? 0;
+  const stress = hero.stress ?? combat?.stress ?? 0;
   const stance = combat?.stance ?? hero.stance ?? "support";
   const areaId = combat?.areaId ?? "—";
   const skillIds = combat?.skillIds ?? hero.skillIds ?? [];
-  const statusStacks = projectStatusStacks(combat?.statusStacks ?? hero.statusStacks);
+  const statusStacks = projectStatusStacks(hero.statusStacks ?? combat?.statusStacks);
   const dead = Boolean(hero.dead || combat?.dead);
   const heroStatId = combat?.heroStatId ?? hero.heroStatId;
   const nameInput: { id: string; hero?: string | null; heroStatId?: string } = {

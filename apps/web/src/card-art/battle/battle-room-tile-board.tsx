@@ -24,6 +24,7 @@ export function BattleRoomTileBoard({
   const zoom = useRef<HTMLDialogElement>(null);
   const [missingUrl, setMissingUrl] = useState<string>();
   const [expanded, setExpanded] = useState(false);
+  const [loaded, setLoaded] = useState<string>();
   const canZoom = inspectable && faceUrl && faceUrl !== missingUrl;
   const zoomButton = canZoom && (
     <button
@@ -43,7 +44,11 @@ export function BattleRoomTileBoard({
   return (
     <div className="battle-room-tile-board" data-testid="battle-room-tile-board">
       <div className="battle-room-tile-board__face" aria-hidden={!canZoom && !overlay}>
+        {faceUrl && faceUrl !== loaded && faceUrl !== missingUrl && (
+          <span className="battle-loading">正在载入房间图 · {tileLabel}</span>
+        )}
         <TabletopRasterImage
+          onReady={() => setLoaded(faceUrl)}
           key={faceUrl}
           onLoadError={() => setMissingUrl(faceUrl)}
           {...(faceUrl ? { src: faceUrl } : {})}

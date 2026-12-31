@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import {
+  battleProvisionEffects,
   computeRuleStateDigest,
   createCompactQuestSave,
   prepareCompactQuestSave,
@@ -18,6 +19,7 @@ import { taskSources } from "../../../src/dungeon-sandbox/task-sources";
 import { campaignAction } from "../../../src/dungeon-sandbox/campaign-action";
 import { playerEvent } from "../../../src/dungeon-sandbox/player-event";
 import { FormalDungeonExplorationView } from "../../../src/dungeon-sandbox/formal/formal-dungeon-exploration-view";
+import { pressureRisk } from "../../../src/dungeon-sandbox/expedition/exploration-overview";
 import { endingHighlight } from "../../../src/dungeon-sandbox/quest-return/ending-highlight";
 import { replayQuest } from "../../../src/dungeon-sandbox/save/quest-replay";
 import { coreMissions } from "./core";
@@ -134,6 +136,19 @@ it("核心盒从首趟任务跨三幕，读回 v1 后可通关，耗尽替补的
     return fork;
   });
   victory(restore(won), 2468);
+  expect(won.journal.losses?.map((l) => l.where)).toContainEqual(
+    expect.stringContaining("C → A 途中"),
+  );
+  expect(won.journal.losses?.at(-1)?.cause).toContain("死门骰骷髅");
+  expect(won.journal.quests[2]?.bossName).toContain("Collector");
+  const death = won.eventLog.findIndex(
+    (e) => e.type === "heroHealthResolved" && e.resolution.deathblow,
+  );
+  const dice = won.eventLog.slice(death - 2, death + 1).map((e) => playerEvent(won.game, e));
+  expect(dice[0]).toContain("攻击伤害");
+  expect(dice[1]).toContain("技能压力");
+  expect(dice[2]).toContain("承受暴击");
+  expect(endingHighlight(won.game, won.eventLog)?.text).toContain("落空");
   expect(tavern).toEqual([
     "恶女 · 酒馆 I：压力 −6 · 实付 3 金",
     "恶女 · 酒馆 I：压力 −6 · 实付 3 金",
@@ -145,6 +160,16 @@ it("核心盒从首趟任务跨三幕，读回 v1 后可通关，耗尽替补的
     lost = campaignAction(lost, { type: "beginDungeonBacktrack" }, false);
     const choice = pending(lost.game)!;
     expect(choice.id).toMatch(/^dungeon-backtrack:/);
+    if (n === 3 || n === 13) {
+      const d = lost.game.dungeon!;
+      const risk = pressureRisk(
+        d,
+        d.heroes.find((h) => h.id === "hero-2")!,
+        1,
+      );
+      expect(risk.stress).toBe(10);
+      expect(risk.label).toContain(n === 3 ? "意志检定" : "心脏病");
+    }
     const to = n % 2 ? "D" : "S";
     expect(choice.options.some((o) => o.id === to)).toBe(true);
     lost = campaignAction(
@@ -161,6 +186,7 @@ it("核心盒从首趟任务跨三幕，读回 v1 后可通关，耗尽替补的
   expect(lost.commands).toHaveLength(1309);
   const read = restore(lost);
   expect(read.game.dungeon?.campaignFailure).toBe("noWaitingHeroes");
+  expect(read.journal.losses?.at(-1)?.cause).toContain("心脏病");
   expect(endingHighlight(read.game, read.eventLog)?.text).toContain("强盗压力达到 10，心脏病阵亡");
   expect(won.game.dungeon?.campaignVictory).toBe(true);
 }, 120_000);
@@ -172,8 +198,24 @@ it("四包 Stygian 同步核对手动与快速日志，形态交接和确认前�
   const bossRegions: string[] = [];
   let confirmation: { step: number; region: string } | undefined;
   let actions = 0;
+  let dangerStops = 0;
   const quick = campaign(mixed, mixedMissions, true, (p) => {
     actions++;
+    const b = p.game.battle;
+    if (
+      b?.pending?.type === "turnStartProvision" &&
+      !b.provisions?.some((item) => battleProvisionEffects(item).length)
+    ) {
+      const actorId = b.pending.actorId;
+      const hero = b.entities.find((e) => e.id === actorId && e.side === "hero")!;
+      const wounds =
+        hero.statusStacks
+          ?.filter((s) => s.kind === "bleed" || s.kind === "blight")
+          .reduce((sum, s) => sum + (s.amount ?? 0), 0) ?? 0;
+      expect(wounds).toBeGreaterThan(0);
+      expect(hero.wounds + wounds).toBeGreaterThanOrEqual(hero.life!);
+      dangerStops++;
+    }
     const dungeon = p.game.dungeon!;
     if (confirmation) {
       expect(p.commands.length).toBe(confirmation.step + 1);
@@ -212,12 +254,21 @@ it("四包 Stygian 同步核对手动与快速日志，形态交接和确认前�
     { name: "Circle of Witches", cleared: 1, xp: 0 },
     { name: "Deep Horrors", cleared: 2, xp: 1 },
   ]);
-  expect(actions).toBe(2554);
+  // 只允许额外停在即将进入死门或已有死门的持续伤害前。
+  expect(dangerStops).toBe(19);
+  expect(actions - dangerStops).toBe(2554);
   expect(quick.commands).toEqual(manual.commands);
   expect(quick.journal).toEqual(manual.journal);
   expect(computeRuleStateDigest(quick.game)).toBe(computeRuleStateDigest(manual.game));
   const end = restore(quick);
   victory(end, 3063);
+  expect(end.journal.losses).toMatchObject([
+    { name: "PLAGUE DOCTOR", step: 1974, successor: "CRUSADER" },
+    { name: "HELLION", step: 2512, successor: "HIGHWAYMAN" },
+  ]);
+  expect(end.journal.finals?.map((f) => f.round)).toEqual([7, 3, 6]);
+  expect(end.journal.quests.some((q) => q.balance?.exchange === 7)).toBe(true);
+  expect(end.journal.quests.at(-1)?.step).toBeLessThan(2683);
   expect(endingHighlight(end.game, end.eventLog)).toEqual({
     label: "致胜一击",
     text: "麻风剑客用 Chop 造成 18 点伤害，击败 Heart of Darkness。",

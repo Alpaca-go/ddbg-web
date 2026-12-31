@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { HeroFigure } from "../../card-art/campaign-art";
 import { art } from "../../card-art/private-art";
-import { formalPartySlot, stanceFit, stanceLabels } from "./formal-party";
+import { formalPartySlot, formalHeroLevel1Skills, stanceFit, stanceLabels } from "./formal-party";
 import type { FormalHeroName } from "@ddbg/engine";
 import { roster } from "virtual:embark-roster";
 import { menuArrowUrl } from "../../card-art/resolve-assets-plus-art";
@@ -44,6 +44,8 @@ type EmbarkHeroSeatProps = {
   readonly selectedSkills: readonly string[];
   readonly partyNames: readonly FormalHeroName[];
   readonly heroLocked: boolean;
+  readonly slots?: readonly { skillIds: readonly string[] }[];
+  readonly lockedSeats?: readonly boolean[];
   readonly onSelect: (name: FormalHeroName) => void;
 };
 
@@ -54,6 +56,8 @@ export function EmbarkHeroToken({
   selectedSkills,
   partyNames,
   heroLocked,
+  slots,
+  lockedSeats,
   onSelect,
 }: EmbarkHeroSeatProps) {
   const seatLabel = `席位 ${seatIndex + 1} 英雄`;
@@ -62,8 +66,51 @@ export function EmbarkHeroToken({
   const [missingArrow, setMissingArrow] = useState(false);
   const [candidate, setCandidate] = useState(heroName);
   const occupied = seatHoldingHero(partyNames, candidate, seatIndex);
+  const compare = (hero: FormalHeroName, ids: readonly string[]) =>
+    formalHeroLevel1Skills(hero)
+      .filter((s) => ids.includes(s.id))
+      .map((s) => (
+        <div key={s.id} style={{ opacity: s.stances.includes(stance) ? 1 : 0.76 }}>
+          <span>{s.name}</span>{" "}
+          <span>
+            {s.stances.includes(stance)
+              ? [
+                  s.reach,
+                  s.healing
+                    ? s.healing.self
+                      ? "自疗"
+                      : "治疗 " + s.healing.targets + " 人"
+                    : s.targets?.monster
+                      ? "敌方 " + s.targets.monster
+                      : s.targets?.hero
+                        ? "我方 " + s.targets.hero
+                        : "自身",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "需换位"}
+          </span>
+        </div>
+      ));
   const current = stanceFit(heroName, selectedSkills, stance);
-  const proposed = stanceFit(candidate, formalPartySlot(candidate, seatIndex).skillIds, stance);
+  const proposedSkills =
+    occupied && slots
+      ? slots[occupied - 1]!.skillIds
+      : formalPartySlot(candidate, seatIndex).skillIds;
+  const proposed = stanceFit(candidate, proposedSkills, stance);
+  const newReach = [
+    ...new Set(
+      proposed.picked
+        .filter(
+          (s) =>
+            s.stances.includes(stance) &&
+            s.reach &&
+            !current.picked.some((old) => old.stances.includes(stance) && old.reach === s.reach),
+        )
+        .map((s) => s.reach),
+    ),
+  ];
+  const swapLocked = !!occupied && (!slots || lockedSeats?.[occupied - 1]);
   return (
     <div role="group" aria-label={seatLabel} className="embark-seat-hero">
       <button
@@ -162,13 +209,23 @@ export function EmbarkHeroToken({
                 <div className="candidate-fit" aria-live="polite">
                   <strong>
                     {stanceLabels[stance]}位 · {heroTitles[heroName]} {current.count}/
-                    {selectedSkills.length} → {heroTitles[candidate]} {proposed.count}/3
+                    {selectedSkills.length} → {heroTitles[candidate]} {proposed.count}/
+                    {proposedSkills.length}
                   </strong>
-                  <p>
-                    默认可用 ·
-                    {proposed.picked.map((s) => s.name).join("、") || "无，建议换位或调整技能"}
-                  </p>
-                  <p>当前可用 · {current.picked.map((s) => s.name).join("、") || "无"}</p>
+                  {newReach.length > 0 && <p>本姿态新增射程选项 · {newReach.join("、")}</p>}
+                  {occupied && <small>互换保留各自技能，玩家与姿态留在原席位</small>}
+                  <div className="candidate-pair">
+                    <div>
+                      <b>当前 · {heroTitles[heroName]}</b>
+                      {compare(heroName, selectedSkills)}
+                    </div>
+                    <div>
+                      <b>
+                        {occupied ? "互换后" : "默认"} · {heroTitles[candidate]}
+                      </b>
+                      {compare(candidate, proposedSkills)}
+                    </div>
+                  </div>
                   {proposed.usable.length > proposed.picked.length && (
                     <p>
                       候选还可选用 ·{" "}
@@ -182,14 +239,16 @@ export function EmbarkHeroToken({
                 <button
                   className="campaign-primary"
                   type="button"
-                  disabled={!!occupied || heroLocked || heroName === candidate}
+                  disabled={swapLocked || heroLocked || heroName === candidate}
                   onClick={() => {
                     onSelect(candidate);
                     dialog.current?.close();
                   }}
                 >
                   {occupied
-                    ? `已在席位 ${occupied}`
+                    ? swapLocked || heroLocked
+                      ? `已在席位 ${occupied} · 请先解锁双方`
+                      : `与席位 ${occupied} 互换英雄`
                     : heroLocked
                       ? "解锁技能后可换人"
                       : heroName === candidate

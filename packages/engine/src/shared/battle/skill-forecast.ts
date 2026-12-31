@@ -1,4 +1,8 @@
-import { heroSkillUsesSelfTarget, readPrintedTargets } from "../../core/heroes/hero-skill";
+import {
+  skillCardThresholds,
+  heroSkillUsesSelfTarget,
+  readPrintedTargets,
+} from "../../core/heroes/hero-skill";
 import type { GameState, Command } from "../core/command";
 import { playHeroSkill, playHeroSkillTargets } from "./battle-skill-flow";
 import { type PlayHeroSkillCommand } from "./battle";
@@ -134,6 +138,11 @@ export function heroSkillForecast(
     return event.type === "heroSkillResolved" ? [event.resolution] : event.resolutions;
   });
   if (outcomes.some((row) => !row.length)) return [];
+  const actor = state.battle?.entities.find((e) => e.id === command.actorId);
+  const card = state.battle?.skills.find((s) => s.id === command.skillId);
+  const printed =
+    card &&
+    skillCardThresholds(card, actor?.form === "beast" && card.back_face_skill ? "back" : "front");
   return outcomes[0]!.map(({ targetId }) => {
     const rows = outcomes.flatMap((row) => row.filter((r) => r.targetId === targetId));
     const target = state.battle?.entities.find((entity) => entity.id === targetId);
@@ -179,6 +188,8 @@ export function heroSkillForecast(
     ];
     return {
       targetId,
+      printed,
+      faces: rows.map((r) => r.outcome),
       effect: rows.find((r) => r.effect)?.effect,
       rolled: rows.some((r) => r.outcome !== null),
       hits: rows.filter((r) => r.outcome === "hit" || r.outcome === "crit").length,

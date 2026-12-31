@@ -129,7 +129,7 @@ export function completeDungeonBacktrack(state: GameState): ApplyResult {
           ? `已返回 ${to}：${node.kind === "start" ? "起点" : "灰点"}；本边压力已支付，无房间效果`
           : cleared
             ? `已返回 ${to}：无房间代币，不重复发奖励；侦察减骰仍留给下一次探索`
-            : `已返回 ${to}：等待 ${room!.kind} 房间效果，未清理代币`,
+            : `已返回 ${to}：${d.darkest && room!.kind === "empty" ? "挖掘点，等待领取补给和免费休息" : "等待 " + room!.kind + " 房间效果，未清理代币"}`,
       },
     ],
   };

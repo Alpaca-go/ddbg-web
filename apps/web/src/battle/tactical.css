@@ -224,7 +224,7 @@
   gap: 3px;
 }
 .tactical-pieces button {
-  width: clamp(24px, 5.6cqw, 38px);
+  width: clamp(26px, 6.6cqw, 38px);
   min-height: 0;
   min-width: 0;
   aspect-ratio: 1;
@@ -952,4 +952,85 @@
   .tt-root--formal.tt-root--phase-battle .tt-hero-row__art .hero-figure {
     max-height: 60px;
   }
+}
+
+.incoming-attack {
+  font-size: 13px;
+  line-height: 1.43;
+  color: #ffe0ae;
+}
+.incoming-attack [data-risk="true"] b {
+  color: #ff9881;
+}
+.tactical-sides [data-pick="chosen"] {
+  outline: 2px solid #a3ffde;
+  outline-offset: -2px;
+}
+.tt-init--formal .first-keys {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.tt-init--formal .first-keys input {
+  margin: 0;
+  width: 15px;
+}
+@container (max-height:400px) {
+  .tactical-board .tactical-sides section h3 {
+    display: none;
+  }
+  .tactical-board .tactical-unit .unit-change {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .tactical-board .enemy-plan {
+    padding: 4px 8px;
+  }
+  .tactical-board
+    .tactical-sides
+    .rank-monster:has(+ .rank-hero [data-threatened="true"])
+    .tactical-unit:not(:has([data-pick="chosen"])) {
+    min-height: 36px;
+  }
+}
+
+.collapse-ranks {
+  font-size: 12px;
+  justify-self: end;
+  min-height: 25px;
+  padding: 3px 7px;
+}
+.enemy-plan small {
+  overflow-wrap: anywhere;
+}
+
+.tt-init .initiative-speed {
+  display: grid;
+  gap: 2px;
+  font-size: 12px;
+  color: #d6bb8c;
+}
+.tt-init .initiative-speed label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+.tt-init .initiative-speed input {
+  width: auto;
+}
+.boss-vitals .last-health,
+.defence-forecast {
+  color: #ffd18b;
+}
+.displacement [aria-pressed="true"] {
+  outline: 2px solid #e6b56f;
+}
+
+.tt-battle-actions .displacement .button-row {
+  margin: 4px 0;
+  gap: 6px;
+}
+.tt-battle-actions .displacement .button-row button {
+  padding: 5px 10px;
 }

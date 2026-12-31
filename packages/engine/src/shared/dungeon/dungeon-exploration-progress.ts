@@ -78,7 +78,7 @@ export function advanceExploration(
             ? `进入 ${to}：Empty 已清理，保留代币供设营`
             : `进入 ${to}：Empty 自动清理，移除房间代币`
           : room
-            ? `进入 ${to}：等待 ${room.kind} 房间效果，未清理代币`
+            ? `进入 ${to}：${d.darkest && room.kind === "empty" ? "挖掘点，等待领取补给和免费休息" : "等待 " + room.kind + " 房间效果，未清理代币"}`
             : `停在灰点 ${to}，下一段须再次探索，不能侦察`,
       );
     }

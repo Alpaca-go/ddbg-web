@@ -2,6 +2,7 @@ import {
   canSetEquippedSkills,
   heroSkillSlotCount,
   ownedHeroSkills,
+  readHeroSkillStanceMarks,
   type Command,
   type GameState,
 } from "@ddbg/engine";
@@ -27,7 +28,20 @@ export function embarkGearIssues(game: GameState) {
       required.length <= slots
         ? [
             {
-              label: "补齐技能",
+              label:
+                "补齐技能 · " +
+                [...missing, ...owned.map((s) => s.id).filter((id) => !required.includes(id))]
+                  .slice(0, empty)
+                  .map(name)
+                  .map((label) => {
+                    const skill = owned.find((s) => s.name === label);
+                    return skill &&
+                      hero.stance &&
+                      readHeroSkillStanceMarks(skill)?.[hero.stance] !== "lit"
+                      ? label + "（需换位）"
+                      : label;
+                  })
+                  .join("、"),
               skillIds: [
                 ...required,
                 ...owned.map((s) => s.id).filter((id) => !required.includes(id)),
@@ -71,6 +85,23 @@ export function EmbarkGearWarning({
             {issue.missing.length > 0 && " · 铁匠强化需要装回 " + issue.missing.join("、")}
           </p>
           <div className="button-row">
+            {issue.empty > 0 && (
+              <button
+                type="button"
+                onClick={() => {
+                  const field = document.getElementById("compare-gear-" + issue.id);
+                  if (field instanceof HTMLDetailsElement) {
+                    if (field.parentElement instanceof HTMLDetailsElement)
+                      field.parentElement.open = true;
+                    field.open = true;
+                    field.focus();
+                    field.scrollIntoView({ block: "start" });
+                  }
+                }}
+              >
+                比较可选技能
+              </button>
+            )}
             {issue.fixes.map((f) => (
               <button
                 type="button"

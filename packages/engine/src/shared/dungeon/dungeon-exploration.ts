@@ -271,6 +271,26 @@ export function applyDungeonExploration(
     changed = passive.dungeon;
     passiveEvents.push(...passive.events);
   }
+  const finalHero = changed.heroes.find((h) => h.id === hero.id);
+  if (finalHero)
+    message +=
+      " · " +
+      {
+        rubble: "碎石",
+        hunger: "饥饿",
+        darkness: "黑暗",
+        trap: "陷阱",
+        curio: "奇物",
+        blank: "空白",
+      }[roll.face] +
+      " · 伤口 " +
+      hero.wounds +
+      " → " +
+      finalHero.wounds +
+      " · 压力 " +
+      hero.stress +
+      " → " +
+      finalHero.stress;
   const completed = complete(state, changed, roll.id, message);
   return { ...completed, events: [...passiveEvents, ...completed.events] };
 }

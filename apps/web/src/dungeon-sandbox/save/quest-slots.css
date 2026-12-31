@@ -263,3 +263,41 @@
 .campaign-settings .button-row:has(.restore-latest) .save-more {
   grid-column: auto;
 }
+
+.tt-root--formal .muster .save-strip button.resume-campaign {
+  background: linear-gradient(#9e311f, #5e160e);
+  border: 2px solid #edb35f;
+  color: #fff2c9;
+}
+.muster:has(.resume-campaign) .muster-next .campaign-primary {
+  background: #35271e;
+  border-color: #876542;
+}
+.muster:has(.resume-campaign) .muster-next .campaign-primary::after {
+  content: "（新局）";
+  font-size: 13px;
+}
+
+.slot-context {
+  display: block;
+  color: #ffcd87;
+  overflow-wrap: anywhere;
+}
+.resume-campaign .resume-task {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  grid-column: 1/-1;
+}
+
+.tt-root--formal .muster .save-strip button.lost-resume {
+  background: #332c24;
+  border: 1px solid #807663;
+  order: 0;
+}
+.tt-root--formal .muster .save-strip .button-row:has(.lost-resume) .ending-replay {
+  order: -1;
+  border-color: #edb35f;
+}

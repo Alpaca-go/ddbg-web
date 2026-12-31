@@ -1,3 +1,5 @@
+import { sirenSummonHint, readPounderRuntimeContext } from "@ddbg/engine";
+import { monsterForecast } from "@ddbg/engine";
 import { heroSkillOptions } from "./battle-command-options";
 import { areaTerrain, routeWarnings } from "./terrain";
 import {
@@ -139,7 +141,9 @@ export function battleIntent(
     hint: "选择棋子查看详情 · 悬停查看相邻区域",
     path: route,
     plan,
-    ...(plan && { enemyTarget: plan.targetId }),
+    summon: plan ? sirenSummonHint(game) : undefined,
+    pounder: b.roomName && b.encounter ? readPounderRuntimeContext(game) : null,
+    ...(plan?.positioned && { enemyTarget: plan.targetId, threats: monsterForecast(game) }),
     terrain: (a) => areaTerrain(game, a),
     phase:
       sequence?.progress.status === "fighting"
@@ -187,8 +191,8 @@ export function battleIntent(
       return {
         board: {
           ...idle,
-          enemyTarget: target.id,
-          hint: "红框为已选目标 · " + (prepared.positioned ? "等待结算" : "等待怪物定位"),
+          ...(prepared.positioned && { enemyTarget: target.id }),
+          hint: prepared.positioned ? "红框为受击者 · 等待结算" : "等待怪物定位 · 可能无法攻击",
         },
       };
   }

@@ -225,7 +225,7 @@ function EntityChip({
             {entity.statusStacks
               .map(
                 (stack) =>
-                  `${statusLabels[stack.kind]}${stack.amount === undefined ? "" : ` ${stack.amount}`} / ${stack.remaining}t`,
+                  `${statusLabels[stack.kind]}${stack.amount === undefined ? "" : ` ${stack.amount}`} / ${stack.remaining} 回合`,
               )
               .join("；")}
           </p>

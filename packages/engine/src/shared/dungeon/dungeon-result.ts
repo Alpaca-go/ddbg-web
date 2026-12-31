@@ -9,10 +9,17 @@ export type DungeonReport =
   | { kind: "guard"; room: string; roll: number | null; guarded: boolean }
   | { kind: "hazard"; actorId: string; face: ExplorationFace; paid: ProvisionFace }
   | { kind: "discard"; source: string; face: ProvisionFace }
-  | { kind: "curioDraw"; actorId: string; card: string; protected: boolean }
+  | {
+      kind: "curioDraw";
+      actorId: string;
+      card: string;
+      protected: boolean;
+      startingStress?: number | undefined;
+    }
   | { kind: "curioGold"; actorId: string; from: number; to: number }
   | {
       kind: "curioEnd";
+      acquisition?: string;
       actorId: string;
       card: string;
       prevented: number;

@@ -59,7 +59,20 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
   );
   const tools = useFormalTools();
   const [party, setParty] = useState<QuestParty>(
-    () => draft?.party ?? defaultPartyNames.map((name, index) => formalPartySlot(name, index)),
+    () =>
+      draft?.party ??
+      defaultPartyNames.map((name, index) => {
+        const slot = formalPartySlot(name, index);
+        if (sandbox || name !== "VESTAL") return slot;
+        const skills = formalHeroLevel1Skills(name);
+        const heal = skills.find((s) => s.heal && s.stances.includes(slot.stance));
+        const swap = skills.find(
+          (s) => slot.skillIds.includes(s.id) && !s.stances.includes(slot.stance),
+        );
+        return heal && swap && !slot.skillIds.includes(heal.id)
+          ? { ...slot, skillIds: slot.skillIds.map((id) => (id === swap.id ? heal.id : id)) }
+          : slot;
+      }),
   );
   const [skillsConfirmedBySeat, setSkillsConfirmedBySeat] = useState(
     () => draft?.skillsConfirmedBySeat ?? [false, false, false, false],
@@ -163,7 +176,9 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
           <header className="muster-heading">
             <h1>{sandbox ? "自由选关 · 建队" : "开局建队"}</h1>
             <p>
-              点立牌换人，每人选 3 项技能。点下方姿态换位。
+              {sandbox
+                ? "点立牌换人，点技能替换。"
+                : "每幕两次普通任务后挑战首领，最终攻入最暗地牢。点立牌换人，点技能替换。"}
               <button type="button" className="muster-guide" onClick={tools.openGuide}>
                 新手指引
               </button>
@@ -209,7 +224,21 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                         selectedSkills={hero.skillIds}
                         partyNames={partyNames}
                         heroLocked={locked}
+                        slots={party}
+                        lockedSeats={skillsConfirmedBySeat}
                         onSelect={(next) => {
+                          const other = partyNames.indexOf(next);
+                          if (other >= 0) {
+                            if (locked || skillsConfirmedBySeat[other]) return;
+                            setParty(
+                              party.map((h, i) =>
+                                i === index || i === other
+                                  ? { ...party[i === index ? other : index]!, stance: h.stance }
+                                  : h,
+                              ),
+                            );
+                            return;
+                          }
                           setParty(
                             party.map((h, i) =>
                               i === index
@@ -253,11 +282,16 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                               prev.map((value, i) => (i === index ? confirmed : value)),
                             );
                           }}
-                          onToggleSkill={(id) =>
+                          onToggleSkill={(id, replace) =>
                             setParty(
                               party.map((h, i) =>
                                 i === index
-                                  ? { ...h, skillIds: toggleEmbarkSkillIds(h.skillIds, id) }
+                                  ? {
+                                      ...h,
+                                      skillIds: replace
+                                        ? h.skillIds.map((s) => (s === replace ? id : s))
+                                        : toggleEmbarkSkillIds(h.skillIds, id),
+                                    }
                                   : h,
                               ),
                             )
@@ -288,6 +322,13 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
               ))}
             </div>
             <p className="embark-roster-hint" aria-live="polite">
+              <strong>
+                {mode === "radiant"
+                  ? "新手推荐 · 补给更充裕。"
+                  : mode === "standard"
+                    ? "常规挑战。"
+                    : "高难挑战。"}
+              </strong>
               {modeSummary(mode)}
               {mode === "stygian" ? (
                 <span data-testid="embark-stygian-warning">{stygianHint}</span>
@@ -350,7 +391,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 </p>
               ) : null}
               <div className="formation-brief">
-                <span aria-live="polite">当前姿态 {ready.length}/12</span>
+                <span aria-live="polite">姿态符合 {ready.length}/12</span>
                 <PartyTactics
                   party={party}
                   names={partyNames}
@@ -367,6 +408,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 form="muster-form"
                 className="campaign-primary"
                 data-testid="embark-begin-btn"
+                aria-label={!loading && !error ? "前往出征准备" : undefined}
                 disabled={loading || (!error && incomplete.length > 0)}
               >
                 {loading ? "正在加载出征准备…" : error ? "保留编队并重新加载" : "前往出征准备"}
@@ -388,7 +430,7 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 }
               }}
             >
-              <summary>调试入口</summary>
+              <summary>练习与自由选关</summary>
               <div>
                 <a href="/?view=battle" aria-label="打开战斗沙盒">
                   战斗沙盒

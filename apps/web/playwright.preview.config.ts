@@ -12,6 +12,7 @@ export default defineConfig({
     "core/chunk-recovery.spec.ts",
     "core/campaign-recovery.spec.ts",
     "core/expedition-decisions.spec.ts",
+    "core/player-friction.spec.ts",
     "core/formal-battle.spec.ts",
   ],
   workers: 1,

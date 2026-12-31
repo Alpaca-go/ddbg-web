@@ -26,7 +26,12 @@ function faceLabel(face: string): string {
 
 /** 把引擎 pending / 危险结算文案里的补给 id 换成玩家可读标签（不改引擎）。 */
 export function humanizeChoiceOptionLabel(label: string, optionId?: string): string {
-  let text = label;
+  let text = label
+    .replace(/\bCrit(?=\s*[+−-]\d)/g, "暴击值")
+    .replace(/\bAcc(?=\s*[+−-]\d)/g, "精准")
+    .replace(/\bDodge(?=\s*[+−-]\d)/g, "闪避")
+    .replace(/\bSpeed(?=\s*[+−-]\d)/g, "速度")
+    .replace(/\bHL\b/g, "英雄等级");
 
   text = text.replace(
     /使用\s+([a-zA-Z][a-zA-Z0-9 _-]*)\s*（[^）]+）/g,

@@ -129,7 +129,7 @@ it("只有工具时仍保留回合开始的待选决定，提示不引导玩家�
     "仅剩工具，当前不能直接使用",
   );
   expect(battleStep({ ...start, provisions: [{ id: "a", face: "food" }] }).hint).toContain(
-    "免费使用补给",
+    "使用补给（不耗行动）",
   );
   expect(battleStep({ ...start, provisions: [] }).hint).toContain("补给已用完");
 });

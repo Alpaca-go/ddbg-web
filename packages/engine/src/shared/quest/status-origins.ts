@@ -11,7 +11,13 @@ function recordedSkill(
   stack: StatusStack,
 ) {
   const battle = game.battle;
-  if (!battle) return;
+  if (!battle) {
+    const source = events.find(
+      (e) =>
+        e.type === "dungeonUpdated" && e.message.includes("迫近威胁") && e.message.includes(id),
+    );
+    return source?.message.match(/迫近威胁 · ([^：]+)/)?.[1];
+  }
   for (const event of events) {
     if (
       event.type !== "heroSkillResolved" &&
@@ -75,7 +81,7 @@ export function observeStatuses(
     if (b.hagCauldron) record(b.hagCauldron.hero.id, b.hagCauldron.hero.statusStacks);
   } else {
     for (const h of game.dungeon?.heroes ?? [])
-      record(h.id, h.combat?.statusStacks ?? h.statusStacks);
+      record(h.id, h.statusStacks ?? h.combat?.statusStacks);
   }
   return any ? updated : undefined;
 }

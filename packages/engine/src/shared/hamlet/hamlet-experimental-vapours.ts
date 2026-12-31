@@ -4,7 +4,7 @@ import type { DungeonState } from "../dungeon/dungeon";
 import { rejectBattleCommand } from "../battle/reject-battle-command";
 import { conditionPoolProblem } from "../core/conditions";
 import { resolveHeroHealth } from "../../core/heroes/hero-health";
-import { passiveHeal } from "../core/passive";
+import { passiveHeal, passiveStress } from "../core/passive";
 import { applyPassiveHero } from "../core/passive-runtime";
 import { finishHamletAction } from "./hamlet-day";
 import { settleDungeonStress } from "../dungeon/dungeon-stress";
@@ -17,6 +17,34 @@ const reviewed = {
 } as const;
 export function experimentalVapoursHealing(heroStatId: string) {
   return reviewed[heroStatId as keyof typeof reviewed]?.heal;
+}
+export function vapoursEstimate(d: DungeonState, actor: Hero, target: Hero) {
+  const base = experimentalVapoursHealing(actor.heroStatId ?? "");
+  if (!base || !target.life || target.wounds === undefined) return "";
+  const hp = Math.max(0, target.life - target.wounds);
+  const heal = passiveHeal(target, healingTrinketReaction(d, actor.id, target.id, base));
+  // 先用原持牌计算治疗，移除疾病后再处理村庄压力。不会预掷死门骰或意志检定。
+  const pressure = passiveStress({ ...target, diseaseId: null }, 3, 5);
+  const extra = pressure.wounds.reduce((sum, amount) => sum + amount, 0);
+  const recovered = Math.min(target.life, hp + heal);
+  const stress = Math.min(10, target.stress + pressure.amount);
+  return (
+    "生命 " +
+    hp +
+    " → " +
+    recovered +
+    (target.wounds === 0 ? "（已满）" : "") +
+    " · " +
+    (target.diseaseId ? "移除疾病" : "无疾病") +
+    " · 压力 " +
+    target.stress +
+    " → " +
+    stress +
+    (extra
+      ? " · 压力额外造成 " + extra + " 创伤，生命降至 " + Math.max(0, recovered - extra)
+      : "") +
+    (stress === 10 ? "（触发压力结算）" : "")
+  );
 }
 function sync(hero: Hero): Hero {
   return hero.combat
@@ -108,7 +136,7 @@ export function useExperimentalVapours(
       ...applied.events,
       {
         type: "dungeonUpdated",
-        message: `Experimental Vapours：${target.id}治疗${row.heal}、移除疾病、压力+3`,
+        message: `Experimental Vapours：${target.id} · ${vapoursEstimate(d, actor, target)}`,
       },
       ...next.events,
     ],

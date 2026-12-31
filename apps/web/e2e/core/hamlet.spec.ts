@@ -577,7 +577,9 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await expect(
     page.getByRole("button", { name: "Intimidate：移出当天看守人", exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Sharpen Spear：自身 Buff 5t", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Sharpen Spear：自身 增益（自身暴击值 +1）5 回合", exact: true })
+    .click();
   await expect(page.getByTestId("hamlet-event")).toContainText(/当前行动英雄：\s*HIGHWAYMAN/);
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${graveyard.game.dungeon!.gold}`,
@@ -710,11 +712,14 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await saveQuestAndWait(page);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.getByRole("button", { name: "比较 Smite", exact: true }).click();
+  await expect(page.getByRole("region", { name: "技能升级对比" })).toBeVisible();
   await page.getByRole("button", { name: "永久升级 Smite I→II（2 XP，1金）", exact: true }).click();
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${guild.game.dungeon!.gold - 1}`,
   );
-  await expect(page.getByTestId("guild-skills")).toContainText("十字军 HL1 XP 0，永久移除1张");
+  await expect(page.getByTestId("guild-skills")).toContainText("十字军 1级 · 经验 0");
+  await expect(page.getByTestId("guild-skills")).toContainText("永久移除1张");
   await expect(page.getByTestId("guild-skills")).toContainText("Smite 2");
   await expect(page.getByRole("button", { name: /^永久升级 / })).toHaveCount(0);
   await saveQuestAndWait(page);
@@ -752,7 +757,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.reload();
   await loadQuestAndWait(page);
   await page.getByRole("button", { name: "永久升级英雄 I→II（4 XP，2金）", exact: true }).click();
-  await expect(page.getByTestId("guild-skills")).toContainText("十字军 HL2 XP 0");
+  await expect(page.getByTestId("guild-skills")).toContainText("十字军 2级 · 经验 0");
   await expect(page.getByTestId("dungeon-gold")).toHaveText(
     `共享金币：${naturalGuild.game.dungeon!.gold - 2}`,
   );
@@ -774,7 +779,7 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   expect(levelTwo.stagecoachXp).toBe(4);
   await page.reload();
   await loadQuestAndWait(page);
-  await expect(page.getByTestId("guild-skills")).toContainText("十字军 HL2 XP 0");
+  await expect(page.getByTestId("guild-skills")).toContainText("十字军 2级 · 经验 0");
   await expect(page.getByTestId("hamlet-event")).toContainText(
     new RegExp(`当前行动英雄：\\s*${nextGuildStat.name}`),
   );
@@ -819,13 +824,22 @@ test("Phase 4：墓地、自然交易与公会升级、旧替补存档迁移保�
   await page.reload();
   await loadQuestAndWait(page);
   await page.getByRole("button", { name: /^选择 PLAGUE DOCTOR I/ }).click();
+  await page.getByRole("button", { name: /^确认招募/ }).click();
   await page.getByRole("button", { name: "结束升级，选择初始技能", exact: true }).click();
-  await page.getByRole("button", { name: "装备 Noxious Blast 1", exact: true }).click();
+  await page
+    .getByRole("button", { name: "装备 Noxious Blast 1", exact: true })
+    .dblclick({ delay: 55 });
+  await expect(page.getByTestId("estate-decision")).toContainText("选择初始技能（1/3）");
+  await expect(
+    page.getByTestId("estate-decision").getByRole("button", { pressed: true }),
+  ).toHaveCount(1);
   await saveQuestAndWait(page);
   await page.reload();
   await loadQuestAndWait(page);
+  await page.getByRole("button", { name: "装备 Noxious Blast 1", exact: true }).click();
   await page.getByRole("button", { name: "装备 Plague Grenade 1", exact: true }).click();
   await page.getByRole("button", { name: "装备 Blinding Gas 1", exact: true }).click();
+  await page.getByRole("button", { name: "确认初始技能" }).click();
   await page.getByRole("button", { name: "让1名替补入队并继续", exact: true }).click();
   await saveQuestAndWait(page);
   const joined = await readSavedDungeon(page);

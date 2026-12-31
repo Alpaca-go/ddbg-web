@@ -55,6 +55,7 @@ test("B12：回村结算后抽取下一任务并进入第二任务开局补给",
   const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
   const drawnStep = save.commands.length + 1;
   await expect(status).toContainText("第 " + drawnStep + " 步");
+  await expect(choice.getByRole("button", { name: "确认出征" })).toBeDisabled();
   await cards.first().click();
   await choice
     .getByRole("button", { name: /放大查看任务卡/ })

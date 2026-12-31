@@ -10,7 +10,7 @@ import stats from "../../../../data/normalized/corebox/hero_stat.json";
 import { applyCommand } from "../../../src/shared/core/command";
 import type { Command, GameState } from "../../../src/shared/core/command";
 import { createDungeonSandbox } from "../../../src/shared/dungeon/dungeon";
-import { canRestDungeon } from "../../../src/shared/dungeon/dungeon-rest";
+import { canRestDungeon, readCampPlan } from "../../../src/shared/dungeon/dungeon-rest";
 import { scoutRestSchema } from "../../../../data/src/shared/quests/scout-rest";
 import { QUIRK_NAMES } from "../../../src/shared/core/passive";
 
@@ -254,4 +254,37 @@ describe("Scout Ahead柴火休息（QUEST p1）", () => {
     expect(scoutRestSchema.safeParse({ ...state.dungeon!.rest, used: false }).success).toBe(false);
     expect(scoutRestSchema.safeParse({ questId: "quest:p001", used: true }).success).toBe(false);
   });
+});
+
+it("营火预览允许最后一点，可撤回，不能消耗实际资源", () => {
+  const state = begin(setup());
+  const d = state.dungeon!;
+  const before = structuredClone(d);
+  const draft = [
+    "heal:0",
+    "heal:0",
+    "heal:0",
+    "heal:0",
+    "stress:1",
+    "stress:1",
+    "stress:1",
+    "stress:1",
+  ];
+  const plan = readCampPlan(d, draft)!;
+  expect(plan.spent).toBe(plan.total);
+  expect(plan.heroes[0]!.afterLife).toBe(d.heroes[0]!.life);
+  expect(plan.heroes[1]!.afterStress).toBe(0);
+  expect(readCampPlan(d, draft.slice(0, -1))!.heroes[1]!.afterStress).toBe(1);
+  expect(readCampPlan(d, [...draft, "heal:0"])).toBeUndefined();
+  expect(readCampPlan(d, ["heal:9"])).toBeUndefined();
+  expect(d).toEqual(before);
+  const settled = draft.reduce((s, id) => choose(s, id).state, state);
+  expect(settled.dungeon!.rest?.used).toBe(true);
+  expect(settled.dungeon!.heroes[1]!.stress).toBe(plan.heroes[1]!.afterStress);
+});
+it("均分预览只允许当前英雄的剩余额度", () => {
+  const state = begin(setup(), "equal");
+  expect(readCampPlan(state.dungeon!, ["stress:1"])).toBeUndefined();
+  expect(readCampPlan(state.dungeon!, ["heal:0", "stress:0"])?.spent).toBe(2);
+  expect(readCampPlan(state.dungeon!, ["heal:0", "stress:0", "stress:0"])).toBeUndefined();
 });

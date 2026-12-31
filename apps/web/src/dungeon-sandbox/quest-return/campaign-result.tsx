@@ -1,3 +1,5 @@
+import { usePlayers, seatOwner } from "../../shared/table-players";
+import { Journey } from "./journey";
 import { AidIcon } from "../../card-art/player-aid-icon";
 import { useState, type ReactNode } from "react";
 import type { GameState } from "@ddbg/engine";
@@ -10,14 +12,23 @@ import type { EndingHighlight } from "./ending-highlight";
 export type CampaignResultProps = {
   game: GameState;
   overview?: ReactNode;
+  journal?: import("@ddbg/engine").CampaignJournal;
   onNewCampaign?: () => void;
   recent?: readonly string[];
   highlight?: EndingHighlight | undefined;
-  archive?: { steps: number; download: (compressed?: boolean) => Promise<void> } | undefined;
+  archive?:
+    | {
+        endingNotice?: string;
+        recoveryStep?: number;
+        steps: number;
+        download: (compressed?: boolean) => Promise<void>;
+      }
+    | undefined;
 };
 
 export function CampaignResult({
   overview,
+  journal,
   game,
   victory,
   reason,
@@ -26,6 +37,9 @@ export function CampaignResult({
   archive,
   onNewCampaign,
 }: CampaignResultProps & { victory: boolean; reason: string }) {
+  const table = usePlayers((s) => s.table);
+  const seats = journal?.seats ?? game.dungeon!.heroes.map((h) => h.id);
+  const party = campaignParty(game).sort((a, b) => seats.indexOf(a.id) - seats.indexOf(b.id));
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const d = game.dungeon!;
@@ -65,7 +79,7 @@ export function CampaignResult({
           </p>
         )}
         <ul aria-label="终局队伍">
-          {campaignParty(game).map((hero) => {
+          {party.map((hero, i) => {
             const { name, life, wounds, stress } = hero;
             const remaining = life === undefined ? undefined : Math.max(0, life - wounds);
             return (
@@ -79,6 +93,9 @@ export function CampaignResult({
                     <HeroFigure name={name} />
                   </span>
                 )}
+                <small>
+                  席 {i + 1} {seatOwner(table, i)}
+                </small>
                 <b>{partyName(game, hero.id)}</b>
                 {name && <small>{name}</small>}
                 {hero.dead ? (
@@ -100,6 +117,7 @@ export function CampaignResult({
             );
           })}
         </ul>
+        {journal && <Journey game={game} journal={journal} />}
         {!!recent?.length && (
           <details className="end-history">
             <summary>最后 {recent.length} 条记录</summary>
@@ -113,7 +131,12 @@ export function CampaignResult({
         <div className="end-actions">
           {overview}
           {archive && (
-            <button type="button" disabled={busy} onClick={() => void download()}>
+            <button
+              className="campaign-primary"
+              type="button"
+              disabled={busy}
+              onClick={() => void download()}
+            >
               导出终局存档
             </button>
           )}
@@ -124,7 +147,6 @@ export function CampaignResult({
           )}
           {onNewCampaign && (
             <button
-              className="campaign-primary"
               type="button"
               disabled={busy}
               data-testid={tag + "-new-campaign"}
@@ -136,9 +158,15 @@ export function CampaignResult({
         </div>
         {archive && (
           <p className="end-note" role="status">
+            {archive.endingNotice}
             {busy
               ? "正在校验终局存档…"
-              : notice || "终局存档可导入回看。导出不会覆盖快捷档或存档位。"}
+              : notice ||
+                (archive.recoveryStep !== undefined &&
+                archive.recoveryStep >= 0 &&
+                archive.recoveryStep < archive.steps
+                  ? "可继续的备份在第 " + archive.recoveryStep + " 步。"
+                  : "") + "导出终局存档可长期保留本次战报。"}
           </p>
         )}
       </section>

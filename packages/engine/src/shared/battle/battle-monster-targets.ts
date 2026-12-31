@@ -1,12 +1,9 @@
 import type { SkillFlow } from "./battle-skill-flow";
-import {
-  addWarrensWeaponryBleed,
-  warrensRoomAttackBonus,
-} from "../../warrens/rooms/room-effects-runtime";
+import { addWarrensWeaponryBleed } from "../../warrens/rooms/room-effects-runtime";
 import { ECHOING_LIGHT } from "../../../../data/src/core/bosses/shuffling-horror/shuffling-horror";
 import { withToxicMushrooms } from "../../weald/rooms/weald-01-fungal-spores-battle";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
-import { distance, rejectBattleCommand, skillTargetView, writeResolution } from "./battle";
+import { rejectBattleCommand, writeResolution } from "./battle";
 import type { BattleEntity } from "./battle";
 import { applySkillHealth } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
@@ -15,12 +12,6 @@ import {
   projectActorWounds,
 } from "../../core/heroes/hero-skill-actor-health";
 import type { ApplyResult, GameState, MonsterSkillTargetsResolvedEvent } from "../core/command";
-import { monsterCombatThreatDamageBonus } from "../../core/bosses/threat-passive-runtime";
-import { alphaSwineCritBonus } from "../../warrens/quests/p012-alpha-swine";
-import {
-  stygianBossCritApplies,
-  warrensStygianBossCritBonus,
-} from "../../core/bosses/stygian-boss-crit";
 import { newlyDefeatedIds } from "../dungeon/encounter-state";
 import { nextBattleRoll } from "./battle-roll";
 import { recordMonsterSkill } from "../dungeon/encounter";
@@ -31,7 +22,7 @@ import {
 } from "../core/monster-skill";
 import { applyPackMonsterSkillHealthEffects, trackPackWounds } from "../core/pack-hooks";
 import type { ShuffleIntent } from "../core/shuffle";
-import type { MonsterCardView, MonsterCombatState } from "../core/monster-skill";
+import type { MonsterCardView } from "../core/monster-skill";
 import type { PlayMonsterSkillCommand } from "./battle-monster";
 import { beginSkillOwnEffects, afterMonsterOwnCombat } from "./battle-own-effects";
 import type { SkillPrefix } from "./battle-own-effects";
@@ -43,8 +34,7 @@ import {
 import { templarsProductionCombatActive } from "../../core/bosses/templars/templars-i-deploy";
 import { resolveCoveMonsterSkillTriggers } from "../../cove/bosses/monster-action";
 
-const stances = ["aggressive", "defensive", "ranged", "support"];
-
+import { monsterAttackContexts } from "./monster-forecast";
 /** AI 先选区域，再按 Guard / 姿态挑英雄，共用一个技能骰。 */
 export function playMonsterSkillTargets(
   flow: SkillFlow,
@@ -59,64 +49,10 @@ export function playMonsterSkillTargets(
   const battle = resume?.original ?? state.battle!;
   const attack = readMonsterAttackView(card, command.skillSlot);
   if (attack.status === "refused") return rejectBattleCommand(state, attack.reason);
-  const candidates = battle.entities.filter(
-    (e) => e.side === "hero" && !e.dead && e.areaId === primary.areaId,
-  );
-  if (candidates.some((e) => !e.stance || !stances.includes(e.stance)))
-    return rejectBattleCommand(state, "多目标排序缺少已核实姿态");
-  const hasGuardInArea = candidates.some((e) => e.guard);
-  const keepPrimaryFirst = (!hasGuardInArea || primary.guard) && candidates.length > max;
-  const targets = [...candidates]
-    .sort(
-      (a, b) =>
-        (keepPrimaryFirst ? Number(b.id === primary.id) - Number(a.id === primary.id) : 0) ||
-        Number(b.guard) - Number(a.guard) ||
-        stances.indexOf(a.stance!) - stances.indexOf(b.stance!),
-    )
-    .slice(0, max)
-    .sort(
-      (a, b) =>
-        Number(b.guard) - Number(a.guard) ||
-        stances.indexOf(a.stance!) - stances.indexOf(b.stance!),
-    );
-  const steps = distance(battle.areas, actor.areaId, primary.areaId);
-  if (steps === null) return rejectBattleCommand(state, "英雄目标区域不可达");
-  const heights = { low: 0, normal: 1, high: 2 };
-  const ids = new Set(targets.map((e) => e.id));
-  const neighbors = candidates
-    .filter((e) => !ids.has(e.id))
-    .map((e) => ({ ...e, stress: e.stress! }));
-  let contexts: MonsterCombatState[] = targets.map((target) => ({
-    actor: {
-      id: actor.id,
-      wounds: actor.wounds,
-      ...(actor.buffStacks === undefined ? {} : { buffStacks: actor.buffStacks }),
-      ...(actor.shuffleResist === undefined ? {} : { shuffleResist: actor.shuffleResist }),
-    },
-    target: skillTargetView(target, battle),
-    areaDistance: steps,
-    ...(battle.areas.some((area) => area.id === target.areaId && area.monsterAttackAccuracyBonus)
-      ? { roomAccuracyBonus: 1 as const }
-      : {}),
-    light: battle.light,
-    targetsInArea: targets.length,
-    targetAreaLower:
-      heights[battle.areas.find((a) => a.id === actor.areaId)!.elevation] >
-      heights[battle.areas.find((a) => a.id === primary.areaId)!.elevation],
-    guardedHeroOmitted:
-      !targets.some((e) => e.guard) &&
-      battle.entities.some((e) => e.side === "hero" && !e.dead && e.guard),
-    untargetedHeroesBesideTarget: neighbors,
-    ...((command.shuffleChoices?.[target.id] ?? command.shuffleChoice) === undefined
-      ? {}
-      : { shuffleChoice: command.shuffleChoices?.[target.id] ?? command.shuffleChoice }),
-    threatFlatDamageBonus: monsterCombatThreatDamageBonus(state.dungeon, card),
-    roomDamageBonus: warrensRoomAttackBonus(state, actor.id),
-    stygianBossCrit: stygianBossCritApplies(state.dungeon?.mode, card.id),
-    questMonsterCritBonus:
-      alphaSwineCritBonus(state.dungeon, card.id) +
-      warrensStygianBossCritBonus(state.dungeon, card.id),
-  }));
+  const prepared = monsterAttackContexts(state, battle, actor, primary, card, max, command);
+  if (typeof prepared === "string") return rejectBattleCommand(state, prepared);
+  const { targets } = prepared;
+  let { contexts } = prepared;
   const missingChoice = needsMonsterSkillShuffleChoice(card, command.skillSlot)
     ? contexts.find((c) => c.shuffleChoice === undefined)
     : undefined;

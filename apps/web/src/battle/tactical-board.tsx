@@ -1,3 +1,5 @@
+import { IncomingAttack, PartyImpact } from "./incoming-attack";
+import type { monsterForecast } from "@ddbg/engine";
 import { AidIcon } from "../card-art/player-aid-icon";
 import { StatusTray } from "../shared/status-tray";
 import { ChangeNote, type UnitChanges } from "./unit-changes";
@@ -31,7 +33,10 @@ export type BoardInput = {
   moving?: boolean;
   result?: string;
   enemyTarget?: string;
+  threats?: ReturnType<typeof monsterForecast>;
   plan?: ReturnType<typeof readPreparedMonsterPlan>;
+  summon?: string | undefined;
+  pounder?: ReturnType<typeof import("@ddbg/engine").readPounderRuntimeContext>;
   confirmAfterZoom?: boolean;
   terrain?: (area: Area) => Terrain;
   phase?: { current: number; total: number } | undefined;
@@ -63,6 +68,7 @@ export function TacticalBoard({
   inspect: ((side: Entity["side"], id: string) => void) | undefined;
   renderEffects: (area: Area) => ReactNode;
 }) {
+  const [collapse, collapseRoster] = useState(false);
   const [focus, setFocus] = useState<{ area: string; entity?: string }>();
 
   const actor = battle.entities.find((e) => e.id === actorId);
@@ -90,6 +96,8 @@ export function TacticalBoard({
   const name = (e: Entity) => heroName(entityName(e.id));
   const badge = (e: Entity) =>
     e.side === "hero" ? name(e).slice(0, 1) : String(numbers.get(e.id));
+  const threatened = (id: string) =>
+    input.threats?.length ? input.threats.some((t) => t.id === id) : input.enemyTarget === id;
   const selectedArea =
     living.find((e) => e.id === input.enemyTarget || input.entity(e.id).selected)?.areaId ??
     battle.areas.find((a) => input.area(a.id).selected)?.id;
@@ -100,7 +108,7 @@ export function TacticalBoard({
   const hovered = living.find((e) => e.id === focus?.entity);
   const pick = hovered
     ? input.entity(hovered.id)
-    : focus || selectedArea || input.path.length > 1
+    : focus || input.path.length > 1
       ? input.area(active.id)
       : {};
   const terrain = input.terrain?.(active) ?? {};
@@ -217,7 +225,7 @@ export function TacticalBoard({
                     data-testid={"area-occupant-" + e.id}
                     {...boardKeys.item(e.id)}
                     data-actor={e.id === actorId}
-                    data-threatened={e.id === input.enemyTarget}
+                    data-threatened={threatened(e.id)}
                     data-pick={tone(input.entity(e.id))}
                     aria-label={`${name(e)} · 区域 ${a.id}`}
                     aria-pressed={input.entity(e.id).selected}
@@ -305,6 +313,7 @@ export function TacticalBoard({
         }
       >
         <BossWatch
+          pounder={input.pounder}
           room={map.room}
           battle={battle}
           phase={input.phase}
@@ -314,13 +323,18 @@ export function TacticalBoard({
         {input.result && !input.forecast?.length && (
           <p className="battle-outcome" aria-label="上一步结算" aria-live="polite">
             {input.result}
+            <PartyImpact changes={input.changes} battle={battle} name={entityName} />
           </p>
         )}
         {plan && (
           <section className="enemy-plan" aria-label="怪物意图">
             <strong>
               {entityName(plan.actorId)} · {plan.skill || "技能 " + plan.slot} →{" "}
+              {!plan.positioned && "追踪目标（可能不攻击）"}
               {heroName(entityName(plan.targetId))}
+              {input.threats
+                ?.filter((t) => !t.primary)
+                .map((t) => "、" + heroName(entityName(t.id)))}
             </strong>
             <small>
               卡面射程 {plan.range} · 当前距离 {plan.distance ?? "不可达"} ·{" "}
@@ -332,9 +346,20 @@ export function TacticalBoard({
                     : "路线示例 " + plannedRoute.join(" → ")
                   : "候选落点 " + plan.routes.map((path) => path.at(-1)).join("、")}
             </small>
+            {input.summon && <small>{input.summon}</small>}
+            <IncomingAttack battle={battle} rows={input.threats ?? []} name={entityName} />
           </section>
         )}
+        <button
+          type="button"
+          className="collapse-ranks"
+          aria-expanded={!collapse}
+          onClick={() => collapseRoster((v) => !v)}
+        >
+          {collapse ? "展开" : "收起"}站位名单
+        </button>
         <div
+          style={collapse ? { display: "none" } : undefined}
           className="tactical-sides"
           role="group"
           aria-label="角色与详情"
@@ -355,16 +380,18 @@ export function TacticalBoard({
                   const life = vitality(e, battle);
                   const note =
                     e.id === input.enemyTarget
-                      ? "怪物目标"
-                      : target.selected
-                        ? "已选中"
-                        : target.choose
-                          ? input.moving
-                            ? target.through
-                              ? "经过"
-                              : "前往"
-                            : "可选"
-                          : "";
+                      ? "主目标"
+                      : threatened(e.id)
+                        ? "同受攻击"
+                        : target.selected
+                          ? "✓ 已选中"
+                          : target.choose
+                            ? input.moving
+                              ? target.through
+                                ? "经过"
+                                : "前往"
+                              : "可选"
+                            : "";
                   return (
                     <div
                       className={"tactical-unit " + side}
@@ -373,7 +400,7 @@ export function TacticalBoard({
                       data-testid={"entity-" + e.id}
                       data-lit={active.id === e.areaId}
                       data-actor={e.id === actorId}
-                      data-threatened={e.id === input.enemyTarget}
+                      data-threatened={threatened(e.id)}
                       data-pick={tone(target)}
                       {...withFocus(e.areaId, e.id)}
                     >
@@ -401,7 +428,7 @@ export function TacticalBoard({
                               <span className="target-distance"> · 距离 {target.distance}</span>
                             )}
                             {areaPiece ? (
-                              <span> · 占 1 格 · 不可选中</span>
+                              <span> · 占 1 格 · 不可作为攻击目标</span>
                             ) : e.oneBodyPoolId ? (
                               <span className="unit-life"> · 共用生命</span>
                             ) : (
@@ -423,7 +450,7 @@ export function TacticalBoard({
                               {[
                                 e.guard && "守护",
                                 e.innateProtection && "防护",
-                                e.untargetable && "不可选中",
+                                e.untargetable && "不可作为攻击目标",
                               ]
                                 .filter(Boolean)
                                 .join(" · ")}
@@ -483,7 +510,10 @@ export function TacticalBoard({
               {pick.through ? "仅可经过，继续选下一步" : "临时停留，下一行动必须离开"}
             </p>
           ) : pick.reason ? (
-            <p className="caution">{pick.reason}</p>
+            <p className="caution">
+              {hovered ? "检查 " + name(hovered) + " · " : "检查 " + active.id + " 区 · "}
+              {pick.reason}
+            </p>
           ) : pick.choose ? (
             <p className="can-pick">{pick.selected ? "已选中 · 再次点选可取消" : input.hint}</p>
           ) : null}

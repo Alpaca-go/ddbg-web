@@ -152,6 +152,7 @@ export type { ResolveCard } from "./shared/core/pressure";
 export { spawnMonsters } from "./shared/core/spawn";
 export type { SpawnCard, SpawnPlacement } from "./shared/core/spawn";
 export { createLootState, nextProvisionFace } from "./shared/trinkets/loot";
+export { passiveHeal, passiveStress } from "./shared/core/passive";
 export { battleProvisionEffects, PROVISION_EFFECTS } from "./shared/core/provision-use";
 export type { ProvisionEffect } from "./shared/core/provision-use";
 export type { LootState, LootKind, LootToken, ProvisionFace } from "./shared/trinkets/loot";
@@ -171,6 +172,9 @@ export { canSetupForwardCamp, setupForwardCamp } from "./shared/dungeon/dungeon-
 export { canBaitSwineSkiver, baitThemOutActive } from "./warrens/quests/p008-bait-them-out";
 export { dungeonProvisionWindow } from "./shared/dungeon/dungeon-provision-window";
 
+export { attackOfferPreview } from "./shared/battle/battle-skill-flow";
+export { trapForecast } from "./shared/dungeon/dungeon-trap";
+export { monsterForecast } from "./shared/battle/monster-forecast";
 export { readPreparedMonsterPlan } from "./shared/battle/battle-monster-movement";
 export { isInvokingMonster } from "./core/rooms/ruins-08-invocation-chamber-battle";
 
@@ -482,7 +486,7 @@ export { isDeepHorrors } from "./cove/quests/quest-xp";
 export { hasBossAbilities } from "./core/bosses/stygian-boss-crit";
 export { readHeroProfile } from "./core/heroes/hero-profile";
 export { stagecoachRoster } from "./shared/hamlet/replacement-preparation";
-export { hamletServicePreview } from "./shared/hamlet/hamlet-actions";
+export { previewHamletSkill, hamletServicePreview } from "./shared/hamlet/hamlet-actions";
 export { battleHeroCardHolders } from "./shared/battle/battle-hero-card-holders";
 export { canResumeDrawnCurio, protectingCurioRoll } from "./shared/dungeon/dungeon-curio";
 export { explorationCost, forwardDestinations } from "./shared/dungeon/dungeon";
@@ -496,3 +500,12 @@ export {
   readDungeonBossThreatScript,
   readActiveBossThreatScript,
 } from "./core/bosses/threat-script";
+
+export { skippedFormLabel } from "./core/quests/darkest-entry";
+
+export { serviceMinimum } from "./shared/hamlet/hamlet-actions";
+
+export { sirenSummonHint } from "./shared/battle/monster-forecast";
+export { charmPreview } from "./shared/trinkets/trinket-reactions";
+export { impendingDoomSkillLabelFromDie } from "./core/bosses/final/heart-of-darkness-impending-doom";
+export { readPounderRuntimeContext } from "./weald/bosses/pounder/pounder-shared";
