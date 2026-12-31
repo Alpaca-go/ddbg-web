@@ -38,7 +38,9 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   const boardBox = await page.getByRole("region", { name: "区域板" }).boundingBox();
   const statusBox = await saveStatus.boundingBox();
   expect(statusBox!.y + statusBox!.height).toBeLessThanOrEqual(boardBox!.y);
+  await click("显示我方");
   await expect(page.getByRole("region", { name: "英雄站位" })).toBeVisible();
+  await click("收起我方");
   await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("entry.png") });
   await expect(page.getByTestId("tabletop-initiative")).toContainText("第 — / 4 轮");
@@ -163,7 +165,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await expect(page.locator(".zone-readout")).toContainText("相邻 I3");
   await expect(page.getByTestId("area-occupant-hero-1")).toHaveAttribute("data-pick", "blocked");
   await page.getByTestId("area-I6").press("Enter");
-  const chosenTarget = dock.getByLabel("空区域", { exact: true });
+  const chosenTarget = dock.getByLabel("空放技能至空区域", { exact: true });
   await expect(chosenTarget).toHaveValue("I6");
   await chosenTarget.focus();
   await page.keyboard.press("2");
@@ -196,8 +198,8 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await hand.getByRole("button", { name: "Smite I", exact: true }).click();
   await hand.getByRole("button", { name: "Zealous Accusation I", exact: true }).click();
 
-  await dock.getByLabel("空区域", { exact: true }).selectOption("I6");
-  await dock.getByRole("button", { name: "使用技能", exact: true }).click();
+  await dock.getByLabel("空放技能至空区域", { exact: true }).selectOption("I6");
+  await dock.getByRole("button", { name: "向 I6 空放 · 消耗 1 行动", exact: true }).click();
   await expect(page.getByTestId("turn-status")).toContainText("剩余 1 行动");
   await expect(
     hand.getByRole("button", { name: "Zealous Accusation I", exact: true }),
@@ -257,7 +259,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await page.getByTestId("tabletop-hero-row-hero-0").click();
   await page.keyboard.press("Escape");
   await expect(dock.getByRole("tabpanel").locator("p").first()).toHaveText(pathText);
-  await dock.getByRole("button", { name: "确认移动", exact: true }).click();
+  await dock.getByRole("button", { name: /^(确认移动|移至 \w+ 并结束回合)$/ }).click();
   await expect(page.getByTestId("entity-hero-0")).toContainText("区域 I6");
   await expect(route).toHaveCount(0);
   await expect(page.locator('[data-area="I6"]').getByTestId("area-occupant-hero-0")).toBeVisible();
@@ -314,7 +316,11 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
           const pawn = page.getByTestId((await ready.getAttribute("data-testid"))!);
           await pawn.click();
           await expect(pawn).toHaveAttribute("data-pick", "chosen");
-          await expect(dock.getByRole("button", { name: "使用技能", exact: true })).toBeEnabled();
+          await expect(
+            dock.getByRole("button", {
+              name: /^(攻击 \d+ 个目标|使用技能 · \d+ 个目标|对自己使用技能)$/,
+            }),
+          ).toBeEnabled();
           await expect(page.getByRole("region", { name: "目标试算" })).toContainText("含暴击");
           await expect(page.getByRole("region", { name: "目标试算" })).toContainText(/距离 \d+/);
           await page.screenshot({ path: testInfo.outputPath("skill-preview.png") });
@@ -343,7 +349,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
           .getByRole("button", { name: /^前往 / })
           .first()
           .click();
-        await dock.getByRole("button", { name: "确认移动", exact: true }).click();
+        await dock.getByRole("button", { name: /^(确认移动|移至 \w+ 并结束回合)$/ }).click();
         continue;
       }
       await page

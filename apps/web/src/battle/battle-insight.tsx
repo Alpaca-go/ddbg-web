@@ -74,15 +74,24 @@ export function unitConditions(e: Entity) {
 /** 只读已算出的结果。共用生命或尚未完成的选择没有余额时不推测。 */
 export function AimResult({ row }: { row: Forecast[number] }) {
   const hp = row.remaining;
-  const projected = [
-    hp.fixed.length && "余血 " + hp.fixed.join("/"),
-    hp.hit.length && "普通余血 " + hp.hit.join("/"),
-    hp.critical.length && "暴击余血 " + hp.critical.join("/"),
-  ].filter(Boolean);
+  const normal = hp.fixed.length ? "fixed" : hp.hit.length ? "hit" : "critical";
+  const effect =
+    normal === "critical"
+      ? "暴击"
+      : row.effect === "damage"
+        ? "伤害"
+        : row.effect === "heal"
+          ? "治疗"
+          : row.effect === "stress"
+            ? "压力"
+            : "效果";
+  const projected = hp[normal].length
+    ? effect + " " + row[normal].join("/") + " → 余 " + hp[normal].join("/")
+    : "";
   return (
     <span className="unit-estimate" title="按当前状态估算，不含可选饰品与连锁效果">
       {row.rolled ? "命中 " + row.hits * 10 + "%" : "无需命中骰"}
-      {projected.length > 0 && " · " + projected.join(" / ")}
+      {projected && " · " + projected}
       {row.riposte > 0 && <b> · 反击最高 {row.riposte}</b>}
     </span>
   );
@@ -150,10 +159,12 @@ export function TargetForecast({
           f.riposte > 0 && "反击最高 " + f.riposte,
         ].filter(Boolean);
         if (compare) {
+          const life = f.remaining.fixed.length ? f.remaining.fixed : f.remaining.hit;
           const effect = [
-            f.fixed.join("/"),
-            f.hit.join("/"),
-            f.critical.length && "暴击 " + f.critical.join("/"),
+            life.length
+              ? vitality(e, battle).text.split("/")[0] + " → " + life.join("/")
+              : [f.fixed.join("/"), f.hit.join("/")].filter(Boolean).join(" / "),
+            !life.length && f.critical.length && "暴击 " + f.critical.join("/"),
             f.riposte > 0 && "反击最高 " + f.riposte,
           ]
             .filter(Boolean)
@@ -178,7 +189,7 @@ export function TargetForecast({
               </small>
               {effect && (
                 <span>
-                  {label} {effect}
+                  {life.length ? "生命" : label} {effect}
                 </span>
               )}
             </div>

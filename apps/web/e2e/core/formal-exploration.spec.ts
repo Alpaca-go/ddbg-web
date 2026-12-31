@@ -63,7 +63,7 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await page.keyboard.up("Enter");
   await expect(route).toBeVisible();
   await page.keyboard.press("Escape");
-  await click("选择下一段探索");
+  await click("查看唯一路线风险");
   await expect(route).toBeVisible();
   await route.focus();
   for (const { width, height, tag } of [
@@ -91,13 +91,15 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await click("读取 1");
   await expect(page.getByRole("status")).toContainText("已读取存档位 1", { timeout: 30000 });
   await expect(route).toHaveCount(0);
-  await click("选择下一段探索");
+  await click("查看唯一路线风险");
   await expect(route).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(route).toHaveCount(0);
-  await click("选择下一段探索");
+  await click("查看唯一路线风险");
   await expect(page.getByRole("status")).toContainText("已读取存档位 1");
   await route.press("Enter");
+  await expect(page.locator('g[data-planned="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: /^确认前往 / }).click();
   await expect(page.getByRole("status")).toContainText("自动备份 · 第 8 步", { timeout: 15000 });
   await expect(page.getByRole("button", { name: "掷探索骰并开始结算" })).toBeVisible();
   const routeSummary = page.getByTestId("formal-dungeon-actions").getByText(/S → .*结算危险后抵达/);

@@ -70,11 +70,13 @@ export function pressureRisk(d: DungeonState, h: DungeonState["heroes"][number],
   };
 }
 export function RouteOptions({
+  preview,
   d,
   choice,
   choose,
 }: {
   d: DungeonState;
+  preview?: { selected: string | null; select: (id: string) => void };
   choice: PendingChoice;
   choose: (id: string) => void;
 }) {
@@ -125,9 +127,10 @@ export function RouteOptions({
             key={o.id}
             type="button"
             data-site-state={site.state}
-            aria-label={o.label}
+            aria-label={preview ? "预览路线至 " + o.id : o.label}
+            aria-pressed={preview ? preview.selected === o.id : undefined}
             aria-description={site.label + " · " + effort + " · " + route + " · " + site.hint}
-            onClick={() => choose(o.id)}
+            onClick={() => (preview ? preview.select(o.id) : choose(o.id))}
           >
             <b>
               {d.position} → {o.id} · {site.label}

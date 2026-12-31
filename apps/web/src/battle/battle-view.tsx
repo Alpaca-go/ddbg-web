@@ -1428,10 +1428,15 @@ export function BattleView({
                 <div className="button-row">
                   {(!turn.mustMove || path.length > 0) && (
                     <button
+                      className="confirm-move"
                       disabled={formal && !!move?.reason}
                       onClick={() => send({ type: "moveHero", actorId: actor!.id, path })}
                     >
-                      {path.length ? "确认移动" : "原地移动（花1行动）"}
+                      {formal && turn.actions === 1
+                        ? (path.length ? "移至 " + path.at(-1) : "原地移动") + " 并结束回合"
+                        : path.length
+                          ? "确认移动"
+                          : "原地移动（花1行动）"}
                     </button>
                   )}
                   {formal && (

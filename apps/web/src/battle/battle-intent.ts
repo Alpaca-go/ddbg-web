@@ -313,19 +313,21 @@ export function battleIntent(
         occupants.some((p) => ids.includes(p.id) && e.areaId === p.areaId),
     );
   const problem = blockedTargetHint(options, areas);
-  const hint = self
-    ? "作用于自身"
-    : chosen && !chosen.reason
-      ? canAdd
-        ? "可继续选择同区目标，或确认施放"
-        : "已选定 · 确认后生效"
-      : canPickUnit
-        ? emptyAreaIds.length
-          ? "点选亮框棋子或空区 · 确认后生效"
-          : "点选亮框角色 · 确认后生效"
-        : emptyAreaIds.length
-          ? "没有可选角色，可对亮框空区使用"
-          : "暂无目标 · 查看行动栏";
+  const hint = aim.empty
+    ? "空放至 " + aim.empty + " · 不作用于角色"
+    : self
+      ? "作用于自身"
+      : chosen && !chosen.reason
+        ? canAdd
+          ? "可继续选择同区目标，或确认施放"
+          : "已选定 · 确认后生效"
+        : canPickUnit
+          ? emptyAreaIds.length
+            ? "点选亮框角色 · 空放请用下方菜单"
+            : "点选亮框角色 · 确认后生效"
+          : emptyAreaIds.length
+            ? "没有可选角色，可对亮框空区使用"
+            : "暂无目标 · 查看行动栏";
   const board: BoardInput = {
     ...idle,
     forecast:
@@ -337,7 +339,13 @@ export function battleIntent(
     confirmAfterZoom: true,
     hint,
     path: [],
-    area: (id) => areas.get(id) ?? {},
+    area: (id) => {
+      const option = areas.get(id) ?? {};
+      if (!emptyAreaIds.includes(id)) return option;
+      // 有可选角色时空放只能从专用菜单进入，检查空区不会清空已选角色。
+      if (canPickUnit && !aim.empty) return { reason: "空放请从行动栏选择，不会攻击角色" };
+      return { ...option, emptyCast: true };
+    },
     entity: (id) => options.get(id) ?? {},
   };
   return {

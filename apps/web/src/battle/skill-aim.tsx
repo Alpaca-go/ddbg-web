@@ -58,6 +58,16 @@ export function SkillAim({
           Object.values(f.remaining).some((values) => values.includes(0)),
       ),
     );
+  const attack = forecast?.length && forecast.every((f) => f.effect === "damage");
+  const confirmation = aim.empty
+    ? "向 " + aim.empty + " 空放 · 消耗 1 行动"
+    : !chosen || chosen.reason
+      ? "使用技能"
+      : self
+        ? "对自己使用技能"
+        : attack
+          ? "攻击 " + selected + " 个目标"
+          : "使用技能 · " + selected + " 个目标";
   const status = wasted
     ? "含满血目标，实际恢复 0，仍消耗行动"
     : mayFinish
@@ -66,7 +76,7 @@ export function SkillAim({
         (self
           ? "目标为自身"
           : aim.empty
-            ? aim.empty + " 区无目标效果，仍消耗行动和技能"
+            ? aim.empty + " 区没有目标，仍会消耗行动和技能"
             : selected
               ? canAdd
                 ? "已选 " + selected + "/" + max + "，可施放或继续同区多选"
@@ -74,9 +84,7 @@ export function SkillAim({
                   ? "本区无其他可选目标，可施放"
                   : "目标已选，可施放"
               : canPickUnit
-                ? emptyAreaIds.length
-                  ? "选择亮框角色或合法空区"
-                  : "选择亮框角色"
+                ? "选择亮框角色"
                 : emptyAreaIds.length
                   ? "仅可对空区使用，仍消耗行动和技能"
                   : targeting.problem));
@@ -142,32 +150,34 @@ export function SkillAim({
         )}
         {emptyAreaIds.length > 0 && (
           <select
-            aria-label="空区域"
+            aria-label="空放技能至空区域"
+            className="empty-cast"
             value={aim.empty ?? ""}
             onChange={(e) =>
               setAim(e.target.value ? { ids: [], empty: e.target.value } : { ids: [] })
             }
           >
-            <option value="">{selected ? "改选空区域" : "选择空区域"}</option>
+            <option value="">{selected ? "改为空放…" : "空放技能…"}</option>
             {emptyAreaIds.map((id) => (
               <option key={id} value={id}>
-                {id}
+                {id} · 空放
               </option>
             ))}
           </select>
         )}
       </div>
-      <p role="status" className={wasted || mayFinish ? "risk-alert" : undefined}>
+      <p role="status" className={aim.empty || wasted || mayFinish ? "risk-alert" : undefined}>
         {status} {alternative}
       </p>
       <div className="aim-controls">
         <button
           data-confirm-skill
+          data-empty-cast={!!aim.empty}
           type="button"
           disabled={!chosen || !!chosen.reason}
           onClick={() => chosen && send(chosen.command)}
         >
-          使用技能
+          {confirmation}
         </button>
         <button type="button" onClick={cancel}>
           {selected || aim.empty ? "取消目标" : "取消技能"} Esc

@@ -1075,9 +1075,9 @@
   font: bold 17px var(--display);
   letter-spacing: 0.1em;
   border-radius: 0;
-  background: linear-gradient(#92321e, #60130e);
-  border-color: #c08b49;
-  color: #ffe7af;
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
 }
 
 .initiative-draw-info {
@@ -1149,9 +1149,9 @@
 }
 
 .tt-root--formal .tt-battle-actions .monster-controls button:last-child {
-  background: linear-gradient(#8e2b1c, #62160f);
-  border-color: #c08b49;
-  color: #ffe7af;
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
   font-weight: 600;
 }
 .tt-root--formal .tt-battle-actions [data-action-group="provisions"] button[data-limited="true"] {
@@ -1279,5 +1279,45 @@
   .battle-aftermath th,
   .battle-aftermath td {
     padding: 6px 10px;
+  }
+}
+
+.tt-root--formal .tt-battle-actions .aim-controls .empty-cast {
+  flex: 0 1 8.5em;
+  color: #ffc6ac;
+  border-style: dashed;
+  background: #241914;
+}
+.tt-root--formal .tt-battle-actions .aim-controls button[data-empty-cast="true"] {
+  flex-grow: 1.5;
+  padding-inline: 6px;
+  text-wrap: balance;
+}
+.tt-root--formal .tt-battle-actions .aim-controls button[data-empty-cast="true"]:enabled,
+.tt-root--formal .tt-battle-actions .other-actions .stay-put {
+  background: #431d17;
+  color: #ffd2b7;
+  border: 1px solid #ad5d47;
+  font-weight: bold;
+}
+.tt-root--formal .other-actions .stay-put {
+  margin-left: auto;
+}
+.tt-root--formal .tt-battle-actions button.confirm-move:enabled {
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
+  font-weight: bold;
+}
+@media (min-width: 1161px) and (min-height: 716px) {
+  .tt-root--formal .tt-battle-actions .skill-aim :is(p, select, .forecast-row),
+  .tt-root--formal .skill-aim .target-forecast {
+    font-size: 14px;
+  }
+  .tt-root--formal .skill-aim .forecast-row small {
+    font-size: 13px;
+  }
+  .tt-root--formal .other-actions .button-row button {
+    font-size: 14px;
   }
 }

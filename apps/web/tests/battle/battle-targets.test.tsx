@@ -111,7 +111,10 @@ it("空区、仅一个角色和姿态不符分别呈现真实的可选项", () =
   expect(empty.target.emptyAreaIds).toEqual(["B"]);
   expect(empty.html).not.toContain('aria-label="目标"');
   expect(empty.html).toContain("仍消耗行动和技能");
-  expect(aimAt(0, { ids: [], empty: "B" }).target.chosen?.reason).toBeFalsy();
+  const emptyCast = aimAt(0, { ids: [], empty: "B" });
+  expect(emptyCast.target.chosen?.reason).toBeFalsy();
+  expect(emptyCast.html).toContain("向 B 空放 · 消耗 1 行动");
+  expect(emptyCast.html).toContain("risk-alert");
   const single = aimAt(1, { ids: ["foe0"] });
   expect(single.target.emptyAreaIds).toEqual([]);
   expect(single.html).not.toContain("空区");
@@ -143,6 +146,7 @@ it("同区多选允许少选确认，满额后仍可取消，棋盘选择不提�
   expect(two.target.chosen?.reason).toBeFalsy();
   expect(two.board.entity("foe2").choose).toBeUndefined();
   expect(two.board.forecast).toHaveLength(2);
+  expect(two.html).toContain("攻击 2 个目标");
   two.board.entity("foe0").choose!();
   expect(two.select).toHaveBeenCalledWith({ ids: ["foe1"] });
   expect(two.send).not.toHaveBeenCalled();

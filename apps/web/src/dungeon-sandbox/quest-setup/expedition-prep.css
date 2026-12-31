@@ -77,8 +77,8 @@
   padding: 9px 20px;
   font: bold 19px var(--display);
   border: 1px solid #ca9347;
-  color: #ffe6b0;
-  background: linear-gradient(#842b1a, #52130d);
+  color: var(--action-text);
+  background: var(--action-face);
   box-shadow: inset 0 0 0 3px #27110a;
 }
 .tt-root--formal .expedition-plan[data-draw="ready"] button.quest-draw-action:hover {

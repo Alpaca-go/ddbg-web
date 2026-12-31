@@ -2,6 +2,7 @@ import { expect, test, type Locator } from "@playwright/test";
 
 test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记录一致", async ({ page }) => {
   test.setTimeout(180000);
+  page.setDefaultTimeout(15000);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.goto("/?seed=15");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
@@ -40,14 +41,12 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     "食物",
   );
   await click(
-    "选择下一段探索",
-    "选择路线至 G",
+    "查看唯一路线风险",
+    "预览路线至 G",
+    "确认前往 G",
     "掷探索骰并开始结算",
-    "十字军第 1 颗 · 黑暗",
     "降低光照 光照 5 → 4",
-    "恶女第 1 颗 · 黑暗",
     "降低光照 光照 4 → 3",
-    "强盗第 1 颗 · 饥饿",
     "用 1 份食物 抵消危险 · 余 1 份",
   );
   await expect(step).toContainText("玩家 4 · 修女");
@@ -64,7 +63,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await click("食物：为恶女治疗 1");
   expect(reason).toContain("恶女");
   await expect(button("食物：为恶女治疗 1")).toBeEnabled();
-  await click("修女第 1 颗 · 奇物", "用 1 份火把 保护后抽牌 · 余 0 份");
+  await click("用 1 份火把 保护后抽牌 · 余 0 份");
   await expect(step).toContainText("结算修女的奇物");
   await expect(page.getByRole("heading", { name: "奇物 · Display Cabinet" })).toBeFocused();
   await viewport(button("结算当前奇物"));
@@ -151,7 +150,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   }
   await click("收起我方");
   const rabble = button("1 · Bone Rabble · 区域 F");
-  await expect(dock.getByLabel("空区域", { exact: true })).toHaveCount(0);
+  await expect(dock.getByLabel("空放技能至空区域", { exact: true })).toHaveCount(0);
   await expect(
     page.getByRole("group", { name: "棋盘区域与棋子" }).locator("button[tabindex='0']"),
   ).toHaveCount(1);
@@ -163,7 +162,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await page.keyboard.press("ArrowRight");
   await expect(rabble).toBeFocused();
   await page.keyboard.press("Enter");
-  const use = button("使用技能");
+  const use = button("攻击 1 个目标");
   await expect(use).toBeEnabled();
   await expect(dock).toContainText("本区无其他可选目标");
   await page.keyboard.press("Tab");
@@ -253,7 +252,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
       await expect(use).toBeEnabled();
     }
   }
-  await click("使用技能");
+  await click("攻击 1 个目标");
   const hit = /十字军.*Zealous Accusation.*d10 8.*Bone Rabble.*生命 6 → 1/;
   await expect(page.locator(".tactical-board")).toContainText(hit);
   await click("日志");

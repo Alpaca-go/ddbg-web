@@ -68,6 +68,39 @@ export function battleResultLine(
         if ("phase" in e && e.phase === "ownPending") break;
         const rows = "resolutions" in e ? e.resolutions : [e.resolution];
         if (!rows.length) break;
+        if (
+          e.type === "heroSkillTargetsResolved" &&
+          rows.length > 1 &&
+          rows.every(
+            (r) =>
+              r.status !== "refused" &&
+              r.effect === "damage" &&
+              !r.riposteDamage &&
+              !r.targetDead &&
+              !r.targetProtectionIgnored &&
+              !r.targetBleedCleared &&
+              !r.targetBlightCleared,
+          )
+        ) {
+          const hits = rows.filter((r) => r.outcome === "hit" || r.outcome === "crit").length;
+          const critical = rows.filter((r) => r.outcome === "crit").length;
+          const damage = rows.reduce((sum, r) => sum + (r.damageDealt ?? 0), 0);
+          lines.push(
+            name(e.actorId) +
+              " · " +
+              skill(rows[0]!.skillId) +
+              " · 命中 " +
+              hits +
+              "/" +
+              rows.length +
+              " 名" +
+              (critical ? "（暴击 " + critical + " 名）" : "") +
+              " · 共造成 " +
+              damage +
+              " 点伤害",
+          );
+          break;
+        }
         const roll =
           ("phase" in e && e.phase === "afterOwn") || e.roll === null ? "" : " · d10 " + e.roll;
         lines.push(

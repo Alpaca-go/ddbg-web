@@ -14,7 +14,7 @@ async function playToTown(page: Page, info: TestInfo) {
   const hero = page.getByTestId("tabletop-hero-row-hero-0");
   const initiative = "抽取先攻",
     resolve = "结算回合开始效果",
-    attack = "使用技能",
+    attack = /^(攻击 \d+ 个目标|使用技能 · \d+ 个目标|对自己使用技能)$/,
     monster = "结算怪物技能";
   const tab = (name: string) => dock.getByRole("tab", { name, exact: true }).click();
   await expect(button("治疗 1 项")).toBeVisible({ timeout: 30000 });
@@ -27,28 +27,37 @@ async function playToTown(page: Page, info: TestInfo) {
     "进入地牢",
     "抽取迫近威胁",
     "掷开局补给骰",
-    "选路至 F",
+    "确认前往 F",
     "掷探索骰并开始结算",
     /一起结算本人的/,
   );
-  for (const die of ["恶女第 1 颗", "恶女第 2 颗", "强盗第 1 颗"])
-    await click(die + " · 饥饿", /^用 1 份食物/);
-  await click("强盗第 2 颗 · 黑暗");
+  const dice = page.getByTestId("dungeon-rolls");
+  const before = await dice.boundingBox();
+  await shot("same-face");
+  await click(/^用 1 份食物/);
+  await expect(dice.getByRole("button")).toHaveCount(0);
+  await expect(page.getByLabel("处理危险", { exact: true })).toContainText("恶女");
+  await click(/^用 1 份食物/);
+  await expect(dice.getByRole("button")).toHaveCount(2);
+  expect((await dice.boundingBox())!.y).toBeCloseTo(before!.y, 0);
+  await click("强盗第 1 颗 · 饥饿", /^用 1 份食物/);
+  await shot("light");
   await expect(page.getByText(/全队失去光照闪避/)).toBeVisible();
-  await click(
-    /^降低光照/,
-    "修女第 1 颗 · 饥饿",
-    /^用 1 份食物/,
-    "修女第 2 颗 · 陷阱",
-    /^接受陷阱攻击/,
-  );
+  await click(/^降低光照/, "修女第 1 颗 · 饥饿", /^用 1 份食物/, /^接受陷阱攻击/);
   await expect(page.getByLabel("上一步探索结果")).toContainText("闪避");
   await click("抽房间牌并匹配战斗板块", "抽取怪物并记录部署");
   await expect(button("直接开战")).toBeInViewport({ ratio: 1 });
   await expect(
     page.locator(".room-brief").getByText("Brigand Bloodletter", { exact: true }),
   ).toBeInViewport({ ratio: 1 });
+  const board = page.getByRole("region", { name: "战前部署图" });
+  await expect(board).toContainText("O8起点");
+  await expect(board).toContainText("O5 !敌 1、3");
+  await expect(page.getByTestId("quest-map-frame")).toHaveCount(0);
   await shot("deploy");
+  await click("查看探索地图");
+  await expect(page.getByTestId("quest-map-frame")).toBeVisible();
+  await click("返回部署图");
   await click(
     "直接开战",
     initiative,
@@ -58,11 +67,23 @@ async function playToTown(page: Page, info: TestInfo) {
   );
   await expect(page.locator(".unit-estimate")).toHaveCount(2);
   await expect(page.locator(".unit-estimate").first()).toContainText("命中 90%");
+  const cast = button("攻击 2 个目标");
+  await expect(cast).toBeEnabled();
+  await page.getByTestId("area-O7").click();
+  await expect(cast).toBeEnabled();
+  await expect(page.locator(".unit-estimate")).toHaveCount(2);
   await shot("forecast");
+  await dock.getByLabel("空放技能至空区域").selectOption("O7");
+  await expect(button("向 O7 空放 · 消耗 1 行动")).toBeEnabled();
+  await shot("empty-cast");
+  await page.keyboard.press("Escape");
+  await click("1 · Bone Defender · 区域 O5", "3 · Brigand Bloodletter · 区域 O5");
+  await cast.click();
+  await expect(page.getByLabel("上一步结算")).toContainText("共造成 8 点伤害");
+  await shot("outcome");
   await click(
-    attack,
     "预览移动至 O5",
-    "确认移动",
+    "移至 O5 并结束回合",
     initiative,
     resolve,
     "Iron Swan I",
@@ -72,7 +93,7 @@ async function playToTown(page: Page, info: TestInfo) {
   await shot("stance");
   await click("向前换姿态");
   await tab("移动");
-  await click("前往 O9", "前往 O6", "确认移动", initiative);
+  await click("前往 O9", "前往 O6", /^(确认移动|移至 \w+ 并结束回合)$/, initiative);
   await page.getByRole("checkbox", { name: "快速战斗", exact: true }).check();
   await click(
     resolve,
@@ -114,7 +135,7 @@ async function playToTown(page: Page, info: TestInfo) {
     /^3 · Brigand Bloodletter 可选/,
     attack,
     "预览移动至 O3",
-    "确认移动",
+    /^(确认移动|移至 \w+ 并结束回合)$/,
   );
   await click(/^使用补给 ·/);
   await expect(dock.getByLabel("补给接收英雄")).toHaveCount(0);
@@ -168,7 +189,7 @@ async function playToTown(page: Page, info: TestInfo) {
     /^1 · Bone Defender 可选/,
     attack,
     "预览移动至 O5",
-    "确认移动",
+    /^(确认移动|移至 \w+ 并结束回合)$/,
     initiative,
     resolve,
     "Divine Grace I",
@@ -176,7 +197,7 @@ async function playToTown(page: Page, info: TestInfo) {
   await hero.click();
   await click(attack);
   await tab("移动");
-  await click("前往 O5", "确认移动", initiative, resolve);
+  await click("前往 O5", /^(确认移动|移至 \w+ 并结束回合)$/, initiative, resolve);
   await tab("战利品");
   await click(
     "拾取同区宝箱",
@@ -187,7 +208,7 @@ async function playToTown(page: Page, info: TestInfo) {
     resolve,
   );
   await tab("移动");
-  await click("前往 O1", "确认移动", /^2 · Bone Arbalist 可选/);
+  await click("前往 O1", /^(确认移动|移至 \w+ 并结束回合)$/, /^2 · Bone Arbalist 可选/);
   await expect(dock).toContainText("未取宝箱");
   await click(attack);
   await expect(page.getByLabel("本场收支")).toContainText("脱离死门");
@@ -210,7 +231,10 @@ async function playToTown(page: Page, info: TestInfo) {
   await shot("camp");
   await click("确认恢复并弃柴火");
   await expect(hero).toContainText("11/17");
-  await click("离开地牢", "全员同意，离开并核对收益", "兑换剩余补给并完成回村");
+  await click("离开地牢");
+  await page.getByRole("radio", { name: /自动核对收益/ }).check();
+  await expect(button("取消离开")).toBeVisible();
+  await click("全员同意离开", "兑换剩余补给并完成回村");
   await expect(button("抽村庄事件")).toBeInViewport({ ratio: 1 });
   await click("抽村庄事件", "开始首日看守人");
   const detail = page.getByText("今日剩余 4 人行动 · 队列与照料", { exact: true });
@@ -322,7 +346,7 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
     "掷开局补给骰",
     "工具（铲子）",
     "食物",
-    "选路至 F",
+    "确认前往 F",
     "掷探索骰并开始结算",
   );
   const take = /^承受危险/,
@@ -330,33 +354,29 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   await click(
     "恶女第 1 颗 · 黑暗",
     take,
-    "恶女第 2 颗 · 碎石",
     take,
     "十字军第 1 颗 · 陷阱",
     trap,
-    "十字军第 2 颗 · 饥饿",
     /^用 1 份食物/,
     "强盗第 1 颗 · 空白",
-    "强盗第 2 颗 · 陷阱",
     /^用 1 份工具/,
     "修女第 1 颗 · 奇物",
     /^用 1 份火把/,
     "结算当前奇物",
   );
   await expect(page.locator(".market-choice")).toContainText("闪避");
-  await click("十字军 装备 Speed Stone", "修女第 2 颗 · 黑暗", take, "选择下一段探索");
+  await click("十字军 装备 Speed Stone", take, "选择下一段探索");
   await page.keyboard.press("Escape");
   await expect(button("侦察")).toBeEnabled();
   await click(
     "选择下一段探索",
-    "G",
+    "预览路线至 G",
+    "确认前往 G",
     "掷探索骰并开始结算",
     take,
-    "恶女第 2 颗 · 碎石",
     take,
     "十字军第 1 颗 · 黑暗",
     take,
-    "十字军第 2 颗 · 碎石",
     take,
     "强盗第 1 颗 · 奇物",
     /^直接抽奇物/,
@@ -375,7 +395,7 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   await page.locator(".exploration-tool summary").filter({ hasText: "使用补给" }).click();
   await click("绷带：为强盗移除所有流血");
   await expect(rogue.locator('[data-ticks="1×3"]')).toHaveCount(0);
-  await click("强盗第 2 颗 · 陷阱", trap, /^一起结算本人的/, "查看房间 G", "结算陷阱房");
+  await click(trap, /^一起结算本人的/, "查看房间 G", "结算陷阱房");
   await shot("room");
   for (const h of ["恶女", "十字军", "强盗", "修女"])
     await click(h + (h === "恶女" ? " 1 伤口 + 0 压力" : " 0 伤口 + 1 压力"));
@@ -383,13 +403,12 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
     "侦察",
     "全员同意",
     "选择下一段探索",
-    "D",
+    "预览路线至 D",
+    "确认前往 D",
     "掷探索骰并开始结算",
     "恶女第 1 颗 · 空白",
-    "十字军第 1 颗 · 碎石",
     take,
     "强盗第 1 颗 · 空白",
-    "修女第 1 颗 · 黑暗",
     take,
     "抽房间牌并匹配战斗板块",
     "抽取怪物并记录部署",
@@ -406,7 +425,7 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
     snake = /^3 · Pliskin 可选/;
   await click(
     "前往 O5",
-    "确认移动",
+    /^(确认移动|移至 \w+ 并结束回合)$/,
     cut,
     attack,
     initiative,

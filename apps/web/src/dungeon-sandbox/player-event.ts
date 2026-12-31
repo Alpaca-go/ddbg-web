@@ -441,7 +441,17 @@ export function explorationResult(
         return [playerEvent(game, event)];
       if (!r && event.message.includes(" · 伤口 ") && event.message.includes(" → "))
         return [playerEvent(game, event)];
-      if (!r && event.message.includes("Trap：d10=")) return [playerEvent(game, event)];
+      if (!r && event.message.includes("Trap：d10=")) {
+        const [actorId, detail] = event.message.split(" Trap：");
+        const hero = game.dungeon?.heroes.find((h) => h.id === actorId);
+        const outcome = detail?.split("；")[1]?.split("（DL")[0];
+        if (!hero || !outcome) return [playerEvent(game, event)];
+        const hp =
+          hero.life !== undefined && hero.wounds !== undefined
+            ? " · 生命 " + Math.max(0, hero.life - hero.wounds) + "/" + hero.life
+            : "";
+        return [partyName(game, hero.id) + " · 陷阱" + outcome + hp];
+      }
       if (!r || !["curioGold", "curioEnd", "guard", "hazard", "discard"].includes(r.kind))
         return [];
       if (r.kind === "curioGold" && r.actorId === curio?.actorId) return [];

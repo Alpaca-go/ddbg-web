@@ -29,7 +29,9 @@ export function skillPreview(skill: HeroSkillCardView) {
   const effect = (key: string) => ICON_EFFECT_MAP[key]?.zh ?? key;
   return [
     range.kind === "exact"
-      ? "距离 " + range.distance
+      ? range.distance === 0
+        ? "距离 0（须同区）"
+        : "距离 " + range.distance
       : range.kind === "interval"
         ? "距离 " + range.min + "–" + range.max
         : null,

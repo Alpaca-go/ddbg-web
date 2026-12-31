@@ -95,13 +95,11 @@ export function DungeonQuestMapFrame({
             <g
               key={n.id}
               aria-label={
-                destination
-                  ? "选择路线至 " + n.id
-                  : canPreview
-                    ? "查看前往 " + n.id + " 的可选路线"
-                    : selectable
-                      ? "查看房间 " + n.id
-                      : undefined
+                destination || canPreview
+                  ? "查看前往 " + n.id + " 的可选路线"
+                  : selectable
+                    ? "查看房间 " + n.id
+                    : undefined
               }
               data-visibility={site?.state}
               data-party={isPartyHere}
@@ -112,6 +110,7 @@ export function DungeonQuestMapFrame({
                   : undefined
               }
               data-site={room?.revealed ? (room.cleared ? "cleared" : room.kind) : undefined}
+              aria-pressed={destination ? selectedRoomNodeId === n.id : undefined}
               data-route={destination}
               data-offered={canPreview || undefined}
               data-testid={`dungeon-node-${n.id}`}

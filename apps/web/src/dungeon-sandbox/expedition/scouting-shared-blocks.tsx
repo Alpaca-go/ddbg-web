@@ -19,7 +19,7 @@ import { lostShipment, supplyExchange } from "./special-provisions";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { provisionGroups } from "../../shared/provision-groups";
 import { RouteOptions, pressureRisk } from "./exploration-overview";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GuildChoice, NomadChoice } from "../hamlet/hamlet-choice";
 import { basicQuests } from "../../../../../packages/data/src/shared/quests/basic-quests";
 import { NextQuestChoice } from "../quest-setup/quest-card-field";
@@ -90,6 +90,37 @@ export function formatScoutingEventsLine(d: DungeonState, events: readonly GameE
     .join("；");
 }
 
+function ReturnMethod({ confirm }: { confirm: (quick: boolean) => void }) {
+  const [quick, setQuick] = useState(false);
+  return (
+    <>
+      <fieldset className="leave-options">
+        <legend>返程方式</legend>
+        <label>
+          <input
+            type="radio"
+            name="return-method"
+            checked={!quick}
+            onChange={() => setQuick(false)}
+          />
+          逐步结算<small>先查看回村清单，手动核对收益</small>
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="return-method"
+            checked={quick}
+            onChange={() => setQuick(true)}
+          />
+          自动核对收益<small>前往兑换预览，遇到需要决定的步骤会暂停</small>
+        </label>
+      </fieldset>
+      <button type="button" className="confirm-exit" onClick={() => confirm(quick)}>
+        全员同意离开
+      </button>
+    </>
+  );
+}
 export function ScoutingPendingChoice({
   game,
   pendingChoice,
@@ -152,9 +183,9 @@ export function ScoutingPendingChoice({
     ) ?? [];
   const die = choiceId?.startsWith("dungeon-die:") && game.dungeon?.exploration?.rolls?.length;
   const hazard = hazardAction(game, pendingChoice);
-  // 相同骰面只预览第一颗。若有饰品拦截，仍走逐颗选择。
+  // 唯一或相同的危险骰直接预览处理选项。饰品拦截和其他分支仍由玩家逐步选择。
   const same =
-    die && pendingChoice.options.length > 1
+    die && (context || pendingChoice.options.length > 1)
       ? game.dungeon?.exploration?.rolls?.filter(
           (r) =>
             !r.resolved && r.face !== "blank" && pendingChoice.options.some((o) => o.id === r.id),
@@ -248,11 +279,18 @@ export function ScoutingPendingChoice({
         tabIndex={-1}
         data-testid="dungeon-pending-choice"
         role="group"
-        aria-label={die ? "选择探索骰" : "选择处理方式"}
+        className="roll-decision"
+        aria-label={die && !samePlan ? "选择探索骰" : "选择处理方式"}
       >
+        {(die || hazard?.roll) && (
+          <ExplorationRolls
+            game={game}
+            {...(die && !samePlan ? { selection: { choice: pendingChoice, choose } } : {})}
+          />
+        )}
         {samePlan && following && lead && (
           <>
-            <p>本人的 {same!.length} 颗相同，先处理第一颗</p>
+            {same!.length > 1 && <p>本人的 {same!.length} 颗相同，先处理第一颗</p>}
             <HazardChoice
               game={preview!.state}
               choice={following}
@@ -280,11 +318,7 @@ export function ScoutingPendingChoice({
             一起结算本人的 {blanks.length} 颗空白
           </button>
         )}
-        {die ? (
-          <ExplorationRolls game={game} selection={{ choice: pendingChoice, choose }} />
-        ) : (
-          <HazardChoice game={game} choice={pendingChoice} choose={choose} plan={hazard!} />
-        )}
+        {!die && <HazardChoice game={game} choice={pendingChoice} choose={choose} plan={hazard!} />}
       </div>
     );
   const supplies = game.dungeon?.explorationSetup?.provisions;
@@ -315,7 +349,7 @@ export function ScoutingPendingChoice({
         className="leave-choice"
         data-testid="dungeon-pending-choice"
       >
-        <p>选任一离开方式即结束本趟探索。仅「取消离开」可继续探索。</p>
+        <p>确认离开后，本趟探索结束。</p>
         <aside className="exit-preview" aria-label="离开前核对">
           <span>{leaving.progress}</span>
           <ReturnRisk game={game} />
@@ -325,25 +359,15 @@ export function ScoutingPendingChoice({
           {leaving.slot && <strong>{leaving.slot}</strong>}
         </aside>
         {pendingChoice.options.some((o) => o.id === "agree") && (
-          <div className="leave-options">
-            <button
-              type="button"
-              aria-label="全员同意，离开并核对收益"
-              onClick={() =>
-                dispatch(
-                  { type: "resolveChoice", choiceId: pendingChoice.id, optionId: "agree" },
-                  "returnIfReady",
-                )
-              }
-            >
-              <b>全员同意，离开并核对收益</b>
-              <small>自动前往兑换预览，遇到需要决定的步骤会暂停。</small>
-            </button>
-            <button type="button" aria-label="全员同意离开" onClick={() => choose("agree")}>
-              <b>全员同意离开 · 逐步结算</b>
-              <small>先查看回村清单，手动核对收益。</small>
-            </button>
-          </div>
+          <ReturnMethod
+            key={pendingChoice.id}
+            confirm={(quick) =>
+              dispatch(
+                { type: "resolveChoice", choiceId: pendingChoice.id, optionId: "agree" },
+                quick ? "returnIfReady" : undefined,
+              )
+            }
+          />
         )}
         {pendingChoice.options
           .filter((o) => o.id !== "agree")
@@ -588,7 +612,10 @@ export function ScoutingRoomEntryActions({
           d.curioRoom?.roomId === d.position &&
           d.curioRoom.stage === "guarded")) &&
         !d.roomCards?.active && (
-          <button onClick={() => dispatch({ type: "prepareDungeonBattle" })}>
+          <button
+            className="map-primary"
+            onClick={() => dispatch({ type: "prepareDungeonBattle" })}
+          >
             抽房间牌并匹配战斗板块
           </button>
         )}
@@ -643,11 +670,10 @@ export function ScoutingNavigationButtons({
           className="map-primary"
           onClick={() => dispatch({ type: "beginDungeonExploration" }, "onlyRoute")}
         >
-          选路至 {routes[0]}
+          确认前往 {routes[0]}
         </button>
       )}
       <button
-        aria-label="选择下一段探索"
         className={routes.length === 1 ? "" : "map-primary"}
         disabled={!!pendingChoice || d.phase !== "ready" || !routes.length}
         title={forwardDestinations(d).length ? undefined : "没有可探索的新走廊"}

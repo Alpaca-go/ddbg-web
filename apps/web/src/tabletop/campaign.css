@@ -3,6 +3,9 @@
   --ink: #14110e;
   --brass: #a27b46;
   --cream: #efd8af;
+  --action-face: linear-gradient(168deg, #ffe29f, #d9a861 62%, #c18844);
+  --action-text: #271609;
+  --action-edge: #efc17a;
   color-scheme: dark;
 }
 body {
@@ -30,7 +33,7 @@ button:enabled:active {
   --tt-gold: #e0b96f;
   --tt-gold-dim: #906e41;
   --tt-panel: #120f0d;
-  --tt-panel-edge: #634b31;
+  --tt-panel-edge: #49392a;
   --tt-muted: #bcaf9e;
   --gutter: clamp(8px, 1vw, 18px);
   --head: clamp(62px, 6.9vh, 78px);
@@ -557,20 +560,20 @@ button:enabled:active {
   border: 1px solid #b38a49;
   outline: 1px solid #a9814380;
   outline-offset: -4px;
-  background: linear-gradient(165deg, #982619, #5e100e 65%, #40110c);
-  color: #ffde9e;
+  background: var(--action-face);
+  color: var(--action-text);
   border-radius: 0;
   box-shadow:
     0 2px 8px #0009,
     inset 0 0 14px #190403ac;
   font: bold 19px var(--display);
   letter-spacing: 0.14em;
-  text-shadow: 0 2px 2px black;
+  text-shadow: 0 1px #ffe7a866;
 }
 .campaign-primary:enabled:hover {
   box-shadow:
-    0 0 14px #a52a1590,
-    inset 0 0 12px #290905;
+    0 0 14px #dcad6b60,
+    inset 0 0 12px #80491985;
 }
 @media (max-width: 1180px) {
   .tt-root--formal .tt-top {
@@ -673,7 +676,9 @@ button:enabled:active {
 }
 .tt-root--formal .tt-hero-row {
   position: relative;
-  background: linear-gradient(115deg, #2a2019, #14120ff7 70%);
+  border-color: transparent;
+  border-inline-start: 3px solid #584839;
+  background: linear-gradient(115deg, #241d16, #14120ff7 70%);
   border-radius: 0;
   align-items: center;
   gap: 10px;
@@ -702,7 +707,7 @@ button:enabled:active {
 .tt-root--formal .tt-hero-row__art .party-portrait {
   width: 100%;
   background: #0b0908;
-  border: 1px solid #805d33;
+  border: 1px solid #51402c;
   box-shadow: 0 2px 9px #0009;
 }
 .tt-root--formal .party-portrait > :is(img, .hero-figure-fallback) {
@@ -1239,9 +1244,9 @@ button:enabled:active {
   > button:enabled,
 .tt-root--formal [data-testid="initial-threat-setup"] button:enabled,
 .tt-scouting-tabletop__commands > button:enabled:first-of-type {
-  background: linear-gradient(#792416, #46140f);
-  color: #ffdb9e;
-  border-color: #bc8947;
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
 }
 @container (max-width:745px) {
   .tt-formal-exploration--hub .expedition-prep-center [data-testid="dungeon-pending-choice"] {
@@ -1471,9 +1476,9 @@ button:enabled:active {
 }
 .tt-battle-actions__body > button:enabled,
 .tt-battle-actions__body fieldset > button:enabled {
-  background: #651a12;
-  border-color: #a4713c;
-  color: #fee1a0;
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
 }
 .tt-battle-actions .battle-skill-wrap {
   flex: 1 0 6.6rem;

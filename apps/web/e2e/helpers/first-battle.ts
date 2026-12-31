@@ -17,12 +17,15 @@ export async function reachFirstBattle(page: Page) {
   for (let step = 0; step < 100; step++) {
     if (await page.getByRole("button", { name: "进入房间战斗", exact: true }).count()) break;
     if (await choice.count()) {
-      await choice.getByRole("button").first().click();
+      const confirm = choice.getByRole("button", { name: /^确认前往 / });
+      if (await confirm.count()) await confirm.click();
+      else await choice.getByRole("button").first().click();
       continue;
     }
     let advanced = false;
     for (const name of [
       "选择下一段探索",
+      "查看唯一路线风险",
       "掷探索骰并开始结算",
       "抽房间牌并匹配战斗板块",
       "抽取怪物并记录部署",

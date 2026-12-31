@@ -303,12 +303,12 @@
 .tt-root--formal
   .tt-scouting-tabletop
   .map-actions
-  :is(.map-primary:enabled, button:only-child, .deployment-controls button:first-child) {
+  :is(.map-primary:enabled, .deployment-controls button:first-child) {
   font: bold 18px var(--display);
   letter-spacing: 0.08em;
-  background: linear-gradient(155deg, #92321e, #64140e);
-  color: #ffe8b9;
-  border-color: #c4924d;
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
   outline: 1px solid #a9814380;
   outline-offset: -4px;
   min-height: 46px;
@@ -401,17 +401,29 @@
   gap: 6px;
   color: #e5d8c3;
 }
-.tt-root--formal .tt-scouting-tabletop .leave-options button:not(.tt-detail__zoom-btn) {
-  display: grid;
-  gap: 4px;
-  width: 100%;
-  padding: 10px 14px;
-  background: #251b14;
-  text-align: left;
-  border-color: #986a41;
+.tt-root--formal .tt-scouting-tabletop .leave-options {
+  margin: 8px 0;
+  padding: 0;
+  border: 0;
 }
-.leave-options b {
-  color: #ffe0aa;
+.leave-options label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 10px;
+  cursor: pointer;
+  padding: 8px 10px;
+  border-left: 3px solid transparent;
+  color: #e9dac3;
+}
+.leave-options label:has(:checked) {
+  background: #33291d;
+  border-color: #ebbc6d;
+  color: #ffe2a4;
+}
+.leave-options input {
+  accent-color: #e8b969;
+  grid-row: span 2;
 }
 .leave-options small {
   color: #d1c4b3;
@@ -426,7 +438,7 @@
 }
 @container (min-width:746px) {
   .tt-root--formal .tt-formal-exploration[data-layout="briefing"] {
-    grid-template-columns: minmax(300px, 0.87fr) minmax(410px, 1.13fr);
+    grid-template-columns: minmax(300px, 1.12fr) minmax(390px, 1fr);
   }
 }
 .tt-formal-exploration[data-layout="briefing"] .room-brief {
@@ -707,4 +719,140 @@
   .tt-root--formal .tt-scouting-tabletop__commands .exploration-tool summary {
     padding-block: 15px;
   }
+}
+
+.tt-root--formal .tt-scouting-tabletop .map-actions .route-picker {
+  grid-column: 1/-1;
+  display: grid;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+}
+.tt-root--formal .tt-scouting-tabletop .route-picker .route-options button[aria-pressed="true"] {
+  border-color: #86d9b8;
+  background: #173b32;
+}
+.tt-root--formal .tt-scouting-tabletop .route-picker .route-options button[aria-pressed="false"] {
+  background: #1e1b16;
+  border-color: #675744;
+}
+.tt-root--formal .tt-scouting-tabletop .map-actions .cancel-preview {
+  background: none;
+  border-color: transparent;
+  color: #d4c4ab;
+}
+.tt-root--formal .tt-scouting-tabletop .leave-choice .confirm-exit {
+  background: #55201b;
+  border-color: #dc8364;
+  color: #ffdac2;
+  margin-right: 12px;
+  min-height: 40px;
+}
+.tt-root--formal .tt-scouting-tabletop .tt-scouting-tabletop__decisions > button.map-primary {
+  width: 100%;
+  font-weight: bold;
+  min-height: 44px;
+  background: var(--action-face);
+  color: var(--action-text);
+  border: 1px solid var(--action-edge);
+}
+
+.briefing-heading,
+.deployment-key {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.briefing-heading h2 {
+  font: bold 22px var(--display);
+  margin: 0;
+  color: #f5d095;
+}
+.deployment-map {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: radial-gradient(#47342755, #090807);
+}
+.deployment-tile {
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  position: relative;
+  container-type: inline-size;
+}
+.deployment-tile svg,
+.deployment-tile .deployment-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.deployment-tile svg {
+  fill: none;
+  stroke: #e8c484bc;
+  stroke-width: 0.58;
+  filter: drop-shadow(0 1px 2px black);
+}
+.deployment-zone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 2px 5px;
+  background: #151210;
+  border: 1px solid #ad946d;
+  border-radius: 3px;
+  color: #e4d6bc;
+  text-align: center;
+  font:
+    bold clamp(12px, 3.3cqw, 18px)/1.25 "Microsoft YaHei UI",
+    sans-serif;
+  box-shadow: 0 2px 5px black;
+}
+.deployment-zone span {
+  display: block;
+  font-size: 0.9em;
+}
+.deployment-zone[data-start="true"] {
+  background: #12392f;
+  border-color: #9fe6d4;
+  color: #d3fff0;
+}
+.deployment-zone[data-foes="true"] {
+  background: #511f17;
+  border-color: #ef9678;
+  color: #ffdeca;
+}
+.deployment-zone em,
+.deployment-key span:last-of-type {
+  color: #ffc565;
+}
+.deployment-key {
+  font-size: 14px;
+}
+.deployment-key span:first-child {
+  color: #a7e4cc;
+}
+.deployment-key span:nth-child(2) {
+  color: #ffaf97;
+}
+.room-enemies .guard-number {
+  color: #ffba94;
+  margin-right: 9px;
+}
+
+.deployment-key button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 3px;
+}
+.deployment-key .briefing-card {
+  width: 22px;
+  height: 32px;
+  object-fit: contain;
 }

@@ -155,6 +155,8 @@ it("Stygian 种子 27 奇物守卫能在存取前后显示四张战斗面并进�
     expect(html).toContain("monster-card-face-monster_medium:weald:p012");
     expect(html).toContain("monster-card-face-monster_medium:weald:p009");
     expect(html).toContain("tabletop-current-room-card");
+    expect(html).toContain("战前部署图");
+    expect(html).toContain("查看探索地图");
     expect(html).toContain("rooms_Stygian_FRONT.pdf_p007.png");
     expect(html).toContain("直接开战");
     expect(html).toContain("进入房间战斗");

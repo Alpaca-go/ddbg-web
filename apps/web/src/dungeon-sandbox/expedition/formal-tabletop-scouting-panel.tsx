@@ -230,6 +230,13 @@ export function FormalTabletopScoutingPanel({
   const log = useDungeonStore((s) => s.eventLog);
   const result = explorationResult(game, events, log);
 
+  const selectingRoute = /^dungeon-(route|backtrack):/.test(pendingChoice?.id ?? "");
+  const rolling = /^dungeon-(die|hazard):/.test(pendingChoice?.id ?? "");
+  const feedback = result && (
+    <aside className="exploration-result" aria-label="上一步探索结果" aria-live="polite">
+      <b>上一步</b> {result}
+    </aside>
+  );
   return (
     <div className="tt-scouting-tabletop panel">
       <div className="tt-scouting-tabletop__decisions" data-testid="dungeon-exploration-decisions">
@@ -240,25 +247,21 @@ export function FormalTabletopScoutingPanel({
               ? "确认离开地牢"
               : briefing
                 ? "房间部署"
-                : pendingChoice?.id.startsWith("dungeon-die:")
+                : rolling
                   ? "探索骰"
-                  : pendingChoice?.id.startsWith("dungeon-hazard:")
-                    ? "处理危险"
-                    : pendingChoice
-                      ? "待选决策"
-                      : d.phase === "ready"
-                        ? "选择行动"
-                        : d.phase === "awaitingHazards"
-                          ? "确认路线"
-                          : d.phase === "awaitingRoom"
-                            ? "进入房间"
-                            : "探索行动"}
+                  : pendingChoice
+                    ? selectingRoute
+                      ? "预览路线"
+                      : "待选决策"
+                    : d.phase === "ready"
+                      ? "选择行动"
+                      : d.phase === "awaitingHazards"
+                        ? "路线已选定"
+                        : d.phase === "awaitingRoom"
+                          ? "进入房间"
+                          : "探索行动"}
         </h2>
-        {result && (
-          <aside className="exploration-result" aria-label="上一步探索结果" aria-live="polite">
-            <b>上一步</b> {result}
-          </aside>
-        )}
+        {!rolling && feedback}
         {d.mustLeaveRoomId === d.position && (
           <p className="tt-alert" role="status">
             战斗按逃跑收尾：本房间未清理，须先离开才能再次进入。
@@ -272,7 +275,8 @@ export function FormalTabletopScoutingPanel({
               点到伤口或压力。不能用工具抵消，再次进入仍会触发。
             </p>
           )}
-        {pendingBlock}
+        {!selectingRoute && pendingBlock}
+        {rolling && feedback}
         {events.at(-1)?.type === "commandRefused" && (
           <p role="alert">{playerText(game, events.at(-1)!.message)}</p>
         )}
@@ -397,11 +401,12 @@ export function FormalTabletopScoutingPanel({
                   <div data-testid="dungeon-monsters">
                     <h3>守卫 · {guards.monsters.length} 名</h3>
                     <div className="room-enemies">
-                      {guards.monsters.map((m) => {
+                      {guards.monsters.map((m, i) => {
                         const name = deployedMonsterName(d, m.cardId);
                         return (
                           <div key={m.instanceId} className="dungeon-monster-deploy-row">
                             <MonsterCardFace monsterCardId={m.cardId} label={name} size="chip" />
+                            <span className="guard-number">{i + 1}</span>
                             <p>
                               <strong>{name}</strong>
                               <span>区域 {m.areaId}</span>
@@ -442,7 +447,9 @@ export function FormalTabletopScoutingPanel({
           />
         )}
         {d.exploration?.rolls?.some((r) => !r.resolved) &&
-          !pendingChoice?.id.startsWith("dungeon-die:") && <ExplorationRolls game={game} />}
+          !/^dungeon-(die|hazard):/.test(pendingChoice?.id ?? "") && (
+            <ExplorationRolls game={game} />
+          )}
         <ReplacementHeroActions game={game} dispatch={dispatch} />
       </div>
 

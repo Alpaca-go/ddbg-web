@@ -338,6 +338,8 @@ test("加载获批数据，多目标治疗共用一骰且选择不会跨区域�
   await page.getByRole("button", { name: "选择下一段探索", exact: true }).click();
   await expect(moveOther).toBeEnabled();
   await page.locator('[data-route="true"]').first().click();
+  await expect(page.locator('g[data-planned="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: /^确认前往 / }).click();
   await page.locator(".exploration-tool summary").filter({ hasText: "调整站位" }).click();
   await expect(moveOther).toBeEnabled();
   await page.getByRole("button", { name: "掷探索骰并开始结算", exact: true }).click();

@@ -80,7 +80,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
-  min-height: 34px;
+  min-height: 40px;
   line-height: 1.35;
   margin: 0;
   padding: 3px;
@@ -118,8 +118,8 @@
   [data-testid="dungeon-pending-choice"]
   .exploration-dice
   button {
-  min-height: 42px;
-  background: linear-gradient(#74311e, #421810);
+  min-height: 40px;
+  background: linear-gradient(#67401c, #392711);
   color: #fff0ce;
   font-weight: bold;
   border: 1px solid #e8b363;
@@ -217,19 +217,19 @@
   .tt-scouting-tabletop
   [data-testid="dungeon-pending-choice"]
   button.resolve-blanks {
-  background: linear-gradient(120deg, #92341b, #5a130e);
+  background: var(--action-face);
+  color: var(--action-text);
   border: 1px solid #dc9b50;
   font-weight: bold;
   font-size: 16px;
   width: 100%;
   min-height: 42px;
-  margin: 4px 0 14px;
+  margin: 8px 0 0;
 }
 .tt-root--formal
   .tt-scouting-tabletop
-  [data-testid="dungeon-pending-choice"]
-  .resolve-blanks
-  ~ .exploration-dice
+  [data-testid="dungeon-pending-choice"]:has(> .resolve-blanks)
+  > .exploration-dice
   button {
   background: #211a14;
   border: 1px solid #81633d;
@@ -244,4 +244,26 @@
 }
 .exploration-dice li[data-active="false"] > div > span .provision-symbol {
   width: 19px;
+}
+
+.roll-decision .exploration-dice {
+  margin: 0 0 10px;
+}
+.roll-decision .exploration-dice li {
+  min-height: 50px;
+}
+.roll-decision .hazard-plan {
+  margin-top: 6px;
+}
+@media (max-height: 700px) {
+  .roll-decision .exploration-dice li {
+    min-height: 40px;
+    padding-block: 1px;
+  }
+  .roll-decision .exploration-dice li > div > :is(span, button) {
+    min-height: 38px;
+  }
+  .roll-decision .hazard-plan {
+    padding: 7px;
+  }
 }

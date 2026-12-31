@@ -132,8 +132,9 @@ test("开局补给无图时仍能逐面分配，按总数显示并保留空位",
   await expect(
     page.locator(".supply-use-row").filter({ hasText: "绷带" }).getByRole("button"),
   ).toHaveCount(2);
-  await click("选择下一段探索");
-  await click("选择路线至 G");
+  await click("查看唯一路线风险");
+  await click("预览路线至 G");
+  await click("确认前往 G");
   await click("掷探索骰并开始结算");
   const dice = page.getByTestId("dungeon-rolls");
   await expect(dice.locator("li")).toHaveCount(4);

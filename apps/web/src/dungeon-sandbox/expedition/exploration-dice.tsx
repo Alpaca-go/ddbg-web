@@ -199,8 +199,8 @@ export function HazardChoice({
       </header>
       {trap && (
         <p>
-          精准 {trap.accuracy} − 闪避 {trap.dodge} · 命中 {trap.hit * 10}%（含暴击{" "}
-          {trap.critical * 10}%）· 未计可选饰品
+          {!use && "没有可用工具 · "}精准 {trap.accuracy} − 闪避 {trap.dodge} · 命中 {trap.hit * 10}
+          %（含暴击 {trap.critical * 10}%）· 未计可选饰品
         </p>
       )}
       {face && other.length > 0 && (
@@ -209,22 +209,7 @@ export function HazardChoice({
           {other.map((r) => rollLabel(game, r)).join("、")}
         </p>
       )}
-      {actions.some((a) => a.id === "light") && (
-        <p>
-          降光后 ·{" "}
-          {
-            (
-              {
-                5: "全队失去光照闪避 +1，双方暴击阈值 +1",
-                4: "双方暴击阈值仍 +1",
-                3: "全队每次受压额外 +1，双方暴击阈值仍 +1",
-                2: "仍为双方暴击阈值 +1、全队受压额外 +1",
-                1: "怪物闪避和精准再 +1，保留暴击和压力修正",
-              } as Record<number, string>
-            )[game.dungeon!.explorationSetup!.light]
-          }
-        </p>
-      )}
+
       {draw && (
         <p>
           {uses.length
@@ -253,6 +238,22 @@ export function HazardChoice({
           </button>
         ))}
       </div>
+      {actions.some((a) => a.id === "light") && (
+        <p>
+          降光后 ·{" "}
+          {
+            (
+              {
+                5: "全队失去光照闪避 +1，双方暴击阈值 +1",
+                4: "双方暴击阈值仍 +1",
+                3: "全队每次受压额外 +1，双方暴击阈值仍 +1",
+                2: "仍为双方暴击阈值 +1、全队受压额外 +1",
+                1: "怪物闪避和精准再 +1，保留暴击和压力修正",
+              } as Record<number, string>
+            )[game.dungeon!.explorationSetup!.light]
+          }
+        </p>
+      )}
       {pressure && <footer className="supply-price">{pressure}</footer>}
       {actions.some((a) => a.id === "suffer" || a.id === "attack") && (
         <footer>基础值未计入被动、光照和饰品。</footer>

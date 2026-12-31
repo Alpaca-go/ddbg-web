@@ -26,6 +26,7 @@ import { observeZones } from "./zone-layout";
 type Area = BattleState["areas"][number];
 type Entity = BattleState["entities"][number];
 export type Pick = {
+  emptyCast?: boolean;
   reason?: string | undefined;
   distance?: number | null;
   preview?: () => ReturnType<typeof heroSkillForecast>;
@@ -106,9 +107,8 @@ export function TacticalBoard({
     e.side === "hero" ? name(e).slice(0, 1) : String(numbers.get(e.id));
   const threatened = (id: string) =>
     input.threats?.length ? input.threats.some((t) => t.id === id) : input.enemyTarget === id;
-  // 左栏始终可查英雄。部署及友方选取时同步列出站位，受击信息由怪物意图和棋子标出。
+  // 左栏始终可查英雄。只在选择友方或无敌人时默认展开我方站位。
   const needsAllies =
-    !battle.encounter ||
     !group("monster").length ||
     group("hero").some((e) => {
       const pick = input.entity(e.id);
@@ -197,6 +197,7 @@ export function TacticalBoard({
             data-lit={active.id === a.id}
             data-actor={actor?.areaId === a.id}
             data-adjacent={active.adjacent.includes(a.id)}
+            data-empty-cast={option.emptyCast}
             data-pick={tone(option)}
           >
             <button
@@ -225,7 +226,7 @@ export function TacticalBoard({
               )}
               {option.choose && (
                 <span aria-hidden="true" className="zone-plus">
-                  {option.through || option.mustLeave ? "↝" : "＋"}
+                  {option.emptyCast ? "空" : option.through || option.mustLeave ? "↝" : "＋"}
                 </span>
               )}
             </button>

@@ -204,7 +204,7 @@ export function OtherHeroActions({
           </button>
         )}
         {!planned.reason && (
-          <button type="button" onClick={() => send(planned.command)}>
+          <button type="button" className="stay-put" onClick={() => send(planned.command)}>
             原地移动 · {turn.actions === 1 ? "结束回合" : "消耗 1 行动"}
           </button>
         )}

@@ -253,8 +253,7 @@ function EmbarkSkillIcon({
         aria-label={skillName}
         aria-disabled={locked}
         aria-description={
-          (inPosition ? "当前姿态可用。" : "需要换位。") +
-          positions +
+          (inPosition ? "当前姿态可用，适用位置为" + positions : "需要换至" + positions + "位") +
           (locked
             ? "，技能已锁定"
             : !editing
@@ -272,7 +271,13 @@ function EmbarkSkillIcon({
       >
         {selected && !inPosition && (
           <span className="skill-mismatch" aria-hidden="true">
-            换位
+            {positions.includes("、")
+              ? "需" +
+                positions
+                  .split("、")
+                  .map((s) => s[0])
+                  .join("/")
+              : "需" + positions}
           </span>
         )}
         <span className="embark-skill-icon__frame-slot">

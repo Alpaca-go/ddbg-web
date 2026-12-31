@@ -54,7 +54,9 @@ export function ExpeditionPrepSection({
             {awaitingDraw
               ? "先抽 2 张任务卡，再选 1 张出征。"
               : choosing
-                ? "选择一张任务卡，出征时永久弃置另一张。"
+                ? questId
+                  ? "出征前仍可改选任务。"
+                  : "选择一张任务卡，出征时永久弃置另一张。"
                 : "选择任务，进入地牢后领取开局补给。"}
           </p>
         </div>

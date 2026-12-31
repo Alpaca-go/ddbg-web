@@ -166,9 +166,11 @@ test("共享节点全部轮换后，原页仍能从独立草稿继续并写入�
   await click("掷开局补给骰");
   for (let i = 0; i < 3; i++)
     await page.getByTestId("dungeon-pending-choice").getByRole("button").first().click();
-  await click("选择下一段探索");
+  await click("查看唯一路线风险");
   await expect(page.getByRole("button", { name: "返回探索 · Esc" })).toBeVisible();
   await page.locator('[data-route="true"]').first().click();
+  await expect(page.locator('g[data-planned="true"]')).toHaveCount(0);
+  await page.getByRole("button", { name: /^确认前往 / }).click();
   await expect(status).toContainText("自动备份 · 第 7 步");
   await click("存档管理");
   await click("存档位");

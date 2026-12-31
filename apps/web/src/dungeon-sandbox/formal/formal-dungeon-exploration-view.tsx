@@ -1,6 +1,7 @@
+import { DeploymentMap } from "./deployment-map";
 import { focusNewDecision } from "../expedition/focus-new-decision";
 import { formatLocationLabel } from "../../tabletop/phase/adapt-quest-meta-from-game";
-import { ExpeditionLedger, publicSite } from "../expedition/exploration-overview";
+import { ExpeditionLedger, publicSite, RouteOptions } from "../expedition/exploration-overview";
 import { sceneArt } from "../../card-art/campaign-art";
 import type { CSSProperties } from "react";
 import "./exploration.css";
@@ -42,16 +43,20 @@ export function FormalDungeonExplorationView({
 }) {
   const formalUi = useTabletopFormalUi();
   const d = game.dungeon!;
+  const [routeFocus, setRouteFocus] = useState<{ choice: PendingChoice; id: string }>();
   const [routes, setRoutes] = useState<{ source: typeof game; choice: PendingChoice }>();
   const preview = routes?.source === game && !actualChoice ? routes.choice : undefined;
   const pendingChoice = actualChoice ?? preview;
+  function previewRoutes(id?: string) {
+    const choice = applyCommand(game, { type: "beginDungeonExploration" }).state.dungeon?.pending;
+    if (!choice?.id.startsWith("dungeon-route:")) return false;
+    setRoutes({ source: game, choice });
+    if (id) setRouteFocus({ choice, id });
+    return true;
+  }
   const dispatch: DungeonViewProps["dispatch"] = (command, follow) => {
     if (command.type === "beginDungeonExploration" && !follow && !actualChoice) {
-      const choice = applyCommand(game, command).state.dungeon?.pending;
-      if (choice?.id.startsWith("dungeon-route:")) {
-        setRoutes({ source: game, choice });
-        return;
-      }
+      if (previewRoutes()) return;
     }
     if (preview && command.type === "resolveChoice" && command.choiceId === preview.id) {
       setRoutes(undefined);
@@ -91,7 +96,10 @@ export function FormalDungeonExplorationView({
   useEffect(() => setSelectedNodeId(null), [d.position]);
   const navigation = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!pendingChoice && navigation.current?.querySelector("button:enabled"))
+    if (
+      (!pendingChoice || /^dungeon-(route|backtrack):/.test(pendingChoice.id)) &&
+      navigation.current?.querySelector("button:enabled")
+    )
       focusNewDecision(navigation.current);
   }, [d.phase, pendingChoice, d.position, d.roomCards?.active?.cardId, d.monsterPool?.active]);
   const currentRoom = d.rooms.find((r) => r.id === d.position);
@@ -118,15 +126,21 @@ export function FormalDungeonExplorationView({
           (id) => !d.rooms.some((room) => room.id === id && room.revealed),
         )
       : [];
+  const target =
+    route && routeFocus?.choice === route && destinations.includes(routeFocus.id)
+      ? routeFocus.id
+      : destinations.length === 1
+        ? destinations[0]!
+        : null;
   const onSelectNode = (nodeId: string) => {
     if (offered.includes(nodeId)) {
       setSelectedNodeId(null);
-      dispatch({ type: "beginDungeonExploration" });
+      if (!previewRoutes(nodeId)) commit({ type: "beginDungeonExploration" });
       return;
     }
     if (route && destinations.includes(nodeId)) {
       setSelectedNodeId(null);
-      dispatch({ type: "resolveChoice", choiceId: route.id, optionId: nodeId });
+      setRouteFocus({ choice: route, id: nodeId });
       return;
     }
     setSelectedNodeId((prev) => (prev === nodeId ? null : nodeId));
@@ -140,6 +154,8 @@ export function FormalDungeonExplorationView({
     !activeCard.boss &&
     !!d.roomCards?.active?.tileId &&
     !pendingChoice;
+  const [reviewMap, setReviewMap] = useState<typeof d.roomCards>();
+  const showBoard = briefing && reviewMap !== d.roomCards;
   const showQuestMap =
     !d.hamlet && !d.hamletReturn && d.phase !== "exited" && d.phase !== "awaitingProvisions";
 
@@ -160,84 +176,126 @@ export function FormalDungeonExplorationView({
     >
       {showQuestMap && !allocating && (
         <div className="tt-formal-exploration__map-stage" aria-label="地牢地图与当前房间">
-          <header className="map-heading">
-            <h2>
-              <span className="region-label">{formatLocationLabel(region)}</span>{" "}
-              {quest?.name ?? "地牢探索"}
-            </h2>
-            <span className="map-key">
-              队伍位于 {d.position}{" "}
-              {destinations.length > 0 ? " · 绿线可选" : offered.length ? " · 青线预览" : null}
-              {d.exploration?.from === d.position && <b> → {d.exploration.to}（未抵达）</b>}
-            </span>
-          </header>
-          {quest && (
-            <ExpeditionLedger game={game} openQuest={() => formalUi?.selectQuest?.(quest.id)} />
-          )}
-          <div className="tt-formal-exploration__map-slab tabletop-board-slab">
-            <DungeonQuestMapFrame
-              game={game}
-              map={d.layout}
-              preview={false}
-              destinations={destinations}
-              offered={offered}
-              selectedRoomNodeId={selectedNodeId}
-              onSelectRoomNode={onSelectNode}
-            />
-            {activeRoomCardId && (
+          {briefing && (
+            <header className="briefing-heading">
+              <h2>
+                房间 {d.position} · {showBoard ? "战斗板块" : "探索地图"}
+              </h2>
               <button
                 type="button"
-                className="tt-formal-exploration__room-pick"
-                data-testid="tabletop-current-room-card"
-                onClick={() => formalUi?.selectRoomCard(activeRoomCardId)}
+                onClick={() => setReviewMap(showBoard ? d.roomCards : undefined)}
               >
-                {roomSrc ? (
-                  <TabletopRasterImage
-                    src={roomSrc}
-                    label={roomArt?.name ?? activeRoomCardId}
-                    assetType="room"
-                    className="tt-formal-exploration__room-img"
-                  />
-                ) : positionToken ? (
-                  <ExplorationArtImage
-                    entry={positionToken}
-                    alt={currentRoom ? roomKindLabels[currentRoom.kind] : "房间代币"}
-                    className="tt-formal-exploration__room-token"
-                    testId="tabletop-position-room-token"
-                  />
-                ) : (
-                  <span
-                    className="tt-formal-exploration__room-back"
-                    data-testid="tabletop-room-token-back"
-                  >
-                    {currentRoom?.revealed ? roomKindLabels[currentRoom.kind] : "背面"}
-                  </span>
-                )}
-                <span className="tt-formal-exploration__room-label">当前房间卡</span>
+                {showBoard ? "查看探索地图" : "返回部署图"}
               </button>
-            )}
-          </div>
-          <div className="map-legend" aria-label="房间状态图例">
-            <span>未知</span>
-            <span>侦察或揭示</span>
-            <span>已到访</span>
-            <span>已清理</span>
-          </div>
-          {route ? (
-            <p className="map-selection">点选即确定路线 · 右侧比较已知风险</p>
-          ) : (
-            selectedRoom && (
-              <p className="map-selection" aria-live="polite">
-                {selectedRoom.id} · {publicSite(d, selectedRoom.id).label} ·{" "}
-                {publicSite(d, selectedRoom.id).hint} · 相邻
-                {d.layout.edges
-                  .flatMap(([a, b]) =>
-                    a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],
-                  )
-                  .join("、")}
-              </p>
-            )
+            </header>
           )}
+          {showBoard ? (
+            <>
+              <DeploymentMap game={game} />
+              <footer className="deployment-key">
+                <span>起点 · 英雄</span>
+                <span>敌 · 守卫编号</span>
+                <span>! 特殊区域</span>
+                <button
+                  type="button"
+                  data-testid="tabletop-current-room-card"
+                  onClick={() => formalUi?.selectRoomCard(activeCard.id)}
+                >
+                  {roomSrc && (
+                    <TabletopRasterImage
+                      key={roomSrc}
+                      src={roomSrc}
+                      label={roomArt?.name ?? activeCard.name}
+                      assetType="room"
+                      className="briefing-card"
+                    />
+                  )}
+                  当前房间卡
+                </button>
+              </footer>
+            </>
+          ) : (
+            <>
+              <header className="map-heading">
+                <h2>
+                  <span className="region-label">{formatLocationLabel(region)}</span>{" "}
+                  {quest?.name ?? "地牢探索"}
+                </h2>
+                <span className="map-key">
+                  队伍位于 {d.position}{" "}
+                  {destinations.length > 0 ? " · 绿线预览" : offered.length ? " · 青线预览" : null}
+                  {d.exploration?.from === d.position && <b> → {d.exploration.to}（未抵达）</b>}
+                </span>
+              </header>
+              {quest && (
+                <ExpeditionLedger game={game} openQuest={() => formalUi?.selectQuest?.(quest.id)} />
+              )}
+              <div className="tt-formal-exploration__map-slab tabletop-board-slab">
+                <DungeonQuestMapFrame
+                  game={game}
+                  map={d.layout}
+                  preview={false}
+                  destinations={destinations}
+                  offered={offered}
+                  selectedRoomNodeId={target ?? selectedNodeId}
+                  onSelectRoomNode={onSelectNode}
+                />
+                {activeRoomCardId && (
+                  <button
+                    type="button"
+                    className="tt-formal-exploration__room-pick"
+                    data-testid="tabletop-current-room-card"
+                    onClick={() => formalUi?.selectRoomCard(activeRoomCardId)}
+                  >
+                    {roomSrc ? (
+                      <TabletopRasterImage
+                        src={roomSrc}
+                        label={roomArt?.name ?? activeRoomCardId}
+                        assetType="room"
+                        className="tt-formal-exploration__room-img"
+                      />
+                    ) : positionToken ? (
+                      <ExplorationArtImage
+                        entry={positionToken}
+                        alt={currentRoom ? roomKindLabels[currentRoom.kind] : "房间代币"}
+                        className="tt-formal-exploration__room-token"
+                        testId="tabletop-position-room-token"
+                      />
+                    ) : (
+                      <span
+                        className="tt-formal-exploration__room-back"
+                        data-testid="tabletop-room-token-back"
+                      >
+                        {currentRoom?.revealed ? roomKindLabels[currentRoom.kind] : "背面"}
+                      </span>
+                    )}
+                    <span className="tt-formal-exploration__room-label">当前房间卡</span>
+                  </button>
+                )}
+              </div>
+              <div className="map-legend" aria-label="房间状态图例">
+                <span>未知</span>
+                <span>侦察或揭示</span>
+                <span>已到访</span>
+                <span>已清理</span>
+              </div>
+              {route ? (
+                <p className="map-selection">点击地图预览，右侧确认出发</p>
+              ) : (
+                selectedRoom && (
+                  <p className="map-selection" aria-live="polite">
+                    {selectedRoom.id} · {publicSite(d, selectedRoom.id).label} ·{" "}
+                    {publicSite(d, selectedRoom.id).hint} · 相邻
+                    {d.layout.edges
+                      .flatMap(([a, b]) =>
+                        a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],
+                      )
+                      .join("、")}
+                  </p>
+                )
+              )}
+            </>
+          )}{" "}
         </div>
       )}
 
@@ -256,7 +314,36 @@ export function FormalDungeonExplorationView({
               role="group"
               aria-label="地图行动"
             >
-              {preview && <button onClick={() => setRoutes(undefined)}>返回探索 · Esc</button>}
+              {route && (
+                <div className="route-picker" data-testid="dungeon-pending-choice">
+                  <p>{route.prompt}</p>
+                  <RouteOptions
+                    d={d}
+                    choice={route}
+                    preview={{ selected: target, select: onSelectNode }}
+                    choose={(optionId) =>
+                      dispatch({ type: "resolveChoice", choiceId: route.id, optionId })
+                    }
+                  />
+                  {target && (
+                    <button
+                      type="button"
+                      className="map-primary"
+                      onClick={() =>
+                        dispatch({ type: "resolveChoice", choiceId: route.id, optionId: target })
+                      }
+                    >
+                      {route.id.startsWith("dungeon-backtrack:") ? "确认返回 " : "确认前往 "}
+                      {target}
+                    </button>
+                  )}
+                  {preview && (
+                    <button className="cancel-preview" onClick={() => setRoutes(undefined)}>
+                      返回探索 · Esc
+                    </button>
+                  )}
+                </div>
+              )}
               {d.phase === "ready" && !pendingChoice && (
                 <ScoutingNavigationButtons
                   game={game}
@@ -288,7 +375,10 @@ export function FormalDungeonExplorationView({
                     </button>
                   </div>
                 ) : (
-                  <button onClick={() => dispatch({ type: "prepareDungeonMonsters" })}>
+                  <button
+                    className="map-primary"
+                    onClick={() => dispatch({ type: "prepareDungeonMonsters" })}
+                  >
                     {d.darkest ? "布置房间怪物" : "抽取怪物并记录部署"}
                   </button>
                 ))}
