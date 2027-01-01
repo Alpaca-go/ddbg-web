@@ -222,7 +222,6 @@ export function tableMoment(game: GameState, action: TableAction | undefined): M
           .join(" · "),
       tone: winners ? "reward" : "rest",
       sound: "card",
-      major: true,
     };
   }
   const gained = d.heroes.find(
@@ -267,6 +266,7 @@ export function tableMoment(game: GameState, action: TableAction | undefined): M
     return {
       title: pool!.cards.find((c) => c.id === item.cardId)?.name ?? "饰品",
       item: item.cardId,
+      hero: item.heroId,
       detail: label(item.heroId) + " · " + verb,
       sound: "card",
       tone: "reward",

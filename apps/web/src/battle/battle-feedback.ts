@@ -21,6 +21,15 @@ export type BattleLine = {
   summary: string;
   detail: string;
   ids: string[];
+  positions: Map<string, string>;
+  trace?:
+    | {
+        actor: string;
+        theme: "attack" | "support" | "move";
+        targets: string[];
+        path?: readonly string[];
+      }
+    | undefined;
   impacts: Impact[];
 };
 const signed = (n: number) => (n > 0 ? "+" + n : String(n));
@@ -34,6 +43,10 @@ function describe(game: GameState, group: GameEvent[], preview: boolean): Battle
   const ids = new Set<string>();
   const notes: string[] = [];
   const units = group.flatMap((e) => e.battleLog?.units ?? []);
+  // 回看使用当时的区域，不能把历史箭头连到已经移动的棋子上。
+  const positions = new Map<string, string>();
+  for (const unit of units) if (unit.areaId) positions.set(unit.id, unit.areaId);
+  let trace: BattleLine["trace"];
   const name = (id: string) => {
     const u = units.find((v) => v.id === id);
     if (u?.hero) return heroName(u.hero);
@@ -62,6 +75,21 @@ function describe(game: GameState, group: GameEvent[], preview: boolean): Battle
         continue;
       }
       detail.push(playerEvent(game, e));
+      const targets = "resolutions" in e ? e.resolutions : [e.resolution];
+      const first = targets.find((t) => t.status !== "refused");
+      if (first && first.status === "resolved") {
+        const friendly =
+          game.battle?.entities.find((u) => u.id === e.actorId)?.side ===
+          game.battle?.entities.find((u) => u.id === first.targetId)?.side;
+        trace = {
+          actor: e.actorId,
+          theme:
+            first.effect === "heal" || (first.effect !== "damage" && friendly)
+              ? "support"
+              : "attack",
+          targets: targets.filter((t) => t.status !== "refused").map((t) => t.targetId),
+        };
+      }
       for (const r of "resolutions" in e ? e.resolutions : [e.resolution]) {
         const id = r.targetId;
         ids.add(id);
@@ -164,6 +192,19 @@ function describe(game: GameState, group: GameEvent[], preview: boolean): Battle
   }
   for (const { id, health: hp, stress, statuses, dead, area, dots, location } of step.changes) {
     ids.add(id);
+    if (area) {
+      positions.set(id, area.from);
+      const movement = group.find(
+        (e) =>
+          (e.type === "heroMoved" && e.actorId === id) ||
+          (e.type === "shuffleResolved" && e.entityId === id),
+      );
+      const path =
+        movement?.type === "heroMoved" || movement?.type === "shuffleResolved"
+          ? [area.from, ...movement.path]
+          : [area.from, area.to];
+      trace ??= { actor: id, theme: "move", targets: [], path };
+    } else if (dead) positions.set(id, location);
     if (area && !group.some((e) => e.type === "monsterPositioned" || e.type === "heroMoved"))
       detail.push(name(id) + " · " + area.from + " → " + area.to);
     if (hp && !health.has(id)) {
@@ -233,6 +274,8 @@ function describe(game: GameState, group: GameEvent[], preview: boolean): Battle
     round: step.round,
     preview,
     ids: [...ids],
+    trace,
+    positions,
     summary,
     detail: [...new Set(detail)].join(" · "),
     impacts,

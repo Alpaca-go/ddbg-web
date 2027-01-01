@@ -214,187 +214,200 @@ function OverviewBody({
   const highlight = endingHighlight(game, events);
   return (
     <div className="overview-content">
-      <section className="current-plan">
-        <h3>
-          {d.finalFormSequence ? "最终战" : (meta?.questLabel ?? d.questSummary?.name ?? "任务")} ·{" "}
-          {game.battle?.roomName ??
-            (d.hamlet ? "村庄第 " + d.hamlet.day + " 天" : d.position + " 区")}
-        </h3>
-        <p>{nextAction(game, events.at(-1))}</p>
-        {highlight && (
-          <p className="end-highlight">
-            <b>{highlight.label}</b> {highlight.text}
-          </p>
-        )}
-        <div>
-          <CampaignIcon name="gold" /> {game.battle?.loot?.gold ?? d.gold} 金
-          {groups.map((g) => (
-            <span key={g.face} title={g.label}>
-              <ProvisionIcon face={g.face} />
-              {g.label} {g.items.length}
-            </span>
-          ))}
-          {reserved > 0 && <span>净化专用 × {reserved}</span>}
-        </div>
-        {journal.balance && !d.finalFormSequence && !d.hamlet?.finalPreparation && (
-          <aside className="current-balance">
-            <b>
-              {d.hamletReturn?.phase === "complete" ? "本次村庄准备" : "本趟收支（含出发前准备）"}
-            </b>
-            <span>{questBalance({ balance: journal.balance })}</span>
-            {game.battle && <small>本场金币回到地图后计入</small>}
-          </aside>
-        )}
-      </section>
-      <Journey game={game} journal={journal} />
-      {battleFirst && recap}
-      <div className="overview-main">
-        <section aria-label="各幕任务记录">
-          <h3>战役进度 · 历次个人奖励合计 {journal.quests.reduce((n, q) => n + q.xp, 0)} XP</h3>
-          <small>每趟从上次回村后开始，包含村庄准备支出。战斗与房间收入一并统计。</small>
-          {(d.hamlet?.finalPreparation || d.finalFormSequence) && journal.balance && (
-            <p>最终准备与决战 · {questBalance({ balance: journal.balance })}</p>
-          )}
-          <p>{actGoal(game, journal)}</p>
-          {threat && (
-            <p className="overview-threat">
-              迫近威胁 · {threat.displayName}
-              {hint && <small>{hint}</small>}
+      <div className="overview-report" role="region" aria-label="战役信息" tabIndex={0}>
+        <section className="current-plan">
+          <h3>
+            {d.finalFormSequence ? "最终战" : (meta?.questLabel ?? d.questSummary?.name ?? "任务")}{" "}
+            ·{" "}
+            {game.battle?.roomName ??
+              (d.hamlet ? "村庄第 " + d.hamlet.day + " 天" : d.position + " 区")}
+          </h3>
+          <p>{nextAction(game, events.at(-1))}</p>
+          {highlight && (
+            <p className="end-highlight">
+              <b>{highlight.label}</b> {highlight.text}
             </p>
           )}
-          <ol className="act-path">
-            {["第一幕", "第二幕", "第三幕", "最暗地牢"].map((name, i) => {
-              const records = journal.quests.filter((q) => q.act === i + 1);
-              return (
-                <li
-                  key={name}
-                  aria-current={current === i + 1 ? "step" : undefined}
-                  data-complete={i === 3 ? !!d.campaignVictory : records.some((q) => q.bossVictory)}
-                >
-                  <b>{name}</b>
-                  {records.map((q, j) => (
-                    <div key={j}>
-                      <span>{(q.boss && getBossScript(q.boss)?.displayName) || q.name}</span>
-                      <small>
-                        清理 {q.cleared} 间 · 每人 +{q.xp} XP
-                        {q.balance && <small style={{ display: "block" }}>{questBalance(q)}</small>}
-                      </small>
-                    </div>
-                  ))}
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-        <div>
-          <h3>队伍现况</h3>
-          <ul className="overview-party">
-            {byStance(campaignParty(game)).map((h) => {
-              const life = h.life === undefined ? undefined : Math.max(0, h.life - h.wounds);
-              return (
-                <li key={h.id}>
-                  {h.name && <HeroPortrait name={h.name as FormalHeroName} />}
-                  <div>
-                    <b>{partyName(game, h.id)}</b>
-                    <span data-risk={h.dead || life === 0}>
-                      {h.dead
-                        ? "阵亡"
-                        : life === 0
-                          ? "死门"
-                          : "生命 " + (life === undefined ? "—" : life + "/" + h.life)}
-                    </span>
-                    {!h.dead && <span data-risk={h.stress >= 8}>压力 {h.stress}/10</span>}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-          <h3>最近记录</h3>
-          {recent.length ? (
-            <ul className="overview-events">
-              {recent.map((event, i) => (
-                <li key={i}>{playerEvent(game, event)}</li>
-              ))}
-            </ul>
-          ) : (
-            <p>新战役，还没有行动记录。</p>
+          <div>
+            <CampaignIcon name="gold" /> {game.battle?.loot?.gold ?? d.gold} 金
+            {groups.map((g) => (
+              <span key={g.face} title={g.label}>
+                <ProvisionIcon face={g.face} />
+                {g.label} {g.items.length}
+              </span>
+            ))}
+            {reserved > 0 && <span>净化专用 × {reserved}</span>}
+          </div>
+          {journal.balance && !d.finalFormSequence && !d.hamlet?.finalPreparation && (
+            <aside className="current-balance">
+              <b>
+                {d.hamletReturn?.phase === "complete" ? "本次村庄准备" : "本趟收支（含出发前准备）"}
+              </b>
+              <span>{questBalance({ balance: journal.balance })}</span>
+              {game.battle && <small>本场金币回到地图后计入</small>}
+            </aside>
           )}
+        </section>
+        <Journey game={game} journal={journal} />
+        {battleFirst && recap}
+        <div className="overview-main">
+          <section aria-label="各幕任务记录">
+            <h3>战役进度 · 历次个人奖励合计 {journal.quests.reduce((n, q) => n + q.xp, 0)} XP</h3>
+            <small>每趟从上次回村后开始，包含村庄准备支出。战斗与房间收入一并统计。</small>
+            {(d.hamlet?.finalPreparation || d.finalFormSequence) && journal.balance && (
+              <p>最终准备与决战 · {questBalance({ balance: journal.balance })}</p>
+            )}
+            <p>{actGoal(game, journal)}</p>
+            {threat && (
+              <p className="overview-threat">
+                迫近威胁 · {threat.displayName}
+                {hint && <small>{hint}</small>}
+              </p>
+            )}
+            <ol className="act-path">
+              {["第一幕", "第二幕", "第三幕", "最暗地牢"].map((name, i) => {
+                const records = journal.quests.filter((q) => q.act === i + 1);
+                return (
+                  <li
+                    key={name}
+                    aria-current={current === i + 1 ? "step" : undefined}
+                    data-complete={
+                      i === 3 ? !!d.campaignVictory : records.some((q) => q.bossVictory)
+                    }
+                  >
+                    <b>{name}</b>
+                    {records.map((q, j) => (
+                      <div key={j}>
+                        <span>{(q.boss && getBossScript(q.boss)?.displayName) || q.name}</span>
+                        <small>
+                          清理 {q.cleared} 间 · 每人 +{q.xp} XP
+                          {q.balance && (
+                            <small style={{ display: "block" }}>{questBalance(q)}</small>
+                          )}
+                        </small>
+                      </div>
+                    ))}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+          <div>
+            <h3>队伍现况</h3>
+            <ul className="overview-party">
+              {byStance(campaignParty(game)).map((h) => {
+                const life = h.life === undefined ? undefined : Math.max(0, h.life - h.wounds);
+                return (
+                  <li key={h.id}>
+                    {h.name && <HeroPortrait name={h.name as FormalHeroName} />}
+                    <div>
+                      <b>{partyName(game, h.id)}</b>
+                      <span data-risk={h.dead || life === 0}>
+                        {h.dead
+                          ? "阵亡"
+                          : life === 0
+                            ? "死门"
+                            : "生命 " + (life === undefined ? "—" : life + "/" + h.life)}
+                      </span>
+                      {!h.dead && <span data-risk={h.stress >= 8}>压力 {h.stress}/10</span>}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <h3>最近记录</h3>
+            {recent.length ? (
+              <ul className="overview-events">
+                {recent.map((event, i) => (
+                  <li key={i}>{playerEvent(game, event)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>新战役，还没有行动记录。</p>
+            )}
+          </div>
         </div>
+        {!battleFirst && recap}
       </div>
-      {!battleFirst && recap}
-      {!d.campaignVictory && !d.campaignFailure && (
-        <div className="players-setting">
-          <TablePlayersButton heroes={partySeats(game, journal).map((id) => partyName(game, id))} />
-          {table.names.length > 1 ? table.names.join(" · ") : "分配席位，按当前决定提示交接"}
-        </div>
-      )}
-      {!d.campaignVictory && !d.campaignFailure && (
+      <section className="overview-settings" aria-label="游戏设置">
+        <h3>游戏设置</h3>
+        {!d.campaignVictory && !d.campaignFailure && (
+          <div className="players-setting">
+            <TablePlayersButton
+              heroes={partySeats(game, journal).map((id) => partyName(game, id))}
+            />
+            {table.names.length > 1 ? table.names.join(" · ") : "分配席位，按当前决定提示交接"}
+          </div>
+        )}
+        {!d.campaignVictory && !d.campaignFailure && (
+          <label className="shortcut-check">
+            <input
+              type="checkbox"
+              checked={roundOrder}
+              aria-label="自动顺序与回合确认"
+              disabled={planning}
+              onChange={(e) => setRoundOrder(e.currentTarget.checked)}
+            />
+            自动顺序与回合确认
+            <span>
+              {planning
+                ? "正在预演。请先结束回合或撤销全部步骤。存档仅含已提交进度。"
+                : roundOrder
+                  ? "每轮公开阵营顺序，自动翻牌后可用补给。英雄行动可逐步撤销，结束回合后提交。"
+                  : "桌游模式 · 手动抽牌，操作立即生效。开启后若正等待抽牌，会立即翻牌。"}
+            </span>
+          </label>
+        )}
         <label className="shortcut-check">
-          <input
-            type="checkbox"
-            checked={roundOrder}
-            aria-label="自动顺序与回合确认"
-            disabled={planning}
-            onChange={(e) => setRoundOrder(e.currentTarget.checked)}
-          />
-          自动顺序与回合确认
-          <span>
-            {planning
-              ? "正在预演。请先结束回合或撤销全部步骤。存档仅含已提交进度。"
-              : roundOrder
-                ? "每轮公开阵营顺序，自动翻牌后可用补给。英雄行动可逐步撤销，结束回合后提交。"
-                : "桌游模式 · 手动抽牌，操作立即生效。开启后若正等待抽牌，会立即翻牌。"}
-          </span>
-        </label>
-      )}
-      <label className="shortcut-check">
-        掷骰动画与桌面动效
-        <select
-          value={diceSpeed ?? "normal"}
-          onChange={(e) =>
-            useDungeonStore.setState({
-              diceSpeed: e.currentTarget.value as "slow" | "normal" | "fast" | "off",
-            })
-          }
-        >
-          <option value="slow">沉浸</option>
-          <option value="normal">标准</option>
-          <option value="fast">快速</option>
-          <option value="off">关闭</option>
-        </select>
-        <span>本页生效 · 点击骰盘或按空格跳过</span>
-      </label>
-      <SoundControls />
-      {!d.campaignVictory && !d.campaignFailure && (
-        <label className="shortcut-check">
-          <input
-            type="checkbox"
-            checked={quickBattle}
+          掷骰动画与桌面动效
+          <select
+            aria-label="掷骰动画与桌面动效"
+            value={diceSpeed ?? "normal"}
             onChange={(e) =>
-              useDungeonStore.setState({ quickBattle: e.currentTarget.checked, quickSummary: "" })
+              useDungeonStore.setState({
+                diceSpeed: e.currentTarget.value as "slow" | "normal" | "fast" | "off",
+              })
             }
-          />
-          快速战斗{" "}
-          <span>
-            仅本页 · 遇到待选决定暂停。
-            {roundOrder
-              ? "自动先攻独立于快速战斗。"
-              : quickBattle && autoDraw
-                ? "无可用补给、主动饰品和死门风险时，完成行动可续抽一张先攻。"
-                : "下一张先攻由你抽取。"}
-          </span>
+          >
+            <option value="slow">沉浸</option>
+            <option value="normal">标准</option>
+            <option value="fast">快速</option>
+            <option value="off">关闭</option>
+          </select>
+          <span>本页生效 · 点击骰盘或按空格跳过</span>
         </label>
-      )}
-      {!d.campaignVictory && !d.campaignFailure && (
-        <label className="shortcut-check">
-          <input
-            type="checkbox"
-            checked={shortcuts.enabled}
-            onChange={(e) => shortcuts.change(e.currentTarget.checked)}
-          />
-          战斗快捷键 <span>D 抽先攻 · M 移动 · S 技能 · P 补给</span>
-        </label>
-      )}
+        <SoundControls />
+        {!d.campaignVictory && !d.campaignFailure && (
+          <label className="shortcut-check">
+            <input
+              type="checkbox"
+              checked={quickBattle}
+              onChange={(e) =>
+                useDungeonStore.setState({ quickBattle: e.currentTarget.checked, quickSummary: "" })
+              }
+            />
+            快速战斗{" "}
+            <span>
+              仅本页 · 遇到待选决定暂停。
+              {roundOrder
+                ? "自动先攻独立于快速战斗。"
+                : quickBattle && autoDraw
+                  ? "无可用补给、主动饰品和死门风险时，完成行动可续抽一张先攻。"
+                  : "下一张先攻由你抽取。"}
+            </span>
+          </label>
+        )}
+        {!d.campaignVictory && !d.campaignFailure && (
+          <label className="shortcut-check">
+            <input
+              type="checkbox"
+              checked={shortcuts.enabled}
+              onChange={(e) => shortcuts.change(e.currentTarget.checked)}
+            />
+            战斗快捷键 <span>D 抽先攻 · M 移动 · S 技能 · P 补给</span>
+          </label>
+        )}
+      </section>
     </div>
   );
 }

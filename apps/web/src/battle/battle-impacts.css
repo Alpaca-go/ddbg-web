@@ -98,13 +98,58 @@
   filter: grayscale(1);
   opacity: 0.48;
 }
-.tactical-zone [data-record-focus],
-.tactical-zone[data-record-area] > button {
-  outline: 3px solid #ffe99b;
+.record-ghosts {
+  position: absolute;
+  pointer-events: none;
+  display: flex;
+  top: 3px;
+  left: calc(100% + 6px);
+  z-index: 5;
+  gap: 5px;
+}
+.record-ghosts[data-left="true"] {
+  left: auto;
+  right: calc(100% + 6px);
+}
+[data-record-ghost] {
+  display: grid;
+  place-items: center;
+  background: #130e0a;
+  border-radius: 50%;
+  width: clamp(21px, 4.6cqw, 38px);
+  aspect-ratio: 1;
+}
+[data-record-ghost] .piece-face {
+  opacity: 0.7;
+  filter: grayscale(0.6);
+}
+.tactical-overlay[data-history] .tactical-zone [data-record-focus],
+.tactical-overlay[data-history] .tactical-zone[data-record-area] > button {
+  --record-color: #ffdf85;
+  outline: 3px solid var(--record-color);
   outline-offset: 2px;
-  box-shadow: 0 0 13px 5px #e8a543aa;
+  box-shadow: 0 0 11px 3px var(--record-color);
+}
+.tactical-overlay[data-history] .tactical-zone [data-record-focus="attack"] {
+  --record-color: #ff6652;
+}
+.tactical-overlay[data-history] .tactical-zone [data-record-focus="support"] {
+  --record-color: #75eabd;
+}
+.tactical-overlay[data-history="preview"] .tactical-zone [data-record-focus] {
+  outline-style: dashed;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .tactical-overlay[data-still="false"] [data-record-focus],
+  .tactical-overlay[data-still="false"] [data-record-area] > button {
+    animation: record-pulse 0.65s ease-out 2;
+  }
+  @keyframes record-pulse {
+    40% {
+      outline-offset: 6px;
+      filter: brightness(1.6);
+    }
+  }
   .battle-impacts:not([data-speed="off"]) .impact-stack {
     animation: battle-float var(--time) ease-out both;
   }

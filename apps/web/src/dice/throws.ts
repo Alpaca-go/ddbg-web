@@ -30,6 +30,20 @@ export function throwsFor(
     if (values?.length) queue.push({ kind: "exploration", title: "探索骰", values });
   }
   for (const e of events) {
+    e.caretakerRolls?.forEach((roll, i) =>
+      queue.push({
+        kind: "number",
+        title: i === 0 ? "看守人判定" : i === 1 ? "额外封锁" : "重复建筑 · 重掷",
+        values: [String(roll)],
+      }),
+    );
+    if (e.type === "dungeonUpdated" && e.report?.kind === "guard" && e.report.roll !== null)
+      queue.push({
+        kind: "number",
+        title: "奇物房 · 守卫判定",
+        values: [String(e.report.roll)],
+        result: e.report.guarded ? "遭遇守卫" : "无人看守",
+      });
     if (e.hamletRolls?.length)
       queue.push({
         kind: "number",

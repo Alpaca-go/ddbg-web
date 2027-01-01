@@ -78,9 +78,10 @@
 }
 .battle-record .record-head {
   display: flex;
+  white-space: nowrap;
   flex: none;
   align-items: center;
-  gap: 9px;
+  gap: clamp(4px, 0.45vw, 9px);
   color: #ecc584;
   padding-block: clamp(2px, 0.55dvh, 6px);
   background: linear-gradient(90deg, #392817, #20170f);
@@ -90,6 +91,7 @@
   color: var(--phase);
 }
 .record-head b {
+  flex: none;
   margin-left: auto;
   color: #e3d4be;
   font-weight: 400;
@@ -147,6 +149,8 @@
   color: #ffdf99;
 }
 .battle-record[data-open="true"] .record-list button {
+  white-space: normal;
+  height: auto;
   border-top: 1px solid #5a422e;
   padding: 9px;
   overflow-wrap: anywhere;

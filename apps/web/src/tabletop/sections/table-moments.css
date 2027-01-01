@@ -27,7 +27,7 @@
 .table-moment {
   --accent: #f7c577;
   position: absolute;
-  top: calc(var(--head, 60px) + 12px);
+  bottom: clamp(24px, 6dvh, 80px);
   left: 45%;
   translate: -50%;
   z-index: 9;
@@ -49,6 +49,21 @@
   font:
     clamp(13px, 1vw, 17px)/1.45 "Microsoft YaHei UI",
     sans-serif;
+}
+.table-moment[data-size="major"] {
+  bottom: auto;
+  top: 24%;
+  padding-block: 14px;
+}
+.table-moment[data-size="local"] {
+  left: calc(var(--party-width, 21vw) + 14px);
+  translate: 0;
+  text-align: left;
+  padding: 7px 12px;
+  border-left: 3px solid var(--accent);
+}
+.table-moment[data-size="local"] b {
+  font-size: clamp(15px, 1.2vw, 20px);
 }
 .table-moment[data-tone="danger"] {
   --accent: #ff9d79;

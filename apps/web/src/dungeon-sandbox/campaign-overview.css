@@ -68,6 +68,76 @@
   gap: 18px;
   padding: 16px 22px;
 }
+.overview-report,
+.overview-settings {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+.overview-settings {
+  border-top: 1px solid #735534;
+  padding-top: 12px;
+}
+.overview-settings .shortcut-check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 9px;
+}
+.overview-settings .shortcut-check span {
+  grid-column: 2;
+  font-size: 0.93em;
+  line-height: 1.4;
+}
+.overview-settings .shortcut-check:has(select) {
+  grid-template-columns: 1fr auto;
+}
+.overview-settings .shortcut-check:has(select) span {
+  grid-column: 1/-1;
+}
+.overview-settings select {
+  width: 6em;
+  display: block;
+  padding: 4px 8px;
+  height: 34px;
+  white-space: nowrap;
+}
+.overview-settings .table-audio {
+  gap: 8px 16px;
+}
+@media (min-width: 960px) {
+  .campaign-overview[open] {
+    width: min(1180px, 96vw);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .campaign-overview .overview-content {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) clamp(290px, 27vw, 340px);
+    padding: 0;
+    gap: 0;
+  }
+  .overview-report,
+  .overview-settings {
+    padding: clamp(10px, 1.6dvh, 20px) 16px;
+    overflow: auto;
+    scrollbar-width: thin;
+    gap: clamp(7px, 1.35dvh, 18px);
+  }
+  .overview-settings {
+    border-top: 0;
+    border-left: 1px solid #705234;
+    background: linear-gradient(160deg, #36251980, transparent);
+  }
+  .overview-settings h3 {
+    margin: 0;
+  }
+  .overview-settings .players-setting {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
 .current-plan {
   background: linear-gradient(90deg, #513218a8, #27180d44);
   border-left: 3px solid #e1aa59;

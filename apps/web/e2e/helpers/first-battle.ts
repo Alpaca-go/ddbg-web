@@ -15,6 +15,8 @@ export async function reachFirstBattle(page: Page) {
   await click("掷开局补给骰");
   const choice = page.getByTestId("dungeon-pending-choice");
   for (let step = 0; step < 100; step++) {
+    // 等整批骰子揭晓后再判断有哪些可用动作，避免把等待中的桌面当成流程停点。
+    await expect(page.getByTestId("dice-tray")).toBeHidden({ timeout: 15000 });
     if (await page.getByRole("button", { name: "查看战场部署", exact: true }).count()) break;
     if (await choice.count()) {
       const confirm = choice.getByRole("button", { name: /^确认前往 / });

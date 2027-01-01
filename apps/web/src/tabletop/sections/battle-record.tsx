@@ -12,7 +12,8 @@ export function useBattleFeedback(game: GameState | null) {
   const plan = useDungeonDisplay((s) => s.plan);
   const fast = useDungeonDisplay((s) => s.quickBattle || s.diceSpeed === "fast");
   const off = useDungeonDisplay((s) => s.diceSpeed === "off");
-  const [selected, select] = useState<GameEvent>();
+  const [selected, setSelected] = useState<GameEvent>();
+  useLayoutEffect(() => setSelected(undefined), [action]);
   const [expired, expire] = useState(action);
   useLayoutEffect(() => {
     if (!action || !("events" in action)) return;
@@ -59,7 +60,10 @@ export function useBattleFeedback(game: GameState | null) {
       current,
       fast,
       off,
-      select,
+      select(event: GameEvent | undefined) {
+        setSelected(event);
+        if (event) expire(action);
+      },
       impacts: fresh.flatMap((l) => l.impacts),
     };
   }, [action, lines, game, fast, off]);
@@ -103,6 +107,19 @@ export function BattleRecord({ feedback }: { feedback: BattleFeedback }) {
   useLayoutEffect(() => {
     if (!open || !selected) list.current?.scrollTo(0, 0);
   }, [lines, open, selected]);
+  useLayoutEffect(() => {
+    if (!selected) return;
+    const leave = (event: Event) => {
+      if (event.target instanceof Element && !event.target.closest(".battle-record"))
+        select(undefined);
+    };
+    document.addEventListener("pointerdown", leave, true);
+    document.addEventListener("focusin", leave, true);
+    return () => {
+      document.removeEventListener("pointerdown", leave, true);
+      document.removeEventListener("focusin", leave, true);
+    };
+  }, [selected, select]);
   return (
     <section
       className="battle-record"
@@ -126,7 +143,7 @@ export function BattleRecord({ feedback }: { feedback: BattleFeedback }) {
         onClick={() => (open ? close() : expand(true))}
       >
         <strong>战斗记录</strong>
-        <span>{badge}</span>
+        <span>{selected ? (selected.preview ? "回看预演" : "回看结算") : badge}</span>
         <b>{open ? "收起 ▾" : "展开 ▴"}</b>
       </button>
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">

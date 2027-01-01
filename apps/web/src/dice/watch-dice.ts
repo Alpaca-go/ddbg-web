@@ -18,11 +18,8 @@ export function watchDice(
             : []
           : s.dice;
       const rolls = (dice ?? []).filter((d) => !!d.battle === battle);
-      const hold =
-        rolls.length > 0 &&
-        (battle ||
-          rolls.some((r) => r.kind === "death") ||
-          s.events.some((e) => e.hamletRolls?.length || e.type === "resolveTested"));
+      // 按实际骰列决定是否保留桌面，避免新增判定漏掉等待时序。
+      const hold = rolls.length > 0;
       if (hold && !s.beforeRoll) {
         useDungeonStore.setState({ beforeRoll: prev });
       }

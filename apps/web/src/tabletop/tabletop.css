@@ -1145,6 +1145,26 @@
   margin-bottom: 0.35rem;
 }
 
+/* 出征准备没有战役档案，卡面和说明必须共用同一个实际高度。 */
+.tt-detail__body [data-asset-type="hero_stat"] .tt-detail__zoom-btn {
+  display: block;
+  height: auto;
+  padding: 0;
+}
+.tt-detail__body [data-asset-type="hero_stat"] .tt-detail__hero-stat {
+  display: grid;
+  height: auto;
+  max-height: none;
+  justify-items: center;
+  gap: 4px;
+}
+.tt-detail__body [data-asset-type="hero_stat"] img {
+  display: block;
+  width: 100%;
+  height: clamp(158px, 29dvh, 286px);
+  object-fit: contain;
+}
+
 .tt-detail__hero-stat,
 .tt-detail__room-img,
 .tt-detail__building-tile {

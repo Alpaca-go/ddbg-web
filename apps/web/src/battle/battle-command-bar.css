@@ -1374,6 +1374,24 @@
 }
 .tt-root--formal .tt-battle-actions .target-heading select {
   width: 5.8em;
+  display: block;
+  white-space: nowrap;
+}
+.area-choice-note {
+  display: block;
+  font-size: var(--ui-caption);
+  line-height: 1.2;
+  color: #efc281;
+}
+.tt-root--formal
+  :is(.target-choices, .tactical-pieces)
+  button[data-area-choice="replace"]:not(:hover, :focus-visible) {
+  opacity: 0.68;
+}
+.tt-root--formal :is(.target-choices, .tactical-pieces) button[data-area-choice="add"] {
+  box-shadow:
+    0 0 0 2px #ffdf94,
+    0 0 8px #d98b32;
 }
 .tt-root--formal .tt-battle-actions .target-heading .empty-cast {
   width: 6.75em;

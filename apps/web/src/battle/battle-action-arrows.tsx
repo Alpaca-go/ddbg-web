@@ -9,6 +9,7 @@ import { useArrowAnimation, type Drawing } from "./arrow-animation";
 import { ArrowRenderer } from "./arrow-renderer";
 
 type Props = ComponentPropsWithoutRef<"div"> & {
+  history?: import("./battle-feedback").BattleLine | undefined;
   edges: MovementEdge[];
   input: BoardInput;
   actorId: string | undefined;
@@ -23,7 +24,25 @@ type Action = {
   moves: { path: readonly string[]; selected: boolean; near: boolean }[];
 };
 
-function actionFor({ actorId: actor, input, focused, living, edges }: Props): Action | undefined {
+function actionFor({
+  actorId: actor,
+  input,
+  focused,
+  living,
+  edges,
+  history,
+}: Props): Action | undefined {
+  if (history) {
+    const trace = history.trace;
+    if (!trace) return;
+    return {
+      actor: trace.actor,
+      key: "history",
+      theme: trace.theme,
+      targets: trace.targets.map((id) => ({ id, preview: history.preview })),
+      moves: trace.path ? [{ path: trace.path, selected: true, near: false }] : [],
+    };
+  }
   if (!actor || input.hideArrows) return;
   const origin = input.path.at(-1);
   if (input.moving && origin) {
@@ -81,7 +100,7 @@ function measure(svg: SVGSVGElement, layout: Layout) {
     areas = new Map<string, Anchor>();
   const obstacles: Anchor[] = [];
   for (const el of board.querySelectorAll<HTMLElement>(
-    ".tactical-zone,.tactical-zone button,.piece-life,.piece-status,.piece-number,.zone-token,.zone-danger,.zone-plus",
+    ".tactical-zone,.tactical-zone button,.piece-life,.piece-status,.piece-number,.zone-token,.zone-danger,.zone-plus,[data-record-ghost]",
   )) {
     const box = el.getBoundingClientRect();
     if (!box.width || !box.height) continue;
@@ -92,13 +111,14 @@ function measure(svg: SVGSVGElement, layout: Layout) {
       y: (a.y + b.y) / 2,
       width: Math.abs(b.x - a.x),
       height: Math.abs(b.y - a.y),
-      round: !!el.dataset.unitId,
+      round: !!el.dataset.unitId || !!el.dataset.recordGhost,
     };
     if (el.dataset.area) {
       areas.set(el.dataset.area, zone);
       continue;
     }
-    if (el.dataset.unitId) units.set(el.dataset.unitId, zone);
+    if (el.dataset.unitId && !units.has(el.dataset.unitId)) units.set(el.dataset.unitId, zone);
+    if (el.dataset.recordGhost) units.set(el.dataset.recordGhost, zone);
     obstacles.push(zone);
   }
   const { width, height } = layout;
@@ -123,6 +143,15 @@ function draw(
   if (!source) return result;
   for (const { path, selected, near } of action.moves) {
     const route = movementRoute(field, areas, edges, path, source);
+    // 多步怪物定位可能只记录了起终点。用虚线连接，不补造中间格。
+    if (!route && key === "history") {
+      const id = path.at(-1)!;
+      const zone = areas.get(id);
+      const tree = zone && targetTree(source, [{ id, zone, preview: true }], field);
+      const branch = tree?.branches[0];
+      if (tree && branch)
+        result.push({ actor, theme, key, ...tree, dashes: [[0, branch.points.length - 1]] });
+    }
     if (route)
       result.push({
         actor,
@@ -172,7 +201,7 @@ const Surface = memo(
       const scene = measure(svg.current, layout);
       return scene ? draw(action, edges, scene) : [];
     }, [action, edges, layout]);
-    const frames = useArrowAnimation(build, quick);
+    const frames = useArrowAnimation(build, quick, action?.key === "history");
     const scale = arrowScale(layout.width, layout.height);
     return (
       <svg
@@ -191,14 +220,15 @@ const Surface = memo(
 );
 
 export function BattleActionArrows(props: Props) {
-  const { edges, input, actorId, living, focused, children, ...rest } = props;
+  const { edges, input, actorId, living, focused, children, history, ...rest } = props;
   const [layout, setLayout] = useState<Layout>();
   const ref = useCallback((board: HTMLDivElement | null) => observeZones(board, setLayout), []);
-  const action = actionFor({ edges, input, actorId, living, focused });
+  const action = actionFor({ edges, input, actorId, living, focused, history });
   // 只在实际绘制输入变化时测量棋盘，避免无关的提示栏更新重播动画。
   const revision = action
     ? JSON.stringify({
         action,
+        history: history && [...history.positions],
         edges: action.moves.length ? edges.map((e) => [e.key, e.teleport, e.via]) : [],
         positions: living.map((e) => [e.id, e.areaId]),
       })
@@ -207,7 +237,7 @@ export function BattleActionArrows(props: Props) {
     <div {...rest} ref={ref}>
       {layout && (
         <Surface
-          key={actorId}
+          key={history ? "history" : actorId}
           layout={layout}
           action={action}
           edges={edges}

@@ -109,6 +109,9 @@ it.each(["hamlet_event:p002", "hamlet_event:p005", "hamlet_event:p013"])(
     const cursor = r.state.dungeon!.cursor;
     const day = s.step({ type: "rollHamletCaretaker" });
     const next = day.state.dungeon!.hamlet!;
+    expect(day.events.flatMap((e) => e.caretakerRolls ?? [])).toHaveLength(
+      day.state.dungeon!.cursor - cursor,
+    );
     expect(next.phase).toBe("heroActions");
     expect(next.heroOrder).toEqual(["hero-0", "hero-1", "hero-2", "hero-3"]);
     expect(next.blockedBuildings).toHaveLength(id.endsWith("002") ? 0 : id.endsWith("013") ? 2 : 1);
@@ -154,6 +157,10 @@ it("建筑映射全部十面；General Repairs同建筑不同点数也重掷", (
   const fixture: GameState = { ...prepared, seed, dungeon: { ...prepared.dungeon!, cursor: 0 } };
   const r = applyCommand(fixture, { type: "rollHamletCaretaker" });
   expect(r.state.dungeon!.cursor).toBeGreaterThan(2);
+  const rng = createRng(seed);
+  expect(r.events.flatMap((e) => e.caretakerRolls ?? [])).toEqual(
+    Array.from({ length: r.state.dungeon!.cursor }, () => Math.floor(rng.next() * 10) + 1),
+  );
   expect(new Set(r.state.dungeon!.hamlet!.blockedBuildings).size).toBe(2);
   expect(applyCommand(fixture, { type: "rollHamletCaretaker" })).toEqual(r);
 });

@@ -377,6 +377,7 @@ export function rollHamletCaretaker(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
+        ...(rolls.length && { caretakerRolls: rolls }),
         message: `第${h.day}天：${h.noCaretaker ? "Busy Week不放置看守人、不掷骰" : `d10 ${rolls.join("→")}，封锁${blocked.join("、")}`}；等待${heroOrder[0]}的村庄行动`,
       },
     ],

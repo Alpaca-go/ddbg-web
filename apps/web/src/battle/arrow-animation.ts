@@ -88,7 +88,7 @@ export function transition(prev: Frame[], next: Drawing[], ms: number): Frame[] 
   return frames;
 }
 
-export function useArrowAnimation(build: () => Drawing[], quick: boolean) {
+export function useArrowAnimation(build: () => Drawing[], quick: boolean, still = false) {
   const [frames, set] = useState<Frame[]>([]);
   const current = useRef<Frame[]>([]);
   useLayoutEffect(() => {
@@ -107,6 +107,11 @@ export function useArrowAnimation(build: () => Drawing[], quick: boolean) {
     const start = performance.now();
     const factor = quick ? style.fastFactor : 1;
     const full = drawings.map((d) => ({ ...d, opacity: 1, settled: true }));
+    if (still) {
+      current.current = full;
+      set(full);
+      return;
+    }
     const repeat = drawings.some((d) => !d.ring);
     function schedule() {
       handle = requestAnimationFrame(tick);
@@ -162,6 +167,6 @@ export function useArrowAnimation(build: () => Drawing[], quick: boolean) {
       cancel();
       media.removeEventListener("change", restart);
     };
-  }, [build, quick]);
+  }, [build, quick, still]);
   return frames;
 }

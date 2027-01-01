@@ -199,6 +199,17 @@
     inset 0 0 0 3px #161009,
     inset 0 0 22px #ba6a2038;
 }
+@media (min-width: 960px) and (max-width: 1390px) {
+  .tt-root--detail-open .quest-pair:has(article:nth-child(2)) article {
+    grid-template-columns: minmax(0, 1fr) 78px;
+    column-gap: 6px;
+    padding-inline: 7px;
+  }
+  .tt-root--detail-open .quest-pair article .quest-art-inspect {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+}
 .tt-root--formal .quest-pair article > strong {
   padding: 4px 6px;
   font-size: 13px;

@@ -264,6 +264,10 @@ export function battleIntent(
       reason,
       distance,
       selected,
+      ...(max > 1 &&
+        ids.length &&
+        !selected &&
+        !reason && { areaChoice: same ? ("add" as const) : ("replace" as const) }),
       ...(!selected && !reason && !self && { nextTargets: next }),
       ...(!chosen &&
         !reason &&

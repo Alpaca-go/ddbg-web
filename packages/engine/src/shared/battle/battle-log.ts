@@ -57,10 +57,12 @@ function describe(before: BattleState, after: BattleState | undefined, ids: stri
     round: before.encounter?.round,
     units: Array.from(new Set(ids), (id) => {
       const e = unit(before, id);
+      const areaId = before.entities.find((u) => u.id === id)?.areaId;
       const number = monsters.findIndex((m) => m.id === id) + 1;
       return {
         id,
         hero: e?.hero,
+        ...(areaId && { areaId }),
         monsterCardId: e?.monsterCardId,
         number: number || undefined,
         from: life(before, id),

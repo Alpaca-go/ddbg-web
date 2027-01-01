@@ -3,6 +3,28 @@ import type { GameEvent, GameState } from "@ddbg/engine";
 import { throwsFor, faces } from "../../src/dice/throws";
 const read = (events: unknown[]) =>
   throwsFor({ type: "drawInitiative" }, events as GameEvent[], {} as GameState);
+it("按顺序展示看守人、额外封锁和重掷，免掷时不生成骰子", () => {
+  const event = { type: "dungeonUpdated", message: "" };
+  expect(read([{ ...event, caretakerRolls: [1, 2, 5] }]).map((r) => [r.title, r.values])).toEqual([
+    ["看守人判定", ["1"]],
+    ["额外封锁", ["2"]],
+    ["重复建筑 · 重掷", ["5"]],
+  ]);
+  expect(read([event])).toEqual([]);
+});
+it("奇物房判定直接使用守卫报告，强制守卫不掷骰", () => {
+  const guard = (roll: number | null, guarded: boolean) => ({
+    type: "dungeonUpdated",
+    message: "",
+    report: { kind: "guard", room: "F", roll, guarded },
+  });
+  expect(
+    read([guard(5, true), guard(6, false), guard(null, true)]).map((r) => [r.values, r.result]),
+  ).toEqual([
+    [["5"], "遭遇守卫"],
+    [["6"], "无人看守"],
+  ]);
+});
 it("多目标共用一次判定，固定选招、续接和未掷骰不播放", () => {
   const hit = {
     type: "heroSkillTargetsResolved",

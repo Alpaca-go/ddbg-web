@@ -154,6 +154,9 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
     await expect(line).toContainText("防护抵消 2");
     await line.click();
     await expect(table.locator("[data-record-focus]")).toHaveCount(3);
+    await expect(table).toHaveAttribute("data-history", "preview");
+    await expect(table.locator('[data-record-focus="attack"]')).toHaveCount(2);
+    await expect(arrow.locator(".arrow-tip")).toHaveCount(2);
     await shot("record");
     await click("收起战斗记录");
     await expect(arrow).toHaveCount(0);
@@ -161,11 +164,25 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
   const move = () => click("预览移动至 O5", "移至 O5 · 最后行动");
   await click(resolve);
   await dock.getByRole("tab", { name: "移动" }).click();
+  await click("前往 O5", "撤销路径");
+  await expect(dock).toContainText("已选 0/1 步");
+  await expect(dock).toContainText("剩余 2 行动");
+  await expect(record).not.toContainText("已撤销 回合开始");
   await click("前往 O5", "确认移动");
   await expect(dock.getByRole("tab", { name: "移动" })).toHaveAttribute("aria-selected", "true");
   await expect(dock).toContainText("已选 0/1 步");
   await click("撤销上一步");
   await dock.getByRole("tab", { name: "技能" }).click();
+  await click("1 · Bone Defender · 区域 O5");
+  await expect(dock).toContainText("同区多选");
+  await expect(button("3 · Brigand Bloodletter · 区域 O5")).toHaveAttribute(
+    "data-area-choice",
+    "add",
+  );
+  await click("3 · Brigand Bloodletter · 区域 O5", "取消选中");
+  await expect(dock).toContainText("选择目标 1/2");
+  await click("取消选中");
+  await expect(dock).toContainText("剩余 2 行动");
   await attack();
   await expect(page.getByLabel("上一步结算")).toContainText("共造成 8 点伤害");
   await click("日志");

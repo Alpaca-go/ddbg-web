@@ -135,6 +135,7 @@ export function DiceTray() {
       <span />
       <canvas />
       <strong />
+      <small>点击骰盘或按空格跳过</small>
     </div>
   );
 }

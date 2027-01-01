@@ -81,6 +81,8 @@ it("区分落空、防护、暴击与阵亡，阵亡时仍保留原格", () => {
   const [line] = battleLines(game, rows);
   expect(line?.impacts.map((p) => p.tone)).toEqual(["miss", "crit", "block", "death"]);
   expect(line?.impacts.at(-1)).toMatchObject({ id: "m2", area: "a" });
+  expect(line?.trace).toEqual({ actor: "h0", theme: "attack", targets: ["m", "m2"] });
+  expect(line?.positions.get("m2")).toBe("a");
   expect(line?.detail).toContain("防护抵消 3");
 });
 it("满血治疗量按实际生命变化展示，战斗开始后不混入旧房间记录", () => {
@@ -103,6 +105,7 @@ it("满血治疗量按实际生命变化展示，战斗开始后不混入旧房�
   expect(lines[1]?.impacts).toEqual([
     expect.objectContaining({ id: "h0", tone: "heal", text: "暴击治疗 +0" }),
   ]);
+  expect(lines[1]?.trace).toEqual({ actor: "h0", theme: "support", targets: ["h0"] });
 });
 it("状态新增和解除独立于生命，回合数递减不报解除", () => {
   const before = {

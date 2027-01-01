@@ -12,6 +12,7 @@ export { restoreQuest } from "./save/quest-save-runtime";
 /** 出征和读档共用此入口。版图脚本尚未到达时，战役和存档操作已可用。 */
 export function CampaignSession({ sandbox = false }: { sandbox?: boolean }) {
   const session = useDungeonStore((s) => s.session);
+  const rolling = useDungeonStore((s) => !!s.beforeRoll && !s.beforeRoll.game.battle);
   useEffect(() => (sandbox ? undefined : watchAutosaves()), [sandbox, session]);
   const [board, setBoard] = useState<typeof import("./dungeon-sandbox") | "failed" | null>(null);
   const [savingSession, setSavingSession] = useState<number>();
@@ -41,7 +42,9 @@ export function CampaignSession({ sandbox = false }: { sandbox?: boolean }) {
     >
       {board && board !== "failed" && savingSession !== session ? (
         <>
-          <board.DungeonSandbox formal />
+          <div style={{ display: "contents" }} inert={rolling}>
+            <board.DungeonSandbox formal />
+          </div>
           <DiceTray key={session} />
         </>
       ) : (

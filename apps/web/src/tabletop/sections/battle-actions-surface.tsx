@@ -32,6 +32,7 @@ export function BattleActionsSurface({
   actions,
   supplies,
   caption,
+  draftUndo,
   concluding,
   children,
 }: {
@@ -54,6 +55,7 @@ export function BattleActionsSurface({
   readonly actions: number | undefined;
   readonly supplies: number;
   readonly caption: string;
+  readonly draftUndo?: { label: string; undo: () => void } | undefined;
   readonly concluding?: boolean;
   readonly children: ReactNode;
 }) {
@@ -112,15 +114,19 @@ export function BattleActionsSurface({
               <span className="remaining-actions">剩余 {actions} 行动</span>
             )}
           </strong>
-          {ui.undoAction ? (
+          {draftUndo || ui.undoAction ? (
             <button
               type="button"
               className="plan-undo"
-              aria-label="撤销上一步"
-              title="撤销上一步，恢复行动、位置和资源"
-              onClick={ui.undoAction}
+              aria-label={draftUndo?.label ?? "撤销上一步"}
+              title={
+                draftUndo
+                  ? draftUndo.label + " · 保留已预演的步骤"
+                  : "撤销上一步，恢复行动、位置和资源"
+              }
+              onClick={draftUndo?.undo ?? ui.undoAction}
             >
-              ↶ 撤销
+              ↶ {draftUndo?.label ?? "撤销"}
             </button>
           ) : (
             actions !== undefined && (

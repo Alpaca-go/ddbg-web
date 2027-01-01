@@ -166,6 +166,7 @@ export function SkillAim({
             <option value="">{candidates.length > 2 ? "全部 " + candidates.length : "列表"}</option>
             {candidates.map((e) => (
               <option key={e.id} value={e.id}>
+                {options.get(e.id)?.areaChoice === "replace" && "切换区域 · 替换 "}
                 {options.get(e.id)?.selected ? "取消 " : ""}
                 {name(e.id)} · {e.areaId}
                 {e.side === "hero" && e.life !== undefined
@@ -193,6 +194,18 @@ export function SkillAim({
           </select>
         )}
       </div>
+      {max > 1 && !aim.empty && !self && (
+        <small role="status" className="area-choice-note">
+          同区多选 ·{" "}
+          {selected
+            ? candidates.some((e) => options.get(e.id)?.areaChoice === "replace")
+              ? "切换区域将替换已选目标"
+              : canAdd
+                ? "亮框可追加"
+                : "可确认施放"
+            : "每次只能选择一个区域"}
+        </small>
+      )}
       {candidates.length > 0 && (
         <div
           className="target-choices"
@@ -210,7 +223,13 @@ export function SkillAim({
                 key={e.id}
                 aria-pressed={!!pick.selected}
                 aria-label={"选择目标 · " + title}
-                title={title + " · 区域 " + e.areaId}
+                data-area-choice={pick.areaChoice}
+                title={
+                  title +
+                  " · 区域 " +
+                  e.areaId +
+                  (pick.areaChoice === "replace" ? " · 切换区域将替换已选目标" : "")
+                }
                 onMouseEnter={() => onPreview?.(e.id)}
                 onMouseLeave={() => onPreview?.()}
                 onFocus={() => onPreview?.(e.id)}

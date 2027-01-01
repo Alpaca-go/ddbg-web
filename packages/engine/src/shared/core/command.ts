@@ -562,6 +562,8 @@ type BaseCommand =
 
 export type GameEvent = RuleEvent & {
   readonly hamletRolls?: readonly { heroId: string; roll: number; cardId?: string | undefined }[];
+  /** 按实际顺序记录看守人、额外封锁与重复建筑重掷。 */
+  readonly caretakerRolls?: readonly number[];
   /** 已揭示的探索骰结算，供即时显示与读档回放。 */
   readonly explorationStep?: import("../dungeon/exploration-log").ExplorationStep;
   readonly trapCheck?: { roll: number; outcome: "hit" | "crit" | "miss" | "cancelled" };

@@ -98,6 +98,7 @@ export function BattleView({
   const shortcuts = useBattleShortcuts((s) => s.enabled);
   const [selectedLayout, setSelectedLayout] = useState<SandboxLayout>("basic");
   const [skillId, setSkillId] = useState<string | null>("");
+  const [pickedSkill, setPickedSkill] = useState(false);
   const [targetId, setTargetId] = useState("soldier");
   const [targetAreaId, setTargetAreaId] = useState("");
   const [emptyAreaMode, setEmptyAreaMode] = useState(false);
@@ -120,6 +121,7 @@ export function BattleView({
       action && "events" in action ? unitChanges(previousGame.battle, game.battle) : undefined,
     );
     setPreviousGame(game);
+    setPickedSkill(false);
     if (game.battle?.monsterAction?.targetId !== previousGame.battle?.monsterAction?.targetId)
       setProvisionTargetId("");
     setAim({ ids: [] });
@@ -538,11 +540,13 @@ export function BattleView({
     setPath([]);
   }, [tab, hasAim]);
   const pickSkill = useCallback((id: string) => {
+    setPickedSkill(true);
     setSkillId(id);
     setAim({ ids: [] });
     setSelection({ context: "", ids: [] });
   }, []);
   const changeTab = (tab: BattleTab) => {
+    setPickedSkill(false);
     setAim({ ids: [] });
     setPath([]);
     setTab({ game, tab });
@@ -1072,6 +1076,17 @@ export function BattleView({
           onSelectEntity={formalUi?.selectBattleEntity}
         />
         <BattleActionsSurface
+          draftUndo={
+            !heroTurn
+              ? undefined
+              : tab === "move" && path.length
+                ? { label: "撤销路径", undo: () => setPath(path.slice(0, -1)) }
+                : tab === "skills" && hasAim
+                  ? { label: "取消选中", undo: () => setAim({ ids: aim.ids.slice(0, -1) }) }
+                  : tab === "skills" && pickedSkill && skill
+                    ? { label: "取消技能", undo: cancel }
+                    : undefined
+          }
           primary={primary}
           skillDetails={
             formal &&
@@ -1399,20 +1414,34 @@ export function BattleView({
                 key={pending.id}
               >
                 <legend className={startOption ? "sr-only" : undefined}>
-                  待选决策 ·{" "}
-                  {pending.actorId
-                    ? actorName(pending.actorId)
-                    : provisionWindow && actor
-                      ? actorName(actor.id)
-                      : "当前玩家"}
+                  {formal && battle.pending?.type === "shuffleArea" && shuffled ? (
+                    "强制位移 · " + actorName(shuffled.entityId)
+                  ) : (
+                    <>
+                      待选决策 ·{" "}
+                      {pending.actorId
+                        ? actorName(pending.actorId)
+                        : provisionWindow && actor
+                          ? actorName(actor.id)
+                          : "当前玩家"}
+                    </>
+                  )}
                 </legend>
                 {(!formal || !provisionWindow) && (
                   <p>{playerText(game, pending.prompt, actorName)}</p>
                 )}
                 {battle.pending?.type === "shuffleArea" && shuffled && (
                   <p>
-                    被位移：{actorName(shuffled.entityId)} · 当前区域{" "}
-                    {battle.entities.find((e) => e.id === shuffled.entityId)?.areaId}
+                    {formal
+                      ? pending.actorId &&
+                        "由" +
+                          (formalUi?.owners?.get(pending.actorId)
+                            ? formalUi.owners.get(pending.actorId) + " · "
+                            : "") +
+                          actorName(pending.actorId) +
+                          "选择落点 · "
+                      : "被位移：" + actorName(shuffled.entityId) + " · "}
+                    当前区域 {battle.entities.find((e) => e.id === shuffled.entityId)?.areaId}
                     {battle.pending.path.length > 0 &&
                       ` · 已选路径 ${battle.pending.path.join(" → ")}`}
                   </p>

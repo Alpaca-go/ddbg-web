@@ -112,6 +112,12 @@ test("四席战斗记录区分位移待选、击杀回退、重新提交和暴�
   await expect(record.locator("button").filter({ hasText: "Stunning Blow" })).toHaveCount(1);
   await expect(record).toContainText("S8 → S11");
   await expect(record).not.toContainText("预演");
+  await record.locator("button").filter({ hasText: "Stunning Blow" }).click();
+  await expect(
+    page.locator('.tactical-overlay[data-history="live"] [data-record-ghost]'),
+  ).toHaveCount(1);
+  await expect(page.locator('.tactical-overlay[data-history="live"] .arrow-tip')).toHaveCount(1);
+  await expect(impacts.locator("[data-impact]")).toHaveCount(0);
   await shot("history");
   await press("收起战斗记录", start);
   await page.getByRole("tab", { name: "移动", exact: true }).click();
@@ -174,18 +180,26 @@ test("营火、补给兑换、村庄美德与铁匠强化保留本次结果，�
         .click({ timeout: 25000 });
   };
   await page.goto("/?seed=687770518");
+  const tray = page.getByTestId("dice-tray");
+  await press("分配同屏玩家", "4 人", "确认分配", "前往出征准备", "抽取首趟任务");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.getByTestId("tabletop-hero-row-hero-0").click();
+  const detail = page.getByTestId("tabletop-detail-hero");
+  await expect(detail.locator("img").first()).toBeVisible();
+  const image = await detail.locator("img").first().boundingBox();
+  expect(image!.y + image!.height).toBeLessThanOrEqual(
+    (await detail.getByTestId("tabletop-detail-wounds").boundingBox())!.y,
+  );
+  await shot("prep");
+  await press("关闭详情", "Dem Bones I", "进入地牢", "抽取迫近威胁", "掷开局补给骰");
+  await expect(tray).toContainText("补给骰");
+  await expect(page.locator(".tt-root")).not.toContainText("确认前往 F");
+  await tray.click();
+  await press("确认前往 F", "掷探索骰并开始结算");
+  await expect(tray).toContainText("探索骰");
+  await expect(page.getByTestId("dungeon-rolls")).toHaveCount(0);
+  await page.keyboard.press("Space");
   await press(
-    "分配同屏玩家",
-    "4 人",
-    "确认分配",
-    "前往出征准备",
-    "抽取首趟任务",
-    "Dem Bones I",
-    "进入地牢",
-    "抽取迫近威胁",
-    "掷开局补给骰",
-    "确认前往 F",
-    "掷探索骰并开始结算",
     /一起结算本人的/,
     /^承受危险/,
     /^承受危险/,
@@ -197,10 +211,15 @@ test("营火、补给兑换、村庄美德与铁匠强化保留本次结果，�
     /^接受陷阱攻击/,
   );
   expect(audio).toHaveLength(0);
+  await expect(tray).toContainText("陷阱判定");
+  await expect(page.locator(".journey-recap")).toHaveCount(0);
+  await expect(page.getByTestId("table-moment")).toHaveCount(0);
+  await expect(tray).toBeHidden();
   await press("战役概览");
   const dialog = page.getByRole("dialog", { name: "战役概览" });
   await dialog.getByLabel("操作音效").check();
   await dialog.getByLabel("环境声").check();
+  await expect(dialog.getByRole("checkbox", { name: /战斗快捷键/ })).toBeInViewport({ ratio: 1 });
   await expect.poll(() => audio.some((u) => u.endsWith("/cellar.wav"))).toBe(true);
   await shot("audio");
   await page.keyboard.press("Escape");
@@ -222,7 +241,11 @@ test("营火、补给兑换、村庄美德与铁匠强化保留本次结果，�
   await expect(page.locator(".town-winners")).toContainText("修女 7 点 · Courageous");
   await expect(page.getByTestId("tabletop-hero-row-hero-3")).toContainText("美德");
   await shot("village");
-  await press("开始首日看守人", "铁匠 I 可访问", /^铁匠 I：Smite/);
+  await press("开始首日看守人");
+  await expect(tray).toContainText("看守人判定");
+  await expect(page.locator(".town-workbench")).not.toContainText("今日封锁");
+  await page.keyboard.press("Space");
+  await press("铁匠 I 可访问", /^铁匠 I：Smite/);
   await expect(cue).toContainText("Smite II");
   await expect(page.locator(".skill-boost")).toHaveText("II");
   await expect.poll(() => audio.some((u) => u.endsWith("/coin.wav"))).toBe(true);

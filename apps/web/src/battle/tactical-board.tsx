@@ -33,6 +33,7 @@ import type { Aim } from "./battle-intent";
 type Area = BattleState["areas"][number];
 type Entity = BattleState["entities"][number];
 export type Pick = {
+  areaChoice?: "add" | "replace";
   nextTargets?: readonly string[];
   emptyCast?: boolean;
   reason?: string | undefined;
@@ -112,6 +113,24 @@ export function TacticalBoard({
 
   const actor = battle.entities.find((e) => e.id === actorId);
   const living = battle.entities.filter((e) => !e.dead);
+  const history = feedback?.selected;
+  const ghosts = history
+    ? [...history.positions].filter(
+        ([id, area]) =>
+          history.ids.includes(id) && !living.some((e) => e.id === id && e.areaId === area),
+      )
+    : [];
+  const recordFocus = (id: string) => {
+    if (!history?.ids.includes(id)) return;
+    if (history.trace?.actor === id) return "actor";
+    if (history.trace?.targets.includes(id)) return history.trace.theme;
+    const impacts = history.impacts.filter((p) => p.id === id);
+    return impacts.some((p) => p.tone === "heal" || p.tone === "relief")
+      ? "support"
+      : impacts.length
+        ? "attack"
+        : "actor";
+  };
   const areaPieces = new Set(living.filter(isAbsoluteNothingnessEntity));
   const roster = rosterUnits(battle.entities);
   const group = (side: Entity["side"]) => roster.filter((e) => e.side === side);
@@ -202,6 +221,9 @@ export function TacticalBoard({
     <BattleActionArrows
       key={map.room ?? battle.areas.map((a) => a.id).join("/")}
       edges={map.edges}
+      history={history}
+      data-history={history ? (history.preview ? "preview" : "live") : undefined}
+      data-still={feedback?.off}
       input={input}
       actorId={actor?.dead ? undefined : actorId}
       living={living}
@@ -239,7 +261,11 @@ export function TacticalBoard({
             data-portal={a.teleporter}
             data-crowded={occupants.length > 4 && !map.strips?.includes(a.id)}
             data-area={a.id}
-            data-record-area={feedback?.selected?.impacts.some((p) => p.area === a.id) || undefined}
+            data-record-area={
+              history?.impacts.some((p) => p.area === a.id) ||
+              history?.trace?.path?.includes(a.id) ||
+              undefined
+            }
             className="tactical-zone"
             style={{ left: x + "%", top: y + "%" }}
             data-lit={active.id === a.id}
@@ -298,13 +324,16 @@ export function TacticalBoard({
                     {...withFocus(a.id, e.id)}
                     className={e.side}
                     data-unit-id={e.id}
-                    data-record-focus={feedback?.selected?.ids.includes(e.id) || undefined}
+                    data-record-focus={
+                      ghosts.some(([id]) => id === e.id) ? undefined : recordFocus(e.id)
+                    }
                     data-area-piece={areaPieces.has(e) || undefined}
                     data-testid={"area-occupant-" + e.id}
                     {...boardKeys.item(e.id)}
                     data-actor={e.id === actorId}
                     data-threatened={threatened(e.id)}
                     data-pick={tone(input.entity(e.id))}
+                    data-area-choice={input.entity(e.id).areaChoice}
                     aria-label={`${name(e)} · 区域 ${a.id}`}
                     aria-pressed={input.entity(e.id).selected}
                     aria-description={
@@ -313,6 +342,11 @@ export function TacticalBoard({
                     }
                     title={[
                       name(e),
+                      input.entity(e.id).areaChoice === "replace"
+                        ? "切换区域将替换已选目标"
+                        : input.entity(e.id).areaChoice === "add"
+                          ? "同区追加目标"
+                          : "",
                       areaPieces.has(e)
                         ? "占 1 格 · 不能选为技能目标"
                         : "生命 " + vitality(e, battle).text,
@@ -337,6 +371,24 @@ export function TacticalBoard({
                     </span>
                   </button>
                 ))}
+              </div>
+            )}
+            {ghosts.some(([, area]) => area === a.id) && (
+              <div
+                className="record-ghosts"
+                data-left={x > 58 || (x > 20 && occupants[0]?.id === history?.trace?.actor)}
+                aria-hidden="true"
+              >
+                {ghosts
+                  .filter(([, area]) => area === a.id)
+                  .map(([id]) => {
+                    const unit = battle.entities.find((e) => e.id === id);
+                    return (
+                      <span key={id} data-record-ghost={id} data-record-focus={recordFocus(id)}>
+                        {unit ? <TokenFace e={unit} fallback={badge(unit)} /> : "×"}
+                      </span>
+                    );
+                  })}
               </div>
             )}
           </div>
