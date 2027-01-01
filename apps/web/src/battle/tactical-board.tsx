@@ -1,4 +1,6 @@
 import { BattleDiceOverlay } from "./battle-dice";
+import { BattleImpacts } from "./battle-impacts";
+import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
 import { useDisclosureDismiss } from "../shared/use-disclosure-dismiss";
 import { IncomingAttack, PartyImpact } from "./incoming-attack";
 import type { monsterForecast } from "@ddbg/engine";
@@ -95,6 +97,7 @@ export function TacticalBoard({
   renderEffects: (area: Area) => ReactNode;
 }) {
   const roomInfo = useDisclosureDismiss();
+  const feedback = useTabletopFormalUi()?.feedback;
   const zoneInfo = useDisclosureDismiss();
   const [collapse, fold] = useState(false);
   const [rosterView, showRoster] = useState<BattleState>();
@@ -232,6 +235,7 @@ export function TacticalBoard({
             data-portal={a.teleporter}
             data-crowded={occupants.length > 4 && !map.strips?.includes(a.id)}
             data-area={a.id}
+            data-record-area={feedback?.selected?.impacts.some((p) => p.area === a.id) || undefined}
             className="tactical-zone"
             style={{ left: x + "%", top: y + "%" }}
             data-lit={active.id === a.id}
@@ -283,6 +287,7 @@ export function TacticalBoard({
                     {...withFocus(a.id, e.id)}
                     className={e.side}
                     data-unit-id={e.id}
+                    data-record-focus={feedback?.selected?.ids.includes(e.id) || undefined}
                     data-area-piece={areaPieces.has(e) || undefined}
                     data-testid={"area-occupant-" + e.id}
                     {...boardKeys.item(e.id)}
@@ -324,6 +329,7 @@ export function TacticalBoard({
           </div>
         );
       })}
+      {feedback && <BattleImpacts feedback={feedback} battle={battle} />}
       <BattleDiceOverlay />
     </BattleActionArrows>
   );

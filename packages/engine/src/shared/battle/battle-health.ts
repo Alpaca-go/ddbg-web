@@ -7,6 +7,17 @@ import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { resolveSkillHeroHealth } from "../../core/heroes/hero-skill-health";
 import { triggerBattlePassive } from "./battle-passive";
 
+/** 只修饰发出的事件。不向位移续接、存档或命令写入展示字段。 */
+export function attackEvent(
+  event: GameEvent,
+  effects: SkillEffectsResolution["healthEffects"],
+): GameEvent {
+  const protectionSaved = effects.flatMap((e) =>
+    e.protectedAmount ? [{ id: e.entityId, amount: e.protectedAmount }] : [],
+  );
+  return protectionSaved.length ? { ...event, protectionSaved } : event;
+}
+
 /** 生命以原实体和有序效果结算，不从净伤口差倒推。 */
 export function applySkillHealth(
   battle: BattleState,

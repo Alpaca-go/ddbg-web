@@ -22,7 +22,7 @@ import type {
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
 import { coveSeaWatersAccuracyPenalty } from "../../cove/rooms/room-speed";
 import { applyCoveEchoEntityDelta } from "../../cove/rooms/cove-09-temple-of-the-deep-one-battle";
-import { applySkillHealth } from "./battle-health";
+import { applySkillHealth, attackEvent } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
 import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
@@ -322,7 +322,7 @@ export function resolveHeroSkillAction(
           : null,
       },
     },
-    events: [skillEvent, ...settled.events],
+    events: [attackEvent(skillEvent, effects.healthEffects), ...settled.events],
   };
   const chained = chainGestatingHeartIchorAfterHeroSkill(
     chainSwinePrinceIEnragedDestructionAfterHeroSkill(result, battle.entities, actor.id),

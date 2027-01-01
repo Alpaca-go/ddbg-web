@@ -4,9 +4,10 @@ import { useDungeonDisplay } from "../../dungeon-sandbox/store";
 import { heroSkillTitle, playerEvent } from "../../dungeon-sandbox/player-event";
 import { partyName } from "../../shared/hero-name";
 import { TokenFace } from "../../battle/battle-insight";
+import { useTabletopFormalUi } from "../tabletop-formal-ui-context";
 import "./turn-review.css";
 
-function stepName(command: Command) {
+export function stepName(command: Command) {
   switch (command.type) {
     case "playHeroSkill":
     case "playHeroSkillEmptyArea":
@@ -30,6 +31,7 @@ function stepName(command: Command) {
 }
 
 export function TurnReview() {
+  const feedback = useTabletopFormalUi()?.feedback;
   const { plan, game, undoAction, commitTurn } = useDungeonDisplay((s) => s);
   const root = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
@@ -56,13 +58,20 @@ export function TurnReview() {
       <ol>
         {plan.steps.map((step, i) => {
           const label = stepName(step.commands.at(-1)!);
-          const detail = step.events
-            .filter(
-              (e) =>
-                e.type !== "turnEnded" && e.type !== "roundStarted" && e.type !== "battleFinished",
-            )
-            .map((e) => playerEvent(step.game, e))
-            .filter(Boolean);
+          const result = feedback?.lines.find(
+            (line) => line.preview && step.events.includes(line.source),
+          );
+          const detail = result
+            ? [result.detail]
+            : step.events
+                .filter(
+                  (e) =>
+                    e.type !== "turnEnded" &&
+                    e.type !== "roundStarted" &&
+                    e.type !== "battleFinished",
+                )
+                .map((e) => playerEvent(step.game, e))
+                .filter(Boolean);
           return (
             <li key={i}>
               <b>{label}</b>

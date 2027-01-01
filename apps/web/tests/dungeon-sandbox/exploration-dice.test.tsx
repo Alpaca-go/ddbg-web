@@ -55,6 +55,18 @@ function state(
   };
   return { game, choice };
 }
+it("同类危险没有普通工具时标明缺少，不能显示可用", () => {
+  const { game } = state("rubble");
+  const dungeon = game.dungeon!;
+  const empty = {
+    ...game,
+    dungeon: { ...dungeon, explorationSetup: { ...dungeon.explorationSetup!, provisions: [] } },
+  };
+  const html = renderToStaticMarkup(<ExplorationRolls game={empty} />);
+  expect(html).toContain("缺少工具");
+  expect(html).not.toContain("可用工具");
+  expect(renderToStaticMarkup(<ExplorationRolls game={game} />)).toContain("可用工具");
+});
 it("八颗骰按英雄列出，只有当前英雄未处理的可选骰可以点击", () => {
   const { game } = state();
   const choice = {

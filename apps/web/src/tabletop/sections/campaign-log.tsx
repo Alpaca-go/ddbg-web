@@ -1,4 +1,5 @@
 import { heroName } from "../../shared/hero-name";
+import { useTabletopFormalUi } from "../tabletop-formal-ui-context";
 import { useMemo, useRef, useState } from "react";
 import type { GameEvent } from "@ddbg/engine";
 
@@ -63,6 +64,7 @@ export function CampaignLog({
   load: HistoryLoader | undefined;
 }) {
   const [query, setQuery] = useState("");
+  const pending = useTabletopFormalUi()?.feedback?.lines.filter((line) => line.preview);
   const [section, selectSection] = useState("");
   const [major, setMajor] = useState(false);
   const [hero, selectHero] = useState("");
@@ -339,6 +341,14 @@ export function CampaignLog({
                   </button>
                 )}
               </div>
+            )}
+            {!filtered && !all && !!pending?.length && (
+              <section className="record-pending" aria-label="待提交的战斗预演">
+                <strong>本回合预演 · 未计入正式记录</strong>
+                {pending.map((line, i) => (
+                  <p key={i}>{line.detail}</p>
+                ))}
+              </section>
             )}
             {all && <p>仅回放已执行的命令，不含被拒绝的操作。</p>}
             {active?.state === "failed" && <p role="alert">{active.message}</p>}

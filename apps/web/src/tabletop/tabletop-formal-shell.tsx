@@ -24,6 +24,7 @@ import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { useDungeonStore, useDungeonDisplay } from "../dungeon-sandbox/store";
 import { boardGame } from "../dungeon-sandbox/round-plan";
 import { TurnReview } from "./sections/turn-review";
+import { BattleRecord, useBattleFeedback } from "./sections/battle-record";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
 import {
   adaptGameStateToTabletopWorld,
@@ -297,12 +298,16 @@ export function TabletopFormalShell({
   const revealedInitiative = useDungeonDisplay((s) => s.revealedInitiative);
   const storeEvents = useDungeonDisplay((s) => (s.eventLog.length ? s.eventLog : s.events));
   const canReplay = useDungeonDisplay((s) => !!s.questStart);
+  const feedback = useBattleFeedback(flowPhase === "battle" ? engineGame : null);
+  const session = useDungeonDisplay((s) => s.session);
+  const rolling = useDungeonStore((s) => !!s.beforeRoll);
 
   const decisionActor = review
     ? turnPlan?.actorId
     : (engineGame && responsibleHero(engineGame)) || undefined;
   const formalUiApi = useMemo(
     () => ({
+      feedback,
       partyClick,
       roundOrder,
       turnReview: review,
@@ -324,6 +329,7 @@ export function TabletopFormalShell({
       conditions: journal.conditions,
     }),
     [
+      feedback,
       roundOrder,
       review,
       undoAction,
@@ -475,7 +481,10 @@ export function TabletopFormalShell({
         )}
 
         {flowPhase === "battle" && engineGame?.battle && (
-          <HeroStanceTrack battle={engineGame.battle} onSelectHero={selectHero} />
+          <div className="battle-left-middle">
+            <HeroStanceTrack battle={engineGame.battle} onSelectHero={selectHero} />
+            {feedback && <BattleRecord key={session} feedback={feedback} />}
+          </div>
         )}
 
         <FormalCenter flowPhase={flowPhase}>{children}</FormalCenter>
@@ -556,6 +565,7 @@ export function TabletopFormalShell({
           <section
             className="tt-dock tt-dock--formal-battle"
             aria-label="战斗操作"
+            aria-busy={rolling}
             data-testid="tabletop-action-dock"
           >
             {review && <TurnReview />}

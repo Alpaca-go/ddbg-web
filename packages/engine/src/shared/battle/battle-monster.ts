@@ -26,7 +26,7 @@ import {
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { isInvokingMonster } from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import { rejectBattleCommand, writeResolution, skillTargetView, type BattleEntity } from "./battle";
-import { applySkillHealth } from "./battle-health";
+import { applySkillHealth, attackEvent } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { monsterAttackContexts } from "./monster-forecast";
 import { playMonsterSkillTargets } from "./battle-monster-targets";
@@ -462,7 +462,7 @@ export function resolveMonsterSkillAction(
           : null,
       },
     },
-    events: [event, ...pressure.events, ...statuses.events],
+    events: [attackEvent(event, healthEffects), ...pressure.events, ...statuses.events],
   };
   const roomApplied = withToxicMushrooms(state, applied, command.toxicMushrooms, actor.id, [
     attackResolution,

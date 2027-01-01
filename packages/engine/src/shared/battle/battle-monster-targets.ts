@@ -5,7 +5,7 @@ import { withToxicMushrooms } from "../../weald/rooms/weald-01-fungal-spores-bat
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { rejectBattleCommand, writeResolution } from "./battle";
 import type { BattleEntity } from "./battle";
-import { applySkillHealth } from "./battle-health";
+import { applySkillHealth, attackEvent } from "./battle-health";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import {
   multiTargetHealthEffects,
@@ -287,7 +287,7 @@ export function playMonsterSkillTargets(
         shuffleContinuation: intents.length ? continuation : null,
       },
     },
-    events: [event, ...pressure.events, ...statuses.events],
+    events: [attackEvent(event, healthEffects), ...pressure.events, ...statuses.events],
   };
   const roomApplied = withToxicMushrooms(
     state,

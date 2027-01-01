@@ -3,7 +3,7 @@ import { passiveStress } from "../core/passive";
 import { beginDamageStoneWindow, damageStoneHealthEffects } from "./battle-damage-stone";
 import { distance, rejectBattleCommand, skillTargetView, writeResolution } from "./battle";
 import { healingForbidden, healingForbiddenMessage } from "./battle-healing";
-import { applySkillHealth } from "./battle-health";
+import { applySkillHealth, attackEvent } from "./battle-health";
 import { cancelSkillAfterRoll } from "./battle-skill-cancellation";
 import { applyBattleSkillStatuses } from "./battle-skill-status";
 import { finishHeroSkillStatuses } from "./battle-hero-light";
@@ -361,7 +361,7 @@ export function resolveHeroSkillTargets(
         shuffleContinuation: intents.length ? continuation : null,
       },
     },
-    events: [event, ...settled.events],
+    events: [attackEvent(event, healthEffects), ...settled.events],
   };
   const chained = chainGestatingHeartIchorAfterHeroSkill(
     chainSwinePrinceIEnragedDestructionAfterHeroSkill(echoedResult, battle.entities, actor.id),

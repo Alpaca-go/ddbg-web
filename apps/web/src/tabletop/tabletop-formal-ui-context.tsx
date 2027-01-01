@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { CampaignJournal } from "@ddbg/engine";
 
 export type TabletopFormalUiApi = {
+  readonly feedback?: import("./sections/battle-record").BattleFeedback | undefined;
   readonly roundOrder?: boolean;
   readonly turnReview?: boolean;
   readonly undoAction?: (() => void) | undefined;

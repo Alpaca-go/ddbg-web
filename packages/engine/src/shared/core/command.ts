@@ -269,7 +269,7 @@ import type { EncounterCommand, EncounterEvent } from "../dungeon/encounter";
 import type { PlayMonsterSkillCommand } from "../battle/battle-monster";
 import { prepareMonsterAction } from "../battle/battle-monster-action";
 import { autoMonsterTurn } from "../battle/battle-monster-auto";
-import type { BattleLog } from "../battle/battle-log";
+import type { BattleLog, BattleStepLog } from "../battle/battle-log";
 import type { AutoMonsterTurnCommand } from "../battle/battle-monster-auto";
 import { moveInvokingMonster } from "../../core/rooms/ruins-08-invocation-chamber-battle";
 import { moveMonsterToRange } from "../battle/battle-monster-movement";
@@ -562,6 +562,9 @@ type BaseCommand =
 
 export type GameEvent = RuleEvent & {
   readonly battleLog?: BattleLog;
+  /** 仅供日志与回放。按命令归组，只附在本次结算的第一条事件上。 */
+  readonly battleStep?: BattleStepLog;
+  readonly protectionSaved?: readonly { id: string; amount: number }[];
   readonly heroNames?: Readonly<Record<string, string>>;
   readonly detail?: string;
 };

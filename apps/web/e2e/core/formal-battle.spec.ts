@@ -354,6 +354,8 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
   };
   const finishBattle = async () => {
     for (let step = 0; step < 240; step++) {
+      // 先前的操作面板在整批战斗骰淡出前仍可见，不能把它当作下一次决定。
+      await expect(dock).toHaveAttribute("aria-busy", "false");
       if (!sawLastRound && (await order.locator(".initiative-warning").isVisible())) {
         await expect(order).toContainText("最后一轮 · 未胜将撤退");
         await expect(order.locator('[aria-current="step"]')).toHaveText("4");

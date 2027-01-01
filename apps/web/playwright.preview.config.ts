@@ -14,6 +14,7 @@ export default defineConfig({
     "core/expedition-decisions.spec.ts",
     "core/player-friction.spec.ts",
     "core/formal-battle.spec.ts",
+    "core/battle-feedback.spec.ts",
   ],
   workers: 1,
   use: { ...base.use, baseURL: "http://127.0.0.1:8081" },

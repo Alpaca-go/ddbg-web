@@ -39,7 +39,10 @@ async function reachDeployment(page: Page, info: TestInfo) {
   await page.keyboard.press("Escape");
   const before = await dice.boundingBox();
   await shot("same-face");
+  const pay = button(/^用 1 份食物/);
+  const payTop = (await pay.boundingBox())!.y;
   await click(/^用 1 份食物/);
+  expect((await pay.boundingBox())!.y).toBeCloseTo(payTop, 0);
   await expect(dice.getByRole("button")).toHaveCount(0);
   await expect(page.getByLabel("处理危险", { exact: true })).toContainText("恶女");
   await click(/^用 1 份食物/);
@@ -80,6 +83,23 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
     return page.evaluate(() => JSON.parse(localStorage.getItem("ddbg.core-quest.save.v1")!));
   };
   const base = await save();
+  const table = page.locator(".tactical-overlay");
+  const record = page.getByRole("region", { name: "战斗记录", exact: true });
+  await expect(record).toBeVisible();
+  for (const [width, height] of [
+    [1280, 720],
+    [1920, 1080],
+    [1024, 768],
+    [1366, 768],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(table).toBeVisible();
+    const rect = await table.boundingBox();
+    await shot("compact-" + width);
+    await click("展开战斗记录");
+    expect(await table.boundingBox()).toEqual(rect);
+    await click("收起战斗记录");
+  }
   const attack = async () => {
     const first = button("1 · Bone Defender · 区域 O5"),
       second = button("3 · Brigand Bloodletter · 区域 O5");
@@ -121,9 +141,21 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
         "4",
     );
     expect(await life.innerText()).toContain("10/10");
+    await expect(record).not.toContainText("Zealous Accusation");
     await page.keyboard.press("Space");
     await expect(dice).toBeHidden();
     await expect(life).toContainText("7/10");
+    await expect(table.locator("[data-impact]")).toHaveCount(2);
+    await shot("hit");
+    await expect(record).toContainText("预演");
+    await click("展开战斗记录");
+    const line = record.locator("[data-preview=true]").filter({ hasText: "Zealous Accusation" });
+    await expect(line).toContainText("d10 4");
+    await expect(line).toContainText("防护抵消 2");
+    await line.click();
+    await expect(table.locator("[data-record-focus]")).toHaveCount(3);
+    await shot("record");
+    await click("收起战斗记录");
     await expect(arrow).toHaveCount(0);
   };
   const move = () => click("预览移动至 O5", "移至 O5 · 最后行动");
@@ -136,6 +168,9 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
   await dock.getByRole("tab", { name: "技能" }).click();
   await attack();
   await expect(page.getByLabel("上一步结算")).toContainText("共造成 8 点伤害");
+  await click("日志");
+  await expect(page.getByLabel("待提交的战斗预演")).toContainText("Zealous Accusation");
+  await page.keyboard.press("Escape");
   await move();
   const confirm = button("结束回合");
   await expect(confirm).toBeVisible();
@@ -151,12 +186,25 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
   await click("撤销上一步");
   await expect(dock).toContainText("剩余 2 行动");
   await expect(page.locator(".rank-monster .unit-life").first()).toContainText("10/10");
+  await expect(record).toContainText("已撤销 Zealous Accusation");
+  await expect(table.locator("[data-impact]")).toHaveCount(0);
+  await expect(page.locator(".rank-monster .unit-change")).toHaveCount(0);
+  await shot("undo");
   await click("撤销上一步");
   await expect(button(resolve)).toBeVisible();
   await click(resolve);
   await attack();
   await move();
   await confirm.click();
+  await expect(record).toContainText("已提交");
+  await expect(record.locator("[data-preview=true]")).toHaveCount(0);
+  await expect(table.locator("[data-impact]")).toHaveCount(0);
+  await click("展开战斗记录");
+  await expect(
+    record.locator("[data-preview=false]").filter({ hasText: "Zealous Accusation" }),
+  ).toHaveCount(1);
+  await shot("committed");
+  await click("收起战斗记录");
   await expect(dock).toContainText("回合开始 · 恶女");
   await expect(button("撤销上一步")).toHaveCount(0);
   await expect(queue).toHaveText("英英英怪怪怪英");
@@ -166,6 +214,15 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
   expect(
     committed.commands.slice(base.commands.length).map((c: { type: string }) => c.type),
   ).toEqual(["resolveChoice", "playHeroSkillTargets", "moveHero", "drawInitiative"]);
+  await page.reload();
+  await click(/^继续上次.*战斗/);
+  await expect(record).toBeVisible({ timeout: 30000 });
+  await expect(dock).toContainText("回合开始 · 恶女");
+  await expect(table.locator("[data-impact]")).toHaveCount(0);
+  await expect(page.getByTestId("battle-dice")).toBeHidden();
+  await click("展开战斗记录");
+  await expect(record.locator("[data-preview=true]")).toHaveCount(0);
+  await expect(record.locator("button").filter({ hasText: "Zealous Accusation" })).toHaveCount(1);
 });
 
 async function playToTown(page: Page, info: TestInfo) {

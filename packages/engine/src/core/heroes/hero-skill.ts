@@ -606,6 +606,8 @@ export type SkillForm = "beast" | "human";
 
 /** 已命名生命效果的发生顺序；不能从最终伤口差值逆推。 */
 export type SkillHealthEffect = {
+  /** 防护前后差值，仅用于公布本次实际减伤。 */
+  readonly protectedAmount?: number;
   readonly rawHealing?: number;
   readonly entityId: string;
   readonly side: SkillTargetSide;
@@ -3697,6 +3699,9 @@ function resolveSkill(
           entityId: target.id,
           side: target.side,
           source: "attack",
+          ...(beforeProtection > damageDealt
+            ? { protectedAmount: beforeProtection - damageDealt }
+            : {}),
           ...(outcome === "crit" && target.side === "hero" ? { critical: true } : {}),
           effect: { type: "wounds", amounts: [damageDealt, ...additional] },
         });

@@ -311,7 +311,6 @@ export function ScoutingPendingChoice({
         )}
         {samePlan && following && lead && (
           <>
-            {same!.length > 1 && <p>本人的 {same!.length} 颗相同，先处理第一颗</p>}
             <HazardChoice
               game={preview!.state}
               choice={following}
@@ -323,6 +322,7 @@ export function ScoutingPendingChoice({
                 )
               }
             />
+            {same!.length > 1 && <p>本人的 {same!.length} 颗相同，先处理第一颗</p>}
           </>
         )}
         {die && blanks.length > 1 && blanks.length === pendingChoice.options.length && (

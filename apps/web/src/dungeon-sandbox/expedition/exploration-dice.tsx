@@ -38,6 +38,10 @@ export function ExplorationRolls({
   const heroes = [...new Set(rolls.map((r) => r.heroId))];
   const left = rolls.filter((r) => !r.resolved).length;
   const related = !selection && active ? hazardSupply(active.face) : undefined;
+  const stock =
+    related &&
+    d.explorationSetup?.provisions.filter((p) => p.face === related && !isQuestProvisionId(p.id))
+      .length;
   return (
     <section className="exploration-dice" data-testid="dungeon-rolls" aria-label="本段探索骰">
       <header aria-live="polite">
@@ -107,7 +111,8 @@ export function ExplorationRolls({
                       key={r.id}
                       data-resolved={r.resolved}
                       data-current={!selection && active?.id === r.id}
-                      data-related={shared}
+                      data-related={shared && !!stock}
+                      data-missing={shared && !stock}
                     >
                       {body}
                       <small>
@@ -116,7 +121,8 @@ export function ExplorationRolls({
                           : active?.id === r.id
                             ? "当前"
                             : shared && related
-                              ? "可用" + (related === "tool" ? "工具" : provisionLabels[related])
+                              ? (stock ? "可用" : "缺少") +
+                                (related === "tool" ? "工具" : provisionLabels[related])
                               : "待处理"}
                       </small>
                     </span>
@@ -226,14 +232,6 @@ export function HazardChoice({
           %（含暴击 {trap.critical * 10}%）· 未计可选饰品
         </p>
       )}
-      {face && other.length > 0 && (
-        <p className="shared-supply">
-          <strong>
-            另有 {other.length} 颗也可用{provisionLabels[face]}
-          </strong>{" "}
-          · {other.map((r) => rollLabel(game, r)).join("、")}
-        </p>
-      )}
 
       {!face && !draw && !trap && needed && (
         <p className="hazard-missing">当前没有可用{provisionLabels[needed]}。</p>
@@ -266,6 +264,14 @@ export function HazardChoice({
           </button>
         ))}
       </div>
+      {face && other.length > 0 && (
+        <p className="shared-supply">
+          <strong>
+            另有 {other.length} 颗也需要{provisionLabels[face]}
+          </strong>{" "}
+          · {other.map((r) => rollLabel(game, r)).join("、")}
+        </p>
+      )}
       {actions.some((a) => a.id === "light") && (
         <p>
           降光后 ·{" "}

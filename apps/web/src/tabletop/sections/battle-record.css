@@ -1,0 +1,177 @@
+.record-pending {
+  color: #eedabc;
+  padding: 8px;
+  margin-block: 8px;
+  border-inline-start: 2px dashed #d7ad62;
+  background: #2b1e12;
+}
+.record-pending strong {
+  color: #ffcf78;
+}
+.record-pending p {
+  margin: 5px 0;
+}
+.battle-left-middle {
+  grid-area: stance;
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 46%) minmax(0, 1fr);
+  min-width: 0;
+}
+.battle-left-middle .battle-stance-track {
+  grid-area: auto;
+  padding-block: 1px;
+  grid-template-rows: minmax(0, 1fr);
+  line-height: 1.08;
+  font-size: clamp(12px, 1.65dvh, 16px);
+}
+.battle-left-middle .battle-stance-track h3 {
+  display: none;
+}
+.battle-left-middle .battle-stance-track li {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.battle-left-middle .battle-stance-track :is(button, .muted) {
+  width: min(88%, 4dvh);
+  min-height: 0;
+}
+.battle-record {
+  border: 1px solid var(--tt-panel-edge);
+  border-top-color: var(--brass);
+  color: #f5e5ca;
+  background: linear-gradient(111deg, #231a13, #110f0e);
+  font-size: var(--battle-font);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.32;
+  --phase: #a8e2c7;
+}
+.battle-record[data-kind="preview"] {
+  --phase: #ffd286;
+}
+.battle-record[data-kind="undo"] {
+  --phase: #b6d8ff;
+}
+.battle-record[data-open="true"] {
+  position: absolute;
+  bottom: 0;
+  inset-inline: 0;
+  height: 54dvh;
+  z-index: 6;
+  border-color: #bd9056;
+  box-shadow: 0 -6px 18px #000b;
+}
+.battle-record button {
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px var(--gutter);
+  font-size: inherit;
+  line-height: inherit;
+  text-shadow: none;
+  text-align: left;
+}
+.battle-record .record-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  color: #ecc584;
+  padding-block: clamp(2px, 0.55dvh, 6px);
+  background: linear-gradient(90deg, #392817, #20170f);
+}
+.record-head span,
+.record-notice {
+  color: var(--phase);
+}
+.record-head b {
+  margin-left: auto;
+  color: #e3d4be;
+  font-weight: 400;
+}
+.record-list {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.record-list button {
+  display: block;
+}
+.battle-record[data-open="false"] .record-list {
+  overflow: hidden;
+}
+.battle-record[data-open="false"] .record-list button:not(:first-child) {
+  display: none;
+}
+@media (min-height: 970px) {
+  .battle-record[data-open="false"] .record-list button:nth-child(2) {
+    display: block;
+  }
+}
+@media (min-height: 1280px) {
+  .battle-record[data-open="false"] .record-list button:nth-child(3) {
+    display: block;
+  }
+}
+.record-list button span,
+.record-notice,
+.record-empty {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.record-notice,
+.record-empty {
+  padding: 2px var(--gutter);
+  flex: none;
+}
+.record-list small {
+  float: left;
+  margin-right: 5px;
+  color: #a8e2c7;
+  font-size: 0.94em;
+}
+.record-list [data-preview="true"] small {
+  color: #ffcf78;
+}
+.record-list [aria-pressed="true"],
+.battle-record button:hover:enabled {
+  background: #4b3420;
+  color: #ffdf99;
+}
+.battle-record[data-open="true"] .record-list button {
+  border-top: 1px solid #5a422e;
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+.battle-record[data-open="true"] .record-list span {
+  white-space: normal;
+  clear: both;
+  font-weight: 700;
+  margin-block: 3px;
+}
+.record-list em {
+  display: block;
+  color: #dfcfb7;
+  font-style: normal;
+  white-space: normal;
+}
+@media (max-height: 680px) {
+  .battle-record {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+  .battle-record .record-head {
+    padding-block: 1px;
+  }
+  .battle-left-middle .battle-stance-track :is(button, .muted) {
+    width: min(85%, 3.5dvh);
+  }
+}

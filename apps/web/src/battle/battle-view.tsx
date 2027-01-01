@@ -111,10 +111,14 @@ export function BattleView({
   const [provisionTargetId, setProvisionTargetId] = useState(formal ? "" : "hero-0");
   const [provisionEffect, setProvisionEffect] = useState<ProvisionEffect>("heal");
   const [previousGame, setPreviousGame] = useState(game);
+  const formalUi = useTabletopFormalUi();
   const [changes, setChanges] = useState<UnitChanges>();
   // 读档和引擎命令都会替换不可变状态，旧的选择不能跨越这条边界。
   if (formal && game !== previousGame) {
-    setChanges(unitChanges(previousGame.battle, game.battle));
+    const action = formalUi?.feedback?.action;
+    setChanges(
+      action && "events" in action ? unitChanges(previousGame.battle, game.battle) : undefined,
+    );
     setPreviousGame(game);
     if (game.battle?.monsterAction?.targetId !== previousGame.battle?.monsterAction?.targetId)
       setProvisionTargetId("");
@@ -147,7 +151,6 @@ export function BattleView({
     );
   }
   const battle = game.battle!;
-  const formalUi = useTabletopFormalUi();
   const { safeStart, autoDraw } = formalUi ?? {};
   const collectorLootPending = game.dungeon?.roomCards?.active?.tileId === "room_tile:ruins:12";
   const displayData = formal ? questBattleData : battleData;
@@ -1556,7 +1559,13 @@ export function BattleView({
           {turn?.type === "hero" && (!formal || !pending) && (
             <>
               <fieldset data-action-group="move" disabled={!heroTurn}>
-                <legend>移动 · 速度 {stat?.speed}</legend>
+                <legend>
+                  移动 · 速度 {stat?.speed}
+                  {stat?.speed != null &&
+                    intent?.limit != null &&
+                    intent.limit > stat.speed &&
+                    " · 含可选加成最多 " + intent.limit + " 步"}
+                </legend>
                 <p>
                   {formal && (
                     <>

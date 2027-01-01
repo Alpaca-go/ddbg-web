@@ -1,5 +1,7 @@
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { BattleState } from "./battle";
+import { monsterStatusImmunities, monsterStatusResistances } from "../core/monster-defence";
+import { readHeroPassiveDefence } from "./battle-skill-status";
 
 // 仅保留动作发生时的公开信息。换房后实体编号会复用，不能再用当前战场反查旧目标。
 function unit(battle: BattleState, id: string) {
@@ -69,6 +71,86 @@ function describe(before: BattleState, after: BattleState | undefined, ids: stri
 }
 export type BattleLog = ReturnType<typeof describe>;
 
+function skillDefence(battle: BattleState, event: GameEvent) {
+  if (
+    event.type !== "heroSkillResolved" &&
+    event.type !== "heroSkillTargetsResolved" &&
+    event.type !== "monsterSkillResolved" &&
+    event.type !== "monsterSkillTargetsResolved"
+  )
+    return [];
+  if (event.phase === "ownPending") return [];
+  const rows = "resolutions" in event ? event.resolutions : [event.resolution];
+  return rows.flatMap((r) => {
+    const e = unit(battle, r.targetId);
+    if (!e || r.status !== "resolved" || r.outcome === "miss" || r.targetDead) return [];
+    const card = e.monsterCardId && battle.monsters?.find((c) => c.id === e.monsterCardId);
+    const def = card
+      ? { resistances: monsterStatusResistances(card), immunities: monsterStatusImmunities(card) }
+      : e.side === "hero"
+        ? readHeroPassiveDefence(battle, e)
+        : undefined;
+    const conditions = (r.targetStatusEffects ?? []).flatMap(({ kind }) => {
+      const immune = !!def?.immunities?.includes(kind);
+      return immune || def?.resistances?.includes(kind) ? [{ kind, immune }] : [];
+    });
+    return conditions.length ? [{ id: e.id, conditions }] : [];
+  });
+}
+
+// 只记录命令实际改变的公开数值。不从读档、撤销或两次渲染的差异推断伤害。
+function describeStep(before: BattleState, after: BattleState, events: readonly GameEvent[]) {
+  const byPool = new Set<string>();
+  const changes = before.entities.flatMap((e) => {
+    if (e.dead) return [];
+    const next = unit(after, e.id);
+    const dead =
+      next?.dead || events.some((v) => v.type === "casualtyRemoved" && v.actorId === e.id);
+    if (!next && !dead) return [];
+    const from = life(before, e.id);
+    const to = life(after, e.id) ?? (dead ? 0 : undefined);
+    const pool = e.oneBodyPoolId;
+    const health =
+      from !== undefined && to !== undefined && from !== to && (!pool || !byPool.has(pool))
+        ? { from, to, shared: !!pool }
+        : undefined;
+    if (pool && health) byPool.add(pool);
+    const stress = (next?.stress ?? e.stress ?? 0) - (e.stress ?? 0);
+    const prev = e.statusStacks ?? [];
+    const current = next?.statusStacks ?? [];
+    const kinds = new Set([...prev, ...current].map((s) => s.kind));
+    const statuses = dead
+      ? []
+      : [...kinds].flatMap((kind) => {
+          const stacks = current.filter((s) => s.kind === kind);
+          const count = stacks.length - prev.filter((s) => s.kind === kind).length;
+          return count
+            ? [
+                {
+                  kind,
+                  count,
+                  cleared: !stacks.length,
+                  added: count > 0 ? stacks.slice(-count) : [],
+                },
+              ]
+            : [];
+        });
+    const location = after.entities.find((u) => u.id === e.id)?.areaId ?? e.areaId;
+    const area = location !== e.areaId ? { from: e.areaId, to: location } : undefined;
+    if (!dead && !health && !stress && !statuses.length && !area) return [];
+    const dots = events.some((v) => v.type === "statusTurnStarted" && v.entityId === e.id)
+      ? prev.filter((s) => s.kind === "bleed" || s.kind === "blight").map((s) => s.kind)
+      : [];
+    return [{ id: e.id, health, stress, statuses, area, dead, dots, location }];
+  });
+  return {
+    round: before.encounter?.round ?? after.encounter?.round ?? 1,
+    changes,
+    defences: events.flatMap((e) => skillDefence(before, e)),
+  };
+}
+export type BattleStepLog = ReturnType<typeof describeStep>;
+
 function heroAt(state: GameState, id: string) {
   const d = state.dungeon;
   if (!d) return;
@@ -134,11 +216,16 @@ export function campaignEvents(state: GameState, result: ApplyResult): readonly 
     const from = event.type === "provisionConsumed" ? provisionValue(state, event) : undefined;
     const to = event.type === "provisionConsumed" ? provisionValue(result.state, event) : undefined;
     const change = from !== undefined && to !== undefined ? { from, to } : undefined;
-    if (!battleLog && !names && !change) return;
+    const battleStep =
+      i === 0 && state.battle && result.state.battle && event.type !== "commandRefused"
+        ? describeStep(state.battle, result.state.battle, result.events)
+        : undefined;
+    if (!battleLog && !names && !change && !battleStep) return;
     enriched ??= result.events.slice();
     enriched[i] = {
       ...event,
       ...(battleLog && { battleLog }),
+      ...(battleStep && { battleStep }),
       ...(names && { heroNames: names }),
       ...(change && { change }),
     };

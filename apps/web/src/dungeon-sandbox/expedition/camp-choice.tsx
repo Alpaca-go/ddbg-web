@@ -68,7 +68,7 @@ export function CampChoice({
         </button>
         <small>
           {label} <strong>{assigned}</strong>
-          {full && <span className="camp-full">无收益</span>}
+          {full && <span className="camp-full">{assigned ? "再加无收益" : "无收益"}</span>}
         </small>
         <button
           type="button"
