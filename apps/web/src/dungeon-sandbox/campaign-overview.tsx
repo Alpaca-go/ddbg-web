@@ -195,6 +195,7 @@ function OverviewBody({
   const roundOrder = useDungeonStore((s) => s.roundOrder);
   const planning = useDungeonStore((s) => !!s.plan);
   const setRoundOrder = useDungeonStore((s) => s.setRoundOrder);
+  const diceSpeed = useDungeonStore((s) => s.diceSpeed);
   const quickBattle = useDungeonStore((s) => s.quickBattle);
   const d = game.dungeon!;
   const meta = adaptQuestMetaFromGame(game);
@@ -345,6 +346,23 @@ function OverviewBody({
           </span>
         </label>
       )}
+      <label className="shortcut-check">
+        掷骰动画
+        <select
+          value={diceSpeed ?? "normal"}
+          onChange={(e) =>
+            useDungeonStore.setState({
+              diceSpeed: e.currentTarget.value as "slow" | "normal" | "fast" | "off",
+            })
+          }
+        >
+          <option value="slow">沉浸</option>
+          <option value="normal">标准</option>
+          <option value="fast">快速</option>
+          <option value="off">关闭</option>
+        </select>
+        <span>本页生效 · 点击骰盘或按空格跳过</span>
+      </label>
       {!d.campaignVictory && !d.campaignFailure && (
         <label className="shortcut-check">
           <input

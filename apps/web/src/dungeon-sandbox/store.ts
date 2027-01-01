@@ -20,6 +20,8 @@ import {
 import type { DungeonDispatch } from "./view-props";
 
 export const useDungeonStore = create<{
+  diceSpeed?: "slow" | "normal" | "fast" | "off";
+  dice?: import("../dice/throws").Throw[];
   session: number;
   fileMenuOpen: boolean;
   quickBattle: boolean;

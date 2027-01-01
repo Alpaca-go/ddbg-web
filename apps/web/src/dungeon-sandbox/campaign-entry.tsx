@@ -1,3 +1,4 @@
+import { DiceTray } from "../dice/dice-tray";
 import { useEffect, useState } from "react";
 import { AppErrorBoundary } from "../shared/error-boundary";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
@@ -39,7 +40,10 @@ export function CampaignSession({ sandbox = false }: { sandbox?: boolean }) {
       }
     >
       {board && board !== "failed" && savingSession !== session ? (
-        <board.DungeonSandbox formal />
+        <>
+          <board.DungeonSandbox formal />
+          <DiceTray key={session} />
+        </>
       ) : (
         <main className="shell">
           {board === "failed" ? (

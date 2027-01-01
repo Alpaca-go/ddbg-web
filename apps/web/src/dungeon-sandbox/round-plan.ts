@@ -50,7 +50,7 @@ function advanceOrder(step: Step): Step {
   if (!canAdvanceOrder(step.game) || step.events.some((e) => e.type === "commandRefused"))
     return step;
   const next = campaignAction(step, { type: "drawInitiative" }, false);
-  return { ...next, quickSummary: step.quickSummary };
+  return { ...next, dice: [...step.dice, ...next.dice], quickSummary: step.quickSummary };
 }
 
 /** 正式命令、战役日志与保存观察者只在提交时才收到英雄的预演结果。 */
@@ -81,7 +81,10 @@ export function planAction(state: TurnState, command: Command, quick: boolean, f
   }
   const after = step.game.battle?.encounter?.turn;
   const ready = after?.type !== "hero" || after.actorId !== actorId;
-  return { plan: { actorId, steps: [...(plan?.steps ?? []), step], ready }, planError: "" };
+  return {
+    plan: { actorId, steps: [...(plan?.steps ?? []), step], ready },
+    planError: "",
+  };
 }
 
 export function undoPlannedAction(state: TurnState) {
@@ -96,7 +99,7 @@ export function commitPlannedTurn(state: TurnState) {
   const result = plan?.steps.at(-1);
   if (!plan?.ready || !result) return state;
   // 直接采用已验证的不可变结果，避免重复掷骰或重复消耗。
-  return { ...advanceOrder(result), plan: null, planError: "" };
+  return { ...advanceOrder(result), dice: [], plan: null, planError: "" };
 }
 
 const preference = "ddbg.battle.round-order";

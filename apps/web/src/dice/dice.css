@@ -1,0 +1,41 @@
+.dice-tray {
+  position: fixed;
+  top: 39%;
+  left: 48%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 200;
+  min-width: 224px;
+  text-align: center;
+  background: radial-gradient(ellipse, #352419 5%, #130e0a 65%, #060504);
+  box-shadow:
+    0 12px 40px #000c,
+    inset 0 0 0 4px #140e08,
+    inset 0 0 0 5px #78522e;
+  border: 1px solid #dbad66;
+  color: #ffe3a0;
+  padding: 14px 10px 9px;
+  font:
+    bold 16px/1.2 Georgia,
+    serif;
+}
+.dice-tray canvas {
+  display: block;
+  margin: auto;
+  max-width: 75vw;
+  height: auto;
+}
+.dice-tray strong {
+  display: block;
+  color: #fff4d2;
+  font-size: 20px;
+  min-height: 24px;
+  margin-top: -14px;
+}
+.dice-tray span {
+  letter-spacing: 2px;
+}
+.dice-tray[data-kind="death"] {
+  border-color: #d34530;
+  color: #ff8a68;
+}

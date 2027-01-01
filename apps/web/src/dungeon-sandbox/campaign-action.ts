@@ -1,3 +1,4 @@
+import { throwsFor, type Throw } from "../dice/throws";
 import { startBattleCommand } from "../battle/battle-command-options";
 import type { Follow } from "./view-props";
 import {
@@ -52,6 +53,7 @@ function readyForExchange(game: GameState) {
 
 /** 每步先落日志再向引擎询问下一步，快速战斗至多续接同一角色的四个步骤。 */
 export function campaignAction(initial: Progress, input: Command, quick: boolean, follow?: Follow) {
+  const dice: Throw[] = [];
   let progress = initial;
   let command: Command | undefined = input;
   const followed: string[] = [];
@@ -85,6 +87,7 @@ export function campaignAction(initial: Progress, input: Command, quick: boolean
         commands: refused ? commands : [...commands, recorded],
       };
       if (refused) break;
+      dice.push(...throwsFor(recorded, result.events, result.state));
       const next = result.state.dungeon;
       const choice = next?.pending;
       if (follow === "passDay" && recorded.type === "passHamletDay") {
@@ -229,5 +232,5 @@ export function campaignAction(initial: Progress, input: Command, quick: boolean
       break;
     }
   }
-  return { ...progress, quickSummary: followed.join(" › ") };
+  return { ...progress, dice, quickSummary: followed.join(" › ") };
 }

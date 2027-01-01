@@ -43,11 +43,14 @@ it("逐步与快速结算使用相同的命令、事件、先攻、随机游标�
     "moveMonsterToRange",
     "playMonsterSkill",
   ]);
-  const manual = fast.commands.reduce<Parameters<typeof campaignAction>[0]>(
-    (p, c) => campaignAction(p, c, false),
-    s,
-  );
-  expect({ ...fast, quickSummary: "" }).toEqual(manual);
+  const dice: typeof fast.dice = [];
+  const manual = fast.commands.reduce<Parameters<typeof campaignAction>[0]>((p, c) => {
+    const step = campaignAction(p, c, false);
+    dice.push(...step.dice);
+    return step;
+  }, s);
+  expect({ ...fast, quickSummary: "" }).toEqual({ ...manual, dice });
+  expect(fast.dice.length).toBeGreaterThan(0);
   expect(fast.revealedInitiative).toEqual(["monster"]);
   expect(fast.game.battle!.encounter!.turn.type).toBe("awaitingInitiative");
 });
