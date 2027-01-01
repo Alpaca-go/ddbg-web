@@ -80,8 +80,37 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
     return page.evaluate(() => JSON.parse(localStorage.getItem("ddbg.core-quest.save.v1")!));
   };
   const base = await save();
-  const attack = () =>
-    click("1 · Bone Defender · 区域 O5", "3 · Brigand Bloodletter · 区域 O5", "攻击 2 个目标");
+  const attack = async () => {
+    const first = button("1 · Bone Defender · 区域 O5"),
+      second = button("3 · Brigand Bloodletter · 区域 O5");
+    const arrow = page.locator('[data-action-arrow="attack"][data-source="hero-0"]');
+    await first.click();
+    await expect(arrow.locator(".arrow-tip")).toHaveCount(1);
+    await second.hover();
+    await expect(arrow.locator('[data-preview="true"]')).toHaveCount(1);
+    await expect(arrow.locator('[data-preview="false"][data-target]')).toHaveCount(1);
+    await second.click();
+    await expect(arrow.locator("[data-trunk]")).toHaveCount(1);
+    await expect(arrow.locator('[data-target][data-preview="false"]')).toHaveCount(2);
+    await expect(arrow).toHaveAttribute("data-settled", "true");
+    for (const unit of [first, second]) {
+      const id = await unit.getAttribute("data-unit-id");
+      const head = arrow.locator('[data-target="' + id + '"] .arrow-tip');
+      const tip = await head.evaluate((el) =>
+        new DOMPoint().matrixTransform((el as SVGGraphicsElement).getScreenCTM()!).toJSON(),
+      );
+      const box = (await unit.boundingBox())!;
+      const gap =
+        Math.hypot(tip.x - box.x - box.width / 2, tip.y - box.y - box.height / 2) - box.width / 2;
+      expect(gap).toBeGreaterThan(2);
+      expect(gap).toBeLessThan(9);
+    }
+    await second.click();
+    await expect(arrow.locator(".arrow-tip")).toHaveCount(1);
+    await second.click();
+    await click("攻击 2 个目标");
+    await expect(arrow).toHaveCount(0);
+  };
   const move = () => click("预览移动至 O5", "移至 O5 · 最后行动");
   await click(resolve);
   await dock.getByRole("tab", { name: "移动" }).click();

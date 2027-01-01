@@ -79,8 +79,7 @@ for (const mode of ["standard", "radiant"] as const) {
     const board = page.getByRole("region", { name: "区域板" });
     await expect(board.locator('[data-area="G"] .tactical-pieces .hero')).toHaveCount(4);
     await expect(board.locator('[data-area="A"] .tactical-pieces .monster')).toHaveCount(1);
-    await expect(board.locator('[data-edge="A-C"]')).toHaveCount(1);
-    await expect(board.locator('[data-edge="A-B"]')).toHaveCount(0);
+    await expect(board.locator("[data-edge]")).toHaveCount(0);
     expect(
       deployed.entities
         .filter((e: { side: string }) => e.side === "hero")

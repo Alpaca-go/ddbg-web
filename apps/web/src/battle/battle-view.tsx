@@ -104,6 +104,7 @@ export function BattleView({
   const [emptyAreaId, setEmptyAreaId] = useState("");
   const [selection, setSelection] = useState({ context: "", ids: [] as string[] });
   const [tabChoice, setTab] = useState<{ game: GameState; tab: BattleTab }>();
+  const [dockFocus, setDockFocus] = useState<{ id: string; aim: Aim }>();
   const [aim, setAim] = useState<Aim>({ ids: [] });
   const [path, setPath] = useState<string[]>([]);
   const [provisionId, setProvisionId] = useState("");
@@ -970,6 +971,9 @@ export function BattleView({
           input={
             intent && {
               ...intent.board,
+              quickBattle,
+              hideArrows: !!reviewing,
+              ...(dockFocus?.aim === aim && { dockTarget: dockFocus.id }),
               report: reviewing ? (
                 <BattleAftermath battle={battle} report={reviewing} name={actorName} />
               ) : null,
@@ -1805,6 +1809,7 @@ export function BattleView({
                       battle={battle}
                       aim={aim}
                       setAim={setAim}
+                      onPreview={(id) => setDockFocus(id ? { id, aim } : undefined)}
                       targeting={targeting}
                       forecast={intent?.board.forecast}
                       name={actorName}

@@ -59,6 +59,7 @@ export function tacticalMap(
           to: id,
           selected,
           teleport: Boolean(a.teleporter && b.teleporter),
+          via,
           line: [points.get(a.id)!, ...via, points.get(id)!].map((p) => p.join(",")).join(" "),
         },
       ];

@@ -12,6 +12,7 @@ export function SkillAim({
   battle,
   aim,
   setAim,
+  onPreview,
   targeting,
   forecast,
   name,
@@ -24,6 +25,7 @@ export function SkillAim({
 }: {
   battle: BattleState;
   aim: Aim;
+  onPreview?: (id?: string) => void;
   setAim: (aim: Aim) => void;
   targeting: NonNullable<Intent["skill"]>;
   forecast: Intent["board"]["forecast"];
@@ -209,6 +211,10 @@ export function SkillAim({
                 aria-pressed={!!pick.selected}
                 aria-label={"选择目标 · " + title}
                 title={title + " · 区域 " + e.areaId}
+                onMouseEnter={() => onPreview?.(e.id)}
+                onMouseLeave={() => onPreview?.()}
+                onFocus={() => onPreview?.(e.id)}
+                onBlur={() => onPreview?.()}
                 onClick={pick.choose}
               >
                 <TokenFace e={e} fallback={number ? String(number) : title.slice(0, 1)} />

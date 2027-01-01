@@ -214,7 +214,7 @@ export function battleIntent(
     const board: BoardInput = {
       ...idle,
       confirmAfterZoom: true,
-      hint: "点亮框逐步移动 · 金线为已选路线",
+      hint: "沿亮框选路 · 金色箭头预览路线",
       moving: true,
       path: [actor.areaId, ...path],
       area,
@@ -264,6 +264,7 @@ export function battleIntent(
       reason,
       distance,
       selected,
+      ...(!selected && !reason && !self && { nextTargets: next }),
       ...(!chosen &&
         !reason &&
         !self && {
@@ -330,6 +331,7 @@ export function battleIntent(
             : "暂无目标 · 查看行动栏";
   const board: BoardInput = {
     ...idle,
+    aiming: { skill, selection: aim, targets: chosen && !chosen.reason ? ids : [] },
     forecast:
       chosen &&
       !chosen.reason &&

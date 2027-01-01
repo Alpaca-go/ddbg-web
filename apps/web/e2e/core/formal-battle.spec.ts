@@ -152,10 +152,18 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
   await dock.getByRole("tab", { name: "移动", exact: true }).press("ArrowLeft");
   await expect(skillTab).toHaveAttribute("aria-selected", "true");
   await dock.getByRole("tab", { name: "移动", exact: true }).click();
+  const nextArrow = page.locator(
+    '.tactical-overlay [data-from="I9"][data-to="I6"][data-selected="false"]',
+  );
+  await expect(nextArrow.locator(".arrow-tip")).toBeVisible();
+  await page.getByTestId("area-I6").hover();
+  await expect(nextArrow).toHaveAttribute("data-near", "true");
   await page.getByTestId("area-I6").click();
+  await expect(nextArrow).toHaveCount(0);
   await expect(page.locator(".move-readout .move-skill-preview")).toContainText("按当前姿态预估");
   await expect(page.getByTestId("area-occupant-hero-0")).toHaveAccessibleName(/区域 I9$/);
   await dock.getByRole("button", { name: "退一步" }).click();
+  await expect(nextArrow).toHaveCount(1);
   await expect(page.locator(".move-skill-preview")).toHaveCount(0);
   await skillTab.click();
   const second = hand.getByRole("button").nth(1);
@@ -193,8 +201,7 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
   await expect(hand.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
   const zealous = hand.getByRole("button", { name: "Zealous Accusation I", exact: true });
   await zealous.click();
-  await expect(page.locator('[data-edge="I1-I3"]')).toHaveCount(1);
-  await expect(page.locator('[data-edge="I1-I2"]')).toHaveCount(0);
+  await expect(page.locator("[data-edge]")).toHaveCount(0);
   await page.getByTestId("area-I1").focus();
   await expect(page.locator(".zone-readout")).toContainText("相邻 I3");
   await expect(page.getByTestId("area-occupant-hero-1")).toHaveAttribute("data-pick", "blocked");
@@ -246,7 +253,7 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
     const original = await board.boundingBox();
     await zoom.click();
     const enlarged = page.getByRole("dialog", { name: /房间板块/ });
-    await expect(enlarged.locator('[data-edge="I1-I3"]')).toHaveCount(1);
+    await expect(enlarged.locator("[data-edge]")).toHaveCount(0);
     await expect(enlarged.locator(".tactical-pieces button").first()).toBeVisible();
     await expect(enlarged.locator(".zoom-readout")).toBeVisible();
     const expanded = await board.boundingBox();
@@ -291,7 +298,13 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
   const route = page.locator('.tactical-overlay [data-selected="true"]');
   await expect(route).toHaveCount(1);
   await expect(route).toHaveAttribute("data-edge", "I6-I9");
-  expect(await route.evaluate((el) => (el as SVGPolylineElement).points.length)).toBeGreaterThan(2);
+  await expect(route).toHaveAttribute("data-from", "I9");
+  await expect(route).toHaveAttribute("data-to", "I6");
+  await expect(route).toHaveAttribute("data-source", "hero-0");
+  await expect(route).toHaveAttribute("data-action-arrow", "move");
+  const tip = route.locator(".arrow-tip");
+  await expect(tip).toBeVisible();
+  await expect(route).toHaveAttribute("data-settled", "true");
   await page.screenshot({ path: testInfo.outputPath("move-preview.png") });
   const pathText = await dock.getByRole("tabpanel").locator("p").first().innerText();
   await page.getByTestId("tabletop-hero-row-hero-0").click();

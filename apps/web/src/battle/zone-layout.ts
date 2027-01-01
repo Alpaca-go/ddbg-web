@@ -1,4 +1,4 @@
-interface Zone {
+export interface Zone {
   x: number;
   y: number;
   width: number;
@@ -47,22 +47,9 @@ export function fitZones(anchors: readonly Zone[], width: number, height: number
 }
 
 /** 仅在板块或棋子组尺寸改变时重新排布。每次都从印刷锚点计算，避免缩放累积偏移。 */
-export function observeZones(board: HTMLDivElement | null) {
+export function observeZones(board: HTMLDivElement | null, update: (layout: Layout) => void) {
   if (!board || typeof ResizeObserver === "undefined") return;
   const nodes = Array.from(board.querySelectorAll<HTMLElement>(".tactical-zone"));
-  // 只移动两端，保留底图要求绕行的每一个转角。
-  const ends = new Map<string, DOMPoint[]>();
-  for (const line of board.querySelectorAll<SVGPolylineElement>("polyline[data-from][data-to]")) {
-    const points = line.points;
-    for (const [id, index] of [
-      [line.dataset.from!, 0],
-      [line.dataset.to!, points.length - 1],
-    ] as const) {
-      const list = ends.get(id) ?? [];
-      list.push(points.getItem(index));
-      ends.set(id, list);
-    }
-  }
   const observer = new ResizeObserver(() => {
     const { width, height } = board.getBoundingClientRect();
     if (!width || !height) return;
@@ -81,13 +68,12 @@ export function observeZones(board: HTMLDivElement | null) {
       const dx = Math.round(zones[i]!.x - anchors[i]!.x);
       const dy = Math.round(zones[i]!.y - anchors[i]!.y);
       node.style.translate = dx || dy ? `${dx}px ${dy}px` : "";
-      for (const point of ends.get(node.dataset.area!) ?? []) {
-        point.x = ((anchors[i]!.x + dx) * 100) / width;
-        point.y = ((anchors[i]!.y + dy) * 100) / height;
-      }
     });
+    update({ width, height });
   });
   observer.observe(board);
   for (const node of nodes) observer.observe(node);
   return () => observer.disconnect();
 }
+
+export type Layout = { width: number; height: number };

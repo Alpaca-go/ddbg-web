@@ -24,11 +24,13 @@ import { stanceLabelZh } from "../tabletop/tabletop-stance-label";
 import { tacticalMap } from "./tactical-map";
 import { TileWall } from "./tile-wall";
 import { useBoardKeys } from "./board-keys";
-import { observeZones } from "./zone-layout";
+import { BattleActionArrows } from "./battle-action-arrows";
+import type { Aim } from "./battle-intent";
 
 type Area = BattleState["areas"][number];
 type Entity = BattleState["entities"][number];
 export type Pick = {
+  nextTargets?: readonly string[];
   emptyCast?: boolean;
   reason?: string | undefined;
   distance?: number | null;
@@ -47,6 +49,14 @@ export type BoardInput = {
   prepareSupplies?: (id: string) => void;
   changes?: UnitChanges | undefined;
   moving?: boolean;
+  quickBattle?: boolean;
+  hideArrows?: boolean;
+  dockTarget?: string;
+  aiming?: {
+    selection: Aim;
+    skill: import("@ddbg/engine").HeroSkillCardView;
+    targets: readonly string[];
+  };
   result?: string;
   enemyTarget?: string;
   threats?: ReturnType<typeof monsterForecast>;
@@ -89,7 +99,12 @@ export function TacticalBoard({
   const [rosterView, showRoster] = useState<BattleState>();
   const [foes, showFoes] = useState(false);
   const [allies, showAllies] = useState(false);
-  const [focus, setFocus] = useState<{ area: string; entity?: string }>();
+  const [focus, setFocus] = useState<{
+    area: string;
+    entity?: string;
+    scope: string;
+    selection: Aim | undefined;
+  }>();
 
   const actor = battle.entities.find((e) => e.id === actorId);
   const living = battle.entities.filter((e) => !e.dead);
@@ -162,8 +177,11 @@ export function TacticalBoard({
     plan?.routes.length === 1
       ? plan.routes[0]
       : plan?.routes.find((path) => path.at(-1) === focus?.area);
+  // 使用本次选中对象区分连续点选与取消，不把上次悬停误作新预览。
+  const scope = JSON.stringify([actorId, input.aiming?.skill.id, input.path, input.moving]);
   const withFocus = (area: string, entity?: string) => {
-    const enter = () => setFocus(entity ? { area, entity } : { area });
+    const enter = () =>
+      setFocus({ area, scope, selection: input.aiming?.selection, ...(entity && { entity }) });
     return {
       onMouseEnter: enter,
       onMouseLeave: () => setFocus(undefined),
@@ -177,28 +195,20 @@ export function TacticalBoard({
     else if (!choice.reason) inspect?.(e.side, e.id);
   };
   const board = (
-    <div
+    <BattleActionArrows
       key={map.room ?? battle.areas.map((a) => a.id).join("/")}
-      ref={observeZones}
+      edges={map.edges}
+      input={input}
+      actorId={actor?.dead ? undefined : actorId}
+      living={living}
+      focused={
+        focus?.scope === scope && focus.selection === input.aiming?.selection ? focus : undefined
+      }
       className="tactical-overlay"
       role="group"
       aria-label="棋盘区域与棋子"
       {...boardKeys.group}
     >
-      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {map.edges.map((edge) => (
-          <polyline
-            key={edge.key}
-            data-edge={edge.key}
-            data-from={edge.from}
-            data-to={edge.to}
-            data-selected={edge.selected}
-            data-teleport={edge.teleport}
-            data-near={active.id === edge.from || active.id === edge.to}
-            points={edge.line}
-          />
-        ))}
-      </svg>
       <TileWall wall={map.wall} />
       {battle.areas.map((a) => {
         const [x, y] = map.points.get(a.id)!;
@@ -271,6 +281,7 @@ export function TacticalBoard({
                     type="button"
                     {...withFocus(a.id, e.id)}
                     className={e.side}
+                    data-unit-id={e.id}
                     data-area-piece={areaPieces.has(e) || undefined}
                     data-testid={"area-occupant-" + e.id}
                     {...boardKeys.item(e.id)}
@@ -312,7 +323,7 @@ export function TacticalBoard({
           </div>
         );
       })}
-    </div>
+    </BattleActionArrows>
   );
   return (
     <section
