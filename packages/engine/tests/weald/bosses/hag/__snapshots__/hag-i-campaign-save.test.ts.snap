@@ -166,10 +166,10 @@ exports[`地点战役 seed 6／既有替补流程 true／追加技能 false：�
   ],
   "stop": "村庄无可用建筑服务",
   "villageChoices": [
-    "Experimental Vapours：hero-1治疗4、移除疾病、压力+3",
-    "Experimental Vapours：hero-3治疗4、移除疾病、压力+3",
-    "Experimental Vapours：replacement-1治疗4、移除疾病、压力+3",
-    "Experimental Vapours：replacement-6治疗4、移除疾病、压力+3",
+    "Experimental Vapours：hero-1 · 生命 6 → 10 · 无疾病 · 压力 0 → 3",
+    "Experimental Vapours：hero-3 · 生命 12 → 12（已满） · 移除疾病 · 压力 0 → 3",
+    "Experimental Vapours：replacement-1 · 生命 14 → 14（已满） · 无疾病 · 压力 0 → 3",
+    "Experimental Vapours：replacement-6 · 生命 11 → 11（已满） · 无疾病 · 压力 0 → 3",
     "空过当天（不访问建筑、不使用村庄技能）",
   ],
 }
