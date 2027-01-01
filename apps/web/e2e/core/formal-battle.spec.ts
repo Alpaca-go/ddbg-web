@@ -306,6 +306,10 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
   await expect(tip).toBeVisible();
   await expect(route).toHaveAttribute("data-settled", "true");
   await page.screenshot({ path: testInfo.outputPath("move-preview.png") });
+  const end = await tip.getAttribute("transform");
+  await expect.poll(() => tip.getAttribute("transform"), { intervals: [50] }).not.toBe(end);
+  await expect(route).toHaveAttribute("data-settled", "true");
+  await expect(tip).toHaveAttribute("transform", end!);
   const pathText = await dock.getByRole("tabpanel").locator("p").first().innerText();
   await page.getByTestId("tabletop-hero-row-hero-0").click();
   await page.keyboard.press("Escape");

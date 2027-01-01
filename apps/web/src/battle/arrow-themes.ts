@@ -29,6 +29,9 @@ export const arrowStyle = {
   trunkMs: 100,
   branchMs: 135,
   fadeMs: 120,
+  cycleMs: 2000,
+  replayMs: 650,
+  replayFadeMs: 340,
   fastFactor: 0.5,
 };
 

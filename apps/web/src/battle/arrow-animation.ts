@@ -52,11 +52,11 @@ export function transition(prev: Frame[], next: Drawing[], ms: number): Frame[] 
     const trunk = multi
       ? stem.length
         ? morph(stem, item.trunk, progress)
-        : slice(item.trunk, ease(ms / style.trunkMs))
+        : slice(item.trunk, ms / style.trunkMs)
       : [];
-    const grow = multi
-      ? ease((ms - (retained ? 0 : style.trunkMs)) / style.branchMs)
-      : ease(ms / style.singleMs);
+    // 主干匀速穿过分叉点，分支以非零速度接续，只在抵达目标时减速至零。
+    const t = Math.max(0, Math.min(1, (ms - style.trunkMs) / style.branchMs));
+    const grow = multi ? (retained ? progress : t + t * t * (1 - t)) : ease(ms / style.singleMs);
     const branches = item.branches.map((branch) => {
       const previous = old?.branches.find((b) => b.id === branch.id);
       let line = previous?.points ?? [];
@@ -102,21 +102,66 @@ export function useArrowAnimation(build: () => Drawing[], quick: boolean) {
     if (!drawings.length && !prev.length) return;
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const duration = Math.max(style.singleMs, style.trunkMs + style.branchMs, style.fadeMs);
-    let handle = 0;
+    let handle = 0,
+      timer = 0;
     const start = performance.now();
-    function tick(now: number) {
-      const ms = media.matches
-        ? duration
-        : Math.max(0, now - start) / (quick ? style.fastFactor : 1);
-      current.current =
-        ms >= duration
-          ? drawings.map((d) => ({ ...d, opacity: 1, settled: true }))
-          : transition(prev, drawings, ms);
-      set(current.current);
-      if (ms < duration) handle = requestAnimationFrame(tick);
+    const factor = quick ? style.fastFactor : 1;
+    const full = drawings.map((d) => ({ ...d, opacity: 1, settled: true }));
+    const repeat = drawings.some((d) => !d.ring);
+    function schedule() {
+      handle = requestAnimationFrame(tick);
     }
-    handle = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(handle);
+    function tick(now: number) {
+      const elapsed = Math.max(0, now - start) / factor;
+      const first = elapsed < style.cycleMs;
+      const ms = elapsed % style.cycleMs;
+      const fadeAt = style.cycleMs - style.replayFadeMs;
+      if (media.matches) {
+        current.current = full;
+      } else if (first && ms < duration) {
+        current.current = transition(prev, drawings, ms);
+        schedule();
+      } else if (!repeat) {
+        current.current = full;
+      } else if (!first && ms < style.replayMs) {
+        // 后续循环只重放已计算的路径，不重新测量棋盘或改变目标。
+        current.current = drawings.map((d, i) =>
+          d.ring
+            ? full[i]!
+            : transition(
+                [],
+                [d],
+                (ms / style.replayMs) *
+                  (d.trunk.length ? style.trunkMs + style.branchMs : style.singleMs),
+              )[0]!,
+        );
+        schedule();
+      } else if (ms < fadeAt) {
+        current.current = full;
+        timer = window.setTimeout(schedule, (fadeAt - ms) * factor);
+      } else {
+        const t = (ms - fadeAt) / style.replayFadeMs;
+        current.current = full.map((d) =>
+          d.ring ? d : { ...d, opacity: 1 - t * t * (3 - 2 * t) },
+        );
+        schedule();
+      }
+      set(current.current);
+    }
+    function cancel() {
+      cancelAnimationFrame(handle);
+      window.clearTimeout(timer);
+    }
+    function restart() {
+      cancel();
+      schedule();
+    }
+    media.addEventListener("change", restart);
+    schedule();
+    return () => {
+      cancel();
+      media.removeEventListener("change", restart);
+    };
   }, [build, quick]);
   return frames;
 }

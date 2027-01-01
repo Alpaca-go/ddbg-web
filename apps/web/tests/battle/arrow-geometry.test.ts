@@ -7,7 +7,7 @@ import {
   type Anchor,
 } from "../../src/battle/arrow-geometry";
 import { transition, type Drawing } from "../../src/battle/arrow-animation";
-import { skillTheme } from "../../src/battle/arrow-themes";
+import { arrowStyle, skillTheme } from "../../src/battle/arrow-themes";
 
 const token = (x: number, y: number): Anchor => ({ x, y, width: 40, height: 40, round: true });
 const source = token(268, 500);
@@ -27,6 +27,16 @@ const single: Drawing = {
   ...targetTree(source, [a], field)!,
 };
 const pair: Drawing = { ...single, ...targetTree(source, [a, b], field)! };
+
+it("分叉前主干仍在推进，分叉后两支立即延伸", () => {
+  const junction = pair.trunk.at(-1)!;
+  const before = transition([], [pair], arrowStyle.trunkMs - 5)[0]!;
+  const after = transition([], [pair], arrowStyle.trunkMs + 5)[0]!;
+  expect(distance(before.trunk.at(-1)!, junction)).toBeGreaterThan(1);
+  for (const branch of after.branches) {
+    expect(distance(branch.points.at(-1)!, junction)).toBeGreaterThan(1);
+  }
+});
 
 it("双目标只有一条公共主干，避开区域编号并指向两个不同头像的外缘", () => {
   expect(clearance(pair.trunk[0]!, source)).toBeCloseTo(3, 1);
