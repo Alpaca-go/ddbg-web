@@ -25,6 +25,8 @@ import { useDungeonStore, useDungeonDisplay } from "../dungeon-sandbox/store";
 import { boardGame } from "../dungeon-sandbox/round-plan";
 import { TurnReview } from "./sections/turn-review";
 import { BattleRecord, useBattleFeedback } from "./sections/battle-record";
+import { TableMotion } from "./sections/table-motion";
+import { TableMoments } from "./sections/table-moments";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
 import {
   adaptGameStateToTabletopWorld,
@@ -297,6 +299,7 @@ export function TabletopFormalShell({
   }, [detailOpen, closeDetail, tools.rulesOpen, tools.logOpen]);
   const revealedInitiative = useDungeonDisplay((s) => s.revealedInitiative);
   const storeEvents = useDungeonDisplay((s) => (s.eventLog.length ? s.eventLog : s.events));
+  const motionOff = useDungeonDisplay((s) => s.diceSpeed === "off");
   const canReplay = useDungeonDisplay((s) => !!s.questStart);
   const feedback = useBattleFeedback(flowPhase === "battle" ? engineGame : null);
   const session = useDungeonDisplay((s) => s.session);
@@ -308,6 +311,8 @@ export function TabletopFormalShell({
   const formalUiApi = useMemo(
     () => ({
       feedback,
+      eventLog: storeEvents,
+      motionOff,
       partyClick,
       roundOrder,
       turnReview: review,
@@ -330,6 +335,8 @@ export function TabletopFormalShell({
     }),
     [
       feedback,
+      storeEvents,
+      motionOff,
       roundOrder,
       review,
       undoAction,
@@ -428,6 +435,8 @@ export function TabletopFormalShell({
         describeEvent={(event) => (engineGame ? playerEvent(engineGame, event) : event.message)}
         detailOpen={detailOpen}
       >
+        {engineGame && <TableMotion game={engineGame} />}
+        {engineGame && <TableMoments game={engineGame} />}
         <TabletopTopBar
           saves={engineGame && !beforeEmbark && <CampaignSaveControls />}
           handoff={currentPlayer?.text}
@@ -459,6 +468,7 @@ export function TabletopFormalShell({
         {flowPhase !== "questSetup" && (
           <TabletopPartyColumn
             day={engineGame?.dungeon?.hamlet}
+            members={engineGame?.dungeon?.heroes}
             hints={partyHints}
             nextHeroId={
               !review && turn?.type === "awaitingInitiative" ? outlook?.hero?.actor.id : undefined

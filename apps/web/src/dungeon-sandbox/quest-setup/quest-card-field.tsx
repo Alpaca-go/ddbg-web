@@ -1,4 +1,5 @@
 import { roomKindLabels } from "../labels";
+import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
 import {
   basicQuests,
   questPrintedXpCap,
@@ -299,9 +300,11 @@ export function QuestPair({
   choose: (id: BasicQuestId) => void;
 }) {
   const [inspect, setInspect] = useState<CardInspectPayload | null>(null);
+  const deal = !useTabletopFormalUi()?.motionOff;
   return (
     <div
       className="quest-pair"
+      data-deal={deal}
       tabIndex={-1}
       role="group"
       aria-label={quests.length === 1 ? "本次任务" : "比较任务"}

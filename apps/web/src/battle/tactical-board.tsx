@@ -218,7 +218,8 @@ export function TacticalBoard({
         const [x, y] = map.points.get(a.id)!;
         const occupants = living.filter((e) => e.areaId === a.id);
         const option = input.area(a.id);
-        const notes = terrainNotes(input.terrain?.(a) ?? {});
+        const effects = input.terrain?.(a) ?? {};
+        const notes = terrainNotes(effects);
         const wall = wallNote(a.id);
         const loot = battle.loot?.placed.some((t) => t.areaId === a.id);
         const pewCount = battle.woodenPews?.filter((p) => p.areaId === a.id).length ?? 0;
@@ -231,6 +232,9 @@ export function TacticalBoard({
             data-strip={map.strips?.includes(a.id)}
             data-small={a.capacity === 1}
             data-danger={notes.length > 0}
+            data-feature={
+              a.circleOfPower ? "monster-heal" : effects.benefit ? "benefit" : undefined
+            }
             data-transit={a.zeroCapacity || option.through || option.mustLeave}
             data-portal={a.teleporter}
             data-crowded={occupants.length > 4 && !map.strips?.includes(a.id)}
@@ -249,8 +253,10 @@ export function TacticalBoard({
               data-testid={"area-" + a.id}
               {...boardKeys.item("area:" + a.id)}
               aria-pressed={option.selected}
-              title={[a.id, ...notes, wall, option.reason].filter(Boolean).join(" · ")}
-              aria-label={`区域 ${a.id}，相邻 ${a.adjacent.join("、") || "无"}${token && "，" + token + count}${a.teleporter ? "，传送区" : ""}${notes.length ? "，" + notes.join("，") : ""}`}
+              title={[a.id, ...notes, effects.benefit, wall, option.reason]
+                .filter(Boolean)
+                .join(" · ")}
+              aria-label={`区域 ${a.id}，相邻 ${a.adjacent.join("、") || "无"}${token && "，" + token + count}${a.teleporter ? "，传送区" : ""}${notes.length ? "，" + notes.join("，") : ""}${effects.benefit ? "，" + effects.benefit : ""}`}
               aria-description={
                 [option.reason ?? (option.choose ? input.hint : undefined), wall]
                   .filter(Boolean)
@@ -262,6 +268,11 @@ export function TacticalBoard({
               }}
             >
               {a.id}
+              {effects.benefit && (
+                <i aria-hidden="true" className="zone-benefit" title={effects.benefit}>
+                  {a.circleOfPower ? "敌疗" : a.lootTheChest ? "箱" : a.shamblerAltar ? "坛" : "惠"}
+                </i>
+              )}
               {notes.length > 0 && (
                 <i aria-hidden="true" className="zone-danger">
                   !
@@ -312,16 +323,18 @@ export function TacticalBoard({
                       .join(" · ")}
                     onClick={() => chooseEntity(e)}
                   >
-                    <TokenFace e={e} fallback={badge(e)} />
-                    {e.side === "monster" && !areaPieces.has(e) && (
-                      <span className="piece-number">{badge(e)}</span>
-                    )}
-                    {e.life !== undefined && !areaPieces.has(e) && (
-                      <span className="piece-life" aria-hidden="true">
-                        <i style={{ width: vitality(e, battle).percent + "%" }} />
-                      </span>
-                    )}
-                    {unitConditions(e) && <span className="piece-status" aria-hidden="true" />}
+                    <span className="moving-piece">
+                      <TokenFace e={e} fallback={badge(e)} />
+                      {e.side === "monster" && !areaPieces.has(e) && (
+                        <span className="piece-number">{badge(e)}</span>
+                      )}
+                      {e.life !== undefined && !areaPieces.has(e) && (
+                        <span className="piece-life" aria-hidden="true">
+                          <i style={{ width: vitality(e, battle).percent + "%" }} />
+                        </span>
+                      )}
+                      {unitConditions(e) && <span className="piece-status" aria-hidden="true" />}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -329,7 +342,7 @@ export function TacticalBoard({
           </div>
         );
       })}
-      {feedback && <BattleImpacts feedback={feedback} battle={battle} />}
+      {feedback && <BattleImpacts feedback={feedback} battle={battle} map={map} />}
       <BattleDiceOverlay />
     </BattleActionArrows>
   );
@@ -656,6 +669,10 @@ export function TacticalBoard({
               </span>
               {preview ? (
                 <AimResult row={preview} hover />
+              ) : terrain.benefit && active.circleOfPower ? (
+                <span className="zone-short" title={terrain.benefit}>
+                  {terrain.benefit}
+                </span>
               ) : (
                 zoneNote && (
                   <span className="zone-short" title={zoneNote + " · 展开区域详情"}>

@@ -1,5 +1,6 @@
 import type { ApplyResult, GameEvent, GameState } from "../core/command";
 import type { BattleState } from "./battle";
+import { explorationStepLog } from "../dungeon/exploration-log";
 import { monsterStatusImmunities, monsterStatusResistances } from "../core/monster-defence";
 import { readHeroPassiveDefence } from "./battle-skill-status";
 
@@ -201,6 +202,10 @@ export function campaignEvents(state: GameState, result: ApplyResult): readonly 
   const b = state.battle ?? result.state.battle;
   if (!state.dungeon || !result.events.length) return result.events;
   let enriched: GameEvent[] | undefined;
+  const journey =
+    !b && result.state.dungeon
+      ? explorationStepLog(state.dungeon, result.state.dungeon, result.events)
+      : undefined;
   result.events.forEach((event, i) => {
     let ids = b && participants(event);
     if (b && !ids && /[:-]/.test(event.message)) {
@@ -220,12 +225,13 @@ export function campaignEvents(state: GameState, result: ApplyResult): readonly 
       i === 0 && state.battle && result.state.battle && event.type !== "commandRefused"
         ? describeStep(state.battle, result.state.battle, result.events)
         : undefined;
-    if (!battleLog && !names && !change && !battleStep) return;
+    if (!battleLog && !names && !change && !battleStep && !(i === 0 && journey)) return;
     enriched ??= result.events.slice();
     enriched[i] = {
       ...event,
       ...(battleLog && { battleLog }),
       ...(battleStep && { battleStep }),
+      ...(i === 0 && journey && { explorationStep: journey }),
       ...(names && { heroNames: names }),
       ...(change && { change }),
     };

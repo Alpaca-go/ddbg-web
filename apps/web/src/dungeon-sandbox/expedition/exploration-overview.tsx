@@ -206,6 +206,7 @@ export function ExplorationStock({ d, active }: { d: DungeonState; active?: stri
           <span
             key={id}
             data-empty={count === 0}
+            data-supply={id}
             data-relevant={active && hazardSupply(active) === id}
             title={supplyUses[id]}
           >

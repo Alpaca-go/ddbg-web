@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { paintDie } from "../dice/die";
-import { revealBattleResult, watchDice } from "../dice/watch-dice";
+import { revealRollResult, watchDice } from "../dice/watch-dice";
 import type { Throw } from "../dice/throws";
 import {
   diceStyle as style,
@@ -98,7 +98,7 @@ export function BattleDiceOverlay() {
       delete canvas.dataset.phase;
       delete canvas.dataset.kind;
       delete canvas.dataset.faces;
-      revealBattleResult();
+      revealRollResult();
     }
     function tick(now: number) {
       try {

@@ -65,6 +65,12 @@ export function applyInGoodSpirits(state: GameState): ApplyResult {
     events: [
       {
         type: "dungeonUpdated",
+        hamletRolls: rolls.map((r) => ({
+          ...r,
+          ...(winners.includes(r.heroId) && {
+            cardId: next.heroes.find((h) => h.id === r.heroId)?.resolveCardId,
+          }),
+        })),
         message: `In Good Spirits：d10 ${rollSummary}，最高${highest}获美德并翻红（${gained.join("；")}）`,
       },
       ...completed.events,

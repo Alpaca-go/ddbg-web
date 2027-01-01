@@ -38,6 +38,13 @@ test("四席战斗记录区分位移待选、击杀回退、重新提交和暴�
     "修女第 1 颗 · 饥饿",
     eat,
     trap,
+  );
+  await expect(page.locator(".journey-recap summary")).toContainText("4 份");
+  await page.locator(".journey-recap summary").click();
+  await expect(page.locator(".journey-recap")).toContainText("闪避");
+  await expect(page.getByTestId("dice-tray")).toBeHidden();
+  await shot("recap");
+  await press(
     "确认前往 D",
     "掷探索骰并开始结算",
     trap,
@@ -52,6 +59,9 @@ test("四席战斗记录区分位移待选、击杀回退、重新提交和暴�
   const dice = page.getByTestId("dungeon-rolls");
   await expect(dice).toContainText("缺少工具");
   await expect(dice).not.toContainText("可用工具");
+  await expect(dice.locator("[data-die-id='hero-0:1']")).toContainText("暴击");
+  await expect(dice.locator("[data-die-id='hero-0:2']")).toContainText("闪避");
+  await expect(dice).toContainText("火把 −1 · Bookshelf");
   await shot("tools");
   await press(
     /^承受危险/,
@@ -105,11 +115,15 @@ test("四席战斗记录区分位移待选、击杀回退、重新提交和暴�
   await shot("history");
   await press("收起战斗记录", start);
   await page.getByRole("tab", { name: "移动", exact: true }).click();
+  await press("前往 S8", "前往 S5", "确认移动", "不使用饰品，继续");
+  await expect(page.locator('[data-stance-unit="hero-1"]')).toBeVisible();
+  await expect(page.getByTestId("area-S5")).toHaveAccessibleName(/怪物在此结束回合，治疗 4/);
+  await expect(page.locator('[data-unit-id="hero-1"] .moving-piece')).toHaveAttribute(
+    "data-moving",
+    "move",
+  );
+  await shot("move");
   await press(
-    "前往 S8",
-    "前往 S5",
-    "确认移动",
-    "不使用饰品，继续",
     "选择目标 · 1 · Cultist Acolyte",
     attack,
     end,
@@ -132,4 +146,85 @@ test("四席战斗记录区分位移待选、击杀回退、重新提交和暴�
   await press("原地移动 · 最后行动", end);
   await expect(impacts.locator("[data-impact]")).toHaveCount(0);
   await expect(record).toContainText("修女回合已提交");
+});
+
+test("营火、补给兑换、村庄美德与铁匠强化保留本次结果，音效按需加载", async ({ page }, info) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const audio: string[] = [];
+  page.on("response", (response) => {
+    if (response.ok() && response.url().endsWith(".wav")) audio.push(response.url());
+  });
+  const shot = async (label: string) => {
+    await page
+      .getByTestId("table-moment")
+      .evaluateAll((els) =>
+        Promise.all(
+          els.flatMap((el) =>
+            el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined)),
+          ),
+        ),
+      );
+    return page.screenshot({ path: info.outputPath(label + ".jpg") });
+  };
+  const press = async (...names: (string | RegExp)[]) => {
+    for (const name of names)
+      await page
+        .getByRole("button", { name, exact: typeof name === "string" })
+        .click({ timeout: 25000 });
+  };
+  await page.goto("/?seed=687770518");
+  await press(
+    "分配同屏玩家",
+    "4 人",
+    "确认分配",
+    "前往出征准备",
+    "抽取首趟任务",
+    "Dem Bones I",
+    "进入地牢",
+    "抽取迫近威胁",
+    "掷开局补给骰",
+    "确认前往 F",
+    "掷探索骰并开始结算",
+    /一起结算本人的/,
+    /^承受危险/,
+    /^承受危险/,
+    "强盗第 1 颗 · 饥饿",
+    /^用 1 份食物/,
+    "承受危险 基础压力 +2",
+    "修女第 1 颗 · 饥饿",
+    /^用 1 份食物/,
+    /^接受陷阱攻击/,
+  );
+  expect(audio).toHaveLength(0);
+  await press("战役概览");
+  const dialog = page.getByRole("dialog", { name: "战役概览" });
+  await dialog.getByLabel("操作音效").check();
+  await dialog.getByLabel("环境声").check();
+  await expect.poll(() => audio.some((u) => u.endsWith("/cellar.wav"))).toBe(true);
+  await shot("audio");
+  await page.keyboard.press("Escape");
+  await press("柴火休息", "全员同意休息，共同分配", "恶女分配4点治疗", "强盗分配2点减压");
+  await expect.poll(() => audio.some((u) => u.endsWith("/embers.wav"))).toBe(true);
+  await shot("camp");
+  await press(/余下 2 点无收益/, "确认恢复并弃柴火");
+  const cue = page.getByTestId("table-moment");
+  await expect(cue).toContainText("恶女 生命 +4");
+  await expect(cue).toContainText("强盗 压力 -2");
+  await shot("rested");
+  await press("离开地牢", "全员同意离开", "核对本次任务收益", "兑换剩余补给并完成回村");
+  await expect(page.locator(".exchange-paid")).toContainText("金币 10 → 16");
+  await press("抽村庄事件");
+  await expect(page.getByTestId("dice-tray")).toContainText("村庄事件");
+  await expect(page.locator(".town-winners")).toHaveCount(0);
+  await page.keyboard.press("Space");
+  await expect(page.getByTestId("dice-tray")).toBeHidden();
+  await expect(page.locator(".town-winners")).toContainText("修女 7 点 · Courageous");
+  await expect(page.getByTestId("tabletop-hero-row-hero-3")).toContainText("美德");
+  await shot("village");
+  await press("开始首日看守人", "铁匠 I 可访问", /^铁匠 I：Smite/);
+  await expect(cue).toContainText("Smite II");
+  await expect(page.locator(".skill-boost")).toHaveText("II");
+  await expect.poll(() => audio.some((u) => u.endsWith("/coin.wav"))).toBe(true);
+  await shot("forge");
 });

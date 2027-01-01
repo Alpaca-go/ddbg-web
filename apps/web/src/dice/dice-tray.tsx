@@ -1,6 +1,6 @@
 import { simulateThrow } from "./throw-motion";
 import { useEffect, useRef } from "react";
-import { watchDice } from "./watch-dice";
+import { revealRollResult, watchDice } from "./watch-dice";
 import { paintDie, loadDice } from "./die";
 import type { Throw } from "./throws";
 import "./dice.css";
@@ -14,14 +14,19 @@ export function DiceTray() {
     if (!ctx) return;
     loadDice();
     let frame = 0;
+    let holding = false;
     function stop() {
       cancelAnimationFrame(frame);
       tray.hidden = true;
+      if (holding) {
+        holding = false;
+        revealRollResult();
+      }
     }
     function play(queue: Throw[], speed: number) {
-      stop();
       const roll = queue[0];
-      if (!roll) return;
+      if (!roll) return stop();
+      cancelAnimationFrame(frame);
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const duration = speed * (reduced ? 700 : 1650),
         start = performance.now();
@@ -75,14 +80,32 @@ export function DiceTray() {
           ctx!.restore();
         });
         if (reduced || progress > 0.64)
-          result.textContent = [roll.kind === "number" ? roll.values[0] : null, roll.result]
+          result.textContent = [roll.kind === "number" ? roll.values.join("、") : null, roll.result]
             .filter(Boolean)
             .join("  ·  ");
-        frame = requestAnimationFrame(draw);
+        frame = requestAnimationFrame(render);
       };
-      frame = requestAnimationFrame(draw);
+      function render(now: number) {
+        try {
+          draw(now);
+        } catch {
+          stop();
+        }
+      }
+      frame = requestAnimationFrame(render);
     }
-    const unsub = watchDice(false, play, stop);
+    const unsub = watchDice(
+      false,
+      (queue, speed, hold) => {
+        holding = hold;
+        try {
+          play(queue, speed);
+        } catch {
+          stop();
+        }
+      },
+      stop,
+    );
     const skip = (e: KeyboardEvent) => {
       if (
         !tray.hidden &&

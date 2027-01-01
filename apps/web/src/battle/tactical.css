@@ -591,6 +591,44 @@
   background: #351752;
   border-color: #e2bcff;
 }
+.moving-piece {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.moving-piece[data-moving] {
+  outline: 2px solid #ffda8f;
+  box-shadow: 0 5px 9px #000;
+}
+.tactical-zone .tactical-pieces button:has(> .moving-piece[data-moving]) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.zone-benefit {
+  position: absolute;
+  left: -10px;
+  bottom: -7px;
+  z-index: 1;
+  color: #bff1d4;
+  background: #143326;
+  border: 1px solid #78b59a;
+  font:
+    bold 11px/1.25 "Microsoft YaHei UI",
+    sans-serif;
+  padding-inline: 2px;
+  border-radius: 3px;
+}
+[data-feature="monster-heal"] .zone-benefit {
+  background: #4d201c;
+  color: #ffd999;
+  border-color: #e18a52;
+}
+.tactical-zone:has(.moving-piece[data-moving]) {
+  z-index: 4;
+}
 .zone-token,
 .zone-plus {
   position: absolute;

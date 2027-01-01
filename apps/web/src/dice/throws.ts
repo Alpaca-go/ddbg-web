@@ -30,6 +30,21 @@ export function throwsFor(
     if (values?.length) queue.push({ kind: "exploration", title: "探索骰", values });
   }
   for (const e of events) {
+    if (e.hamletRolls?.length)
+      queue.push({
+        kind: "number",
+        title: "村庄事件 · 按姿态顺序",
+        values: e.hamletRolls.map((r) => String(r.roll)),
+      });
+    if (e.trapCheck)
+      queue.push({
+        kind: "number",
+        title: "陷阱判定",
+        values: [String(e.trapCheck.roll)],
+        result: { hit: "命中", crit: "暴击", miss: "闪避", cancelled: "攻击中止" }[
+          e.trapCheck.outcome
+        ],
+      });
     if (inBattle && e.type === "provisionRolled") {
       const last = queue.at(-1);
       if (last?.kind === "provision" && last.battle?.actorId === e.actorId)
@@ -42,12 +57,12 @@ export function throwsFor(
           battle: { actorId: e.actorId, targets: [] },
         });
     }
-    if (inBattle && (e.type === "resolveTriggered" || e.type === "resolveTested"))
+    if ((inBattle && e.type === "resolveTriggered") || e.type === "resolveTested")
       queue.push({
         kind: "number",
         title: "意志判定",
         values: [String(e.roll)],
-        battle: { actorId: e.entityId, targets: [] },
+        ...(inBattle && { battle: { actorId: e.entityId, targets: [] } }),
       });
     if (inBattle && e.type === "heroSkillEmptyAreaResolved" && e.roll !== null)
       queue.push({

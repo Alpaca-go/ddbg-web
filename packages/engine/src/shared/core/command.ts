@@ -561,6 +561,10 @@ type BaseCommand =
     };
 
 export type GameEvent = RuleEvent & {
+  readonly hamletRolls?: readonly { heroId: string; roll: number; cardId?: string | undefined }[];
+  /** 已揭示的探索骰结算，供即时显示与读档回放。 */
+  readonly explorationStep?: import("../dungeon/exploration-log").ExplorationStep;
+  readonly trapCheck?: { roll: number; outcome: "hit" | "crit" | "miss" | "cancelled" };
   readonly battleLog?: BattleLog;
   /** 仅供日志与回放。按命令归组，只附在本次结算的第一条事件上。 */
   readonly battleStep?: BattleStepLog;

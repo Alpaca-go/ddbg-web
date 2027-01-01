@@ -7,6 +7,8 @@ import { monsterNumbers, TokenFace } from "./battle-insight";
 import { heroName } from "../shared/hero-name";
 import type { Impact } from "./battle-feedback";
 import "./battle-impacts.css";
+import { playMoves } from "./piece-motion";
+import type { tacticalMap } from "./tactical-map";
 
 type Point = { x: number; y: number };
 type Box = Point & { w: number; h: number };
@@ -61,9 +63,11 @@ export function labelPosition(
 export function BattleImpacts({
   feedback,
   battle,
+  map,
 }: {
   feedback: BattleFeedback;
   battle: BattleState;
+  map: ReturnType<typeof tacticalMap>;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const previous = useRef(new Map<string, Point>());
@@ -127,13 +131,16 @@ export function BattleImpacts({
       }
     };
     locate();
-    if (!show || !impacts.length) return;
-    // 同一棋子可能连续受击，重用节点时也要从第一帧开始。
-    for (const animation of layer.getAnimations({ subtree: true })) animation.currentTime = 0;
     const observer = new ResizeObserver(locate);
     observer.observe(layer);
+    if (!show || !action || !("events" in action)) return () => observer.disconnect();
+    // 同一棋子可能连续受击，重用节点时也要从第一帧开始。
+    for (const animation of layer.getAnimations({ subtree: true })) animation.currentTime = 0;
     const animations: Animation[] = [];
     if (!off && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      animations.push(
+        ...playMoves(board, action, battle, map, old, previous.current, fast ? 0.52 : 1),
+      );
       const root = board.closest(".tt-root");
       for (const [id, piece] of units) {
         const group = impacts.filter((p) => p.id === id);
@@ -184,7 +191,18 @@ export function BattleImpacts({
           );
       }
     }
+    const skip = (e: KeyboardEvent) => {
+      if (
+        e.code === "Space" &&
+        !e.repeat &&
+        !e.defaultPrevented &&
+        !(e.target instanceof Element && e.target.closest("button,input,textarea,select"))
+      )
+        animations.forEach((a) => a.cancel());
+    };
+    window.addEventListener("keydown", skip);
     return () => {
+      window.removeEventListener("keydown", skip);
       observer.disconnect();
       animations.forEach((a) => a.cancel());
     };

@@ -52,6 +52,32 @@
 .route-map .tt-formal-exploration__map-slab {
   height: min(72vh, 70vw);
 }
+.journey-recap {
+  margin: 7px 0;
+  color: #e6cc9f;
+  font-size: var(--ui-caption);
+  line-height: 1.55;
+}
+.journey-recap summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.tt-root--formal .stage-content .exploration-dice li > div > span[data-receipt] {
+  text-decoration: none;
+  gap: 3px 5px;
+  align-content: center;
+}
+.tt-root--formal .stage-content .exploration-dice li > div > span[data-receipt] small {
+  position: static;
+  clip-path: none;
+  inline-size: auto;
+  block-size: auto;
+  color: #efd4a5;
+  font-size: var(--ui-caption);
+  text-align: center;
+  text-wrap: balance;
+  flex-basis: 100%;
+}
 .stage-content .exploration-dice {
   display: grid;
   grid-template-rows: auto 1fr;

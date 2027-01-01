@@ -26,6 +26,7 @@ import {
 } from "@ddbg/engine";
 import { buildingLabels } from "../labels";
 import { HamletEventSection } from "../hamlet/hamlet-event-section";
+import { useDungeonDisplay } from "../store";
 import { BuildingUpgrade, buildingBenefit } from "../hamlet/building-upgrade";
 import type { DungeonViewProps } from "../view-props";
 import { ReplacementHeroActions } from "../expedition/replacement-hero-actions";
@@ -63,6 +64,11 @@ export function QuestSummaryPanel({
     target.scrollIntoView({ block: "start" });
   };
   const d = game.dungeon!;
+  const action = useDungeonDisplay((s) => s.tableAction);
+  const exchangeFrom =
+    action && "before" in action && action.command.type === "finishReturnToHamlet"
+      ? action.before.dungeon
+      : undefined;
   const quest = readBasicQuest(d.questDistribution);
   const advanceRequired = requiresRuinsActAdvance(d);
   const readiness = advanceRequired ? readRuinsActTransitionReadiness(game) : null;
@@ -360,6 +366,12 @@ export function QuestSummaryPanel({
             {d.questSummary && (
               <p>
                 <b>任务结算</b> · {questSettlementLine(d, quest?.xpKind)}
+                {exchangeFrom && d.hamletReturn?.phase === "complete" && (
+                  <strong className="exchange-paid">
+                    {" · "}补给 {exchangeFrom.explorationSetup?.provisions.length ?? 0} → 0 · 金币{" "}
+                    {exchangeFrom.gold} → {d.gold}
+                  </strong>
+                )}
               </p>
             )}
           </aside>

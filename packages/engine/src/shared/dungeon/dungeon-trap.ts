@@ -179,5 +179,12 @@ export function resolveDungeonTrap(
     rollId,
     `${heroId} Trap：d10=${roll}，Acc 8 − Dodge ${dodge}，Crit 2；${cancelled ? "英雄死亡，攻击中止" : hit ? `${critical ? "暴击" : "命中"}，${damage} 伤害${critical ? "、暴击基础压力1（计入同批追加压力）" : ""}` : "闪避"}（DL ${config.dungeonLevel}）`,
   );
-  return { ...result, events: [...events, ...result.events] };
+  const trapCheck: NonNullable<GameEvent["trapCheck"]> = {
+    roll,
+    outcome: cancelled ? "cancelled" : critical ? "crit" : hit ? "hit" : "miss",
+  };
+  return {
+    ...result,
+    events: [...events, ...result.events.map((e, i) => (i === 0 ? { ...e, trapCheck } : e))],
+  };
 }

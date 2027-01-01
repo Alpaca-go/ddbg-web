@@ -1,3 +1,4 @@
+import { SoundControls } from "../tabletop/sections/table-sound";
 import { Journey, questBalance } from "./quest-return/journey";
 import { dungeonThreatHint } from "./expedition/threat-brief";
 import { useRef, useState } from "react";
@@ -347,7 +348,7 @@ function OverviewBody({
         </label>
       )}
       <label className="shortcut-check">
-        掷骰动画
+        掷骰动画与桌面动效
         <select
           value={diceSpeed ?? "normal"}
           onChange={(e) =>
@@ -363,6 +364,7 @@ function OverviewBody({
         </select>
         <span>本页生效 · 点击骰盘或按空格跳过</span>
       </label>
+      <SoundControls />
       {!d.campaignVictory && !d.campaignFailure && (
         <label className="shortcut-check">
           <input

@@ -29,6 +29,7 @@ export function HeroStanceTrack({
                   return (
                     <button
                       key={e.id}
+                      data-stance-unit={e.id}
                       type="button"
                       title={name + " · " + label}
                       aria-label={label + " · " + name}

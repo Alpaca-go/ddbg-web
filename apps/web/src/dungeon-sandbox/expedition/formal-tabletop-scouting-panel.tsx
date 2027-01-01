@@ -1,4 +1,4 @@
-import { useDungeonStore } from "../store";
+import { JourneyRecap } from "./journey-results";
 import { dungeonChoiceActor } from "../../shared/dungeon-choice-actor";
 import { useTabletopFormalUi as usePartyControls } from "../../tabletop/tabletop-formal-ui-context";
 import { ProvisionIcon } from "../../card-art/provision-icon";
@@ -175,7 +175,8 @@ export function FormalTabletopScoutingPanel({
       ? selectedReceiver.id
       : (acting ?? "hero-0");
   const setProvisionTarget = (id: string) => pickReceiver({ actor: acting, id });
-  const partyClick = usePartyControls()?.partyClick;
+  const ui = usePartyControls();
+  const partyClick = ui?.partyClick;
   useLayoutEffect(() => {
     if (!partyClick) return;
     partyClick.current = (id) => {
@@ -217,7 +218,7 @@ export function FormalTabletopScoutingPanel({
   );
 
   const eventLine = events.map((event) => playerEvent(game, event)).join("；");
-  const log = useDungeonStore((s) => s.eventLog);
+  const log = ui?.eventLog ?? events;
   const result = explorationResult(game, events, log);
 
   const selectingRoute = /^dungeon-(route|backtrack):/.test(pendingChoice?.id ?? "");
@@ -300,6 +301,9 @@ export function FormalTabletopScoutingPanel({
           </p>
         )}
         {!briefing && navigation}
+        {!rolling && !gear && !pendingChoice && !briefing && (
+          <JourneyRecap game={game} events={log} />
+        )}
         {d.phase === "blockedPressure" && (
           <button onClick={() => dispatch({ type: "resolveDungeonPressure" })}>恢复意志检定</button>
         )}

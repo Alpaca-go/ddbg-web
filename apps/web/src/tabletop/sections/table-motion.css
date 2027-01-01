@@ -1,0 +1,22 @@
+.quest-map-frame__svg [data-visibility] > :not([data-testid="tabletop-party-token"]) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .quest-pair[data-deal="true"] article .quest-start-card {
+    animation: deal-quest 0.42s ease-out backwards;
+  }
+  .quest-pair article:nth-child(2) .quest-start-card {
+    animation-delay: 0.1s;
+  }
+  @keyframes deal-quest {
+    from {
+      transform: perspective(600px) rotateY(-82deg) translateY(-12px);
+      opacity: 0.45;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}

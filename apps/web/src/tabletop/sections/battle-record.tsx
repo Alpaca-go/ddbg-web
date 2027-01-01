@@ -7,7 +7,7 @@ import { stepName } from "./turn-review";
 import "./battle-record.css";
 
 export function useBattleFeedback(game: GameState | null) {
-  const action = useDungeonDisplay((s) => s.battleAction);
+  const action = useDungeonDisplay((s) => s.tableAction);
   const history = useDungeonDisplay((s) => s.eventLog);
   const plan = useDungeonDisplay((s) => s.plan);
   const fast = useDungeonDisplay((s) => s.quickBattle || s.diceSpeed === "fast");
@@ -43,11 +43,14 @@ export function useBattleFeedback(game: GameState | null) {
       fresh.find((l) => l.impacts.length) ??
       fresh.find((l) => l.source.type !== "turnStarted") ??
       fresh[0];
+    const next = game.battle.encounter?.turn;
     const notice =
       action?.kind === "undo"
         ? "已撤销 " + stepName(action.command)
         : action?.kind === "commit"
-          ? partyName(game, action.actor) + "回合已提交"
+          ? partyName(game, action.actor) +
+            "回合已提交" +
+            (next?.type === "hero" ? " · 轮到" + partyName(game, next.actorId) : "")
           : undefined;
     return {
       action,

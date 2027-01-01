@@ -6,6 +6,7 @@ import { byStance } from "../../shared/party-order";
 import { AidIcon } from "../../card-art/player-aid-icon";
 import { eventSummary } from "./event-summary";
 import { playerEvent } from "../player-event";
+import { virtueResults } from "../../tabletop/sections/table-moment";
 import {
   BuildingService,
   ServiceUpgrade,
@@ -140,6 +141,11 @@ export function HamletEventSection({
     }
   }, [actorId, formal, pendingChoice]);
   const hamletCard = currentHamletEvent(game);
+  const recent = ui?.eventLog ?? events;
+  const rollEvent =
+    hamletCard?.runtime === "inGoodSpirits"
+      ? [...recent].reverse().find((e) => e.hamletRolls)
+      : undefined;
   const sequence = readFinalFormSequence(game);
   const darkestEntry = readDarkestDungeonEntryReadiness(game);
   if (!d.hamlet) return null;
@@ -228,6 +234,11 @@ export function HamletEventSection({
               deckCount}
           </p>
           <p>{eventSummary[hamletCard!.runtime]}</p>
+          {rollEvent && (
+            <strong className="town-winners" title={playerEvent(game, rollEvent)}>
+              {virtueResults(game, [rollEvent])}
+            </strong>
+          )}
         </>
       )}
     </div>

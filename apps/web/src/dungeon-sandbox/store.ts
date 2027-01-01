@@ -21,7 +21,7 @@ import {
 import type { DungeonDispatch } from "./view-props";
 
 type DungeonStore = {
-  battleAction?: BattleAction | undefined;
+  tableAction?: TableAction | undefined;
   // 仅供界面展示。命令日志与存档始终读取已结算的真实状态。
   beforeRoll?: DungeonStore | undefined;
   diceSpeed?: "slow" | "normal" | "fast" | "off";
@@ -63,8 +63,8 @@ type DungeonStore = {
   reset: (mode: DungeonState["mode"]) => void;
   select: (page: number, fixture: Fixture) => void;
 };
-export type BattleAction =
-  | { kind: "preview" | "live"; events: readonly GameEvent[] }
+export type TableAction =
+  | { kind: "preview" | "live"; events: readonly GameEvent[]; command: Command; before: GameState }
   | { kind: "undo"; command: Command }
   | { kind: "commit"; actor: string };
 
@@ -79,12 +79,16 @@ function applyInput(s: DungeonStore, ...args: Parameters<DungeonDispatch>) {
   const next = { ...s, ...result };
   const before = turnPreview(s);
   const after = turnPreview(next);
-  if (!after.game.battle || after.commands === before.commands)
-    return { ...result, battleAction: undefined };
+  if (after.commands === before.commands) return { ...result, tableAction: undefined };
   const last = before.eventLog.at(-1);
   const events = after.eventLog.slice(last ? after.eventLog.lastIndexOf(last) + 1 : 0);
-  const battleAction: BattleAction = { kind: next.plan ? "preview" : "live", events };
-  return { ...result, battleAction };
+  const tableAction: TableAction = {
+    kind: next.plan ? "preview" : "live",
+    events,
+    command,
+    before: before.game,
+  };
+  return { ...result, tableAction };
 }
 export const useDungeonStore = create<DungeonStore>((set) => ({
   // 当前房间为导航就绪的测试注入点；没有通过走廊，也没有获得奖励。
@@ -103,19 +107,19 @@ export const useDungeonStore = create<DungeonStore>((set) => ({
         enabled && s.questStart && canAdvanceOrder(s.game)
           ? campaignAction(s, { type: "drawInitiative" }, false)
           : {};
-      return { ...first, roundOrder: enabled, planError: "", battleAction: undefined };
+      return { ...first, roundOrder: enabled, planError: "", tableAction: undefined };
     }),
   undoAction: () =>
     set((s) => {
       const command = s.plan?.steps.at(-1)?.commands.at(-1);
       if (!command || s.beforeRoll) return s;
-      return { ...undoPlannedAction(s), battleAction: { kind: "undo", command } };
+      return { ...undoPlannedAction(s), tableAction: { kind: "undo", command } };
     }),
   commitTurn: () =>
     set((s) =>
       s.beforeRoll || !s.plan?.ready
         ? s
-        : { ...commitPlannedTurn(s), battleAction: { kind: "commit", actor: s.plan.actorId } },
+        : { ...commitPlannedTurn(s), tableAction: { kind: "commit", actor: s.plan.actorId } },
     ),
   autoDraw: false,
   safeStart: false,
@@ -132,7 +136,7 @@ export const useDungeonStore = create<DungeonStore>((set) => ({
   dispatch: (...args) => set((s) => applyInput(s, ...args)),
   beginTask: (game, questStart) =>
     set((s) => ({
-      battleAction: undefined,
+      tableAction: undefined,
       plan: null,
       planError: "",
       journal: { quests: [] },
@@ -158,7 +162,7 @@ export const useDungeonStore = create<DungeonStore>((set) => ({
     })),
   restoreTask: (loaded, source, origin) =>
     set((s) => ({
-      battleAction: undefined,
+      tableAction: undefined,
       plan: null,
       planError: "",
       session: s.session + 1,
@@ -184,7 +188,7 @@ export const useDungeonStore = create<DungeonStore>((set) => ({
     })),
   reset: (mode) =>
     set((s) => ({
-      battleAction: undefined,
+      tableAction: undefined,
       plan: null,
       planError: "",
       ...setup(mode, s.page, s.fixture),
@@ -202,7 +206,7 @@ export const useDungeonStore = create<DungeonStore>((set) => ({
     })),
   select: (page, fixture) =>
     set((s) => ({
-      battleAction: undefined,
+      tableAction: undefined,
       plan: null,
       planError: "",
       ...setup(s.game.dungeon!.mode, page, fixture),

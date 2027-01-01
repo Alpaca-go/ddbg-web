@@ -15,6 +15,8 @@ import { explorationFaces as faceNames } from "../labels";
 import { provisionLabels } from "../../shared/provision-labels";
 import { humanizeChoiceOptionLabel } from "../../shared/choice-display-label";
 import "./exploration-dice.css";
+import { journeyResults, rollReceipt } from "./journey-results";
+import { useTabletopFormalUi } from "../../tabletop/tabletop-formal-ui-context";
 
 type Roll = NonNullable<NonNullable<DungeonState["exploration"]>["rolls"]>[number];
 export const rollLabel = (game: GameState, roll: Roll) =>
@@ -32,6 +34,8 @@ export function ExplorationRolls({
 }) {
   const d = game.dungeon!;
   const rolls = d.exploration?.rolls;
+  const history = useTabletopFormalUi()?.eventLog ?? [];
+  const { route, results } = journeyResults(history);
   if (!rolls?.length) return null;
   const active = activeExplorationRoll(d, selection?.choice ?? d.pending);
   const available = new Set(selection?.choice.options.map((o) => o.id));
@@ -84,6 +88,13 @@ export function ExplorationRolls({
               <div>
                 {own.map((r, index) => {
                   const label = faceNames[r.face];
+                  const settled =
+                    r.resolved &&
+                    route?.from === d.exploration?.from &&
+                    route?.to === d.exploration?.to
+                      ? results.get(r.id)
+                      : undefined;
+                  const receipt = settled && rollReceipt(game, settled);
                   const shared =
                     !!related &&
                     !r.resolved &&
@@ -110,6 +121,9 @@ export function ExplorationRolls({
                     <span
                       key={r.id}
                       data-resolved={r.resolved}
+                      data-die-id={r.id}
+                      data-receipt={receipt ? true : undefined}
+                      title={receipt?.text}
                       data-current={!selection && active?.id === r.id}
                       data-related={shared && !!stock}
                       data-missing={shared && !stock}
@@ -117,7 +131,7 @@ export function ExplorationRolls({
                       {body}
                       <small>
                         {r.resolved
-                          ? "已处理"
+                          ? (receipt?.short ?? "已处理")
                           : active?.id === r.id
                             ? "当前"
                             : shared && related

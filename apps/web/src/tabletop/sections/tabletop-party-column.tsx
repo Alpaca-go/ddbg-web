@@ -8,6 +8,7 @@ import { HeroPortrait } from "../../card-art/hero-portrait";
 import { SkillEmblem } from "../../card-art/skill-emblem";
 import { lookupPrintHeroSkillFace } from "../../card-art/resolve-print-hero-skill-art";
 import { levelLabel } from "../../battle/skill-labels";
+import { lookupResolveCardRule } from "../../shared/card-rule-catalog";
 import { sceneArt } from "../../card-art/campaign-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
@@ -104,6 +105,7 @@ function TrinketSlots({ hero }: { readonly hero: TabletopHeroState }) {
 
 export function TabletopPartyColumn({
   day,
+  members,
   hints,
   nextHeroId,
   phase,
@@ -116,6 +118,7 @@ export function TabletopPartyColumn({
   onSelectHero,
 }: {
   readonly day?: DungeonState["hamlet"];
+  readonly members?: DungeonState["heroes"] | undefined;
   readonly nextHeroId?: string | undefined;
   readonly hints?: ReadonlyMap<string, string>;
   readonly phase: FlowPhaseId;
@@ -187,6 +190,10 @@ export function TabletopPartyColumn({
           const hint = phase === "battle" && hints?.get(hero.id);
           const titleStatuses = compact && (phase === "battle" || !!schedule);
           const danger = compact && atDeathsDoor(hero);
+          const resolve = hero.resolveCardId
+            ? lookupResolveCardRule(hero.resolveCardId)
+            : undefined;
+          const upgrades = members?.find((h) => h.id === hero.id)?.nextQuestSkillUpgrades;
           const reviewing = ui?.turnReview && ui.decisionActor === hero.id;
           const turn = queue.indexOf(hero.id);
           const agenda =
@@ -216,6 +223,7 @@ export function TabletopPartyColumn({
               ].join(" ")}
               onClick={() => onSelectHero(hero.id)}
               data-testid={`tabletop-hero-row-${hero.id}`}
+              data-party-id={hero.id}
               data-decision={handoff?.actor === hero.id || undefined}
               data-target-hint={hint || undefined}
               aria-pressed={active}
@@ -381,6 +389,15 @@ export function TabletopPartyColumn({
                     </span>
                   )}
                   {compact && hero.trinkets.length > 0 && <span>饰品×{hero.trinkets.length}</span>}
+                  {compact && resolve && (
+                    <span
+                      className="party-resolve"
+                      data-virtue={resolve.role === "virtue"}
+                      title={resolve.name}
+                    >
+                      {resolve.role === "virtue" ? "美德" : "苦难"} · {resolve.name}
+                    </span>
+                  )}
                   {!agenda && hero.isCurrentActor && phase !== "battle" && (
                     <span className="tt-hero-row__turn-tag">行动中</span>
                   )}
@@ -389,9 +406,20 @@ export function TabletopPartyColumn({
                   <span className="party-loadout" aria-hidden="true">
                     {hero.skillIds.map((id) => {
                       const card = lookupPrintHeroSkillFace(id);
+                      const upgrade = upgrades?.find((s) => s.originalSkillId === id);
+                      const boosted = upgrade && lookupPrintHeroSkillFace(upgrade.temporarySkillId);
                       return (
-                        <span key={id} title={card && card.name + " " + levelLabel(card.level)}>
+                        <span
+                          key={id}
+                          data-party-skill={id}
+                          title={
+                            boosted
+                              ? "下次任务 · " + boosted.name + " " + levelLabel(boosted.level)
+                              : card && card.name + " " + levelLabel(card.level)
+                          }
+                        >
                           <SkillEmblem id={id} />
+                          {boosted && <b className="skill-boost">{levelLabel(boosted.level)}</b>}
                         </span>
                       );
                     })}

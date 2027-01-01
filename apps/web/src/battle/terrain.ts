@@ -35,6 +35,16 @@ export function areaTerrain(game: GameState, a: Area): Terrain {
     add("end", `毒根 · 腐蚀 ${rule?.blight ?? 2} × ${rule?.duration ?? 2} 回合`);
   }
   if (a.teleporter) add("entry", "传送区 · 压力 +" + (a.teleporterStress ?? 1));
+  if (a.circleOfPower) add("benefit", "怪物在此结束回合，治疗 " + (a.circleOfPowerHeal ?? 4));
+  if (a.riteOfTheChosen)
+    add(
+      "end",
+      "怪物在此结束回合，全体怪物治疗 5" + (a.riteOfTheChosenStygian ? " · 英雄受压与伤口" : ""),
+    );
+  if (a.eldritchPower)
+    add("end", "怪物在此结束回合，所有英雄受 " + (a.eldritchPowerDamage ?? 5) + " 伤害");
+  if (a.hideAndHeal) add("benefit", "本区无怪物时可治疗，查看房间与任务");
+  if (a.lootTheChest) add("benefit", "可互动宝箱 · 查看房间与任务");
   if (a.spikedPit) add("end", "尖刺坑 · 伤害 3，流血 1 × 3 回合，被推拉至此也会触发");
   if (a.endTurnStress && a.endTurnStress > 0) add("end", "压力 +" + a.endTurnStress);
   if (a.endTurnStress === -1) add("benefit", "结束回合时压力 −1");

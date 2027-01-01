@@ -4,7 +4,7 @@ import type { Throw } from "./throws";
 // 只监听新增的命令结果。还原、撤回或提交预演不重放旧骰。
 export function watchDice(
   battle: boolean,
-  play: (queue: Throw[], speed: number) => void,
+  play: (queue: Throw[], speed: number, hold: boolean) => void,
   stop: () => void,
 ) {
   return useDungeonStore.subscribe((s, prev) => {
@@ -18,17 +18,23 @@ export function watchDice(
             : []
           : s.dice;
       const rolls = (dice ?? []).filter((d) => !!d.battle === battle);
-      if (battle && rolls.length && !s.beforeRoll) {
+      const hold =
+        rolls.length > 0 &&
+        (battle ||
+          rolls.some((r) => r.kind === "death") ||
+          s.events.some((e) => e.hamletRolls?.length || e.type === "resolveTested"));
+      if (hold && !s.beforeRoll) {
         useDungeonStore.setState({ beforeRoll: prev });
       }
       play(
         rolls,
         s.diceSpeed === "fast" || s.quickBattle ? 0.52 : s.diceSpeed === "slow" ? 1.35 : 1,
+        hold,
       );
     }
   });
 }
 
-export function revealBattleResult() {
+export function revealRollResult() {
   if (useDungeonStore.getState().beforeRoll) useDungeonStore.setState({ beforeRoll: undefined });
 }
