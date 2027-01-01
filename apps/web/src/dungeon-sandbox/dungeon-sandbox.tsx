@@ -10,7 +10,7 @@ import { loadCampaignHistory, saveQuest } from "./save/quest-save-runtime";
 import { downloadQuestFile, gzipQuestText } from "./save/quest-save-storage";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
 import { CampaignOverview } from "./campaign-overview";
-import { useDungeonStore } from "./store";
+import { useDungeonDisplay } from "./store";
 import { boardGame, turnPreview } from "./round-plan";
 import { DungeonHeader } from "./expedition/dungeon-header";
 import { QuestMapPanel } from "./dungeon-map/quest-map-panel";
@@ -31,7 +31,7 @@ function isFormalDungeonTabletopExploration(game: GameState, formal: boolean): b
 }
 
 export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
-  const store = useDungeonStore();
+  const store = useDungeonDisplay((s) => s);
   const game = boardGame(store);
   const { events, commands } = turnPreview(store);
   const {

@@ -87,7 +87,7 @@ export function campaignAction(initial: Progress, input: Command, quick: boolean
         commands: refused ? commands : [...commands, recorded],
       };
       if (refused) break;
-      dice.push(...throwsFor(recorded, result.events, result.state));
+      dice.push(...throwsFor(recorded, result.events, result.state, !!game.battle));
       const next = result.state.dungeon;
       const choice = next?.pending;
       if (follow === "passDay" && recorded.type === "passHamletDay") {

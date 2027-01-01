@@ -23,7 +23,7 @@ import { battleStep } from "../battle/battle-step";
 import { adaptQuestMetaFromGame } from "../tabletop/phase/adapt-quest-meta-from-game";
 import { campaignParty } from "./campaign-party";
 import { byStance } from "../shared/party-order";
-import { useDungeonStore } from "./store";
+import { useDungeonStore, useDungeonDisplay } from "./store";
 import { useBattleShortcuts } from "../shared/battle-shortcuts";
 import { TablePlayersButton } from "../shared/table-players-button";
 import { usePlayers } from "../shared/table-players";
@@ -400,7 +400,7 @@ function OverviewBody({
 export function CampaignOverview() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
-  const { game, journal, eventLog, saveMark, commands } = useDungeonStore();
+  const { game, journal, eventLog, saveMark, commands } = useDungeonDisplay((s) => s);
   if (!game.dungeon) return null;
   const loaded = saveMark?.action === "load" && saveMark.step === commands.length;
   const last = journal.last?.step === commands.length;

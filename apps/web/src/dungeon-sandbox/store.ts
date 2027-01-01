@@ -19,7 +19,9 @@ import {
 } from "./round-plan";
 import type { DungeonDispatch } from "./view-props";
 
-export const useDungeonStore = create<{
+type DungeonStore = {
+  // 仅供界面展示。命令日志与存档始终读取已结算的真实状态。
+  beforeRoll?: DungeonStore | undefined;
   diceSpeed?: "slow" | "normal" | "fast" | "off";
   dice?: import("../dice/throws").Throw[];
   session: number;
@@ -58,7 +60,8 @@ export const useDungeonStore = create<{
   ) => void;
   reset: (mode: DungeonState["mode"]) => void;
   select: (page: number, fixture: Fixture) => void;
-}>((set) => ({
+};
+export const useDungeonStore = create<DungeonStore>((set) => ({
   // 当前房间为导航就绪的测试注入点；没有通过走廊，也没有获得奖励。
   ...setup("standard"),
   session: 0,
@@ -69,7 +72,7 @@ export const useDungeonStore = create<{
   planError: "",
   setRoundOrder: (enabled) =>
     set((s) => {
-      if (s.plan || s.roundOrder === enabled) return s;
+      if (s.beforeRoll || s.plan || s.roundOrder === enabled) return s;
       rememberRoundOrder(enabled);
       const first =
         enabled && s.questStart && canAdvanceOrder(s.game)
@@ -78,7 +81,7 @@ export const useDungeonStore = create<{
       return { ...first, roundOrder: enabled, planError: "" };
     }),
   undoAction: () => set(undoPlannedAction),
-  commitTurn: () => set(commitPlannedTurn),
+  commitTurn: () => set((s) => (s.beforeRoll ? s : commitPlannedTurn(s))),
   autoDraw: false,
   safeStart: false,
   quickSummary: "",
@@ -93,9 +96,11 @@ export const useDungeonStore = create<{
   revealedInitiative: [],
   dispatch: (command, follow) =>
     set((s) =>
-      s.questStart && s.roundOrder
-        ? planAction(s, command, s.quickBattle, follow)
-        : campaignAction(s, command, !!s.questStart && s.quickBattle, follow),
+      s.beforeRoll
+        ? s
+        : s.questStart && s.roundOrder
+          ? planAction(s, command, s.quickBattle, follow)
+          : campaignAction(s, command, !!s.questStart && s.quickBattle, follow),
     ),
   beginTask: (game, questStart) =>
     set((s) => ({
@@ -182,3 +187,7 @@ export const useDungeonStore = create<{
       revealedInitiative: [],
     })),
 }));
+
+export function useDungeonDisplay<T>(select: (s: DungeonStore) => T) {
+  return useDungeonStore((s) => select(s.beforeRoll ?? s));
+}

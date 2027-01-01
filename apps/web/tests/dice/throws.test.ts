@@ -43,3 +43,27 @@ it("开局补给保留重复与自选面，选择结果不算重掷", () => {
     )[0]?.values,
   ).toEqual(["wild", "food", "food"]);
 });
+
+it("战斗映射只使用已揭示的真实目标，双目标保留一枚骰子，选招与意志判定不猜目标", () => {
+  const events = [
+    { type: "monsterActionPrepared", selectionRoll: 8, actorId: "m", targetId: "h" },
+    {
+      type: "monsterSkillTargetsResolved",
+      actorId: "m",
+      roll: 5,
+      resolutions: [
+        { targetId: "h", outcome: "hit" },
+        { targetId: "j", outcome: "miss" },
+      ],
+    },
+    { type: "resolveTested", entityId: "j", roll: 9 },
+    { type: "heroHealthResolved", entityId: "j", resolution: { face: "blank", deathblow: false } },
+  ] as unknown as GameEvent[];
+  const queue = throwsFor({ type: "drawInitiative" }, events, {} as GameState, true);
+  expect(queue.map((r) => [r.battle?.actorId, r.battle?.targets, r.values])).toEqual([
+    ["m", [], ["8"]],
+    ["m", ["h", "j"], ["5"]],
+    ["j", [], ["9"]],
+    ["j", [], ["blank"]],
+  ]);
+});

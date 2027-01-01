@@ -108,7 +108,22 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
     await second.click();
     await expect(arrow.locator(".arrow-tip")).toHaveCount(1);
     await second.click();
+    const life = page.locator(".rank-monster .unit-life").first();
+    await expect(life).toContainText("10/10");
     await click("攻击 2 个目标");
+    const dice = page.getByTestId("battle-dice");
+    await expect(page.getByTestId("dice-tray")).toBeHidden();
+    await expect(dice).toHaveCSS("pointer-events", "none");
+    // 同一命令在撤销前后都只产生一枚真实的共享 d10。
+    await page.waitForFunction(
+      () =>
+        document.querySelector<HTMLElement>(".tactical-overlay .battle-dice")?.dataset.faces ===
+        "4",
+    );
+    expect(await life.innerText()).toContain("10/10");
+    await page.keyboard.press("Space");
+    await expect(dice).toBeHidden();
+    await expect(life).toContainText("7/10");
     await expect(arrow).toHaveCount(0);
   };
   const move = () => click("预览移动至 O5", "移至 O5 · 最后行动");

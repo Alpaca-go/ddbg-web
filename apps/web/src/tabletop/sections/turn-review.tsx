@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Command } from "@ddbg/engine";
-import { useDungeonStore } from "../../dungeon-sandbox/store";
+import { useDungeonDisplay } from "../../dungeon-sandbox/store";
 import { heroSkillTitle, playerEvent } from "../../dungeon-sandbox/player-event";
 import { partyName } from "../../shared/hero-name";
 import { TokenFace } from "../../battle/battle-insight";
@@ -30,7 +30,7 @@ function stepName(command: Command) {
 }
 
 export function TurnReview() {
-  const { plan, game, undoAction, commitTurn } = useDungeonStore();
+  const { plan, game, undoAction, commitTurn } = useDungeonDisplay((s) => s);
   const root = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
     if (!document.querySelector("dialog:modal,.tt-detail,.tt-log__panel"))

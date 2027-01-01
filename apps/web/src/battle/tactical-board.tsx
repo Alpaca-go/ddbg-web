@@ -1,3 +1,4 @@
+import { BattleDiceOverlay } from "./battle-dice";
 import { useDisclosureDismiss } from "../shared/use-disclosure-dismiss";
 import { IncomingAttack, PartyImpact } from "./incoming-attack";
 import type { monsterForecast } from "@ddbg/engine";
@@ -323,6 +324,7 @@ export function TacticalBoard({
           </div>
         );
       })}
+      <BattleDiceOverlay />
     </BattleActionArrows>
   );
   return (

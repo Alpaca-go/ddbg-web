@@ -1,6 +1,6 @@
 import { simulateThrow } from "./throw-motion";
 import { useEffect, useRef } from "react";
-import { useDungeonStore } from "../dungeon-sandbox/store";
+import { watchDice } from "./watch-dice";
 import { paintDie, loadDice } from "./die";
 import type { Throw } from "./throws";
 import "./dice.css";
@@ -82,22 +82,7 @@ export function DiceTray() {
       };
       frame = requestAnimationFrame(draw);
     }
-    const unsub = useDungeonStore.subscribe((s, prev) => {
-      if (s.session !== prev.session || s.fileMenuOpen || s.diceSpeed === "off") stop();
-      else if (s.plan !== prev.plan || s.dice !== prev.dice) {
-        // 回合预演只在新增步骤时播放。撤回和整回合提交不重播。
-        const dice =
-          s.plan !== prev.plan
-            ? (s.plan?.steps.length ?? 0) > (prev.plan?.steps.length ?? 0)
-              ? s.plan?.steps.at(-1)?.dice
-              : []
-            : s.dice;
-        play(
-          dice ?? [],
-          s.diceSpeed === "fast" || s.quickBattle ? 0.52 : s.diceSpeed === "slow" ? 1.35 : 1,
-        );
-      }
-    });
+    const unsub = watchDice(false, play, stop);
     const skip = (e: KeyboardEvent) => {
       if (
         !tray.hidden &&

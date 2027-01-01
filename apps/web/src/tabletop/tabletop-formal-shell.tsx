@@ -21,7 +21,7 @@ import {
   type GameState,
 } from "@ddbg/engine";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
-import { useDungeonStore } from "../dungeon-sandbox/store";
+import { useDungeonStore, useDungeonDisplay } from "../dungeon-sandbox/store";
 import { boardGame } from "../dungeon-sandbox/round-plan";
 import { TurnReview } from "./sections/turn-review";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
@@ -108,21 +108,21 @@ export function TabletopFormalShell({
   readonly setupQuest?: Partial<TabletopQuestMeta>;
   readonly children: ReactNode;
 }) {
-  const storeGame = useDungeonStore(boardGame);
-  const committed = useDungeonStore((s) => s.game);
-  const turnPlan = useDungeonStore((s) => s.plan);
-  const planError = useDungeonStore((s) => s.planError);
-  const roundOrder = useDungeonStore((s) => !!s.questStart && s.roundOrder);
-  const setRoundOrder = useDungeonStore((s) => s.setRoundOrder);
-  const undoAction = useDungeonStore((s) => (s.plan ? s.undoAction : undefined));
+  const storeGame = useDungeonDisplay(boardGame);
+  const committed = useDungeonDisplay((s) => s.game);
+  const turnPlan = useDungeonDisplay((s) => s.plan);
+  const planError = useDungeonDisplay((s) => s.planError);
+  const roundOrder = useDungeonDisplay((s) => !!s.questStart && s.roundOrder);
+  const setRoundOrder = useDungeonDisplay((s) => s.setRoundOrder);
+  const undoAction = useDungeonDisplay((s) => (s.plan ? s.undoAction : undefined));
   const review = !!turnPlan?.ready;
-  const send = useDungeonStore((s) => s.dispatch);
-  const quickBattle = useDungeonStore((s) => s.quickBattle);
-  const autoDraw = useDungeonStore((s) => s.autoDraw);
-  const safeStart = useDungeonStore((s) => s.safeStart);
-  const quickSummary = useDungeonStore((s) => s.quickSummary);
+  const send = useDungeonDisplay((s) => s.dispatch);
+  const quickBattle = useDungeonDisplay((s) => s.quickBattle);
+  const autoDraw = useDungeonDisplay((s) => s.autoDraw);
+  const safeStart = useDungeonDisplay((s) => s.safeStart);
+  const quickSummary = useDungeonDisplay((s) => s.quickSummary);
   const table = usePlayers((s) => s.table);
-  const journal = useDungeonStore((s) => s.journal);
+  const journal = useDungeonDisplay((s) => s.journal);
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
   const beforeEmbark = Boolean(preEmbarkPhase);
   const engineGame: GameState | null = beforeEmbark ? null : storeGame;
@@ -294,9 +294,9 @@ export function TabletopFormalShell({
       document.removeEventListener("focusin", revealFocus);
     };
   }, [detailOpen, closeDetail, tools.rulesOpen, tools.logOpen]);
-  const revealedInitiative = useDungeonStore((s) => s.revealedInitiative);
-  const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
-  const canReplay = useDungeonStore((s) => !!s.questStart);
+  const revealedInitiative = useDungeonDisplay((s) => s.revealedInitiative);
+  const storeEvents = useDungeonDisplay((s) => (s.eventLog.length ? s.eventLog : s.events));
+  const canReplay = useDungeonDisplay((s) => !!s.questStart);
 
   const decisionActor = review
     ? turnPlan?.actorId

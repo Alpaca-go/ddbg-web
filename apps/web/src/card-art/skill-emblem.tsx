@@ -52,7 +52,12 @@ export function SkillPrintPreview({
       setBoard(null);
     };
     document.addEventListener("keydown", dismiss, true);
-    return () => document.removeEventListener("keydown", dismiss, true);
+    const onRoll = () => setBoard(null);
+    board.addEventListener("battle-dice-start", onRoll);
+    return () => {
+      board.removeEventListener("battle-dice-start", onRoll);
+      document.removeEventListener("keydown", dismiss, true);
+    };
   }, [board]);
   const show = (element: HTMLElement) => {
     if (!board && art.print && failed !== previewKey && lookupPrintHeroSkillFace(id))
