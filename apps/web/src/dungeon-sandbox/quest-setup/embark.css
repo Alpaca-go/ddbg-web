@@ -244,14 +244,6 @@
   display: flex;
   flex-direction: column-reverse;
 }
-.embark-seat-column[data-editing="false"] .embark-skill-icons {
-  gap: clamp(6px, 0.7vw, 12px);
-  margin: 3px 0 13px;
-}
-.embark-seat-column[data-editing="false"] .embark-skill-icon-wrap {
-  flex: 0 1 27%;
-  max-width: 52px;
-}
 .embark-seat-column[data-editing="true"] .hero-window {
   height: clamp(110px, calc(min(34vh, 21vw) - 109px), 250px);
 }
@@ -1293,7 +1285,7 @@
     margin-top: 6px;
   }
   .muster .embark-party-footer {
-    padding-top: 7px;
+    padding-top: 4px;
   }
 }
 
@@ -1375,5 +1367,254 @@
   .muster .embark-seat-column[data-editing="true"] .skill-mismatch {
     padding: 0 1px;
     font-size: 11px;
+  }
+}
+
+/* 建队和出征核对同一组难度数值。 */
+.mode-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0.55em 0;
+  border-block: 1px solid #6b5032;
+  background: #120e0a9c;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.mode-stats > div + div {
+  border-left: 1px solid #513e28;
+}
+.mode-stats dt {
+  color: var(--cream);
+  font-size: clamp(12px, 0.97vw, 16px);
+}
+.mode-stats dd {
+  color: #ffda8c;
+  font: bold clamp(16px, 1.28vw, 23px)/1.25 var(--display);
+  margin: 4px 0 0;
+}
+.mode-overview .embark-roster-hint {
+  margin: 6px 0 0;
+}
+@media (min-width: 1160px) {
+  .tt-root--formal .muster {
+    --side: clamp(310px, 25vw, 420px);
+    width: min(100% - 3vw, 1740px);
+    column-gap: clamp(16px, 1.5vw, 30px);
+    row-gap: clamp(8px, 1.45dvh, 22px);
+    padding-block: clamp(8px, 1.45dvh, 22px);
+  }
+  .muster .muster-controls {
+    background: linear-gradient(100deg, #24190fda, #130f0cdd);
+    padding: 0.42em 0.64em;
+    border-block: 1px solid #594124;
+  }
+  .muster .formation-brief {
+    font-size: clamp(13px, 1.05vw, 17px);
+  }
+  .muster .embark-seat-column:focus-within {
+    border-color: #e3b062;
+  }
+  .muster .campaign-settings {
+    gap: clamp(6px, 0.9dvh, 14px);
+    padding: clamp(13px, 1.17vw, 22px);
+  }
+  .muster .campaign-settings .region-choice:has(input:checked) {
+    border-color: var(--tt-gold);
+    box-shadow: inset 3px 0 var(--tt-gold);
+  }
+  .muster .campaign-settings .region-choice:focus-within {
+    outline: 2px solid var(--tt-gold);
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 1159px), (max-height: 760px) {
+  .muster .mode-stats {
+    padding-block: 4px;
+  }
+  .muster .mode-stats dd {
+    margin: 0;
+  }
+  .muster .campaign-settings {
+    gap: 5px;
+  }
+}
+
+/* 每席三项已选技能用同一基线。全队编辑器保留七个技能图标与原卡预览。 */
+.muster .embark-seat-column[data-editing="false"] {
+  --skill-icon: clamp(24px, 3.7dvh, 42px);
+  --skill-line: calc(var(--skill-icon) + 6px);
+  --caption: clamp(13px, 0.99vw, 17px);
+}
+.muster .embark-seat-column[data-editing="false"] .hero-window {
+  height: clamp(132px, min(34dvh - 33px, 20.4vw), 352px);
+}
+.muster .embark-seat-column[data-editing="false"] .embark-skill-icons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(3, var(--skill-line));
+  gap: 2px;
+  margin: 4px 0 7px;
+}
+.muster .embark-seat-column[data-editing="false"] .embark-skill-icon-wrap {
+  max-width: none;
+  height: 100%;
+}
+.muster .embark-seat-column[data-editing="false"] .embark-skill-icon {
+  display: grid;
+  grid-template-columns: var(--skill-icon) minmax(0, 1fr) auto;
+  gap: clamp(4px, 0.5vw, 10px);
+  align-items: center;
+  text-align: left;
+  padding: 1px 3px;
+  height: 100%;
+  background: #15110dc9;
+  color: #f4e1bf;
+  border: 1px solid #493721;
+}
+.muster .embark-seat-column[data-editing="false"] .embark-skill-icon[data-in-position="false"] {
+  background: #2e1a12;
+  border-color: #855033;
+}
+.muster .embark-seat-column[data-editing="false"] .embark-skill-icon:is(:hover, :focus-visible) {
+  border-color: var(--ui-selected);
+  background: #402b17;
+}
+.muster .embark-seat-column[data-editing="false"] .skill-mismatch {
+  order: 1;
+  transform: none;
+  position: static;
+  color: #ffc39f;
+  padding: 1px 3px;
+  border: 1px solid #85472c;
+  background: #461f11;
+  line-height: 1.3;
+}
+.muster-skill-caption {
+  font: 600 var(--caption)/1.13 system-ui;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.muster
+  .embark-seat-column[data-editing="false"]
+  .embark-skill-icon--selected
+  .embark-skill-icon__art {
+  box-shadow: none;
+}
+.muster .embark-seat-column[data-editing="false"] .embark-skill-icon__selected-frame {
+  opacity: 0.78;
+}
+@media (min-width: 941px) and (max-height: 800px) {
+  .muster .embark-seat-column[data-editing="false"] .hero-window {
+    height: clamp(120px, min(33dvh - 39px, 20.5vw), 235px);
+  }
+  .muster .embark-seat-column[data-editing="false"] .embark-seat-skills {
+    padding-block: 6px;
+  }
+  .muster .muster-controls {
+    margin-top: 8px;
+  }
+}
+@media (min-width: 941px) and (max-height: 700px) {
+  .muster .embark-seat-column[data-editing="false"] .hero-window {
+    height: clamp(90px, 29dvh - 38px, 166px);
+  }
+  .muster .embark-seat-column[data-editing="false"] .embark-seat-skills {
+    padding-block: 3px;
+  }
+  .muster .embark-seat-column[data-editing="false"] {
+    --skill-icon: 24px;
+    --caption: 12px;
+  }
+  .tt-root--formal .muster {
+    row-gap: 4px;
+    padding-block: 4px;
+  }
+}
+@media (max-width: 1159px) {
+  .muster .embark-seat-column[data-editing="false"] {
+    --caption: 12px;
+    --skill-icon: 24px;
+  }
+  .muster .embark-seat-column[data-editing="false"] .skill-mismatch {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+}
+@media (min-width: 1560px) {
+  .muster .embark-seat-column[data-editing="false"] .embark-seat-skills {
+    padding-block: 9px;
+  }
+  .muster .embark-skill-position-row,
+  .muster .embark-skill-activity-btn,
+  .muster .muster-heading p,
+  .muster .campaign-settings p {
+    font-size: var(--ui-caption);
+  }
+}
+
+@media (min-width: 941px) and (max-height: 820px) {
+  .muster .campaign-settings {
+    padding: clamp(10px, 1vw, 14px);
+    gap: 5px;
+  }
+  .muster .campaign-settings p {
+    line-height: 1.43;
+  }
+  .muster .campaign-settings fieldset {
+    gap: 6px;
+  }
+  .muster .region-choice {
+    min-height: clamp(40px, 5.95dvh, 48px);
+  }
+  .muster .mode-stats {
+    padding-block: 4px;
+  }
+}
+
+.mismatch-short {
+  display: none;
+}
+@media (max-width: 1159px) {
+  .muster [data-editing="false"] .mismatch-list {
+    display: none;
+  }
+  .muster [data-editing="false"] .mismatch-short {
+    display: inline;
+  }
+  .muster [data-editing="false"] .muster-skill-caption {
+    line-height: 1.08;
+  }
+}
+@media (min-width: 941px) {
+  .muster .embark-party-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--side);
+  }
+  .muster .embark-party-footer:has(.muster-next [role="alert"]) {
+    grid-template-columns: auto minmax(0, 1fr) var(--side);
+  }
+  .muster .embark-party-footer:has(.muster-next [role="alert"]) .save-strip {
+    max-width: 42vw;
+  }
+  .muster-next {
+    display: contents;
+  }
+  .muster-next [role="alert"] {
+    text-align: left;
+    line-height: 1.35;
+    max-height: 3.9em;
+    overflow: auto;
+    margin: 0;
+    font-size: var(--ui-caption);
+    scrollbar-width: thin;
+  }
+}
+
+@media (min-width: 941px) and (max-height: 650px) {
+  .tt-root--formal .muster .save-strip .resume-campaign:not(.lost-resume) {
+    padding-block: 3px;
+    min-height: 42px;
   }
 }

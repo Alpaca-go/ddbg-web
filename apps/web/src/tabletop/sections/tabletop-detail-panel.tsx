@@ -784,6 +784,7 @@ export function TabletopDetailPanel({
 }) {
   const [inspectPayload, setInspectPayload] = useState<CardInspectPayload | null>(null);
   const closeInspect = useCallback(() => setInspectPayload(null), []);
+  const [reading, setReading] = useState(false);
   const closeButton = useRef<HTMLButtonElement>(null);
   const scroll = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -809,11 +810,25 @@ export function TabletopDetailPanel({
     <aside
       className="tt-detail tt-phase-surface"
       data-hero-open={!!(hero && engineGame?.dungeon)}
+      data-reading={!!(hero && engineGame?.battle && reading)}
       aria-label="选中目标详情"
       data-testid="tabletop-detail"
     >
       <div className="tt-detail__header">
         <h3 className="tt-detail__title">{hero && engineGame?.dungeon ? "英雄详情" : "详情"}</h3>
+        {collapsible && hero && engineGame?.battle && engineGame.dungeon && (
+          <button
+            type="button"
+            className="sheet-expand"
+            aria-expanded={reading}
+            onClick={() => {
+              setReading(!reading);
+              scroll.current?.scrollTo({ top: 0 });
+            }}
+          >
+            {reading ? "收起档案" : "展开档案"}
+          </button>
+        )}
         {onClose && (
           <button ref={closeButton} type="button" onClick={onClose} aria-label="关闭详情">
             关闭

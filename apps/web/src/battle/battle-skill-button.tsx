@@ -1,3 +1,4 @@
+import { levelLabel } from "./skill-labels";
 import type { SkillOpportunity } from "./battle-intent";
 import type { HeroSkillCardView, SkillStance } from "@ddbg/engine";
 import { readHeroSkillStanceMarks, HERO_SKILL_STANCE_DISPLAY_ORDER } from "@ddbg/engine";
@@ -28,7 +29,7 @@ export function BattleSkillButton({
   pick: () => void;
 }) {
   const name = (back && skill.back_face_skill?.name) || skill.name;
-  const label = name + " " + (["I", "II", "III"][skill.level - 1] ?? skill.level);
+  const label = name + " " + levelLabel(skill.level);
   const marks = readHeroSkillStanceMarks(skill);
   const positions = marks
     ? HERO_SKILL_STANCE_DISPLAY_ORDER.filter((id) => marks[id] === "lit")
@@ -58,32 +59,21 @@ export function BattleSkillButton({
         type="button"
         className="battle-ability"
         data-testid={"card-face-" + skill.id}
+        title={[label, state, hint].filter(Boolean).join(" · ")}
         aria-label={label}
         aria-pressed={selected}
         aria-keyshortcuts={used ? undefined : shortcut}
-        aria-description={[state, hint].filter(Boolean).join(" · ") || undefined}
+        aria-description={[state, hint].filter(Boolean).join(" · ")}
         data-available={opportunity && opportunity !== "未找到"}
+        data-restriction={used ? "已用" : opportunity === "未找到" ? state : undefined}
         data-off-stance={outOfPosition}
         disabled={used}
         onClick={pick}
       >
         <SkillEmblem id={skill.id} back={back} />
         {shortcut && <kbd aria-hidden="true">{shortcut}</kbd>}
-        <span>{label}</span>
-        {used ? (
-          <small>本回合已用</small>
-        ) : (
-          positions.length > 0 && (
-            <span className="ability-ranks" aria-hidden="true">
-              {HERO_SKILL_STANCE_DISPLAY_ORDER.map((id) => (
-                <i key={id} data-lit={positions.includes(id)} data-current={id === stance}>
-                  {stanceLabelZh(id).slice(0, 1)}
-                </i>
-              ))}
-            </span>
-          )
-        )}
-        {!used && state && <small className="ability-ready">{state}</small>}
+        <span className="ability-title">{label}</span>
+        {used && <span className="sr-only">本回合已用</span>}
       </button>
     </SkillPrintPreview>
   );

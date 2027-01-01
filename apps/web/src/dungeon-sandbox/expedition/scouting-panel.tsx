@@ -29,7 +29,7 @@ import { HamletEventSection } from "../hamlet/hamlet-event-section";
 import { QuestSummaryPanel } from "../quest-return/quest-summary-panel";
 import type { DungeonViewProps } from "../view-props";
 import type { DungeonState } from "@ddbg/engine";
-import { QuestCardField } from "../quest-setup/quest-card-field";
+import { QuestCardField, QuestComparison } from "../quest-setup/quest-card-field";
 import { dungeonFlowStep } from "../../tabletop/phase/dungeon-flow-step";
 import { FormalTabletopScoutingPanel } from "./formal-tabletop-scouting-panel";
 import { ReplacementHeroActions } from "./replacement-hero-actions";
@@ -277,6 +277,7 @@ export function ScoutingPanel({
           pending={!!pendingChoice}
           dispatch={dispatch}
         />
+        {!pendingChoice && activeQuest && <QuestComparison quest={activeQuest} />}
         {pendingBlock}
         {!isFaceChoice(pendingChoice) &&
           !pendingChoice?.id.startsWith("dungeon-lost-shipment:") && <SupplyTray d={d} />}

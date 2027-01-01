@@ -442,3 +442,97 @@
     padding-block: 6px;
   }
 }
+
+/* 抽取、比较和再次出征共用同一组任务提示与确认样式。 */
+.tt-root--formal .expedition-summary .mode-stats {
+  margin-block: 1em;
+}
+.tt-root--formal .quest-pair article[data-kept="true"] {
+  box-shadow:
+    inset 3px 0 var(--tt-gold),
+    inset 0 0 24px #85551d55;
+}
+.tt-root--formal .quest-pair .quest-mix {
+  display: block;
+  border-top: 1px solid #574127;
+  padding-top: 0.55em;
+  color: #d6bf9f;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.tt-root--formal .next-quest .expedition-prep-actions .campaign-primary:enabled,
+.tt-root--formal .expedition-plan .quest-draw-action:enabled {
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
+  font-weight: bold;
+}
+@media (min-width: 1160px) {
+  .tt-root--formal .panel.expedition-plan[data-draw="ready"] {
+    max-width: min(94%, 1100px);
+  }
+  .tt-root--formal .panel.expedition-plan[data-draw="choosing"] {
+    width: 100%;
+    max-width: 1440px;
+  }
+  .tt-root--formal .expedition-plan[data-draw="ready"] .quest-draw-action {
+    min-width: 11em;
+  }
+  .tt-root--formal .expedition-plan .expedition-prep-actions,
+  .tt-root--formal .next-quest .expedition-prep-actions {
+    padding-top: var(--gutter);
+    border-top: 1px solid #684c2b;
+  }
+  .tt-root--formal .expedition-prep-actions .campaign-primary {
+    min-width: clamp(160px, 14vw, 270px);
+    min-height: clamp(40px, 5.7dvh, 60px);
+  }
+}
+
+.expedition-mismatch {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--ui-divider);
+  margin-top: 8px;
+  padding-top: 8px;
+  font-size: var(--ui-body);
+}
+.expedition-mismatch > strong {
+  color: var(--ui-warning);
+}
+.expedition-mismatch > span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  justify-content: space-between;
+  color: #eed5b0;
+}
+.expedition-mismatch small,
+.expedition-prep-actions .expedition-hint {
+  font-size: var(--ui-caption);
+  color: #cfbda2;
+}
+.tt-root--formal .expedition-prep-actions button.campaign-primary:disabled {
+  color: #bdae95;
+  background: #271f17;
+  opacity: 1;
+  border-color: var(--ui-divider);
+  text-shadow: none;
+  box-shadow: none;
+}
+@media (max-height: 705px) {
+  .expedition-mismatch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    font-size: 13px;
+  }
+  .expedition-mismatch > strong {
+    grid-column: 1/-1;
+  }
+  .expedition-mismatch > span {
+    display: block;
+  }
+  .expedition-mismatch small {
+    display: block;
+  }
+}

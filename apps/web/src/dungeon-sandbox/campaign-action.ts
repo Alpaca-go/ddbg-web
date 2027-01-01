@@ -15,7 +15,7 @@ import {
 import { nextQuickStep } from "../battle/quick-turn";
 import { campaignCommand } from "./campaign-command";
 
-type Progress = {
+export type Progress = {
   game: GameState;
   events: readonly GameEvent[];
   eventLog: readonly GameEvent[];

@@ -1,3 +1,4 @@
+import { useDisclosureDismiss } from "../shared/use-disclosure-dismiss";
 import { IncomingAttack, PartyImpact } from "./incoming-attack";
 import type { monsterForecast } from "@ddbg/engine";
 import { AidIcon } from "../card-art/player-aid-icon";
@@ -6,6 +7,7 @@ import { ChangeNote, type UnitChanges } from "./unit-changes";
 import {
   BossWatch,
   monsterNumbers,
+  rosterUnits,
   TokenFace,
   unitConditions,
   vitality,
@@ -38,7 +40,9 @@ export type Pick = {
 export type BoardInput = {
   hint: string;
   notice?: ReactNode;
+  alert?: ReactNode;
   context?: ReactNode;
+  report?: ReactNode;
   prepareSupplies?: (id: string) => void;
   changes?: UnitChanges | undefined;
   moving?: boolean;
@@ -56,7 +60,6 @@ export type BoardInput = {
   area: (id: string) => Pick;
   entity: (id: string) => Pick;
 };
-const stances = ["aggressive", "defensive", "ranged", "support"];
 const tone = (pick: Pick) =>
   pick.selected ? "chosen" : pick.choose ? "ready" : pick.reason ? "blocked" : "idle";
 
@@ -79,8 +82,9 @@ export function TacticalBoard({
   inspect: ((side: Entity["side"], id: string) => void) | undefined;
   renderEffects: (area: Area) => ReactNode;
 }) {
-  const [folded, fold] = useState(false);
-  const [showRanks, setShowRanks] = useState(false);
+  const roomInfo = useDisclosureDismiss();
+  const zoneInfo = useDisclosureDismiss();
+  const [collapse, fold] = useState(false);
   const [foes, showFoes] = useState(false);
   const [allies, showAllies] = useState(false);
   const [focus, setFocus] = useState<{ area: string; entity?: string }>();
@@ -88,10 +92,8 @@ export function TacticalBoard({
   const actor = battle.entities.find((e) => e.id === actorId);
   const living = battle.entities.filter((e) => !e.dead);
   const areaPieces = new Set(living.filter(isAbsoluteNothingnessEntity));
-  const group = (side: Entity["side"]) =>
-    living
-      .filter((e) => e.side === side)
-      .sort((a, b) => stances.indexOf(a.stance ?? "") - stances.indexOf(b.stance ?? ""));
+  const roster = rosterUnits(battle.entities);
+  const group = (side: Entity["side"]) => roster.filter((e) => e.side === side);
   const numbers = monsterNumbers(battle.entities);
   const firstPick = living.find((e) => input.entity(e.id).choose)?.id;
   const boardKeys = useBoardKeys(
@@ -104,11 +106,10 @@ export function TacticalBoard({
   );
   const relevant = (e: Entity) =>
     !input.moving && (input.entity(e.id).choose || input.entity(e.id).selected);
-  const needsAllies = !group("monster").length || group("hero").some(relevant);
+  const needsAllies = group("hero").some(relevant);
   // 混合目标保留双方。移动、宝箱、换姿态与怪物预告优先展示当前决定。
   const supporting = needsAllies && !group("monster").some(relevant);
   const contextual = !!(input.context || input.plan);
-  const collapse = contextual ? !showRanks : folded;
   const visibleSides: Entity["side"][] = supporting
     ? foes
       ? ["hero", "monster"]
@@ -141,6 +142,13 @@ export function TacticalBoard({
       ? input.area(active.id)
       : {};
   const terrain = input.terrain?.(active) ?? {};
+  const zoneNote = pick.through
+    ? "仅可经过，继续选下一步"
+    : pick.mustLeave
+      ? "临时停留，下一行动必须离开"
+      : !atDestination
+        ? (pick.reason ?? (terrainNotes(terrain).join(" · ") || terrain.benefit))
+        : undefined;
   const preview = hovered && pick.preview?.().find((row) => row.targetId === hovered.id);
   const map = tacticalMap(battle.areas, roomTileId, input.path);
   const plan = input.plan;
@@ -171,7 +179,7 @@ export function TacticalBoard({
       aria-label="棋盘区域与棋子"
       {...boardKeys.group}
     >
-      <svg aria-hidden="true" viewBox="0 0 100 100">
+      <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
         {map.edges.map((edge) => (
           <polyline
             key={edge.key}
@@ -320,13 +328,55 @@ export function TacticalBoard({
         overlay={board}
         header={
           <>
-            <h2>{label}</h2>
-            <span>
-              {input.hint}
-              {battle.areas.some((a) => a.teleporter) && (
-                <small className="portal-hint"> · 虚线为传送</small>
-              )}
-            </span>
+            <details className="room-info" ref={roomInfo}>
+              <summary title={label + " · 操作提示与上一步记录"}>
+                <h2>{label}</h2>
+              </summary>
+              <div>
+                <strong>{label}</strong>
+                <p>
+                  {input.hint}
+                  {battle.areas.some((a) => a.teleporter) && (
+                    <small className="portal-hint"> · 虚线为传送</small>
+                  )}
+                </p>
+                {input.notice}
+                {input.result && !input.forecast?.length && !input.context && (
+                  <p className="battle-outcome" aria-label="上一步结算" aria-live="polite">
+                    {input.result}
+                    <PartyImpact changes={input.changes} battle={battle} name={entityName} />
+                  </p>
+                )}
+              </div>
+            </details>
+            {!input.report && (
+              <div className="rank-controls">
+                <button
+                  type="button"
+                  className="collapse-ranks"
+                  title={collapse ? "展开站位名单" : "收起站位名单"}
+                  aria-label={collapse ? "展开站位名单" : "收起站位名单"}
+                  aria-expanded={!collapse}
+                  onClick={() => fold((previous) => !previous)}
+                >
+                  <strong>
+                    {supporting
+                      ? "我方 · " + group("hero").length
+                      : "敌方 · " + group("monster").length}
+                  </strong>
+                </button>
+                {!collapse && supporting && group("monster").length > 0 && (
+                  <button type="button" aria-pressed={foes} onClick={() => showFoes(!foes)}>
+                    {foes ? "收起敌方" : "显示敌方"}
+                  </button>
+                )}
+                {!collapse && !needsAllies && (
+                  <button type="button" aria-pressed={allies} onClick={() => showAllies(!allies)}>
+                    {allies ? "收起我方" : "显示我方"}
+                  </button>
+                )}
+              </div>
+            )}
           </>
         }
         zoomDetails={
@@ -335,7 +385,7 @@ export function TacticalBoard({
               {hovered ? name(hovered) + " · " : ""}
               {active.id}
             </b>
-            {input.path.join(" → ")}
+            {input.path.length > 0 && <p>{input.path.join(" → ")}</p>}
             {pick.distance != null && " · 距离 " + pick.distance + " · "}
             {pick.through
               ? "仅可经过，继续选下一步"
@@ -347,246 +397,263 @@ export function TacticalBoard({
           </div>
         }
       >
-        <BossWatch
-          pounder={input.pounder}
-          room={map.room}
-          battle={battle}
-          phase={input.phase}
-          name={name}
-          changes={input.changes}
-        />
-        {input.notice}
-        {input.result && !input.forecast?.length && !input.context && (
-          <p className="battle-outcome" aria-label="上一步结算" aria-live="polite">
-            {input.result}
-            <PartyImpact changes={input.changes} battle={battle} name={entityName} />
-          </p>
-        )}
-        {input.context}
-        {plan && (
-          <section className="enemy-plan" aria-label="怪物意图">
-            <strong>
-              {entityName(plan.actorId)} · {plan.skill || "技能 " + plan.slot} →{" "}
-              {!plan.positioned && "追踪目标（可能不攻击）"}
-              {heroName(entityName(plan.targetId))}
-              {input.threats
-                ?.filter((t) => !t.primary)
-                .map((t) => "、" + heroName(entityName(t.id)))}
-            </strong>
-            <small>
-              卡面射程 {plan.range} · 当前距离 {plan.distance ?? "不可达"} ·{" "}
-              {plan.positioned
-                ? "已定位"
-                : plannedRoute
-                  ? plannedRoute.length === 1
-                    ? "原地"
-                    : "路线示例 " + plannedRoute.join(" → ")
-                  : "候选落点 " + plan.routes.map((path) => path.at(-1)).join("、")}
-            </small>
-            {input.summon && <small>{input.summon}</small>}
-            <IncomingAttack
-              battle={battle}
-              rows={input.threats ?? []}
-              name={entityName}
-              prepareSupplies={input.prepareSupplies}
-            />
-          </section>
-        )}
-        <div className="rank-controls">
-          <strong>
-            {collapse
-              ? "站位"
-              : supporting
-                ? "我方 · " + group("hero").length
-                : "敌方 · " + group("monster").length}
-          </strong>
-          {!collapse && supporting && group("monster").length > 0 && (
-            <button type="button" aria-pressed={foes} onClick={() => showFoes(!foes)}>
-              {foes ? "收起敌方" : "显示敌方"}
-            </button>
-          )}
-          {!collapse && !needsAllies && (
-            <button type="button" aria-pressed={allies} onClick={() => showAllies(!allies)}>
-              {allies ? "收起我方" : "显示我方"}
-            </button>
-          )}
-          <button
-            type="button"
-            className="collapse-ranks"
-            aria-expanded={!collapse}
-            onClick={() => (contextual ? setShowRanks(!showRanks) : fold(!folded))}
-          >
-            {collapse ? "展开" : "收起"}站位名单
-          </button>
-        </div>
-        <div
-          style={collapse ? { display: "none" } : undefined}
-          className="tactical-sides"
-          role="group"
-          aria-label="角色与详情"
-          onBlurCapture={listKeys.onBlurCapture}
-          {...listKeys.group}
-        >
-          {visibleSides.map((side) => (
-            <section
-              key={side}
-              className={"rank-" + side}
-              aria-label={side === "hero" ? "英雄站位" : "怪物站位"}
-            >
-              <h3>{side === "hero" ? "英雄站位" : "怪物站位"}</h3>
-              <div className="unit-grid">
-                {group(side).map((e) => {
-                  const target = input.entity(e.id);
-                  const areaPiece = areaPieces.has(e);
-                  const life = vitality(e, battle);
-                  const estimate =
-                    input.forecast?.find((f) => f.targetId === e.id) ??
-                    (hovered === e ? preview : undefined);
-                  const note =
-                    e.id === input.enemyTarget
-                      ? "主目标"
-                      : threatened(e.id)
-                        ? "同受攻击"
-                        : target.selected
-                          ? "✓ 已选中"
-                          : target.choose
-                            ? input.moving
-                              ? target.through
-                                ? "经过"
-                                : "前往"
-                              : "可选"
-                            : "";
-                  return (
-                    <div
-                      className={"tactical-unit " + side}
-                      data-area-piece={areaPiece || undefined}
-                      key={e.id}
-                      data-testid={"entity-" + e.id}
-                      data-lit={active.id === e.areaId}
-                      data-actor={e.id === actorId}
-                      data-threatened={threatened(e.id)}
-                      data-pick={tone(target)}
-                      {...withFocus(e.areaId, e.id)}
-                    >
-                      <button
-                        className="unit-pick"
-                        {...listKeys.item(e.id)}
-                        type="button"
-                        aria-pressed={target.selected}
-                        aria-disabled={!target.choose && Boolean(target.reason)}
-                        aria-description={
-                          target.reason ?? (target.choose ? input.hint : "查看详情")
-                        }
-                        title={target.reason ?? name(e)}
-                        onClick={() => chooseEntity(e)}
-                      >
-                        <TokenFace e={e} fallback={badge(e)} />
-                        <span className="unit-summary">
-                          <strong>{name(e)}</strong>
-                          {note && <span className="unit-target">{note}</span>}
-                          {!estimate && <ChangeNote change={input.changes?.individual.get(e.id)} />}
-                          <small>
-                            {areaPiece ? "区域棋子" : e.stance ? stanceLabelZh(e.stance) : "—"} ·{" "}
-                            <span className="unit-area">区域 {e.areaId}</span>
-                            {target.distance != null && side === "monster" && (
-                              <span className="target-distance"> · 距离 {target.distance}</span>
-                            )}
-                            {areaPiece ? (
-                              <span> · 占 1 格 · 不可作为攻击目标</span>
-                            ) : e.oneBodyPoolId ? (
-                              <span className="unit-life"> · 共用生命</span>
-                            ) : (
-                              <span className="unit-life"> · 生命 {life.text}</span>
-                            )}
-                          </small>
-                          {side === "monster" &&
-                            !areaPiece &&
-                            !e.oneBodyPoolId &&
-                            life.percent !== undefined && (
-                              <span className="unit-health" aria-hidden="true">
-                                <span style={{ width: life.percent + "%" }} />
-                              </span>
-                            )}
-                          {estimate && <AimResult row={estimate} />}
-                          {supporting && side === "hero" && !!e.statusStacks?.length && (
-                            <small className="hero-status-note">{unitConditions(e)}</small>
-                          )}
-                          {e.side === "monster" && !areaPiece && unitConditions(e) && (
-                            <small className="foe-status" title={unitConditions(e)}>
-                              <StatusTray stacks={e.statusStacks ?? []} id={e.id} />
-                              {e.innateProtection && <AidIcon kind="protection" />}
-                              {[
-                                e.guard && "守护",
-                                e.innateProtection && "防护",
-                                e.untargetable && "不可作为攻击目标",
-                              ]
-                                .filter(Boolean)
-                                .join(" · ")}
-                            </small>
-                          )}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={"查看 " + entityName(e.id) + " 详情"}
-                        {...listKeys.item("inspect:" + e.id)}
-                        onClick={() => inspect?.(e.side, e.id)}
-                      >
-                        ›
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
+        <div className="battle-context">
+          <BossWatch
+            pounder={input.pounder}
+            room={map.room}
+            battle={battle}
+            phase={input.phase}
+            name={name}
+            changes={input.changes}
+          />
+          {input.alert}
+          {input.context}
+          {plan && (
+            <section className="enemy-plan" aria-label="怪物意图">
+              <strong>
+                {entityName(plan.actorId)} · {plan.skill || "技能 " + plan.slot} →{" "}
+                {!plan.positioned && "追踪目标（可能不攻击）"}
+                {heroName(entityName(plan.targetId))}
+                {input.threats
+                  ?.filter((t) => !t.primary)
+                  .map((t) => "、" + heroName(entityName(t.id)))}
+              </strong>
+              <small>
+                卡面射程 {plan.range} · 当前距离 {plan.distance ?? "不可达"} ·{" "}
+                {plan.positioned
+                  ? "已定位"
+                  : plannedRoute
+                    ? plannedRoute.length === 1
+                      ? "原地"
+                      : "路线示例 " + plannedRoute.join(" → ")
+                    : "候选落点 " + plan.routes.map((path) => path.at(-1)).join("、")}
+              </small>
+              {input.summon && <small>{input.summon}</small>}
+              <IncomingAttack
+                battle={battle}
+                rows={input.threats ?? []}
+                name={entityName}
+                prepareSupplies={input.prepareSupplies}
+              />
             </section>
-          ))}
-        </div>
-        <section className="zone-readout" aria-live="polite">
-          <strong className="zone-name">
-            {hovered ? name(hovered) + " · " : ""}
-            {active.id}
-            {pick.distance != null && " · 距离 " + pick.distance}
-            {active.teleporter && " · 传送区"}
-            {active.zeroCapacity && " · 容量为零"}
-          </strong>
-          {preview && (
-            <span className="hover-forecast" title="未计可选饰品与后续结算">
-              {preview.rolled &&
-                " 命中 " + preview.hits * 10 + "%（含暴击 " + preview.criticals * 10 + "%）"}
-              {preview.effect === "damage" &&
-                preview.hit.length > 0 &&
-                " 伤害 " + preview.hit.join("/")}
-              {preview.effect === "damage" &&
-                preview.critical.length > 0 &&
-                " 暴击 " + preview.critical.join("/")}
-            </span>
           )}
-          · {active.elevation === "high" ? "高地" : active.elevation === "low" ? "低地" : "平地"} ·
-          占用{" "}
-          {living
-            .filter((e) => e.areaId === active.id)
-            .reduce((n, e) => n + (e.side === "hero" ? 1 : (e.stanceSlots ?? 0)), 0)}
-          /{active.capacity} 格 · 相邻 {active.adjacent.join(" · ") || "无"}
-          {!atDestination && terrain.benefit && <p className="can-pick">{terrain.benefit}</p>}
-          {!atDestination &&
-            terrainNotes(terrain).map((note) => (
-              <p key={note} className="caution">
-                {note}
-              </p>
-            ))}
-          {pick.through || pick.mustLeave ? (
-            <p className="caution">
-              {pick.through ? "仅可经过，继续选下一步" : "临时停留，下一行动必须离开"}
-            </p>
-          ) : pick.reason && !atDestination ? (
-            <p className="caution">
-              {hovered ? "检查 " + name(hovered) + " · " : "检查 " + active.id + " 区 · "}
-              {pick.reason}
-            </p>
-          ) : pick.choose ? (
-            <p className="can-pick">{pick.selected ? "已选中 · 再次点选可取消" : input.hint}</p>
-          ) : null}
-          {renderEffects(active)}
+        </div>
+        {input.report ?? (
+          <>
+            <div
+              style={collapse ? { display: "none" } : undefined}
+              className="tactical-sides"
+              role="group"
+              aria-label="角色与详情"
+              onBlurCapture={listKeys.onBlurCapture}
+              {...listKeys.group}
+            >
+              {visibleSides.map((side) => (
+                <section
+                  key={side}
+                  className={"rank-" + side}
+                  aria-label={side === "hero" ? "英雄站位" : "怪物站位"}
+                >
+                  <h3>{side === "hero" ? "英雄站位" : "怪物站位"}</h3>
+                  <div className="unit-grid">
+                    {group(side).map((e) => {
+                      const target = input.entity(e.id);
+                      const areaPiece = areaPieces.has(e);
+                      const life = vitality(e, battle);
+                      const estimate = input.forecast?.find((f) => f.targetId === e.id);
+                      const note =
+                        e.id === input.enemyTarget
+                          ? "主目标"
+                          : threatened(e.id)
+                            ? "同受攻击"
+                            : target.selected
+                              ? "✓ 已选中"
+                              : target.choose
+                                ? input.moving
+                                  ? target.through
+                                    ? "经过"
+                                    : "前往"
+                                  : "可选"
+                                : "";
+                      return (
+                        <div
+                          className={"tactical-unit " + side}
+                          data-area-piece={areaPiece || undefined}
+                          key={e.id}
+                          data-testid={"entity-" + e.id}
+                          data-lit={active.id === e.areaId}
+                          data-actor={e.id === actorId}
+                          data-threatened={threatened(e.id)}
+                          data-pick={tone(target)}
+                          {...withFocus(e.areaId, e.id)}
+                        >
+                          <button
+                            className="unit-pick"
+                            {...listKeys.item(e.id)}
+                            type="button"
+                            aria-pressed={target.selected}
+                            aria-disabled={!target.choose && Boolean(target.reason)}
+                            aria-description={
+                              target.reason ?? (target.choose ? input.hint : "查看详情")
+                            }
+                            title={[name(e), unitConditions(e), target.reason]
+                              .filter(Boolean)
+                              .join(" · ")}
+                            onClick={() => chooseEntity(e)}
+                          >
+                            <TokenFace e={e} fallback={badge(e)} />
+                            <span className="unit-summary">
+                              <strong className="unit-name">{name(e)}</strong>
+                              {note && (
+                                <span className={note === "可选" ? "sr-only" : "unit-target"}>
+                                  {target.selected && side === "monster" ? (
+                                    <>
+                                      <span aria-hidden="true">✓</span>
+                                      <span className="sr-only">{note}</span>
+                                    </>
+                                  ) : (
+                                    note
+                                  )}
+                                </span>
+                              )}
+                              {!estimate && (
+                                <ChangeNote change={input.changes?.individual.get(e.id)} />
+                              )}
+
+                              <span className="unit-vitals">
+                                {side === "monster" &&
+                                  !areaPiece &&
+                                  !e.oneBodyPoolId &&
+                                  life.percent !== undefined && (
+                                    <span className="unit-health" aria-hidden="true">
+                                      <span style={{ width: life.percent + "%" }} />
+                                    </span>
+                                  )}
+
+                                {areaPiece ? (
+                                  <span>占 1 格 · 不可作为攻击目标</span>
+                                ) : e.oneBodyPoolId ? (
+                                  <span className="unit-life">共用生命</span>
+                                ) : (
+                                  <span className="unit-life">
+                                    <span className="sr-only">生命 </span>
+                                    {life.text}
+                                  </span>
+                                )}
+                              </span>
+                              <small className="unit-stats">
+                                <span className="unit-posture">
+                                  {areaPiece
+                                    ? "区域棋子"
+                                    : e.stance
+                                      ? stanceLabelZh(e.stance)
+                                      : "—"}
+                                  {e.side === "monster" && !areaPiece && unitConditions(e) && (
+                                    <span className="foe-status" title={unitConditions(e)}>
+                                      <StatusTray stacks={e.statusStacks ?? []} id={e.id} />
+                                      {e.innateProtection && <AidIcon kind="protection" />}
+                                      {[
+                                        e.guard && "守护",
+                                        e.innateProtection && "防护",
+                                        e.untargetable && "不可作为攻击目标",
+                                      ]
+                                        .filter(Boolean)
+                                        .join(" · ")}
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="unit-area">
+                                  区域 {e.areaId}
+                                  {target.distance != null && side === "monster" && (
+                                    <span className="target-distance">
+                                      {" "}
+                                      · 距离 {target.distance}
+                                    </span>
+                                  )}
+                                </span>
+                              </small>
+                              {estimate && <AimResult row={estimate} />}
+                              {supporting && side === "hero" && !!e.statusStacks?.length && (
+                                <small className="hero-status-note">{unitConditions(e)}</small>
+                              )}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            aria-label={"查看 " + entityName(e.id) + " 详情"}
+                            {...listKeys.item("inspect:" + e.id)}
+                            onClick={() => inspect?.(e.side, e.id)}
+                          >
+                            ›
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+          </>
+        )}
+        <section className="zone-readout" aria-live="polite">
+          <details ref={zoneInfo}>
+            <summary>
+              <span className="zone-line">
+                <strong className="zone-name">
+                  {active.id}
+                  {pick.distance != null && " · 距离 " + pick.distance}
+                  {active.teleporter && " · 传送区"}
+                  {active.zeroCapacity && " · 容量为零"}
+                </strong>
+                ·{" "}
+                {active.elevation === "high"
+                  ? "高地"
+                  : active.elevation === "low"
+                    ? "低地"
+                    : "平地"}{" "}
+                · 占用{" "}
+                {living
+                  .filter((e) => e.areaId === active.id)
+                  .reduce((n, e) => n + (e.side === "hero" ? 1 : (e.stanceSlots ?? 0)), 0)}
+                /{active.capacity} 格 · 相邻 {active.adjacent.join(" · ") || "无"}
+              </span>
+              {preview ? (
+                <AimResult row={preview} hover />
+              ) : (
+                zoneNote && (
+                  <span className="zone-short" title={zoneNote + " · 展开区域详情"}>
+                    {zoneNote}
+                  </span>
+                )
+              )}
+            </summary>
+            <div className="zone-info">
+              <strong>
+                {hovered ? name(hovered) + " · " : ""}区域 {active.id}
+              </strong>
+              <p>相邻 {active.adjacent.join(" · ") || "无"}</p>
+              {!atDestination && terrain.benefit && <p className="can-pick">{terrain.benefit}</p>}
+              {!atDestination &&
+                terrainNotes(terrain).map((note) => (
+                  <p key={note} className="caution">
+                    {note}
+                  </p>
+                ))}
+              {pick.through || pick.mustLeave ? (
+                <p className="caution">
+                  {pick.through ? "仅可经过，继续选下一步" : "临时停留，下一行动必须离开"}
+                </p>
+              ) : pick.reason && !atDestination ? (
+                <p className="caution">
+                  {hovered ? "检查 " + name(hovered) + " · " : "检查 " + active.id + " 区 · "}
+                  {pick.reason}
+                </p>
+              ) : pick.choose ? (
+                <p className="can-pick">{pick.selected ? "已选中 · 再次点选可取消" : input.hint}</p>
+              ) : null}
+              {renderEffects(active)}
+            </div>
+          </details>
         </section>
       </BattleRoomTileBoard>
     </section>

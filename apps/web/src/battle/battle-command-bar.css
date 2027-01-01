@@ -31,14 +31,6 @@
   border: 0;
   background: none;
 }
-.tt-root--formal .tt-battle-actions__header {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  padding: 4px 10px;
-  background: linear-gradient(115deg, #29180f 0%, #171009 38%, #100d0b 68%);
-  border-color: #6b4b26;
-}
 .action-owner {
   display: flex;
   align-items: center;
@@ -107,35 +99,6 @@
   color: #f1c379;
   font-size: 12px;
 }
-.tt-root--formal .tt-battle-actions__body {
-  padding: 4px 10px;
-  scrollbar-gutter: stable;
-}
-@media (max-height: 700px) and (min-width: 941px) {
-  .tt-root--formal .tt-battle-actions[data-active-tab="skills"] .tt-battle-actions__body {
-    padding-block: 3px;
-    gap: 2px;
-  }
-}
-.tt-root--formal .tt-battle-actions[data-active-tab="skills"] fieldset[data-action-group="skills"] {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 8px;
-  padding: 2px 6px;
-  border: 0;
-  margin: 0;
-}
-.tt-root--formal .tt-battle-actions fieldset[data-action-group="skills"] > .skill-hand {
-  align-items: stretch;
-  align-self: start;
-  gap: 6px;
-  margin: 0;
-  padding: 3px;
-}
-.tt-root--formal .tt-battle-actions .skill-hand .battle-skill-wrap {
-  flex: 1 1 clamp(78px, 8vw, 122px);
-  max-width: 122px;
-  min-width: 58px;
-}
 .skill-hover {
   display: block;
   height: 100%;
@@ -148,25 +111,6 @@
   line-height: 54px;
   color: var(--gold);
   text-align: center;
-}
-.tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  background: linear-gradient(#140e09, #211710);
-  border: 1px solid #5d4429;
-  width: 100%;
-  height: 100%;
-  min-height: 112px;
-  padding: 6px 2px;
-  font: 600 12px/1.2 system-ui;
-  color: #edd6b3;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-  border-radius: 0;
 }
 .tt-root--formal .tt-battle-actions .skill-hand .battle-ability:enabled:is(:hover, :focus-visible) {
   border-color: #dbaf6e;
@@ -183,41 +127,9 @@
 .battle-ability[data-off-stance="true"] .skill-emblem {
   filter: saturate(0.36) brightness(0.74);
 }
-.tt-root--formal .tt-battle-actions .skill-hand .battle-ability kbd {
-  position: absolute;
-  top: 3px;
-  left: 3px;
-  margin: 0;
-  box-shadow: 0 0 4px #000;
-}
 .tt-root--formal .tt-battle-actions .skill-hand .battle-ability[aria-pressed="true"] kbd {
   color: #2e1b0b;
   background: #efc37c;
-}
-.battle-ability .ability-ranks {
-  display: flex;
-  gap: 4px;
-  margin-top: auto;
-  padding-bottom: 1px;
-}
-.ability-ranks i {
-  width: 7px;
-  height: 7px;
-  background: #090807;
-  border: 1px solid #7a6554;
-  border-radius: 50%;
-}
-.ability-ranks i[data-lit="true"] {
-  background: #d8ac62;
-  border-color: #eed6a1;
-}
-.ability-ranks i[data-current="true"] {
-  outline: 1px solid #f9e5bf;
-  outline-offset: 1px;
-}
-.battle-ability small {
-  margin-top: auto;
-  color: #fad08c;
 }
 .skill-print-preview {
   position: absolute;
@@ -246,31 +158,6 @@
   max-height: 46vh;
   object-fit: contain;
 }
-@media (min-width: 941px) and (max-width: 1230px) {
-  .tt-root--formal .tt-battle-actions__header [role="tab"] {
-    padding: 5px 9px;
-    font-size: 12px;
-  }
-  .tt-battle-actions__header .campaign-icon {
-    display: none;
-  }
-  .action-owner {
-    gap: 7px;
-  }
-  .tt-battle-actions__header .action-owner strong {
-    font-size: 13px;
-  }
-  .tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
-    font-size: 11px;
-  }
-  .tt-battle-actions .skill-emblem {
-    width: 46px;
-    height: 46px;
-  }
-  .tt-root--formal .tt-battle-actions fieldset[data-action-group="skills"] > .skill-hand {
-    gap: 4px;
-  }
-}
 @media (max-height: 790px) {
   .tt-battle-actions__header .actor-portrait .piece-face {
     height: 34px;
@@ -288,17 +175,6 @@
   .tt-root--phase-battle .effect-symbol {
     width: 16px;
     height: 16px;
-  }
-}
-@media (min-width: 1550px) and (min-height: 960px) {
-  .tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
-    min-height: 150px;
-    font-size: 15px;
-    gap: 7px;
-  }
-  .tt-battle-actions .skill-emblem {
-    width: 74px;
-    height: 74px;
   }
 }
 .tactical-pieces button.hero[data-actor="true"] {
@@ -483,36 +359,6 @@
   color: #ff9377;
 }
 
-.tt-root--formal
-  .tt-battle-actions
-  .skill-hand
-  .battle-ability[data-available="true"]:not([aria-pressed="true"]) {
-  border-color: #668775;
-}
-.tt-root--formal .tt-battle-actions .skill-hand .battle-ability .ability-ready {
-  display: block;
-  font-size: 12px;
-  margin: 0;
-  line-height: 1.25;
-  color: #cfbc9e;
-}
-.tt-root--formal
-  .tt-battle-actions
-  .skill-hand
-  .battle-ability[data-available="true"]
-  .ability-ready {
-  color: #a5edcc;
-}
-.tt-root--formal
-  .tt-battle-actions
-  .skill-hand
-  .battle-ability[data-available="false"]
-  .skill-emblem {
-  opacity: 0.74;
-}
-.tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
-  gap: 4px;
-}
 .chance-summary,
 .chance-track,
 .forecast-effect {
@@ -544,31 +390,6 @@
 }
 .target-forecast .forecast-effect {
   font-weight: 700;
-}
-.tt-root--formal
-  .tt-battle-actions[data-active-tab="skills"]
-  fieldset[data-action-group="skills"]:has(.target-forecast) {
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
-}
-.tt-battle-actions .skill-aim .aim-controls:empty {
-  display: none;
-}
-.tt-battle-actions .skill-aim:has(.target-forecast) {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 8px;
-}
-.tt-battle-actions .skill-aim:has(.target-forecast) .skill-preview {
-  display: flex;
-  justify-content: space-between;
-  gap: 4px;
-  align-items: center;
-  min-width: 0;
-}
-.tt-battle-actions .skill-aim:has(.target-forecast) .skill-preview > span {
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
 }
 .tt-root--formal .tt-battle-actions .skill-aim .open-forecast {
   flex: none;
@@ -614,9 +435,6 @@
 .forecast-detail small {
   display: block;
 }
-.tt-battle-actions .skill-aim :is(.skill-preview, .target-forecast, .aim-controls:last-child) {
-  grid-column: 1 / -1;
-}
 .tt-root--formal .skill-aim .target-forecast {
   box-sizing: border-box;
   font-size: 13px;
@@ -656,11 +474,6 @@
 .forecast-row .forecast-id {
   color: #abe9d6;
 }
-@media (max-width: 1190px) {
-  .forecast-row .forecast-name {
-    display: none;
-  }
-}
 .forecast-row small,
 .forecast-row span {
   white-space: nowrap;
@@ -671,29 +484,10 @@
 .forecast-row + .forecast-row {
   border-top: 1px solid #63492d;
 }
-.tt-battle-actions .skill-aim .aim-controls {
-  min-width: 0;
-}
-.tt-battle-actions .skill-aim:has(.target-forecast) p {
-  font-size: 13px;
-  line-height: 1.3;
-}
 .stance-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-}
-.tt-root--formal .tt-battle-actions .stance-option button {
-  display: grid;
-  width: 100%;
-  padding: 9px 12px;
-  text-align: left;
-  font-size: 14px;
-  line-height: 1.5;
-  gap: 4px;
-  background: linear-gradient(110deg, #392616, #221912);
-  color: var(--cream);
-  border-color: #846541;
 }
 .stance-option [data-blocked="true"] {
   color: #ffb18c;
@@ -719,13 +513,6 @@
   font-size: 13px;
   padding: 5px 8px;
 }
-@media (max-width: 1160px) {
-  .tt-root--formal
-    .tt-battle-actions[data-active-tab="skills"]
-    fieldset[data-action-group="skills"]:has(.target-forecast[data-compare="true"]) {
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.22fr);
-  }
-}
 @media (max-width: 1160px), (max-height: 715px) {
   .skill-aim .chance-track {
     display: none;
@@ -745,29 +532,6 @@
   }
   .forecast-row b {
     font-weight: 500;
-  }
-  .tt-battle-actions .skill-aim:has(.target-forecast) p {
-    font-size: 12px;
-    max-width: 17em;
-  }
-}
-@media (max-height: 780px) {
-  .tt-root--formal .tt-battle-actions .skill-aim:has(.target-forecast) {
-    row-gap: 2px;
-  }
-  .tt-root--formal .tt-battle-actions .skill-aim .aim-controls button {
-    padding-block: 4px;
-    min-height: 29px;
-  }
-  .tt-root--formal .tt-battle-actions .skill-aim .aim-controls select {
-    padding-block: 2px;
-    min-height: 26px;
-  }
-}
-@media (max-width: 1280px) and (max-height: 810px) {
-  .tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
-    padding: 4px 2px;
-    gap: 3px;
   }
 }
 .monster-skill-reference {
@@ -801,48 +565,15 @@
   padding: 3px 6px;
   font-weight: 700;
 }
-.tt-root--formal .tt-battle-actions .skill-aim {
-  align-content: space-between;
-  min-height: 130px;
-}
-.tt-root--formal .tt-battle-actions .skill-aim .aim-controls:last-child {
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  background: #1a130d;
-}
 .tt-root--formal .rank-hero .unit-life {
   display: inline-block;
   white-space: nowrap;
   color: #ffdfbe;
 }
-
-.tt-root--formal .battle-ability .ability-ranks i {
-  font: 600 11px/15px system-ui;
-  width: 15px;
-  height: 15px;
-  text-align: center;
-  color: #ac9c88;
-  border-radius: 2px;
-}
-.tt-root--formal .ability-ranks i[data-lit="true"] {
-  color: #1d120a;
-  background: #edc17a;
-}
-.tt-root--formal .ability-ranks i[data-current="true"] {
-  outline: 2px solid #83dfdc;
-}
 .tt-root--formal .tt-hero-row--active:not(.tt-hero-row--turn):not([data-decision]) {
   box-shadow: inset 3px 0 #80bcd2;
   border-color: #699bb0;
 }
-.tt-root--formal .tt-battle-actions .ability-ready {
-  font-weight: 700;
-}
-.tt-root--formal .tt-battle-actions .battle-ability:has(.ability-ready) {
-  gap: 3px;
-}
-
 .battle-debrief {
   order: -2;
   display: grid;
@@ -911,19 +642,6 @@
   pointer-events: none;
 }
 
-/* 决定和库存各自占固定的一列。展开补给不能改变结算按钮的坐标。 */
-.tt-root--formal .tt-battle-actions__body[data-window] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(366px, 46%);
-  grid-template-rows: minmax(0, 1fr);
-  gap: 12px;
-  padding: 8px 12px;
-  scrollbar-gutter: auto;
-}
-
-.tt-root--formal .tt-battle-actions__body[data-window][data-read-only="true"]:has(.choice) {
-  grid-template-columns: minmax(0, 1fr) minmax(216px, 32%);
-}
 .tt-root--formal .turn-stock [data-testid="core-trinket-actions"] {
   margin: 6px 0 0;
   font-size: 13px;
@@ -935,7 +653,6 @@
 .turn-decision,
 .turn-stock {
   min-width: 0;
-  overflow: auto;
   scrollbar-width: thin;
 }
 .turn-decision {
@@ -998,19 +715,10 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.turn-stock {
-  border-left: 1px solid var(--tt-panel-edge);
-  padding-left: 14px;
-}
 .battle-stock-brief {
   padding: 6px;
   color: var(--tt-muted);
   font-size: 14px;
-}
-.battle-stock-brief strong {
-  font: bold 17px var(--display);
-  color: var(--cream);
-  margin-right: 12px;
 }
 .battle-stock-brief div {
   display: flex;
@@ -1073,32 +781,11 @@
 .tt-root--formal .turn-stock fieldset:disabled > .supply-hint {
   color: var(--tt-muted);
 }
-.tt-root--formal .turn-decision .draw-initiative {
-  min-height: 43px;
-  min-width: 12em;
-  font: bold 17px var(--display);
-  letter-spacing: 0.1em;
-  border-radius: 0;
-  background: var(--action-face);
-  color: var(--action-text);
-  border-color: var(--action-edge);
-}
-
 .initiative-draw-info {
   order: -2;
   display: grid;
   gap: 3px;
   margin-bottom: 3px;
-}
-.initiative-draw-info .tt-init__deck {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  color: var(--cream);
-}
-.initiative-draw-info .tt-init__deck small {
-  color: #e9c592;
-  font-size: 14px;
 }
 .initiative-draw-info .tt-init__candidates {
   display: flex;
@@ -1109,9 +796,6 @@
 }
 .initiative-draw-info .tt-init__candidates b {
   color: var(--cream);
-}
-[data-window="initiative"] .turn-decision {
-  justify-content: safe center;
 }
 
 @media (max-height: 780px), (max-width: 1120px) {
@@ -1127,9 +811,7 @@
     min-height: 30px;
     margin: 3px;
   }
-  .turn-stock {
-    padding-left: 8px;
-  }
+
   .tt-root--formal .tt-battle-actions .turn-stock fieldset[data-action-group="provisions"] {
     row-gap: 3px;
   }
@@ -1144,25 +826,11 @@
     line-height: 1.3;
   }
 }
-@media (max-width: 918px) {
-  .tt-root--formal .tt-battle-actions__body[data-window] {
-    grid-template-columns: 1fr 1fr;
-  }
-  .tt-root--formal .tt-battle-actions .turn-stock fieldset label {
-    grid-column: 1/-1;
-  }
-}
 .tt-root--phase-battle .tt-hero-row .effect-tray {
   flex-wrap: wrap;
   column-gap: 6px;
 }
 
-.tt-root--formal .tt-battle-actions .monster-controls button:last-child {
-  background: var(--action-face);
-  color: var(--action-text);
-  border-color: var(--action-edge);
-  font-weight: 600;
-}
 .tt-root--formal .tt-battle-actions [data-action-group="provisions"] button[data-limited="true"] {
   background: #211b15;
   color: #e4bb87;
@@ -1180,51 +848,9 @@
   border-color: #ff745d;
 }
 
-.tt-root--formal.tt-root--phase-battle:has(.review-actions) {
-  --battle-dock: clamp(118px, 16vh, 172px);
-  grid-template-areas: "top top" "party center" "party dock";
-}
-.tt-root--formal:has(.review-actions) .tt-init {
-  display: none;
-}
-.tt-root--formal:has(.review-actions)
-  .battle-messages:not(:has([data-error="true"], [data-testid="infected-oak-completed"])) {
-  display: none;
-}
-.tt-root--formal .tt-formal-center__scroll:has(.battle-aftermath) {
-  display: flex;
-}
-.tt-root--formal.tt-root--phase-battle:has(.battle-aftermath) {
-  grid-template-rows: var(--head) minmax(0, 1fr);
-  grid-template-areas: "top top" "party center";
-}
-@media (min-width: 1440px) {
-  .tt-root--formal.tt-root--phase-battle.tt-root--detail-open:has(.battle-aftermath) {
-    grid-template-areas: "top top top" "party center detail";
-  }
-}
-.tt-root--formal.tt-root--phase-battle:has(.battle-aftermath) .tt-dock,
-.recap-host .tt-battle-actions__header {
-  display: none;
-}
-.tt-root--formal .recap-host .tt-battle-actions {
-  display: block;
-  height: auto;
-  border-top: 1px solid var(--brass);
-  margin-top: 16px;
-}
-.tt-root--formal .recap-host .tt-battle-actions__body {
-  padding: 14px 0 0;
-}
 .battle-aftermath tbody small {
   font-size: 13px;
   color: var(--tt-muted);
-}
-.tt-root--formal .review-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
 }
 .review-actions span {
   margin-left: auto;
@@ -1307,28 +933,7 @@
 .review-rescues {
   color: #9ee0ca;
 }
-@media (max-height: 700px) {
-  .battle-aftermath {
-    padding: 14px 18px;
-  }
-  .battle-aftermath th,
-  .battle-aftermath td {
-    padding: 6px 10px;
-  }
-}
 
-.tt-root--formal .tt-battle-actions .aim-controls .empty-cast {
-  flex: 0 1 8.5em;
-  color: #ffc6ac;
-  border-style: dashed;
-  background: #241914;
-}
-.tt-root--formal .tt-battle-actions .aim-controls button[data-empty-cast="true"] {
-  flex-grow: 1.5;
-  padding-inline: 6px;
-  text-wrap: balance;
-}
-.tt-root--formal .tt-battle-actions .aim-controls button[data-empty-cast="true"]:enabled,
 .tt-root--formal .tt-battle-actions .other-actions .stay-put {
   background: #431d17;
   color: #ffd2b7;
@@ -1354,5 +959,904 @@
   }
   .tt-root--formal .other-actions .button-row button {
     font-size: 14px;
+  }
+}
+
+/* 右下操作区固定标题与确认行，只滚动当前决定和各页详情。 */
+.tt-root--formal .tt-battle-actions {
+  font-size: var(--battle-font);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.tt-root--formal .tt-battle-actions__header {
+  border-color: #6b4b26;
+  background: linear-gradient(115deg, #29180f 0%, #171009 38%, #100d0b 68%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 0.5dvh var(--gutter);
+  flex: none;
+}
+.tt-root--formal .tt-battle-actions__header:has(.remaining-supplies) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.tt-root--formal .action-owner {
+  gap: 0.55vw;
+}
+.tt-root--formal .action-owner .actor-portrait .piece-face {
+  width: clamp(24px, 3.6dvh, 48px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.tt-root--formal .action-owner strong {
+  font-size: clamp(15px, 1.15vw, 22px);
+  letter-spacing: 0;
+}
+.tt-root--formal .action-owner strong small {
+  display: inline-block;
+  margin-left: 0.7vw;
+  font-size: var(--battle-font);
+}
+.tt-root--formal .tt-battle-actions__header [role="tablist"] {
+  gap: 3px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+}
+.tt-root--formal .tt-battle-actions__header [role="tab"] {
+  padding: 3px 1px;
+  min-height: 26px;
+  font-size: clamp(12px, 0.95vw, 18px);
+}
+.tt-root--formal .tt-battle-actions__header .campaign-icon {
+  width: 1.05em;
+  height: 1.05em;
+  margin-right: 3px;
+}
+.tt-root--formal .tt-battle-actions__body {
+  padding: 0.6dvh var(--gutter);
+  scrollbar-width: thin;
+  scrollbar-gutter: auto;
+  gap: 3px;
+  min-width: 0;
+}
+.tt-root--formal .tt-battle-actions__body > * {
+  min-width: 0;
+}
+.tt-root--formal .tt-battle-actions__body[data-window] {
+  display: flex;
+  flex-direction: column;
+  padding: var(--gutter) var(--battle-pad);
+  gap: 0.75dvh;
+}
+.tt-root--formal .tt-battle-actions__body[data-inspecting] .turn-stock {
+  order: -1;
+}
+.tt-root--formal .turn-decision,
+.tt-root--formal .turn-stock {
+  overflow: visible;
+  padding: 0;
+  border: 0;
+}
+.tt-root--formal .turn-decision .choice[data-opening] p {
+  margin: 0;
+  font-size: var(--battle-font);
+  color: var(--cream);
+}
+.tt-root--formal .battle-stock-brief {
+  padding: 0;
+  font-size: var(--battle-font);
+}
+.tt-root--formal .battle-stock-brief div {
+  gap: 1.6vw;
+  margin-top: 0.8dvh;
+  font-size: 1.08em;
+}
+.tt-root--formal .battle-stock-brief .provision-icon {
+  width: 1.7em;
+  height: 1.7em;
+}
+.tt-root--formal .turn-footer {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr);
+  gap: var(--gutter);
+  padding: 0.8dvh var(--battle-pad) var(--battle-pad);
+}
+.tt-root--formal .turn-footer button {
+  justify-content: center;
+  min-height: clamp(34px, 5.3dvh, 62px);
+  font-size: var(--battle-font);
+  padding: 4px;
+}
+.tt-root--formal .turn-footer button:last-child:not(:first-child),
+.tt-root--formal .review-actions .battle-finish {
+  color: var(--action-text);
+  border-color: var(--action-edge);
+  background: var(--action-face);
+  font: bold clamp(15px, 1.2vw, 23px)/1.3 var(--display);
+}
+.tt-root--formal .turn-footer .campaign-icon {
+  width: 1.24em;
+  height: 1.24em;
+}
+.tt-root--formal .tt-battle-actions__body[data-window] .turn-stock fieldset,
+.tt-root--formal
+  .tt-battle-actions[data-active-tab="provisions"]
+  fieldset[data-action-group="provisions"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.tt-root--formal
+  .tt-battle-actions
+  [data-action-group="provisions"]
+  :is(.battle-supply-picker, button) {
+  grid-column: 1/-1;
+}
+.tt-root--formal .tt-battle-actions [data-action-group="provisions"] label {
+  min-width: 0;
+}
+.tt-root--formal .tt-battle-actions [data-action-group="provisions"] select {
+  min-width: 0;
+  max-width: 100%;
+}
+.tt-root--formal .tt-battle-actions__body [data-testid="core-trinket-actions"] {
+  order: 2;
+}
+.tt-root--formal .tt-battle-actions__body .door-watch {
+  margin: 0;
+}
+.tt-root--formal .tt-battle-actions[data-active-tab="move"] fieldset[data-action-group="move"] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8dvh;
+  padding: 4px;
+  margin: 0;
+}
+.tt-root--formal .tt-battle-actions[data-active-tab="move"] .route-summary {
+  grid-area: auto;
+  padding: 3px 8px;
+}
+.tt-root--formal .tt-battle-actions[data-active-tab="move"] .button-row {
+  gap: 4px;
+  margin: 0;
+}
+.tt-root--formal .tt-battle-actions[data-active-tab="move"] .button-row button {
+  padding: 5px 7px;
+  font-size: var(--battle-font);
+}
+.tt-root--formal .confirm-move {
+  order: 1;
+  margin-left: auto;
+}
+.tt-root--formal .stance-options {
+  gap: 6px;
+}
+.tt-root--formal .tt-battle-actions .stance-option button {
+  border-color: #846541;
+  color: var(--cream);
+  background: linear-gradient(110deg, #392616, #221912);
+  gap: 4px;
+  line-height: 1.5;
+  text-align: left;
+  width: 100%;
+  display: grid;
+  padding: 6px;
+  font-size: var(--battle-font);
+}
+
+/* 英雄行动时只滚动正文，确认行始终保留在右下方。 */
+.tt-root--formal .tt-battle-actions {
+  --cast-height: clamp(36px, 5dvh, 56px);
+  --action-gap: clamp(5px, 0.92dvh, 13px);
+  position: relative;
+}
+.tt-root--formal .tt-battle-actions__header:has([role="tablist"]) {
+  gap: var(--action-gap);
+  padding: var(--gutter);
+}
+.tt-root--formal .action-owner strong {
+  display: flex;
+  align-items: center;
+  gap: 0.66vw;
+  flex: 1;
+  min-width: 0;
+}
+.tt-root--formal .action-owner .remaining-actions {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.tt-root--formal .action-owner .open-skill-detail {
+  border: none;
+  padding: 2px 6px;
+  background: transparent;
+  font-size: clamp(12px, 0.88vw, 16px);
+  color: var(--tt-muted);
+}
+.tt-root--formal .action-owner .open-skill-detail:hover {
+  color: var(--tt-gold);
+}
+.tt-root--formal .tt-battle-actions__header [role="tab"] {
+  min-height: clamp(27px, 3.8dvh, 42px);
+  font-size: clamp(12px, 1vw, 18px);
+}
+.tt-root--formal .tt-battle-actions__body:has(.cast-controls) {
+  margin-bottom: calc(var(--cast-height) + 2 * var(--gutter));
+  padding: var(--gutter) var(--gutter) 0;
+}
+.tt-root--formal .tt-battle-actions[data-active-tab="skills"] fieldset[data-action-group="skills"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--action-gap);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.tt-root--formal .tt-battle-actions fieldset[data-action-group="skills"] > .skill-hand {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(68px, 1fr);
+  align-items: stretch;
+  gap: clamp(6px, 0.52vw, 10px);
+  padding: 2px;
+  margin: 0;
+  width: 100%;
+}
+.tt-root--formal .tt-battle-actions .skill-hand .battle-skill-wrap {
+  min-width: 0;
+  max-width: none;
+}
+/* 三张等宽，更多技能时按最长单词分配余量。 */
+.tt-root--formal
+  .tt-battle-actions
+  fieldset[data-action-group="skills"]
+  > .skill-hand:has(> :nth-child(4)) {
+  grid-auto-columns: minmax(min-content, 1fr);
+}
+.tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  width: 100%;
+  height: clamp(85px, 11.6dvh, 154px);
+  gap: 0.4dvh;
+  padding: 2px 4px;
+  background: linear-gradient(#140e09, #211710);
+  color: #f2dfbe;
+  border: 1px solid #604929;
+  border-radius: 0;
+  font: 600 clamp(13px, 1.03vw, 20px)/1.2 var(--display);
+}
+.tt-root--formal .battle-ability .skill-emblem {
+  width: clamp(40px, 5.9dvh, 86px);
+  max-height: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  line-height: 1;
+}
+.tt-root--formal .tt-battle-actions .skill-hand .battle-ability kbd {
+  position: absolute;
+  left: 7%;
+  top: 5%;
+  margin: 0;
+  padding: 1px 4px;
+  font: 600 clamp(12px, 1vw, 17px)/1.18 system-ui;
+  background: #15110b;
+  border: 1px solid #8c6b42;
+  color: #eac783;
+}
+.tt-root--formal .tt-battle-actions .skill-hand .battle-ability[aria-pressed="true"] kbd {
+  background: var(--tt-gold);
+  color: #211505;
+}
+.tt-root--formal .tt-battle-actions .skill-hand .battle-ability[aria-pressed="true"] {
+  border-color: #ffcb68;
+  box-shadow: inset 0 0 0 1px #ffcd70;
+  background: linear-gradient(#402915, #26180c);
+  color: #ffdc97;
+}
+.tt-root--formal
+  .tt-battle-actions
+  .skill-hand
+  .battle-ability[data-available="false"]:not([aria-pressed="true"]) {
+  color: #bfaf97;
+  background: #120f0d;
+}
+.tt-root--formal .tt-battle-actions .skill-hand .battle-ability:enabled:hover {
+  filter: brightness(1.28);
+  border-color: #e1b675;
+}
+.tt-root--formal .battle-ability .ability-title {
+  max-width: 100%;
+  line-height: 1.1;
+  min-height: 2lh;
+  align-content: center;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.tt-root--formal .skill-hand:has(> :nth-child(4)) .battle-ability .skill-emblem {
+  width: clamp(32px, 5.3dvh, 62px);
+}
+.tt-root--formal .tt-battle-actions .skill-hand:has(> :nth-child(4)) .battle-ability kbd {
+  left: 2px;
+  top: 2px;
+  padding: 1px 3px;
+}
+.tt-root--formal .tt-battle-actions .skill-hand:has(> :nth-child(5)) .battle-ability {
+  padding-inline: 1px;
+  font-size: clamp(13px, 0.95vw, 18px);
+}
+.tt-root--formal .skill-hand:has(> :nth-child(5)) .battle-ability .skill-emblem {
+  margin-left: 0.8vw;
+}
+.tt-root--formal .tt-battle-actions__body:has(.door-watch):has(.cast-controls) {
+  --action-gap: 4px;
+  padding-top: 3px;
+}
+.tt-root--formal .tt-battle-actions__body:has(.door-watch) .skill-hand .battle-ability {
+  height: clamp(76px, 10dvh, 120px);
+}
+.tt-root--formal .tt-battle-actions__body:has(.door-watch) .ability-stats :is(dt, dd) {
+  padding-block: 2px;
+}
+.tt-root--formal .tt-battle-actions .skill-aim {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--action-gap);
+  min-width: 0;
+  font-size: var(--battle-font);
+}
+.tt-root--formal .tt-battle-actions .ability-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+  border: 1px solid #624d33;
+  background: #19130f;
+  text-align: center;
+}
+.ability-stats > div {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: stretch;
+}
+.ability-stats :is(dt, dd) {
+  display: grid;
+  place-content: center;
+  line-height: 1.22;
+  padding: clamp(4px, 0.51dvh, 9px) 0;
+  margin: 0;
+}
+.ability-stats dt {
+  color: #f0dfc1;
+  border-bottom: 1px solid #52402b;
+  font-size: clamp(13px, 1vw, 18px);
+}
+.ability-stats dd {
+  font-weight: bold;
+  color: #ffd382;
+  font-size: clamp(15px, 1.24vw, 23px);
+}
+.ability-stats > div + div dd {
+  border-left: 1px solid #52402b;
+}
+.tt-root--formal .tt-battle-actions .target-heading {
+  display: flex;
+  gap: clamp(4px, 0.48vw, 10px);
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tt-root--formal .target-heading > strong {
+  color: var(--cream);
+  margin-right: auto;
+  font: bold clamp(14px, 1.13vw, 20px)/1.3 var(--display);
+  white-space: nowrap;
+}
+.tt-root--formal .tt-battle-actions .skill-aim .target-heading :is(select, button) {
+  margin: 0;
+  min-height: clamp(26px, 3.55dvh, 38px);
+  font-size: clamp(12px, 0.98vw, 17px);
+  padding: 2px 0.4em;
+  line-height: 1.3;
+}
+.tt-root--formal .tt-battle-actions .target-heading select {
+  width: 5.8em;
+}
+.tt-root--formal .tt-battle-actions .target-heading .empty-cast {
+  width: 6.75em;
+}
+.tt-root--formal .tt-battle-actions .target-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--action-gap);
+  max-height: calc(6dvh + 3px);
+  scroll-snap-type: y proximity;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.tt-root--formal .tt-battle-actions .target-choices[data-allies="true"]:has(> :nth-child(3)) {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(82px, 1fr);
+}
+.tt-root--formal .tt-battle-actions .target-choices[data-allies="true"] .target-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tt-root--formal .tt-battle-actions .target-choices button {
+  scroll-snap-align: start;
+  display: flex;
+  align-items: center;
+  gap: clamp(4px, 0.44vw, 9px);
+  min-width: 0;
+  min-height: clamp(38px, 5.75dvh, 76px);
+  padding: 3px 0.48vw;
+  background: linear-gradient(100deg, #241b14, #120f0d);
+  border: 1px solid #98cfbb;
+  color: var(--cream);
+  font: 600 clamp(12px, 0.91vw, 17px)/1.24 system-ui;
+  text-align: left;
+}
+.tt-root--formal .target-choices b {
+  color: #ff9d76;
+  font-size: 1.17em;
+}
+.tt-root--formal .target-choices .piece-face {
+  flex: none;
+  width: clamp(28px, 4.3dvh, 54px);
+  height: auto;
+  aspect-ratio: 1;
+  border: 1px solid #8c714f;
+}
+.tt-root--formal .target-choices .target-name {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.tt-root--formal .tt-battle-actions .target-choices button[aria-pressed="true"] {
+  background: linear-gradient(100deg, #4c3215, #281b0e);
+  border-color: #ffce73;
+  color: #ffe0a2;
+  box-shadow: inset 0 0 0 1px #e6ac55;
+}
+.tt-root--formal .tt-battle-actions .skill-aim .target-forecast {
+  display: grid;
+  align-content: center;
+  align-content: safe center;
+  min-height: 5.15dvh;
+  max-height: 7.15dvh;
+  padding: 2px 5px;
+  overflow: auto;
+}
+.tt-root--formal .tt-battle-actions .skill-aim .forecast-row {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.44vw;
+  font-size: clamp(12px, 0.97vw, 17px);
+  line-height: 1.32;
+}
+.tt-root--formal .tt-battle-actions .forecast-row small {
+  font-size: inherit;
+}
+.tt-root--formal .tt-battle-actions .forecast-row .forecast-name {
+  display: none;
+}
+.tt-root--formal .tt-battle-actions .skill-aim p {
+  margin: 0;
+  min-height: 0;
+  max-width: none;
+  line-height: 1.35;
+  font-size: var(--battle-font);
+}
+.tt-root--formal .tt-battle-actions .skill-aim .aim-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--action-gap);
+}
+.tt-root--formal .tt-battle-actions .skill-aim .aim-hint button {
+  flex: none;
+  max-width: 44%;
+}
+.tt-root--formal .tt-battle-actions .cast-controls {
+  position: absolute;
+  z-index: 2;
+  inset: auto var(--gutter) var(--gutter);
+  display: grid;
+  grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+  gap: var(--action-gap);
+}
+.tt-root--formal .tt-battle-actions .cast-controls button {
+  height: var(--cast-height);
+  padding: 2px 5px;
+  line-height: 1.17;
+  font-size: clamp(14px, 1.1vw, 21px);
+}
+.tt-root--formal .tt-battle-actions .cast-controls [data-confirm-skill]:enabled {
+  color: var(--action-text);
+  background: var(--action-face);
+  border-color: var(--action-edge);
+  font-weight: bold;
+}
+.tt-root--formal .tt-battle-actions .cast-controls [data-empty-cast="true"]:enabled {
+  background: #431d17;
+  color: #ffd2b7;
+  border-color: #ad5d47;
+  font-size: clamp(13px, 1vw, 18px);
+}
+.tt-root--formal .tt-battle-actions .hand-prompt {
+  margin: 2dvh 0;
+  text-align: center;
+  color: var(--tt-muted);
+}
+.tt-root--formal .skill-reference {
+  line-height: 1.5;
+  overflow: auto;
+  max-height: 82dvh;
+}
+.tt-root--formal .skill-reference .card-face {
+  max-width: min(390px, 100%);
+  margin: 12px auto;
+}
+.tt-root--formal .skill-reference summary {
+  cursor: pointer;
+}
+@media (max-width: 1190px), (max-height: 700px) {
+  .tt-root--formal .tt-battle-actions {
+    --action-gap: 4px;
+    --cast-height: 32px;
+  }
+  .tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
+    height: 70px;
+  }
+  .tt-root--formal .tt-battle-actions .battle-ability .skill-emblem {
+    width: 32px;
+  }
+  .tt-root--formal .tt-battle-actions .skill-aim .target-heading :is(select, button) {
+    padding: 1px 3px;
+    font-size: 12px;
+  }
+}
+.tt-root--formal .skill-print-preview {
+  width: min(
+    calc(var(--battle-side) - 18px),
+    (100dvh - var(--head) - var(--battle-dock) - 72px) * 1.3
+  );
+  bottom: calc(var(--battle-dock) + var(--gutter));
+}
+.tt-root--formal .battle-aftermath {
+  padding: 3px;
+  width: 100%;
+  font-size: var(--battle-font);
+  background: none;
+  box-shadow: none;
+}
+.tt-root--formal .battle-aftermath header {
+  gap: 4px;
+}
+.tt-root--formal .battle-aftermath h1 {
+  font-size: 1.4em;
+}
+.tt-root--formal .battle-aftermath dl {
+  gap: 1em;
+}
+.tt-root--formal .battle-aftermath dd {
+  font-size: 1.2em;
+}
+.tt-root--formal .battle-aftermath table {
+  margin-block: 6px;
+}
+.tt-root--formal .battle-aftermath :is(th, td) {
+  font-size: 0.94em;
+  padding: 0.46dvh 3px;
+}
+.tt-root--formal .battle-aftermath th {
+  white-space: nowrap;
+}
+.tt-root--formal .review-actions {
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  order: 3;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+}
+.tt-root--formal .review-actions span {
+  order: -2;
+  grid-column: 1/-1;
+  margin: 0;
+}
+.tt-root--formal .review-actions .battle-finish {
+  order: 1;
+  position: static;
+}
+.tt-root--formal .review-actions button {
+  min-height: 5dvh;
+}
+@media (max-width: 1230px), (max-height: 700px) {
+  .tt-root--formal .tt-battle-actions__header {
+    gap: 2px;
+    padding: 2px 6px;
+  }
+  .tt-root--formal .tt-battle-actions .other-actions .button-row {
+    gap: 3px;
+  }
+  .tt-root--formal .tt-battle-actions .other-actions .button-row button {
+    padding: 3px 5px;
+    font-size: 12px;
+  }
+  .tt-root--formal .tt-battle-actions .other-actions {
+    font-size: 13px;
+  }
+}
+
+.tt-root--formal .tt-battle-actions .monster-controls:empty {
+  display: none;
+}
+.tt-root--formal .tt-battle-actions .turn-stock fieldset legend {
+  margin: 0;
+}
+.tt-root--formal .tt-battle-actions .turn-stock .supply-recipient:empty {
+  display: none;
+}
+.tt-root--formal .turn-decision .choice p:empty {
+  display: none;
+}
+.tt-root--formal .tt-battle-actions .turn-decision .monster-roll {
+  width: auto;
+}
+.tt-root--formal .tt-battle-actions .turn-decision .monster-plan {
+  gap: 4px;
+}
+.tt-root--formal .tt-battle-actions .turn-decision .optional-actions {
+  font-size: 0.92em;
+}
+.tt-root--formal .tt-battle-actions .turn-stock .battle-supply-picker {
+  grid-column: 1/-1;
+}
+.tt-root--formal .tt-battle-actions .skill-aim .forecast-row b {
+  white-space: nowrap;
+}
+
+.tt-root--formal .tt-battle-actions__body > :is(.start-encounter, .battle-finish) {
+  order: 4;
+  position: sticky;
+  top: auto;
+  bottom: 0;
+  align-self: end;
+  margin-top: auto;
+  font-size: max(15px, var(--battle-font));
+  padding: 0.6em 1.4em;
+}
+.tt-root--formal .tt-battle-actions .battle-outcome {
+  font-size: var(--battle-font);
+}
+.tt-root--formal .tt-battle-actions__body[data-inspecting] {
+  gap: 4px;
+  padding-block: 4px;
+}
+.tt-root--formal .tt-battle-actions__body[data-inspecting] .turn-decision {
+  gap: 1px;
+}
+.tt-root--formal .tt-battle-actions__body[data-inspecting] .monster-skill-reference summary {
+  padding: 1px 0;
+}
+.tt-root--formal .battle-aftermath header {
+  flex-wrap: nowrap;
+}
+.tt-root--formal .battle-aftermath header > div {
+  flex: none;
+}
+.tt-root--formal .battle-aftermath dl {
+  gap: 0.55em;
+}
+.tt-root--formal .battle-aftermath th {
+  white-space: normal;
+  word-break: keep-all;
+}
+.tt-root--formal .battle-aftermath :is(th, td) {
+  padding: 0.34dvh 3px;
+}
+.tt-root--formal .battle-aftermath table {
+  margin-block: 3px;
+}
+.tt-root--formal .battle-aftermath .review-rescues {
+  margin: 0;
+}
+
+/* 选择后保留同一组卡面值，按名册顺序列出实际命中和效果。 */
+.tt-root--formal .tt-battle-actions .skill-aim:has(.ability-stats[data-compact="true"]) {
+  gap: clamp(3px, 0.45dvh, 7px);
+}
+.tt-root--formal .tt-battle-actions .ability-stats[data-compact="true"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 2px 4px;
+  font-size: clamp(12px, 0.94vw, 17px);
+}
+.ability-stats[data-compact="true"]::before {
+  content: "卡面" / "";
+  color: #c6ab7a;
+  margin-inline: 3px;
+}
+.ability-stats[data-compact="true"] > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.32em;
+  flex: auto;
+}
+.ability-stats[data-compact="true"] > div + div {
+  border-inline-start: 1px solid var(--ui-divider);
+}
+.tt-root--formal .tt-battle-actions .ability-stats[data-compact="true"] :is(dt, dd) {
+  padding: 0 1px;
+  border: 0;
+  font-size: inherit;
+  line-height: 1.25;
+}
+.tt-root--formal .tt-battle-actions .ability-stats[data-compact="true"] dd {
+  font-size: 1.13em;
+}
+.tt-root--formal .tt-battle-actions .skill-aim .forecast-row > span {
+  white-space: normal;
+  text-wrap: pretty;
+}
+.tt-root--formal .tt-battle-actions .skill-aim .forecast-row .forecast-id {
+  color: var(--ui-selected);
+  font-weight: bold;
+}
+.tt-root--formal .battle-ability[data-restriction]:is(:disabled, :focus-visible, :hover)::after {
+  content: attr(data-restriction);
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  padding: 1px 4px;
+  font: 600 var(--ui-caption)/1.3 system-ui;
+  color: #ffbf94;
+  background: #401a10;
+  border: 1px solid #aa5b38;
+}
+.tt-root--formal .tt-battle-actions .battle-ability:disabled {
+  opacity: 1;
+  color: #c6b9a3;
+  border-color: #574a37;
+  background: #14110d;
+}
+.tt-root--formal .battle-ability:disabled :is(.skill-emblem, kbd) {
+  filter: grayscale(1) brightness(0.6);
+}
+@media (max-height: 700px), (max-width: 1190px) {
+  .tt-root--formal .tt-battle-actions .skill-aim .target-forecast {
+    min-height: 4.3dvh;
+    max-height: 7.7dvh;
+    padding-block: 1px;
+  }
+  .tt-root--formal .tt-battle-actions .skill-aim .forecast-row {
+    line-height: 1.25;
+    font-size: 12px;
+  }
+  .tt-root--formal .tt-battle-actions .skill-aim .ability-stats[data-compact="true"] {
+    padding: 1px;
+  }
+  .ability-stats[data-compact="true"]::before {
+    display: none;
+  }
+}
+
+/* 战报仍可滚动，标准四人收支在小屏也能同时核对。 */
+.tt-root--formal .area-grid:has(.battle-aftermath) .zone-readout .zone-short {
+  display: none;
+}
+.tt-root--formal .area-grid:has(.battle-aftermath) .zone-readout {
+  padding-block: 2px;
+}
+.tt-root--formal .battle-aftermath :is(th, td) {
+  line-height: 1.3;
+  padding-block: clamp(2px, 0.3dvh, 5px);
+}
+.tt-root--formal .battle-aftermath header p {
+  margin: 0;
+  line-height: 1.18;
+}
+.tt-root--formal .battle-aftermath header :is(h1, dd, dt) {
+  line-height: 1.27;
+}
+.tt-root--formal .battle-aftermath .review-rescues {
+  font-size: var(--ui-caption);
+  line-height: 1.3;
+}
+.tt-root--formal .tt-battle-actions .estate {
+  padding: 6px 8px;
+  font-size: var(--ui-caption);
+}
+.tt-root--formal .tt-battle-actions .estate-items > div:has(.estate-take) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tt-root--formal .tt-battle-actions .estate .estate-items button {
+  padding: 4px 6px;
+  font-size: var(--ui-caption);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.tt-root--formal .tt-battle-actions .estate-effects {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+.tt-root--formal .tt-battle-actions .estate .estate-effects p {
+  margin: 2px 0;
+}
+
+.tt-root--formal
+  .tt-battle-actions__body[data-window]:not([data-inspecting])
+  .turn-stock:has(.trinkets-unavailable) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px var(--gutter);
+  align-items: center;
+}
+.turn-stock .trinkets-unavailable summary {
+  cursor: pointer;
+  font-size: var(--ui-caption);
+  color: #d4c29c;
+  line-height: 1.8;
+}
+.turn-stock .trinkets-unavailable[open] {
+  flex: 1 0 100%;
+}
+.turn-stock .trinkets-unavailable button small {
+  color: var(--ui-warning);
+}
+.tt-root--formal .turn-stock:has(.trinkets-unavailable) .battle-stock-brief {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0.5em;
+}
+.tt-root--formal .turn-stock:has(.trinkets-unavailable) .battle-stock-brief div {
+  font-size: inherit;
+  margin: 0;
+}
+
+@media (max-height: 655px) {
+  .tt-root--formal .tt-battle-actions {
+    --action-gap: 3px;
+  }
+  .tt-root--formal .tt-battle-actions__body:has(.cast-controls) {
+    padding-top: 2px;
+  }
+  .tt-root--formal .tt-battle-actions .skill-hand .battle-ability {
+    height: clamp(58px, 10.5dvh, 68px);
+    font-size: 12px;
+    gap: 1px;
+  }
+  .tt-root--formal .tt-battle-actions .skill-hand .battle-ability .skill-emblem {
+    width: clamp(25px, 4.85dvh, 32px);
+  }
+  .tt-root--formal .tt-battle-actions .ability-stats :is(dt, dd) {
+    padding-block: 2px;
+    font-size: 13px;
+  }
+  .tt-root--formal .tt-battle-actions .target-choices button {
+    min-height: 34px;
+    padding-block: 2px;
+  }
+  .tt-root--formal .tt-battle-actions .target-choices .piece-face {
+    width: 26px;
+  }
+  .tt-root--formal .tt-battle-actions .skill-aim .aim-hint {
+    font-size: 12px;
+    line-height: 1.24;
   }
 }

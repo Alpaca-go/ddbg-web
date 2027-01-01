@@ -18,6 +18,7 @@ export function CampaignSaveControls({ onSaving }: { onSaving?: (busy: boolean) 
     backupWarning,
     events,
     fileMenuOpen,
+    plan,
   } = useDungeonStore();
   const last = commands.at(-1)?.type;
   const copy =
@@ -46,6 +47,7 @@ export function CampaignSaveControls({ onSaving }: { onSaving?: (busy: boolean) 
     <QuestSaveControls
       active={
         questStart && {
+          previewing: !!plan,
           fileMenuOpen,
           toggleFiles: () => useDungeonStore.setState({ fileMenuOpen: !fileMenuOpen }),
           game,

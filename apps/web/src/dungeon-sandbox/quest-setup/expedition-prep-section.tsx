@@ -90,11 +90,23 @@ export function ExpeditionPrepSection({
           返回建队
         </button>
         {choosing && <QuestSelectionSummary quests={quests} selected={questId} />}
+        {(awaitingDraw || (choosing && !questId)) && (
+          <span className="expedition-hint">
+            {awaitingDraw ? "先抽取任务卡" : "请先选择要保留的任务"}
+          </span>
+        )}
         <button
           type="button"
           onClick={onEmbark}
           className="campaign-primary"
           disabled={!canEmbark || awaitingDraw}
+          title={
+            awaitingDraw
+              ? "先抽取任务卡"
+              : choosing && !questId
+                ? "先选择要保留的任务"
+                : error || undefined
+          }
         >
           进入地牢
         </button>

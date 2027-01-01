@@ -20,8 +20,20 @@ import {
 type Entity = BattleState["entities"][number];
 type Forecast = ReturnType<typeof heroSkillForecast>;
 export function monsterNumbers(entities: BattleState["entities"]) {
-  // 保留阵亡敌人的编号，姿态变化仅影响列表顺序。
+  // 阵亡不会改变存活敌人的编号。
   return new Map(entities.filter((e) => e.side === "monster").map((e, i) => [e.id, i + 1]));
+}
+// 怪物按原编号，我方按姿态。只排列显示用的副本，不重排施放指令里的目标。
+export function rosterUnits(entities: BattleState["entities"]) {
+  const stances = ["aggressive", "defensive", "ranged", "support"];
+  return entities
+    .filter((e) => !e.dead)
+    .sort((a, b) => {
+      if (a.side !== b.side) return a.side === "monster" ? -1 : 1;
+      return a.side === "monster"
+        ? 0
+        : stances.indexOf(a.stance ?? "") - stances.indexOf(b.stance ?? "");
+    });
 }
 export function vitality(e: Entity, b: BattleState) {
   const pool = e.oneBodyPoolId ? b.oneBodyPools?.[e.oneBodyPoolId] : undefined;
@@ -72,7 +84,7 @@ export function unitConditions(e: Entity) {
   ].join(" · ");
 }
 /** 只读已算出的结果。共用生命或尚未完成的选择没有余额时不推测。 */
-export function AimResult({ row }: { row: Forecast[number] }) {
+export function AimResult({ row, hover = false }: { row: Forecast[number]; hover?: boolean }) {
   const hp = row.remaining;
   const normal = hp.fixed.length ? "fixed" : hp.hit.length ? "hit" : "critical";
   const effect =
@@ -89,9 +101,21 @@ export function AimResult({ row }: { row: Forecast[number] }) {
     ? effect + " " + row[normal].join("/") + " → 余 " + hp[normal].join("/")
     : "";
   return (
-    <span className="unit-estimate" title="按当前状态估算，不含可选饰品与连锁效果">
+    <span
+      className={hover ? "hover-forecast" : "unit-estimate"}
+      title="按当前状态估算，不含可选饰品与连锁效果"
+    >
       {row.rolled ? "命中 " + row.hits * 10 + "%" : "无需命中骰"}
+      {hover && row.rolled && "（含暴击 " + row.criticals * 10 + "%）"}
       {projected && " · " + projected}
+      {hover && row.effect === "damage" && (
+        <>
+          {!hp.hit.length && row.hit.length > 0 && " · 伤害 " + row.hit.join("/")}
+          {(!projected || normal !== "critical") &&
+            row.critical.length > 0 &&
+            " · 暴击 " + row.critical.join("/")}
+        </>
+      )}
       {row.riposte > 0 && <b> · 反击最高 {row.riposte}</b>}
     </span>
   );
@@ -160,6 +184,8 @@ export function TargetForecast({
         ].filter(Boolean);
         if (compact) {
           const effect = [
+            f.fixed.length && label + " " + f.fixed.join("/"),
+            f.hit.length && label + " " + f.hit.join("/"),
             f.critical.length && "暴击" + label + " " + f.critical.join("/"),
             f.possibleStatuses.length &&
               "可能附加" +

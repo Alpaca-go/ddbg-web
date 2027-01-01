@@ -36,7 +36,7 @@ it("怪物回合显示真实怪物而非回退英雄，保留已经翻开的先�
   expect(html).toContain('aria-label="怪物先攻"');
   expect(html).toContain('aria-label="英雄先攻"');
   expect(html).toContain("英雄 2 · 怪物 1");
-  expect(html).toContain('aria-current="step">2');
+  expect(html).toContain('aria-current="step"><span class="sr-only">2</span>');
 });
 
 it("英雄行动数与战斗结束来自遭遇状态", () => {

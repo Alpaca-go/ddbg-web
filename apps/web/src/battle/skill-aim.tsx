@@ -1,8 +1,9 @@
-import type { BattleState, Command } from "@ddbg/engine";
+import type { BattleState, Command, HeroSkillCardView } from "@ddbg/engine";
 import { useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { Aim, battleIntent } from "./battle-intent";
-import { TargetForecast } from "./battle-insight";
+import { TargetForecast, TokenFace, monsterNumbers, rosterUnits } from "./battle-insight";
+import { SkillStats } from "./skill-stats";
 
 type Intent = ReturnType<typeof battleIntent>;
 
@@ -15,6 +16,8 @@ export function SkillAim({
   forecast,
   name,
   caption,
+  skill,
+  back,
   cancel,
   send,
   alternative,
@@ -26,6 +29,8 @@ export function SkillAim({
   forecast: Intent["board"]["forecast"];
   name: (id: string) => string;
   caption: string;
+  skill: HeroSkillCardView;
+  back: boolean;
   cancel: () => void;
   send: (command: Command) => void;
   alternative: ReactNode;
@@ -33,6 +38,18 @@ export function SkillAim({
   const { chosen, self, max, canAdd, emptyAreaIds, canPickUnit, options } = targeting;
   const detail = useRef<HTMLDialogElement>(null);
   const selected = aim.ids.length;
+  const numbers = monsterNumbers(battle.entities);
+  const roster = rosterUnits(battle.entities);
+  const candidates = roster.filter((e) => options.get(e.id)?.choose);
+  const rank = new Map(roster.map((e, i) => [e.id, i]));
+  const ordered = forecast
+    ?.slice()
+    .sort(
+      (a, b) => (rank.get(a.targetId) ?? roster.length) - (rank.get(b.targetId) ?? roster.length),
+    );
+  const hasForecast = !!forecast?.length;
+  const waiting = !chosen && !self && canPickUnit && !selected && !aim.empty;
+
   const selectedLabel =
     selected > 1
       ? `已选 ${selected} 名 · ${aim.ids.map((id) => name(id).split(" · ")[0]).join("、")} 号`
@@ -90,9 +107,38 @@ export function SkillAim({
                   : targeting.problem));
   return (
     <div className="skill-aim">
-      <div className="skill-preview">
-        <span title={caption}>{caption}</span>
-        {!!forecast?.length && (
+      <SkillStats skill={skill} back={back} compact={hasForecast || !!aim.empty} />
+      {ordered?.length ? (
+        <>
+          <TargetForecast compact forecast={ordered} battle={battle} name={(e) => name(e.id)} />
+          {typeof document !== "undefined" &&
+            createPortal(
+              <dialog ref={detail} className="forecast-detail" aria-label="试算明细">
+                <header>
+                  <h2>{caption}</h2>
+                  <button type="button" onClick={() => detail.current?.close()}>
+                    关闭
+                  </button>
+                </header>
+                <TargetForecast forecast={ordered} battle={battle} name={(e) => name(e.id)} />
+              </dialog>,
+              document.body,
+            )}
+        </>
+      ) : aim.empty ? (
+        <p role="alert" className="risk-alert">
+          {status}
+        </p>
+      ) : null}
+      <div className="target-heading">
+        <strong>
+          {self
+            ? "目标 · 自身"
+            : aim.empty
+              ? "空放 · " + aim.empty
+              : "选择目标 " + selected + "/" + max}
+        </strong>
+        {hasForecast && (
           <button
             type="button"
             className="open-forecast"
@@ -103,49 +149,28 @@ export function SkillAim({
             试算明细
           </button>
         )}
-      </div>
-      {forecast?.length ? (
-        <>
-          <TargetForecast compact forecast={forecast} battle={battle} name={(e) => name(e.id)} />
-          {typeof document !== "undefined" &&
-            createPortal(
-              <dialog ref={detail} className="forecast-detail" aria-label="试算明细">
-                <header>
-                  <h2>{caption}</h2>
-                  <button type="button" onClick={() => detail.current?.close()}>
-                    关闭
-                  </button>
-                </header>
-                <TargetForecast forecast={forecast} battle={battle} name={(e) => name(e.id)} />
-              </dialog>,
-              document.body,
-            )}
-        </>
-      ) : null}
-      <div className="aim-controls">
+
         {!self && canPickUnit && (
           <select
             aria-label="目标"
+            title={
+              candidates.length > 2
+                ? selectedLabel + " · 展开全部 " + candidates.length + " 个目标"
+                : selectedLabel
+            }
             value=""
             onChange={(e) => options.get(e.target.value)?.choose?.()}
           >
-            <option value="">{selectedLabel}</option>
-            {battle.entities
-              .filter((e) => !e.dead && options.get(e.id)?.choose)
-              .sort(
-                (a, b) =>
-                  ["aggressive", "defensive", "ranged", "support"].indexOf(a.stance ?? "") -
-                  ["aggressive", "defensive", "ranged", "support"].indexOf(b.stance ?? ""),
-              )
-              .map((e) => (
-                <option key={e.id} value={e.id}>
-                  {options.get(e.id)?.selected ? "取消 " : ""}
-                  {name(e.id)} · {e.areaId}
-                  {e.side === "hero" && e.life !== undefined
-                    ? " · " + (e.life - e.wounds) + "/" + e.life
-                    : ""}
-                </option>
-              ))}
+            <option value="">{candidates.length > 2 ? "全部 " + candidates.length : "列表"}</option>
+            {candidates.map((e) => (
+              <option key={e.id} value={e.id}>
+                {options.get(e.id)?.selected ? "取消 " : ""}
+                {name(e.id)} · {e.areaId}
+                {e.side === "hero" && e.life !== undefined
+                  ? " · " + (e.life - e.wounds) + "/" + e.life
+                  : ""}
+              </option>
+            ))}
           </select>
         )}
         {emptyAreaIds.length > 0 && (
@@ -157,7 +182,7 @@ export function SkillAim({
               setAim(e.target.value ? { ids: [], empty: e.target.value } : { ids: [] })
             }
           >
-            <option value="">{selected ? "改为空放…" : "空放技能…"}</option>
+            <option value="">{selected ? "改为空放" : "空放技能"}</option>
             {emptyAreaIds.map((id) => (
               <option key={id} value={id}>
                 {id} · 空放
@@ -166,21 +191,64 @@ export function SkillAim({
           </select>
         )}
       </div>
-      <p role="status" className={aim.empty || wasted || mayFinish ? "risk-alert" : undefined}>
-        {status} {alternative}
-      </p>
-      <div className="aim-controls">
+      {candidates.length > 0 && (
+        <div
+          className="target-choices"
+          data-allies={candidates.every((e) => e.side === "hero")}
+          role="group"
+          aria-label="候选目标"
+        >
+          {candidates.map((e) => {
+            const pick = options.get(e.id)!;
+            const number = numbers.get(e.id);
+            const title = name(e.id);
+            return (
+              <button
+                type="button"
+                key={e.id}
+                aria-pressed={!!pick.selected}
+                aria-label={"选择目标 · " + title}
+                title={title + " · 区域 " + e.areaId}
+                onClick={pick.choose}
+              >
+                <TokenFace e={e} fallback={number ? String(number) : title.slice(0, 1)} />
+                {number !== undefined && <b>{number}</b>}
+                <span className="target-name">
+                  {number ? title.replace(/^(棋子 )?\d+ · /, "") : title}
+                </span>
+                {pick.selected && <span aria-hidden="true">✓</span>}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {!aim.empty && (
+        <p
+          role="status"
+          className={
+            wasted || mayFinish
+              ? "risk-alert"
+              : canPickUnit && !alternative && !chosen?.reason
+                ? "sr-only"
+                : "aim-hint"
+          }
+        >
+          {status} {alternative}
+        </p>
+      )}
+      <div className="cast-controls">
+        <button type="button" onClick={cancel}>
+          {selected || aim.empty ? "取消目标" : "取消技能"} Esc
+        </button>
         <button
           data-confirm-skill
           data-empty-cast={!!aim.empty}
           type="button"
           disabled={!chosen || !!chosen.reason}
+          title={!chosen || chosen.reason ? status : undefined}
           onClick={() => chosen && send(chosen.command)}
         >
-          {confirmation}
-        </button>
-        <button type="button" onClick={cancel}>
-          {selected || aim.empty ? "取消目标" : "取消技能"} Esc
+          {waiting ? "请先选择目标" : confirmation}
         </button>
       </div>
     </div>

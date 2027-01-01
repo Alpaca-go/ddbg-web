@@ -13,7 +13,7 @@
   border-block: 1px solid #74513099;
 }
 .tt-root--formal .tt-formal-exploration__map-slab .quest-map-frame__art {
-  opacity: 0.62;
+  opacity: 0.77;
 }
 .quest-map-frame .party-outline {
   stroke: #ffcb63;
@@ -736,12 +736,13 @@
   padding: 0;
 }
 .tt-root--formal .tt-scouting-tabletop .route-picker .route-options button[aria-pressed="true"] {
-  border-color: #86d9b8;
-  background: #173b32;
+  border-color: var(--ui-selected);
+  box-shadow: inset 3px 0 var(--ui-selected);
+  background: linear-gradient(100deg, #422b12, #22190e);
 }
 .tt-root--formal .tt-scouting-tabletop .route-picker .route-options button[aria-pressed="false"] {
-  background: #1e1b16;
-  border-color: #675744;
+  background: #131f1a;
+  border-color: #83b6a3;
 }
 .tt-root--formal .tt-scouting-tabletop .map-actions .cancel-preview {
   background: none;
@@ -861,4 +862,305 @@
   width: 22px;
   height: 32px;
   object-fit: contain;
+}
+
+/* 任务与补给跟随行动栏，地图只保留当前位置、路径和图例。 */
+.tt-root--formal .tt-formal-exploration__actions > .expedition-ledger {
+  padding: clamp(9px, 1vw, 17px);
+  border-top: none;
+  background: linear-gradient(120deg, #2d2014, #15100d);
+}
+.tt-formal-exploration__actions .expedition-ledger > button {
+  align-items: flex-start;
+  font-size: clamp(14px, 1.08vw, 19px);
+  color: #ffda8e;
+  font-weight: 600;
+  padding: 0;
+}
+.tt-formal-exploration__actions .expedition-ledger > button b {
+  font-size: 0.92em;
+  padding-left: 6px;
+}
+.tt-formal-exploration__actions .expedition-ledger .map-threat {
+  margin: 0.55em 0;
+  font-size: clamp(13px, 1vw, 17px);
+  line-height: 1.45;
+}
+.tt-formal-exploration__actions .expedition-ledger .exploration-stock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45em 0.8em;
+  margin-top: 0.68em;
+  padding-top: 0.68em;
+  border-top: 1px solid #61492e;
+  font-size: clamp(13px, 1.03vw, 18px);
+}
+.tt-formal-exploration__actions .exploration-stock > span {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin: 0;
+}
+.tt-formal-exploration__actions .exploration-stock b {
+  color: #ffd382;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.tt-formal-exploration__actions .exploration-stock [data-empty="true"] b {
+  color: inherit;
+}
+.tt-formal-exploration__actions .exploration-stock .provision-symbol {
+  width: 1.6em;
+  height: 1.6em;
+  object-fit: contain;
+}
+@media (min-width: 1160px) {
+  .tt-root--formal:not(.tt-root--detail-open)
+    .tt-formal-exploration:not(
+      .tt-formal-exploration--hub,
+      [data-layout="camp"],
+      [data-layout="exit"],
+      [data-layout="gear"]
+    ) {
+    grid-template-columns: minmax(0, 1fr) max(374px, calc(31.5vw - var(--gutter)));
+  }
+  .tt-root--formal .tt-formal-exploration__map-stage {
+    gap: clamp(5px, 0.74dvh, 10px);
+    padding: var(--gutter);
+  }
+  .tt-root--formal .map-heading h2 {
+    font-size: clamp(23px, 1.9vw, 34px);
+  }
+  .tt-formal-exploration .map-key,
+  .tt-formal-exploration .map-legend {
+    font-size: clamp(13px, 1vw, 17px);
+  }
+}
+
+/* 营火的生命和压力分别对照，调整数字时保持控件位置。 */
+.camp-choice .camp-outcome {
+  display: grid;
+  gap: 4px;
+  line-height: 1.4;
+}
+.camp-choice .camp-outcome strong {
+  color: var(--tt-muted);
+}
+.camp-choice .camp-outcome [data-changed="true"] strong {
+  color: #a8e4cc;
+}
+@container (min-width:856px) {
+  .camp-choice > div {
+    grid-template-columns: minmax(6em, 0.5fr) minmax(9.5em, 0.85fr) minmax(0, 2.8fr);
+    min-height: clamp(68px, 10dvh, 114px);
+    padding: 0.6em 1em;
+  }
+  .camp-choice .camp-outcome {
+    font-size: clamp(14px, 1.1vw, 19px);
+  }
+  .camp-choice .point-controls {
+    justify-content: flex-start;
+    border-left: 1px solid #5d462e;
+    padding-left: 1vw;
+  }
+  .tt-root--formal .tt-scouting-tabletop .camp-choice .point-controls button {
+    min-height: clamp(36px, 5dvh, 50px);
+    min-width: clamp(36px, 3vw, 52px);
+    font-size: clamp(14px, 1.07vw, 18px);
+  }
+  .camp-choice .point-controls small {
+    font-size: clamp(14px, 1vw, 18px);
+  }
+  .camp-choice footer {
+    padding-top: var(--gutter);
+  }
+  .tt-root--formal .tt-scouting-tabletop .camp-choice footer .camp-confirm {
+    min-width: 14em;
+    min-height: 42px;
+    font-size: clamp(15px, 1.2vw, 20px);
+  }
+}
+
+.tt-formal-exploration__actions > .map-selection {
+  padding: 0.58em 1em;
+  border-bottom: 1px solid #624a2c;
+  color: #ffdf9d;
+  background: #2d2014;
+}
+
+/* 已知路线先展示公开代价，确认仍由原有操作提交。 */
+.tt-root--formal .tt-formal-exploration .route-summary {
+  display: grid;
+  gap: 5px;
+  margin-top: 7px;
+}
+.route-summary > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 0.6em;
+  line-height: 1.35;
+  background: #101812;
+  border-left: 3px solid var(--ui-good);
+  padding: 0.55em 0.7em;
+}
+.route-summary b {
+  font-size: var(--ui-body);
+  color: var(--ui-good);
+}
+.route-summary span {
+  font-variant-numeric: tabular-nums;
+  color: #efd7ae;
+  font-size: var(--ui-caption);
+}
+.route-summary small {
+  grid-column: 1/-1;
+  font-size: var(--ui-caption);
+  color: #d9cbaf;
+}
+.route-summary [data-visibility="revealed"] small {
+  color: var(--ui-warning);
+}
+.tt-root--formal .route-summary p {
+  color: #d2c1a6;
+  font-size: var(--ui-caption);
+  margin-block: 0;
+}
+.tt-root--formal .tt-scouting-tabletop:has(.route-summary) .map-actions {
+  margin-block-start: var(--ui-inset);
+}
+.tt-root--formal .route-picker .route-options button[aria-pressed="true"] b {
+  color: #ffe1a2;
+}
+.tt-root--formal .tt-scouting-tabletop .route-picker .route-options button small {
+  font-size: var(--ui-caption);
+  line-height: 1.4;
+}
+.tt-root--formal
+  .tt-formal-exploration
+  .quest-map-frame
+  line:not(.route-edge, [data-offered], [data-planned="true"], [data-travelled="true"]) {
+  stroke: #9e9580;
+}
+.tt-root--formal .tt-formal-exploration .quest-map-frame :is(line[data-offered], .route-edge) {
+  stroke: #90e6ce;
+  filter: drop-shadow(0 0 0.65px #69d7bd88);
+}
+.tt-root--formal .quest-map-frame g[data-offered] rect:last-of-type {
+  stroke: #8fdec4;
+  fill: #133831;
+  filter: drop-shadow(0 0 1px #59cda188);
+}
+.tt-root--formal .quest-map-frame .route-node[aria-pressed="true"] rect:last-of-type {
+  fill: #433017;
+  stroke: var(--ui-selected);
+  stroke-width: 0.9;
+}
+.tt-root--formal .quest-map-frame g:focus-visible rect:last-of-type {
+  stroke: #fff3b8;
+  stroke-width: 1.05;
+}
+.tt-root--formal .tt-formal-exploration .quest-map-frame line[data-planned="true"] {
+  stroke: #f5ce74;
+}
+.tt-root--formal .tt-formal-exploration .map-legend {
+  font-size: var(--ui-caption);
+  color: #e3d2b6;
+}
+
+/* 先看恢复预览，再调整治疗和减压。未确认的点数保留原来的撤回入口。 */
+.tt-root--formal .camp-choice {
+  font-size: var(--ui-body);
+}
+.tt-root--formal .camp-choice > div {
+  min-height: clamp(75px, 11.2dvh, 124px);
+}
+.camp-choice > div b small {
+  display: block;
+  color: #c7b397;
+  font: normal var(--ui-caption)/1.5 system-ui;
+}
+.tt-root--formal .camp-choice .camp-outcome {
+  gap: 6px;
+  line-height: 1.23;
+}
+.camp-choice .camp-outcome .resource-track {
+  margin-top: 3px;
+}
+.camp-choice .camp-outcome [data-changed="true"] {
+  color: #fff0cf;
+}
+.camp-choice .camp-full {
+  display: block;
+  font-size: var(--ui-caption);
+  font-weight: 400;
+  color: #dda77d;
+}
+.tt-root--formal .camp-choice .point-controls {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(34px, 1fr) minmax(4em, 1.1fr) repeat(2, minmax(36px, 1fr));
+  gap: clamp(4px, 0.48vw, 10px);
+}
+.tt-root--formal .camp-choice .point-controls small:only-child {
+  grid-column: 1/-1;
+}
+.tt-root--formal .tt-scouting-tabletop .camp-choice .point-controls button {
+  min-width: 0;
+  width: 100%;
+  padding: 4px 2px;
+  font-size: var(--ui-body);
+}
+.tt-root--formal .tt-scouting-tabletop .camp-choice button:disabled {
+  opacity: 1;
+  color: #aa9e89;
+  border-color: #524430;
+  background: #201b14;
+}
+.tt-root--formal .tt-scouting-tabletop .camp-choice .point-controls button.camp-bulk {
+  background: #153529;
+  color: #cdfae5;
+  border-color: #749e85;
+}
+.tt-root--formal .tt-scouting-tabletop .camp-choice footer .camp-confirm:enabled {
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
+}
+.camp-choice .camp-balance {
+  margin-right: auto;
+  order: -1;
+  color: #ddc59a;
+}
+@container (min-width:856px) {
+  .tt-root--formal .camp-choice > div {
+    grid-template-columns: minmax(6em, 0.55fr) minmax(9em, 1.2fr) minmax(0, 3fr);
+    gap: 1.8vw;
+  }
+}
+@container (max-width:855px) {
+  .tt-root--formal .camp-choice > div {
+    padding: 5px 8px;
+    gap: 3px 10px;
+  }
+  .camp-choice > div b small {
+    display: inline;
+    margin-left: 7px;
+  }
+}
+@container (max-width:600px) {
+  .tt-root--formal .camp-choice > div > div {
+    grid-template-columns: repeat(auto-fit, minmax(min(177px, 100%), 1fr));
+  }
+}
+@media (max-height: 760px) {
+  .tt-root--formal .map-actions:has(.route-picker) {
+    margin-top: 6px;
+  }
+  .tt-root--formal .map-actions .route-picker p {
+    margin-block: 0;
+  }
+  .tt-root--formal .tt-scouting-tabletop:has(.camp-choice) .camp-choice > div {
+    min-height: 0;
+    padding-block: 6px;
+  }
 }

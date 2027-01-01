@@ -1,5 +1,6 @@
+import { chooseManualInitiative } from "../helpers/first-battle";
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-async function playToTown(page: Page, info: TestInfo) {
+async function reachDeployment(page: Page, info: TestInfo) {
   test.setTimeout(180000);
   page.setDefaultTimeout(9500);
   await page.setViewportSize({ width: 1366, height: 768 });
@@ -62,6 +63,65 @@ async function playToTown(page: Page, info: TestInfo) {
   await click("查看探索地图");
   await expect(page.getByTestId("quest-map-frame")).toBeVisible();
   await click("返回部署图");
+  return { click, button, shot, tab, initiative, resolve, attack, monster, dock, hero };
+}
+
+test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回合只提交一次", async ({ page }, info) => {
+  const { click, button, shot, resolve, dock } = await reachDeployment(page, info);
+  await click("直接开战");
+  const queue = page.getByLabel("本轮行动顺序", { exact: true });
+  await expect(queue).toHaveText("英英英怪怪怪英");
+  await expect(queue.locator('[aria-current="step"]')).toHaveCount(1);
+  await expect(button("抽取先攻")).toHaveCount(0);
+  const save = async () => {
+    const state = page.getByRole("region", { name: "任务存档" }).getByRole("status");
+    await click("保存进度");
+    await expect(state).toContainText("已保存到本机", { timeout: 20000 });
+    return page.evaluate(() => JSON.parse(localStorage.getItem("ddbg.core-quest.save.v1")!));
+  };
+  const base = await save();
+  const attack = () =>
+    click("1 · Bone Defender · 区域 O5", "3 · Brigand Bloodletter · 区域 O5", "攻击 2 个目标");
+  const move = () => click("预览移动至 O5", "移至 O5 · 最后行动");
+  await click(resolve);
+  await attack();
+  await expect(page.getByLabel("上一步结算")).toContainText("共造成 8 点伤害");
+  await move();
+  const confirm = button("结束回合");
+  await expect(confirm).toBeVisible();
+  await expect(dock).toContainText("Zealous Accusation");
+  await expect(dock).toContainText("移至 O5");
+  await shot("turn-review");
+  const pending = await save();
+  expect(pending.commands).toEqual(base.commands);
+  expect(pending.stateDigest).toEqual(base.stateDigest);
+  await click("撤销上一步");
+  await expect(dock).toContainText("剩余 1 行动");
+  await expect(page.getByTestId("area-occupant-hero-0")).toHaveAccessibleName(/区域 O8$/);
+  await click("撤销上一步");
+  await expect(dock).toContainText("剩余 2 行动");
+  await expect(page.locator(".rank-monster .unit-life").first()).toContainText("10/10");
+  await click("撤销上一步");
+  await expect(button(resolve)).toBeVisible();
+  await click(resolve);
+  await attack();
+  await move();
+  await confirm.click();
+  await expect(dock).toContainText("回合开始 · 恶女");
+  await expect(button("撤销上一步")).toHaveCount(0);
+  await expect(queue).toHaveText("英英英怪怪怪英");
+  await expect(queue.locator('[aria-current="step"]')).toHaveCount(1);
+  await expect(queue.locator("span").nth(1)).toHaveAttribute("aria-current", "step");
+  const committed = await save();
+  expect(
+    committed.commands.slice(base.commands.length).map((c: { type: string }) => c.type),
+  ).toEqual(["resolveChoice", "playHeroSkillTargets", "moveHero", "drawInitiative"]);
+});
+
+async function playToTown(page: Page, info: TestInfo) {
+  const { click, button, shot, tab, initiative, resolve, attack, monster, dock, hero } =
+    await reachDeployment(page, info);
+  await chooseManualInitiative(page);
   await click(
     "直接开战",
     initiative,
@@ -73,6 +133,18 @@ async function playToTown(page: Page, info: TestInfo) {
   await expect(page.locator(".unit-estimate").first()).toContainText("命中 90%");
   const cast = button("攻击 2 个目标");
   await expect(cast).toBeEnabled();
+  const defender = button("选择目标 · 1 · Bone Defender");
+  await expect(defender).toHaveAttribute("aria-pressed", "true");
+  await defender.click();
+  await expect(dock.getByText("选择目标 1/2")).toBeVisible();
+  const token = button("1 · Bone Defender · 区域 O5");
+  await expect(token).toHaveAttribute("aria-pressed", "false");
+  const firstFoe = page.locator(".rank-monster .unit-pick").first();
+  await expect(firstFoe).toHaveAttribute("aria-pressed", "false");
+  await firstFoe.click();
+  await expect(token).toHaveAttribute("aria-pressed", "true");
+  await expect(defender).toHaveAttribute("aria-pressed", "true");
+  await expect(dock.getByText("选择目标 2/2")).toBeVisible();
   await page.getByTestId("area-O7").click();
   await expect(cast).toBeEnabled();
   await expect(page.locator(".unit-estimate")).toHaveCount(2);
@@ -252,6 +324,8 @@ async function playToTown(page: Page, info: TestInfo) {
   await expect(button("取消离开")).toBeVisible();
   await click("全员同意离开");
   const exchange = button("兑换剩余补给并完成回村");
+  await expect(page.getByLabel("当前队伍与经验")).toContainText("待发经验");
+  await expect(page.locator(".exchange-preview")).toContainText("44 → 46");
   await expect(exchange).toBeInViewport({ ratio: 1 });
   const beforeUse = await exchange.boundingBox();
   await page.getByText("先使用补给", { exact: true }).click();

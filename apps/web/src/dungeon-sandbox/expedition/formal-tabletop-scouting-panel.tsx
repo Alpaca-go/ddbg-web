@@ -3,6 +3,7 @@ import { dungeonChoiceActor } from "../../shared/dungeon-choice-actor";
 import { useTabletopFormalUi as usePartyControls } from "../../tabletop/tabletop-formal-ui-context";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { ExplorationRolls, rollLabel } from "./exploration-dice";
+import { RouteSummary } from "./exploration-overview";
 import { OnStage, RouteReview } from "../formal/exploration-stage";
 import { AreaEffects } from "../../battle/area-effects";
 import { areaTerrain, terrainNotes } from "../../battle/terrain";
@@ -290,14 +291,7 @@ export function FormalTabletopScoutingPanel({
           <p role="alert">{playerText(game, events.at(-1)!.message)}</p>
         )}
         {d.phase === "ready" && !pendingChoice && !hasUnfinishedObjectiveHere(d) && (
-          <p>
-            {d.scoutBonus
-              ? "已获侦察减骰。"
-              : d.layout.nodes.some((n) => n.id === d.position && n.kind === "room")
-                ? "侦察前先确认压力消耗。"
-                : null}
-            下段探索通常每人 {explorationCost(d).dicePerHero} 骰。
-          </p>
+          <RouteSummary d={d} />
         )}
         {d.phase === "awaitingHazards" && d.exploration && !d.exploration.rolls && (
           <p>

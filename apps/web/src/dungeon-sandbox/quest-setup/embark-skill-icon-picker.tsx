@@ -315,14 +315,17 @@ function EmbarkSkillIcon({
         }}
       >
         {selected && !inPosition && !list && (
-          <span className="skill-mismatch" aria-hidden="true">
-            {positions.includes("、")
-              ? "需" +
-                positions
-                  .split("、")
-                  .map((s) => s[0])
-                  .join("/")
-              : "需" + positions}
+          <span className="skill-mismatch" aria-hidden="true" title={"适用姿态 · " + positions}>
+            {positions.includes("、") ? <span className="mismatch-short">需换位</span> : null}
+            <span className={positions.includes("、") ? "mismatch-list" : undefined}>
+              {positions.includes("、")
+                ? "需" +
+                  positions
+                    .split("、")
+                    .map((s) => s[0])
+                    .join("/")
+                : "需" + positions}
+            </span>
           </span>
         )}
         <span className="embark-skill-icon__frame-slot">
@@ -363,6 +366,9 @@ function EmbarkSkillIcon({
             )}
           </span>
         </span>
+        {!list && (!editing || summary) && (
+          <span className="muster-skill-caption">{skillName}</span>
+        )}
         {list && (
           <>
             <span className="seat-skill-name">

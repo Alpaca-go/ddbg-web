@@ -1,10 +1,6 @@
 import { PartyTactics } from "./party-tactics";
-import {
-  modeSummary,
-  newExpeditionPlan,
-  regionNames,
-  type ExpeditionPlan,
-} from "./expedition-settings";
+import { newExpeditionPlan, regionNames, type ExpeditionPlan } from "./expedition-settings";
+import { ModeStats } from "./expedition-summary";
 import { TablePlayersButton } from "../../shared/table-players-button";
 import { seatOwner, usePlayers } from "../../shared/table-players";
 import { heroTitles } from "../../shared/hero-name";
@@ -374,21 +370,23 @@ export function DungeonQuest({ sandbox = false }: { sandbox?: boolean }) {
                 </button>
               ))}
             </div>
-            <p className="embark-roster-hint" aria-live="polite">
-              <strong>
-                {mode === "radiant"
-                  ? "新手推荐 · 补给更充裕。"
-                  : mode === "standard"
-                    ? "常规挑战。"
-                    : "高难挑战。"}
-              </strong>
-              {modeSummary(mode)}
-              {mode === "stygian" ? (
-                <span data-testid="embark-stygian-warning">{stygianHint}</span>
-              ) : (
-                "使用标准房间卡。"
-              )}
-            </p>
+            <div className="mode-overview" aria-live="polite">
+              <ModeStats mode={mode} />
+              <p className="embark-roster-hint">
+                <strong>
+                  {mode === "radiant"
+                    ? "新手推荐 · 补给更充裕。"
+                    : mode === "standard"
+                      ? "常规挑战。"
+                      : "高难挑战。"}
+                </strong>
+                {mode === "stygian" ? (
+                  <span data-testid="embark-stygian-warning">{stygianHint}</span>
+                ) : (
+                  "使用标准房间卡。"
+                )}
+              </p>
+            </div>
             <fieldset aria-label="战役内容包" data-testid="campaign-content-packs">
               <legend>战役内容包</legend>
               {CONTENT_PACKS.map((pack) => (

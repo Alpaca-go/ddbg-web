@@ -23,6 +23,7 @@ export function QuestSaveControls({
   restore,
 }: {
   active?: {
+    previewing?: boolean;
     fileMenuOpen: boolean;
     toggleFiles: () => void;
     game: GameState;
@@ -185,7 +186,9 @@ export function QuestSaveControls({
         )}
         {active && (
           <button
-            title="保存到本机快捷档"
+            title={
+              active.previewing ? "只保存已确认的进度，当前回合预演不写入存档" : "保存到本机快捷档"
+            }
             disabled={busy}
             onClick={() =>
               run(async () => {
@@ -314,6 +317,7 @@ export function QuestSaveControls({
                 }
               >
                 {status}
+                {active?.previewing && " · 不含预演"}
                 {active?.game.dungeon?.replacementPreparation?.stage === "skills" &&
                   " · 未确认的选招不保存"}
               </span>

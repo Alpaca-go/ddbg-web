@@ -27,6 +27,7 @@ export function BattleMonsterControls({
   monsterCard,
   monsterSkill,
   intended,
+  planVisible,
   entityName,
   send,
 }: {
@@ -39,6 +40,7 @@ export function BattleMonsterControls({
   readonly optionalActions: readonly string[];
   readonly monsterCard: DisplayMonsterCard | undefined;
   readonly monsterSkill: (MonsterSkillView & { readonly name?: string | undefined }) | undefined;
+  readonly planVisible: boolean;
   readonly intended?: readonly string[] | undefined;
   readonly entityName: (id: string) => string;
   readonly send: (command: Command) => void;
@@ -64,6 +66,7 @@ export function BattleMonsterControls({
             <span className="optional-actions">掷骰前可用{optionalActions.join("、")}</span>
           )}
           {action &&
+            !planVisible &&
             (formal ? (
               <div className="monster-roll">
                 <b>{monsterSkill?.name ?? "技能 " + action.skillSlot}</b>
@@ -114,40 +117,7 @@ export function BattleMonsterControls({
                 {action ? "自动完成怪物回合" : "怪物自动回合"}
               </button>
             )}
-          {!action && (
-            <button onClick={() => send({ type: "prepareMonsterAction", actorId: actor.id })}>
-              {isInvokingMonster(battle, actor.id)
-                ? "按 The Invokers 移动"
-                : battle.monsters
-                      ?.find((c) => c.id === actor.monsterCardId)
-                      ?.skills.some((s) => s.target === "Self")
-                  ? "怪物选招／执行自身技能"
-                  : "怪物选招与选目标"}
-            </button>
-          )}
-          {action && (
-            <>
-              {!action.positioned ? (
-                <button onClick={() => send({ type: "moveMonsterToRange", actorId: actor.id })}>
-                  怪物移动到射程
-                </button>
-              ) : (
-                <button
-                  onClick={() =>
-                    send({
-                      type: "playMonsterSkill",
-                      ...monsterSkillOptions,
-                      actorId: actor.id,
-                      targetId: action.targetId,
-                      skillSlot: action.skillSlot,
-                    })
-                  }
-                >
-                  结算怪物技能
-                </button>
-              )}
-            </>
-          )}
+          {!formal && <MonsterStep actor={actor} battle={battle} action={action} send={send} />}
         </div>
       )}
       {monsterCard && monsterSkill && (
@@ -183,5 +153,49 @@ export function BattleMonsterControls({
         </details>
       )}
     </>
+  );
+}
+
+export function MonsterStep({
+  actor,
+  battle,
+  action,
+  send,
+}: {
+  actor: BattleEntity;
+  battle: BattleState;
+  action: PreparedMonsterAction | null | undefined;
+  send: (command: Command) => void;
+}) {
+  if (!action)
+    return (
+      <button onClick={() => send({ type: "prepareMonsterAction", actorId: actor.id })}>
+        {isInvokingMonster(battle, actor.id)
+          ? "按 The Invokers 移动"
+          : battle.monsters
+                ?.find((c) => c.id === actor.monsterCardId)
+                ?.skills.some((s) => s.target === "Self")
+            ? "怪物选招／执行自身技能"
+            : "怪物选招与选目标"}
+      </button>
+    );
+  return !action.positioned ? (
+    <button onClick={() => send({ type: "moveMonsterToRange", actorId: actor.id })}>
+      怪物移动到射程
+    </button>
+  ) : (
+    <button
+      onClick={() =>
+        send({
+          type: "playMonsterSkill",
+          ...monsterSkillOptions,
+          actorId: actor.id,
+          targetId: action.targetId,
+          skillSlot: action.skillSlot,
+        })
+      }
+    >
+      结算怪物技能
+    </button>
   );
 }

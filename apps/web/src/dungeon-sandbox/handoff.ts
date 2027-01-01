@@ -24,10 +24,15 @@ export function partySeats(game: GameState, journal: CampaignJournal) {
   return journal.seats ?? game.dungeon?.heroes.map((hero) => hero.id) ?? [];
 }
 
-export function handoff(game: GameState, journal: CampaignJournal, table: TablePlayers) {
+export function handoff(
+  game: GameState,
+  journal: CampaignJournal,
+  table: TablePlayers,
+  reviewingHero?: string,
+) {
   if (table.names.length <= 1) return;
   const ids = partySeats(game, journal);
-  const id = responsibleHero(game);
+  const id = reviewingHero ?? responsibleHero(game);
   const actor = id && ids.includes(id) ? id : undefined;
   const owners = new Map(ids.map((id, i) => [id, seatOwner(table, i)]));
   const name = actor && owners.get(actor);

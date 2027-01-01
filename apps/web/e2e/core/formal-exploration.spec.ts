@@ -37,12 +37,18 @@ test("UX-02A：正式探索地图优先布局与顶栏资源", async ({ page }, 
   await expect(page.getByTestId("tabletop-provision-count")).toContainText("/16");
   await expect(page.getByTestId("dungeon-exploration-decisions")).toBeVisible();
   await expect(page.getByTestId("dungeon-exploration-commands")).toBeVisible();
+  const rail = page.getByTestId("formal-dungeon-actions");
+  await expect(rail.getByTestId("tabletop-quest-progress")).toBeVisible();
+  await expect(rail.getByLabel("探索补给", { exact: true })).toBeVisible();
+  const map = page.getByTestId("quest-map-frame");
+  const mapBefore = await map.boundingBox();
 
   const offered = page.locator('g[data-offered="true"]').first();
   await expect(offered).toHaveAttribute("aria-description", /未揭示|灰点/);
   await offered.dblclick();
   const route = page.locator('[data-route="true"]').first();
   await expect(route).toBeVisible();
+  expect(await map.boundingBox()).toEqual(mapBefore);
   await expect(page.locator('g[data-planned="true"]')).toHaveCount(0);
   // 收起顶栏、日志时，背后的选路预览应保持原样。
   for (const control of [

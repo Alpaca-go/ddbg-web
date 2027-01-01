@@ -53,18 +53,38 @@ export function ExplorationRolls({
         <small>
           待处理 {left}/{rolls.length}
         </small>
+        <span className="roll-progress" aria-hidden="true">
+          {rolls.map((r) => (
+            <i
+              key={r.id}
+              data-resolved={r.resolved}
+              data-current={!selection && active?.id === r.id}
+            />
+          ))}
+        </span>
       </header>
       <ol>
         {heroes.map((id) => {
           const own = rolls.filter((r) => r.heroId === id);
           const name = partyName(game, id);
           const isActive = active?.heroId === id;
+          const done = own.every((r) => r.resolved);
           return (
-            <li key={id} data-active={isActive} data-done={own.every((r) => r.resolved)}>
-              <strong>{name}</strong>
+            <li key={id} data-active={isActive} data-done={done}>
+              <strong>
+                {name}
+                <small className="roll-step">
+                  {done ? "已结算" : isActive ? (selection ? "选择骰子" : "结算中") : "等待"}
+                </small>
+              </strong>
               <div>
                 {own.map((r, index) => {
                   const label = faceNames[r.face];
+                  const shared =
+                    !!related &&
+                    !r.resolved &&
+                    active?.id !== r.id &&
+                    related === hazardSupply(r.face);
                   const body = (
                     <>
                       <ExplorationIcon face={r.face} />
@@ -76,6 +96,7 @@ export function ExplorationRolls({
                       type="button"
                       key={r.id}
                       data-roll={r.id}
+                      title={"先结算第 " + (index + 1) + " 颗 · " + label}
                       onClick={() => selection.choose(r.id)}
                       aria-label={name + "第 " + (index + 1) + " 颗 · " + label}
                     >
@@ -86,16 +107,17 @@ export function ExplorationRolls({
                       key={r.id}
                       data-resolved={r.resolved}
                       data-current={!selection && active?.id === r.id}
-                      data-related={
-                        !!related &&
-                        !r.resolved &&
-                        active?.id !== r.id &&
-                        related === hazardSupply(r.face)
-                      }
+                      data-related={shared}
                     >
                       {body}
                       <small>
-                        {r.resolved ? "已处理" : active?.id === r.id ? "当前" : "待处理"}
+                        {r.resolved
+                          ? "已处理"
+                          : active?.id === r.id
+                            ? "当前"
+                            : shared && related
+                              ? "可用" + (related === "tool" ? "工具" : provisionLabels[related])
+                              : "待处理"}
                       </small>
                     </span>
                   );
@@ -173,6 +195,7 @@ export function HazardChoice({
     game.dungeon?.exploration?.rolls?.filter(
       (r) => !r.resolved && r.id !== roll?.id && !!face && hazardSupply(r.face) === face,
     ) ?? [];
+  const needed = roll && hazardSupply(roll.face);
   const trap = hero && roll?.face === "trap" && trapForecast(game, hero.id);
   const pressure = face && provisionStress(game.dungeon, face);
   return (
@@ -204,12 +227,17 @@ export function HazardChoice({
         </p>
       )}
       {face && other.length > 0 && (
-        <p>
-          另有 {other.length} 颗也可用{provisionLabels[face]} ·{" "}
-          {other.map((r) => rollLabel(game, r)).join("、")}
+        <p className="shared-supply">
+          <strong>
+            另有 {other.length} 颗也可用{provisionLabels[face]}
+          </strong>{" "}
+          · {other.map((r) => rollLabel(game, r)).join("、")}
         </p>
       )}
 
+      {!face && !draw && !trap && needed && (
+        <p className="hazard-missing">当前没有可用{provisionLabels[needed]}。</p>
+      )}
       {draw && (
         <p>
           {uses.length

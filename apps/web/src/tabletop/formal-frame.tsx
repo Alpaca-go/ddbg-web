@@ -14,6 +14,7 @@ import { sceneArt } from "../card-art/campaign-art";
 import { useTabletopFormalUi } from "./tabletop-formal-ui-context";
 import "./tabletop.css";
 import "./campaign.css";
+import "./formal-controls.css";
 import "../battle/tactical.css";
 
 export function useFormalTools() {
@@ -94,7 +95,7 @@ export function FormalFrame({
   const protectedInput = (target: EventTarget) =>
     target instanceof Element &&
     !!target.closest(
-      ".gear-warning, .loadout, .battle-finish, .next-expedition, .next-quest, .market-choice, .hazard-plan, .route-picker, .confirm-exit, [data-confirm-skill]",
+      ".gear-warning, .loadout, .battle-finish, .next-expedition, .next-quest, .market-choice, .hazard-plan, .route-picker, .confirm-exit, [data-confirm-skill], .turn-review [data-intent=primary]",
     );
   const previousProtected = useRef(false);
   const firstClickOwner = useRef<string | undefined>(undefined);

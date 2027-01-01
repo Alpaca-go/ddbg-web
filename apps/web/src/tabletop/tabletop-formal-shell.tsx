@@ -22,6 +22,8 @@ import {
 } from "@ddbg/engine";
 import { battleData as questBattleData } from "virtual:quest-battle-data";
 import { useDungeonStore } from "../dungeon-sandbox/store";
+import { boardGame } from "../dungeon-sandbox/round-plan";
+import { TurnReview } from "./sections/turn-review";
 import { adaptQuestMetaFromGame } from "./phase/adapt-quest-meta-from-game";
 import {
   adaptGameStateToTabletopWorld,
@@ -31,7 +33,8 @@ import {
 import { planForPhase } from "./phase/phase-zone-plan";
 import type { FlowPhaseId } from "./phase/flow-phase";
 import { TabletopDetailPanel } from "./sections/tabletop-detail-panel";
-import { FormalBattleInitiative } from "./sections/formal-battle-initiative";
+import { HeroStanceTrack } from "./sections/hero-stance-track";
+import { FormalBattleInitiative, initiativeOutlook } from "./sections/formal-battle-initiative";
 import { usePlayers } from "../shared/table-players";
 import { handoff, responsibleHero } from "../dungeon-sandbox/handoff";
 import { TabletopPartyColumn } from "./sections/tabletop-party-column";
@@ -105,7 +108,14 @@ export function TabletopFormalShell({
   readonly setupQuest?: Partial<TabletopQuestMeta>;
   readonly children: ReactNode;
 }) {
-  const storeGame = useDungeonStore((s) => s.game);
+  const storeGame = useDungeonStore(boardGame);
+  const committed = useDungeonStore((s) => s.game);
+  const turnPlan = useDungeonStore((s) => s.plan);
+  const planError = useDungeonStore((s) => s.planError);
+  const roundOrder = useDungeonStore((s) => !!s.questStart && s.roundOrder);
+  const setRoundOrder = useDungeonStore((s) => s.setRoundOrder);
+  const undoAction = useDungeonStore((s) => (s.plan ? s.undoAction : undefined));
+  const review = !!turnPlan?.ready;
   const send = useDungeonStore((s) => s.dispatch);
   const quickBattle = useDungeonStore((s) => s.quickBattle);
   const autoDraw = useDungeonStore((s) => s.autoDraw);
@@ -116,7 +126,9 @@ export function TabletopFormalShell({
   const [battleActionHost, setBattleActionHost] = useState<HTMLDivElement | null>(null);
   const beforeEmbark = Boolean(preEmbarkPhase);
   const engineGame: GameState | null = beforeEmbark ? null : storeGame;
-  const currentPlayer = engineGame ? handoff(engineGame, journal, table) : undefined;
+  const currentPlayer = engineGame
+    ? handoff(engineGame, journal, table, review ? turnPlan?.actorId : undefined)
+    : undefined;
 
   const [uiBase, dispatchUi] = useReducer(formalUiReducer, undefined, () =>
     createFormalDisplayState(),
@@ -286,10 +298,15 @@ export function TabletopFormalShell({
   const storeEvents = useDungeonStore((s) => (s.eventLog.length ? s.eventLog : s.events));
   const canReplay = useDungeonStore((s) => !!s.questStart);
 
-  const decisionActor = (engineGame && responsibleHero(engineGame)) || undefined;
+  const decisionActor = review
+    ? turnPlan?.actorId
+    : (engineGame && responsibleHero(engineGame)) || undefined;
   const formalUiApi = useMemo(
     () => ({
       partyClick,
+      roundOrder,
+      turnReview: review,
+      undoAction,
       showPartyHints,
       seats: journal.seats ?? engineGame?.dungeon?.heroes.map((h) => h.id) ?? [],
       autoDraw,
@@ -307,6 +324,9 @@ export function TabletopFormalShell({
       conditions: journal.conditions,
     }),
     [
+      roundOrder,
+      review,
+      undoAction,
       decisionActor,
       engineGame,
       showPartyHints,
@@ -343,6 +363,15 @@ export function TabletopFormalShell({
   }, [engineGame, flowPhase]);
 
   const lastEvent = storeEvents.at(-1);
+  const turn = engineGame?.battle?.encounter?.turn;
+  const ending =
+    turn?.type === "finished"
+      ? { label: turn.outcome === "victory" ? "战斗胜利" : "撤退", hint: "核对战果后继续战役。" }
+      : turn?.type === "halted"
+        ? turn.reason === "heroesDefeated"
+          ? { label: "英雄全灭", hint: "先处置遗物，再结算英雄全灭。" }
+          : { label: "双方全灭", hint: "本场停止。" }
+        : undefined;
   const step =
     engineGame?.battle &&
     (engineGame.dungeon?.deathTrinketChoice
@@ -351,12 +380,19 @@ export function TabletopFormalShell({
         ? { label: "准备替补", hint: "战斗暂停，补员决定完成后继续" }
         : lastEvent?.type === "commandRefused" && lastEvent.blockedDisplacement
           ? { label: "挤出受阻", hint: "可保留进度并重试本战" }
-          : battleStep(engineGame.battle));
+          : (ending ?? battleStep(engineGame.battle)));
   const dungeon = engineGame?.dungeon;
   const intermission =
     engineGame && dungeon?.finalFormSequence?.status === "awaitingDeployment"
       ? readFinalFormSequence(engineGame)
       : undefined;
+  const battleGame =
+    flowPhase === "battle" && engineGame?.battle && !intermission ? engineGame : undefined;
+  const fourRoundLimit = !!battleGame && encounterForcesRetreatAfterRound(battleGame, 4);
+  const outlook = battleGame && initiativeOutlook(battleGame, entityName, fourRoundLimit);
+  const reviewingEnd = review && (turn?.type === "finished" || turn?.type === "halted");
+  const reviewingRound =
+    review && battleGame?.battle?.encounter?.round !== committed.battle?.encounter?.round;
   const region =
     dungeon?.bossExpeditionRegion ??
     (dungeon && readBasicQuest(dungeon.questDistribution)?.expeditionRegion);
@@ -393,11 +429,14 @@ export function TabletopFormalShell({
           formalResources={formalResources}
           phase={flowPhase}
           stepText={
-            intermission && engineGame?.battle
-              ? "形态交接 · 部署下一形态后重新抽取先攻"
-              : step
-                ? `${step.label} · ${step.hint}`
-                : flowStepText
+            turnPlan
+              ? (review ? "回合待确认" : "预演中，可撤销") +
+                " · 结束回合后才生效，存档只记录已提交的行动。"
+              : intermission && engineGame?.battle
+                ? "形态交接 · 部署下一形态后重新抽取先攻"
+                : step
+                  ? `${step.label} · ${step.hint}`
+                  : flowStepText
           }
           quest={state.quest}
           battle={state.battle}
@@ -415,6 +454,9 @@ export function TabletopFormalShell({
           <TabletopPartyColumn
             day={engineGame?.dungeon?.hamlet}
             hints={partyHints}
+            nextHeroId={
+              !review && turn?.type === "awaitingInitiative" ? outlook?.hero?.actor.id : undefined
+            }
             handoff={currentPlayer}
             phase={flowPhase}
             phaseCaption={plan.party}
@@ -432,14 +474,19 @@ export function TabletopFormalShell({
           />
         )}
 
+        {flowPhase === "battle" && engineGame?.battle && (
+          <HeroStanceTrack battle={engineGame.battle} onSelectHero={selectHero} />
+        )}
+
         <FormalCenter flowPhase={flowPhase}>{children}</FormalCenter>
         <TabletopDetailPanel
+          key={detailOpen ? state.ui.detailTargetKind : "closed"}
           collapsible
           onClose={closeDetail}
           onCommand={
             engineGame
               ? (command) => {
-                  if (useDungeonStore.getState().game !== engineGame) return;
+                  if (review || boardGame(useDungeonStore.getState()) !== engineGame) return;
                   send(command);
                   if (command.type === "useCoreTrinket") closeDetail();
                 }
@@ -457,9 +504,17 @@ export function TabletopFormalShell({
 
         {flowPhase === "battle" && engineGame?.battle && (
           <FormalBattleInitiative
+            orderMode={{
+              enabled: roundOrder,
+              change: setRoundOrder,
+              locked: !!turnPlan || !canReplay,
+            }}
+            reviewNote={
+              reviewingEnd ? "战果待确认" : reviewingRound ? "确认后进入下一轮" : undefined
+            }
             quick={{
               enabled: quickBattle,
-              settings: (
+              settings: !roundOrder && (
                 <div className="initiative-speed">
                   <label title="仅在手动完成行动后续抽一张。可用补给、主动饰品或死门会暂停续抽。">
                     <input
@@ -490,8 +545,9 @@ export function TabletopFormalShell({
                 total: intermission.forms.length,
               },
             })}
-            fourRoundLimit={!intermission && encounterForcesRetreatAfterRound(engineGame, 4)}
-            encounter={engineGame.battle.encounter}
+            fourRoundLimit={fourRoundLimit}
+            outlook={outlook}
+            encounter={review ? committed.battle?.encounter : engineGame.battle.encounter}
             revealed={revealedInitiative}
             entityName={entityName}
           />
@@ -499,10 +555,16 @@ export function TabletopFormalShell({
         {flowPhase === "battle" && (
           <section
             className="tt-dock tt-dock--formal-battle"
-            aria-label="行动底栏"
+            aria-label="战斗操作"
             data-testid="tabletop-action-dock"
           >
-            <div ref={setBattleActionHost} className="tt-battle-action-host" />
+            {review && <TurnReview />}
+            {planError && (
+              <div className="turn-plan-error" role="alert">
+                {planError}
+              </div>
+            )}
+            <div ref={setBattleActionHost} className="tt-battle-action-host" hidden={review} />
           </section>
         )}
       </FormalFrame>

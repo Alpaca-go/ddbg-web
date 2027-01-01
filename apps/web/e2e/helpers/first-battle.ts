@@ -50,3 +50,14 @@ export async function reachFirstBattle(page: Page) {
   }
   await expect(page.getByRole("button", { name: "进入房间战斗", exact: true })).toBeVisible();
 }
+
+/** 这些用例逐张核对手动抽牌和即时结算，显式切回桌游模式。 */
+export async function chooseManualInitiative(page: Page) {
+  await page.getByRole("button", { name: /^战役概览/ }).click();
+  const modal = page.getByRole("dialog", { name: "战役概览" });
+  const toggle = modal.getByRole("checkbox", { name: "自动顺序与回合确认" });
+  await toggle.uncheck();
+  await expect(toggle).not.toBeChecked();
+  await page.keyboard.press("Escape");
+  await expect(modal).toBeHidden();
+}

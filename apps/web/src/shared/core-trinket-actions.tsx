@@ -4,8 +4,10 @@ import type { GameState, Command } from "@ddbg/engine";
 export function CoreTrinketActions({
   game,
   send,
+  foldUnavailable = false,
 }: {
   readonly game: GameState;
+  readonly foldUnavailable?: boolean;
   readonly send: (command: Command) => void;
 }) {
   const actions = coreTrinketFreeActions(game);
@@ -16,7 +18,7 @@ export function CoreTrinketActions({
     return game.dungeon?.battleCatalog?.heroStats.find((s) => s.id === h?.heroStatId)?.name ?? id;
   };
   if (!actions.length) return null;
-  const unavailable = !game.battle && actions.every((a) => !!a.problem);
+  const unavailable = (!game.battle || foldUnavailable) && actions.every((a) => !!a.problem);
   const options = (
     <fieldset data-action-group="provisions" data-testid="core-trinket-actions">
       <legend>使用饰品</legend>
@@ -28,7 +30,7 @@ export function CoreTrinketActions({
           onClick={() => send({ type: "useCoreTrinket", actorId: a.actorId, cardId: a.cardId })}
         >
           {heroName(name(a.actorId))} · {a.label}
-          {unavailable && a.problem && <small>{a.problem}</small>}
+          {unavailable && a.problem && <small> · {a.problem}</small>}
         </button>
       ))}
     </fieldset>

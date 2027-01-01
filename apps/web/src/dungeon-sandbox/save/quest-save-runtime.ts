@@ -51,13 +51,18 @@ export async function restoreQuest(
     beforeRestore?: () => void;
   } = {},
 ) {
-  const { game, commands, questStart, restoreTask } = useDungeonStore.getState();
+  const { game, commands, questStart, restoreTask, plan } = useDungeonStore.getState();
   const changed = "读取期间进度已变化，请再次读取存档";
   if (expectedGame ? game !== expectedGame : questStart !== null) throw new Error(changed);
   const reply = await runReplay({ kind: "load", json }, progress);
   if (reply.kind !== "load") throw new Error("读档返回类型不匹配");
   const current = useDungeonStore.getState();
-  if (current.game !== game || current.commands !== commands || current.questStart !== questStart)
+  if (
+    current.game !== game ||
+    current.commands !== commands ||
+    current.questStart !== questStart ||
+    current.plan !== plan
+  )
     throw new Error(changed);
   if (questStart && (source === "quick" || source === "file")) {
     const loaded = reply.loaded;

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
-import { reachFirstBattle } from "../helpers/first-battle";
+import { chooseManualInitiative, reachFirstBattle } from "../helpers/first-battle";
 
 test("继续操作保留点击时快捷档，过期读取和跨页写入不覆盖当前进度", async ({ page }) => {
   // 拦住一次真实的 Worker 请求，避免依赖 CPU 速度和任意等待时间。
@@ -21,6 +21,7 @@ test("继续操作保留点击时快捷档，过期读取和跨页写入不覆�
   const release = () => page.evaluate(() => window.dispatchEvent(new Event("continue-replay")));
   const status = page.getByRole("region", { name: "任务存档" }).getByRole("status");
   await reachFirstBattle(page);
+  await chooseManualInitiative(page);
   await click("保存进度");
   await expect(status).toContainText("已保存到本机快捷档");
   const count = () =>
@@ -125,6 +126,7 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
   const battle = await interruptUntilReload(page, "battle-view");
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await reachFirstBattle(page);
+  await chooseManualInitiative(page);
   await click("进入房间战斗");
   await expect(page.getByRole("alert")).toContainText("战斗版图暂时无法显示");
   await page.context().setOffline(true);

@@ -1,7 +1,7 @@
-import { reachFirstBattle } from "../helpers/first-battle";
+import { chooseManualInitiative, reachFirstBattle } from "../helpers/first-battle";
 import { expect, test } from "@playwright/test";
 
-test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ page }, testInfo) => {
+test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   page.setDefaultTimeout(10_000);
   const capture = async (stage: string) => {
@@ -16,6 +16,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   });
   await page.setViewportSize({ width: 1280, height: 800 });
   await reachFirstBattle(page);
+  await chooseManualInitiative(page);
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await expect(page.getByTestId("formal-dungeon-exploration")).toBeVisible();
   await page
@@ -44,7 +45,29 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await expect(page.getByRole("region", { name: "区域板" })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("entry.png") });
   await expect(page.getByTestId("tabletop-initiative")).toContainText("第 — / 4 轮");
+  const track = page.getByRole("region", { name: "姿态轨" });
+  await expect(track.getByRole("button")).toHaveCount(4);
+  const board = page.locator(".tactical-overlay");
+  const entry = await board.boundingBox();
+  await click("收起站位名单");
+  await expect(page.getByRole("region", { name: "怪物站位" })).toBeHidden();
+  await click("展开站位名单");
+  await expect(page.getByRole("region", { name: "怪物站位" })).toBeVisible();
+  expect(entry!.width).toBeGreaterThan(570);
+  expect((await page.getByTestId("tabletop-action-dock").boundingBox())!.x).toBeGreaterThan(
+    entry!.x + entry!.width,
+  );
+  expect((await track.boundingBox())!.x).toBeLessThan(entry!.x);
+  await track.getByRole("button").first().click();
+  await expect(page.getByTestId("tabletop-detail")).toBeInViewport();
+  await page.keyboard.press("Escape");
   await click("开始战斗");
+  expect(await board.boundingBox()).toEqual(entry);
+  const order = page.getByTestId("tabletop-initiative");
+  await expect(order.getByRole("heading", { name: "战斗顺序" })).toBeVisible();
+  const nextHero = order.locator('[data-side="hero"] .initiative-next');
+  await expect(nextHero).toHaveText("十字军");
+  await expect(order.locator('[data-side="monster"] .initiative-next')).toContainText(/\d+ · /);
   const remaining = page.getByTestId("formal-initiative-remaining");
   const before = Number((await remaining.innerText()).match(/\d+/)![0]);
   await page.keyboard.press("d");
@@ -64,6 +87,8 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await expect(remaining).toContainText(`余牌 ${before} 张`);
   await page.keyboard.press("d");
   await expect(remaining).toContainText(`余牌 ${before - 1} 张`);
+  await expect(nextHero).not.toHaveText("十字军");
+  await expect(nextHero).toBeVisible();
   await expect(page.getByTestId("tabletop-turn-actor")).not.toContainText("等待抽取先攻");
   await expect(page.getByLabel("本轮已翻开先攻")).toHaveText("英");
   await expect(
@@ -74,6 +99,15 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   const detailBox = await page.getByTestId("tabletop-detail").boundingBox();
   const dockBox = await page.getByTestId("tabletop-action-dock").boundingBox();
   expect(detailBox!.y + detailBox!.height).toBeLessThanOrEqual(dockBox!.y);
+  expect(detailBox!.x).toBeCloseTo(dockBox!.x, 0);
+  const detail = page.getByTestId("tabletop-detail");
+  await detail.getByRole("button", { name: "展开档案" }).click();
+  const readingPanel = await detail.boundingBox();
+  expect(readingPanel!.x + readingPanel!.width).toBeLessThanOrEqual(dockBox!.x);
+  await expect(detail.getByRole("table", { name: "属性卡升级对比" })).toBeVisible();
+  expect(await board.boundingBox()).toEqual(entry);
+  await detail.getByRole("button", { name: "收起档案" }).click();
+  expect(await detail.boundingBox()).toEqual(detailBox);
   await page.getByRole("button", { name: "关闭详情", exact: true }).click();
   await expect(page.getByRole("group", { name: "待选决策 · 十字军" })).toBeVisible();
   await quick.uncheck();
@@ -209,11 +243,15 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   const tile = page.getByTestId("battle-room-tile-face");
   if (await tile.evaluate((el) => el instanceof HTMLImageElement && el.naturalWidth > 0)) {
     const zoom = page.getByRole("button", { name: /放大房间板块/ });
+    const original = await board.boundingBox();
     await zoom.click();
     const enlarged = page.getByRole("dialog", { name: /房间板块/ });
     await expect(enlarged.locator('[data-edge="I1-I3"]')).toHaveCount(1);
     await expect(enlarged.locator(".tactical-pieces button").first()).toBeVisible();
     await expect(enlarged.locator(".zoom-readout")).toBeVisible();
+    const expanded = await board.boundingBox();
+    expect(expanded!.width).toBeGreaterThan(original!.width);
+    expect(expanded).toEqual(await enlarged.locator(".expanded-tile > img").boundingBox());
     await page.screenshot({ path: testInfo.outputPath("zoom.png") });
     await page.keyboard.press("Escape");
     await expect(zoom).toBeFocused();
@@ -271,6 +309,7 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   await quick.check();
   let fastMonster = false;
   let pickedPawn = false;
+  let sawLastRound = false;
   const resolveEstate = async () => {
     const estate = page.getByTestId("estate-decision");
     if (await estate.count()) {
@@ -298,6 +337,12 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
   };
   const finishBattle = async () => {
     for (let step = 0; step < 240; step++) {
+      if (!sawLastRound && (await order.locator(".initiative-warning").isVisible())) {
+        await expect(order).toContainText("最后一轮 · 未胜将撤退");
+        await expect(order.locator('[aria-current="step"]')).toHaveText("4");
+        await order.screenshot({ path: testInfo.outputPath("last-round.png") });
+        sawLastRound = true;
+      }
       if (
         !fastMonster &&
         (await page.locator(".quick-summary").filter({ hasText: "选招" }).count())
@@ -305,7 +350,10 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
         fastMonster = true;
       if (await page.getByRole("button", { name: "返回地牢地图", exact: true }).count()) break;
       if (await resolveEstate()) continue;
-      const choice = page.locator("fieldset.choice button").first();
+      const choice = page
+        .locator("fieldset.choice button")
+        .or(dock.getByRole("button", { name: "结算回合开始效果", exact: true }))
+        .first();
       if (await choice.count()) {
         await choice.click();
         continue;
@@ -361,7 +409,16 @@ test("S2/S3：正式同页战斗与底栏技能、分页和移动", async ({ pag
         .click();
     }
   };
+  const beforeRetreat = await board.boundingBox();
   await finishBattle();
+  expect(sawLastRound).toBe(true);
+  await expect(order.locator(".initiative-next, .initiative-warning")).toHaveCount(0);
+  expect(await board.boundingBox()).toEqual(beforeRetreat);
+  await expect(track).toBeInViewport({ ratio: 1 });
+  expect(await board.boundingBox()).toEqual(
+    await page.getByTestId("battle-room-tile-face").boundingBox(),
+  );
+  await page.screenshot({ path: testInfo.outputPath("retreat.png") });
   expect(fastMonster).toBe(true);
   await overview.click();
   const recap = page.getByRole("region", { name: "战后小结" });

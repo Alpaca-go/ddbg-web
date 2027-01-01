@@ -228,3 +228,151 @@
     padding-block: 3px;
   }
 }
+
+/* 保持骰面可见，当前项与处理过的项同时提供文字标识。 */
+.tt-root--formal
+  .stage-content
+  .exploration-dice
+  li
+  > div
+  > span:is([data-current="true"], [data-resolved="true"])
+  small {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  clip-path: none;
+  font-size: 0.85em;
+  color: inherit;
+  padding: 0.1em 0.35em;
+  border: 1px solid currentColor;
+}
+.stage-content .exploration-dice li > div > span[data-resolved="true"] {
+  text-decoration: none;
+}
+.tt-root--formal .stage-content .exploration-dice li .provision-symbol {
+  width: clamp(24px, 2.25vw, 40px);
+}
+.tt-root--formal .stage-content .exploration-dice li[data-active="true"] > strong {
+  color: #ffda91;
+}
+.tt-root--formal .journey-stage .exploration-stock > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: clamp(13px, 1.04vw, 18px);
+}
+
+/* 不收缩已结算的行，以免后面的骰子在连续点击时移动。 */
+.exploration-dice :is(.roll-step, .roll-progress) {
+  display: none;
+}
+.stage-content .exploration-dice header {
+  position: relative;
+  padding-bottom: 8px;
+}
+.stage-content .exploration-dice .roll-progress {
+  display: flex;
+  gap: 4px;
+  position: absolute;
+  inset: auto 0 0;
+}
+.roll-progress i {
+  height: 4px;
+  flex: 1;
+  background: #514531;
+}
+.roll-progress i[data-resolved="true"] {
+  background: #7dbaa4;
+}
+.roll-progress i[data-current="true"] {
+  background: var(--ui-selected);
+}
+.stage-content .exploration-dice .roll-step {
+  display: block;
+  line-height: 1.35;
+  margin-top: 4px;
+  font: normal var(--ui-caption) system-ui;
+  color: #baa98e;
+}
+.stage-content .exploration-dice li[data-active="true"] .roll-step {
+  color: #ffdc98;
+}
+.stage-content .exploration-dice li[data-done="true"] {
+  color: #bcb1a0;
+  border-color: #516e60;
+  background: #100f0d;
+}
+.stage-content .exploration-dice li[data-done="true"] .roll-step {
+  color: #94c2ae;
+}
+.tt-root--formal .stage-content .exploration-dice li > div > span[data-resolved="true"] {
+  color: #ab9f8e;
+  font-size: var(--ui-caption);
+}
+.tt-root--formal .stage-content .exploration-dice li > div > span[data-resolved="true"] small {
+  border-color: transparent;
+  padding: 0;
+}
+.tt-root--formal
+  .stage-content
+  .exploration-dice
+  li
+  > div
+  > span[data-resolved="true"]
+  .provision-symbol {
+  opacity: 0.65;
+  filter: grayscale(0.7);
+  width: clamp(18px, 1.7vw, 30px);
+}
+.tt-root--formal .stage-content .exploration-dice li > div > span[data-related="true"] {
+  border-color: #84bdaa;
+  background: #172922;
+}
+.tt-root--formal .stage-content .exploration-dice li > div > span[data-related="true"] small {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  clip-path: none;
+  font-size: var(--ui-caption);
+  color: var(--ui-good);
+}
+.tt-root--formal .stage-content .exploration-dice li > div > span[data-current="true"] {
+  background: linear-gradient(107deg, #3d280f, #151009);
+  box-shadow: inset 0 0 13px #f9cf6826;
+}
+.tt-root--formal .journey-stage .exploration-stock [data-relevant="true"] {
+  outline: 1px solid var(--ui-good);
+  background: #16382c;
+  color: #d8ffe8;
+}
+.tt-root--formal .journey-stage .exploration-stock [data-relevant="true"][data-empty="true"] {
+  outline-color: #dd8a66;
+  background: #381b11;
+  color: #ffba9c;
+}
+.tt-root--formal .hazard-plan :is(.shared-supply strong, .hazard-pay small) {
+  color: var(--ui-good);
+}
+.tt-root--formal
+  .tt-scouting-tabletop
+  [data-testid="dungeon-pending-choice"]
+  .hazard-plan
+  .hazard-missing {
+  color: var(--ui-warning);
+}
+.tt-root--formal .stage-content .exploration-dice li > div > button[data-roll] {
+  color: #e5fff5;
+  border: 1px solid var(--ui-good);
+  background: linear-gradient(112deg, #244239, #142a23);
+}
+.tt-root--formal
+  .stage-content
+  .exploration-dice
+  li
+  > div
+  > button[data-roll]:is(:hover, :focus-visible) {
+  color: #ffdb93;
+  border-color: var(--ui-selected);
+  background: #3d2b17;
+}

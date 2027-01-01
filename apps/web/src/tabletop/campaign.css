@@ -2938,3 +2938,223 @@ button:enabled:active {
     padding-top: 6px;
   }
 }
+
+/* 正式战役的共用队伍栏。战斗有独立的姿态、先攻和行动布局。 */
+.tt-root--formal .party-loadout {
+  display: none;
+}
+@media (min-width: 1160px) and (min-height: 680px) {
+  .tt-root--formal:is(
+    .tt-root--phase-expeditionPrep,
+    .tt-root--phase-dungeonExploration,
+    .tt-root--phase-questReturn,
+    .tt-root--phase-hamlet
+  ) {
+    --gutter: clamp(7px, 0.62vw, 14px);
+    --head: clamp(52px, 7.2dvh, 60px);
+    --party-width: calc(21vw - var(--gutter));
+    grid-template-columns: var(--party-width) minmax(0, 1fr);
+  }
+  .tt-root--formal:not(.tt-root--phase-battle) .tt-party {
+    gap: clamp(5px, 0.74dvh, 10px);
+    scrollbar-width: thin;
+  }
+  .tt-root--formal:not(.tt-root--phase-battle) .tt-hero-row {
+    flex: 1 0 auto;
+    padding: clamp(5px, 0.8dvh, 10px) clamp(6px, 0.7vw, 14px);
+    gap: clamp(7px, 0.8vw, 16px);
+    border-color: #463527;
+    border-inline-start-color: #805e39;
+  }
+  .tt-root--formal:not(.tt-root--phase-battle)
+    .tt-hero-row:is(.tt-hero-row--active, [data-decision="true"]) {
+    border-color: #e2af59;
+    background: linear-gradient(100deg, #4a2c16, #1b140f);
+    box-shadow: inset 3px 0 #ffcf76;
+  }
+  .tt-root--formal:not(.tt-root--phase-battle) .tt-hero-row__body {
+    min-width: 0;
+    gap: clamp(3px, 0.5dvh, 7px) 0.62vw;
+  }
+  .tt-root--formal:not(.tt-root--phase-battle) .tt-hero-row__title {
+    margin: 0;
+    font-size: clamp(18px, 1.43vw, 26px);
+  }
+  .tt-root--formal:not(.tt-root--phase-battle) .tt-hero-row__meta {
+    margin: 0;
+    gap: 0.5em;
+    color: #e2c79a;
+  }
+  .tt-root--formal:not(.tt-root--phase-battle)
+    :is(.tt-hero-row__meta, .tt-hero-row__stress, .tt-hero-row__wounds, .party-agenda) {
+    font-size: clamp(13px, 1vw, 18px);
+  }
+  .tt-root--formal .party-loadout {
+    display: flex;
+    grid-column: 1/-1;
+    gap: clamp(3px, 0.32vw, 8px);
+    padding-top: clamp(3px, 0.5dvh, 7px);
+    border-top: 1px solid #5c442d;
+  }
+  .party-loadout > span {
+    flex: 0 1 clamp(24px, 3.9dvh, 48px);
+    min-width: 0;
+  }
+  .party-loadout .skill-emblem {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: #0e0b08;
+    border: 1px solid #6c5031;
+    font: bold 14px/1.6 var(--display);
+    text-align: center;
+  }
+  .tt-root--formal[data-planning="true"] .party-loadout > span {
+    flex-basis: clamp(34px, 5.6dvh, 60px);
+  }
+}
+@media (min-width: 1440px) {
+  .tt-root--formal.tt-root--detail-open:not(.tt-root--phase-battle, .tt-root--phase-questSetup) {
+    grid-template-columns: var(--party-width, 16vw) minmax(0, 1fr) var(
+        --tt-reserved-detail,
+        minmax(17rem, 20rem)
+      );
+  }
+}
+
+/* 回村先核对人数与经验，再选择使用或兑换补给。 */
+.return-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  gap: 8px 0;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0;
+  text-align: center;
+}
+.return-figures > div + div {
+  border-left: 1px solid #694d30;
+}
+.return-figures dt {
+  font-size: clamp(13px, 1vw, 17px);
+}
+.return-figures dd {
+  margin: 3px 0 0;
+  color: #ffda8c;
+  font: bold clamp(20px, 1.55vw, 28px)/1.35 var(--display);
+}
+.return-tally .return-figures + p {
+  border-top: 1px solid #604627;
+  padding-top: 0.55em;
+  margin: 0.6em 0 0;
+}
+.return-inventory .return-supplies {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 1.35em;
+  margin-block: 0.9em;
+  font-size: clamp(14px, 1.12vw, 19px);
+}
+.return-supplies > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.return-supplies .provision-symbol {
+  width: 1.65em;
+  height: 1.65em;
+}
+.return-price .exchange-preview {
+  margin: 0.45em 0;
+}
+.exchange-preview > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.4em;
+  flex-wrap: wrap;
+  border-top: 1px solid #483621;
+  padding-block: 4px;
+}
+.exchange-preview dd {
+  margin: 0;
+  color: #ffdf97;
+  font-size: 1.12em;
+  font-variant-numeric: tabular-nums;
+}
+.return-inventory .return-price h4 {
+  font: bold 18px var(--display);
+  color: var(--tt-gold);
+}
+.tt-root--formal .quest-report .return-price > button:enabled {
+  font-size: clamp(14px, 1.08vw, 18px);
+  min-height: 42px;
+}
+.tt-root--formal .quest-report .return-use > summary {
+  padding: 0.75em 1em;
+  cursor: pointer;
+  border: 1px solid #7b5b35;
+  background: linear-gradient(100deg, #342617, #21190f);
+  font-weight: 600;
+}
+.tt-root--formal:not(.tt-root--phase-battle) .tt-log--campaign .tt-log__panel {
+  max-height: calc(100dvh - var(--head) - 2 * var(--gutter) - 4px);
+  scrollbar-width: thin;
+}
+.tt-root--formal:not(.tt-root--phase-battle) .tt-log__panel header {
+  z-index: 1;
+  border-bottom: 1px solid var(--brass);
+}
+
+.return-inventory .return-stock .return-supplies {
+  gap: 6px var(--gutter);
+  margin: 0 0 var(--gutter);
+}
+.return-stock .return-supplies > span:not(:first-child) {
+  padding: 0.35em 0.6em;
+  background: #251c13;
+  color: var(--cream);
+  border-block: 1px solid #594127;
+}
+.tt-root--formal .quest-report .return-stock .return-use .supply-use {
+  max-height: clamp(130px, 22dvh, 260px);
+  scrollbar-width: thin;
+}
+@media (max-height: 840px) {
+  .tt-root--formal.tt-root--phase-questReturn .quest-report {
+    gap: var(--gutter);
+  }
+  .tt-root--formal.tt-root--phase-questReturn .return-heading {
+    padding-top: 0;
+    padding-bottom: 6px;
+  }
+  .tt-root--formal.tt-root--phase-questReturn .return-report {
+    padding: 10px 14px;
+  }
+  .tt-root--formal.tt-root--phase-questReturn .return-inventory {
+    padding: 10px 14px;
+  }
+  .tt-root--formal.tt-root--phase-questReturn .return-tally {
+    padding: 6px 10px;
+    margin: 6px 0;
+  }
+}
+
+.tt-root--formal:not(.tt-root--phase-battle) .tt-log__panel .log-range > select {
+  flex: 1 1 8em;
+  width: auto;
+  min-width: 0;
+  padding: 5px 7px;
+}
+.tt-root--formal:not(.tt-root--phase-battle) .tt-log__panel .log-range button[aria-pressed="true"] {
+  border-color: var(--tt-gold);
+  background: #47311e;
+  color: #ffde94;
+}
+.tt-root--formal:not(.tt-root--phase-battle) .tt-log__panel header + p {
+  margin-block: 0.5em;
+  color: #e2c495;
+  font-variant-numeric: tabular-nums;
+}

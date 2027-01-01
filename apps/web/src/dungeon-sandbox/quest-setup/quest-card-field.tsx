@@ -221,7 +221,7 @@ export function questReward(quest: QuestCardOption): string {
   );
 }
 
-function QuestComparison({ quest }: { quest: QuestCardOption }) {
+export function QuestComparison({ quest }: { quest: QuestCardOption }) {
   const info = questGoal(quest);
   return (
     <div className="quest-brief" id={"brief-" + quest.id}>
@@ -245,7 +245,7 @@ function QuestComparison({ quest }: { quest: QuestCardOption }) {
           </>
         )}
       </dl>
-      <small className="quest-mix">{roomMix(quest.id)}</small>
+      <small className="quest-mix">{roomMix(quest.id).replaceAll(" ×", "\u00a0×")}</small>
     </div>
   );
 }
@@ -385,7 +385,11 @@ export function NextQuestChoice({
     <div className="next-quest">
       <QuestPair quests={quests} selected={selected} choose={select} />
       <div className="expedition-prep-actions">
-        <QuestSelectionSummary quests={quests} selected={selected} />
+        {selected ? (
+          <QuestSelectionSummary quests={quests} selected={selected} />
+        ) : (
+          <span className="expedition-hint">请先选择要保留的任务</span>
+        )}
         <button
           className="campaign-primary"
           type="button"

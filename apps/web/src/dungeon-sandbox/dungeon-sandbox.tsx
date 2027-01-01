@@ -11,6 +11,7 @@ import { downloadQuestFile, gzipQuestText } from "./save/quest-save-storage";
 import { CampaignSaveControls } from "./save/campaign-save-controls";
 import { CampaignOverview } from "./campaign-overview";
 import { useDungeonStore } from "./store";
+import { boardGame, turnPreview } from "./round-plan";
 import { DungeonHeader } from "./expedition/dungeon-header";
 import { QuestMapPanel } from "./dungeon-map/quest-map-panel";
 import { ScoutingPanel } from "./expedition/scouting-panel";
@@ -30,15 +31,15 @@ function isFormalDungeonTabletopExploration(game: GameState, formal: boolean): b
 }
 
 export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
+  const store = useDungeonStore();
+  const game = boardGame(store);
+  const { events, commands } = turnPreview(store);
   const {
-    game,
     journal,
     endingNotice,
     backupStep,
     draftStep,
-    events,
     eventLog,
-    commands,
     questStart,
     quickBattle,
     dispatch,
@@ -47,7 +48,7 @@ export function DungeonSandbox({ formal = false }: { formal?: boolean } = {}) {
     page,
     fixture,
     preview,
-  } = useDungeonStore();
+  } = store;
   const tools = useFormalTools();
   const d = game.dungeon!;
   if (d.campaignVictory || d.campaignFailure) {

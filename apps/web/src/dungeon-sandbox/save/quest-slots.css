@@ -264,14 +264,20 @@
   grid-column: auto;
 }
 
-.tt-root--formal .muster .save-strip button.resume-campaign {
-  background: linear-gradient(#9e311f, #5e160e);
-  border: 2px solid #edb35f;
-  color: #fff2c9;
+.tt-root--formal .muster .save-strip button.resume-campaign:not(.lost-resume) {
+  border: 2px solid var(--action-edge);
+  color: var(--action-text);
+  background: var(--action-face);
 }
-.muster:has(.resume-campaign) .muster-next .campaign-primary {
-  background: #35271e;
-  border-color: #876542;
+.tt-root--formal .resume-campaign:not(.lost-resume) :is(.resume-stage, small) {
+  color: #442a14;
+}
+.tt-root--formal .muster:has(.resume-campaign) .muster-next > button.campaign-primary:enabled {
+  background: linear-gradient(#413321, #261e14);
+  color: #ffe3ae;
+  text-shadow: none;
+  border-color: #b98e53;
+  box-shadow: none;
 }
 .muster:has(.resume-campaign) .muster-next .campaign-primary::after {
   content: "（新局）";
@@ -375,5 +381,134 @@
   }
   .save-strip .quest-slots .slot-actions button {
     padding: 5px 8px;
+  }
+}
+
+/* 保存与读取保留原来的二次确认，标出确认所对应的存档位。 */
+.quest-slots {
+  scrollbar-width: thin;
+  scroll-padding-block: 70px;
+}
+.quest-slots > header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #19120e;
+}
+.quest-slots article[data-confirm] {
+  border-color: #ffbf6e;
+  box-shadow: inset 0 0 0 1px #c5924b;
+}
+.save-strip
+  .quest-slots
+  :is(
+    [data-confirm="write"] [data-slot-action="write"],
+    [data-confirm="remove"] [data-slot-action="remove"]
+  ) {
+  background: #682219;
+  color: #ffe4b6;
+  border-color: #dd8751;
+}
+.save-strip .quest-slots [data-confirm="load"] [data-slot-action="load"] {
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
+}
+@media (min-width: 1000px) {
+  .quest-slots {
+    width: min(92vw, clamp(850px, 65vw, 1040px));
+  }
+  .quest-slots article {
+    grid-template-columns: 5.25em minmax(0, 1fr) minmax(7em, auto);
+  }
+  .quest-slots .slot-actions {
+    gap: 8px;
+  }
+  .quest-slots .slot-info ol {
+    gap: 6px;
+  }
+  .quest-slots .slot-info li {
+    background: #100d0ba8;
+    border-left: 1px solid #755632;
+    padding: 3px;
+    font-size: clamp(12px, 0.94vw, 15px);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tt-root--formal .quest-slots .slot-resources b {
+  color: var(--ui-selected);
+  font-weight: 700;
+}
+.tt-root--formal .quest-slots .slot-info :is(li, small),
+.tt-root--formal .quest-slots .slot-resources {
+  font-size: var(--ui-caption);
+}
+.tt-root--formal .quest-slots .slot-info li strong {
+  font-variant-numeric: tabular-nums;
+}
+.tt-root--formal .quest-slots .slot-headline em {
+  padding: 2px 7px;
+  border: 1px solid #684d32;
+  background: #2f2114;
+  color: #efc881;
+  line-height: 1.3;
+}
+.tt-root--formal .quest-slots .slot-actions button:disabled {
+  color: #a79986;
+  opacity: 1;
+  background: #1e1913;
+  border-color: #514530;
+}
+.tt-root--formal .quest-slots article[data-corrupt="true"] .slot-info small {
+  color: var(--ui-warning);
+}
+.tt-root--formal .quest-slots article[data-empty="true"] {
+  background: #16120f;
+  border-left-color: #55412c;
+}
+.tt-root--formal .quest-slots footer[data-confirm] {
+  z-index: 2;
+  bottom: 0;
+  margin-top: 9px;
+  padding: 8px var(--ui-inset);
+  border: 1px solid #8d5831;
+  background: #2d160f;
+  color: #ffc29a;
+}
+.tt-root--formal .quest-slots footer[data-confirm="load"] {
+  background: #2e2214;
+  color: #ffdfa3;
+}
+.quest-slots .slot-target {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-bottom: 3px;
+  color: #ffe9bd;
+  font-size: var(--ui-body);
+  overflow-wrap: anywhere;
+}
+.quest-slots .slot-target small {
+  color: #dbbf98;
+  font-size: var(--ui-caption);
+}
+.tt-root--formal .quest-slots footer button {
+  flex: none;
+  min-width: 5em;
+  min-height: var(--ui-control);
+}
+@media (max-height: 780px) {
+  .tt-root--formal .quest-slots {
+    max-height: 94dvh;
+    padding-block: 13px;
+  }
+  .tt-root--formal .quest-slots article[data-empty="true"] .slot-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .tt-root--formal .quest-slots article[data-empty="true"] .slot-actions button {
+    min-width: 5em;
   }
 }

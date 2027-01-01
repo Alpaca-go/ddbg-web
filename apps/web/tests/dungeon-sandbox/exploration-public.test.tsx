@@ -6,6 +6,7 @@ import { questDistributionById } from "../../../../packages/data/src/shared/ques
 import {
   publicSite,
   RouteOptions,
+  RouteSummary,
 } from "../../src/dungeon-sandbox/expedition/exploration-overview";
 import { DungeonQuestMapFrame } from "../../src/dungeon-sandbox/dungeon-map/dungeon-quest-map-frame";
 
@@ -47,12 +48,15 @@ it("不同正式房间分布的未揭示地图、路线、标签与图源相同�
           preview={false}
           destinations={d.pending!.options.map((o) => o.id)}
         />
+        <RouteSummary d={d} />
         <RouteOptions d={d} choice={d.pending!} choose={() => {}} />
       </>,
     );
   };
   const html = render(first);
   expect(html).toContain("未揭示");
+  expect(html).toContain('aria-label="下一段探索"');
+  expect(html).toContain("探索骰每人 2 颗");
   expect(html).not.toContain('data-site="lair"');
   expect(html).toEqual(render(second));
 });

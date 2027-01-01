@@ -9,6 +9,7 @@ import {
 } from "@ddbg/engine";
 import { stanceLabelZh } from "../tabletop/tabletop-stance-label";
 import type { BattleTab } from "../tabletop/sections/battle-actions-surface";
+import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
 import { currentSkillTargets, movementOptions } from "./battle-intent";
 
 const directions = ["forward", "backward"] as const;
@@ -96,9 +97,11 @@ export function StanceActions({
   formal: boolean;
   skillName: (id: string) => string;
 }) {
+  const planning = useTabletopFormalUi()?.roundOrder;
   const turn = battle.encounter?.turn;
   if (turn?.type !== "hero") return null;
-  const cost = turn.actions === 1 ? "结束回合" : `剩余 ${turn.actions - 1} 行动`;
+  const cost =
+    turn.actions === 1 ? (planning ? "最后行动" : "结束回合") : `剩余 ${turn.actions - 1} 行动`;
   return (
     <div className={formal ? "stance-options" : "button-row"}>
       {directions.map((direction) => {
@@ -172,7 +175,9 @@ export function StanceActions({
                 )}
               </span>
               {change && (
-                <b data-blocked={usable?.length === 0}>{usable ? detail?.[0] : "换后结束本回合"}</b>
+                <b data-blocked={usable?.length === 0}>
+                  {usable ? detail?.[0] : planning ? "换后核对本回合" : "换后结束本回合"}
+                </b>
               )}
             </button>
           </div>
@@ -197,6 +202,7 @@ export function OtherHeroActions({
   hasSupplies: boolean;
 }) {
   const battle = game.battle!;
+  const planning = useTabletopFormalUi()?.roundOrder;
   const turn = battle.encounter?.turn;
   if (turn?.type !== "hero" || turn.mustMove || battle.pending || battle.shuffleIntents.length)
     return null;
@@ -235,7 +241,7 @@ export function OtherHeroActions({
         )}
         {!planned.reason && (
           <button type="button" className="stay-put" onClick={() => send(planned.command)}>
-            原地移动 · {turn.actions === 1 ? "结束回合" : "消耗 1 行动"}
+            原地移动 · {turn.actions === 1 ? (planning ? "最后行动" : "结束回合") : "消耗 1 行动"}
           </button>
         )}
       </div>

@@ -1,12 +1,12 @@
 /* 有待决选择时让两栏共享相同的预留宽度。宽屏详情使用正式外壳的第三列。 */
 .tt-root--formal:has(.tt-detail[data-hero-open="true"]) {
-  --tt-reserved-detail: clamp(363px, calc(42vw - 60px), 680px);
+  --tt-reserved-detail: clamp(370px, 37vw, 610px);
 }
 .tt-root--formal .tt-detail[data-hero-open="true"] {
-  width: min(744px, calc(100vw - 267px));
+  width: min(var(--tt-reserved-detail), calc(100vw - 255px));
   min-width: 0;
   container: hero-panel / inline-size;
-  padding: 0 14px 12px;
+  padding: 0 clamp(7px, 0.8vw, 14px) 10px;
   border: 1px solid #a57a43;
   box-shadow:
     inset 0 0 0 4px #0f0b08,
@@ -25,21 +25,22 @@
 }
 .tt-detail[data-hero-open="true"] .tt-detail__scroll {
   scrollbar-gutter: stable;
-  padding: 0 5px;
+  padding: 0 4px;
+  scroll-padding-top: calc(var(--ui-control) + 12px);
 }
 .hero-sheet {
   color: #e0cdb2;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--ui-body);
+  line-height: 1.45;
   display: grid;
   gap: 10px;
 }
 .hero-sheet__banner {
   display: grid;
-  grid-template-columns: clamp(80px, 10vw, 131px) minmax(0, 1fr) 145px;
+  grid-template-columns: 17% minmax(0, 1fr) 18%;
   align-items: center;
-  gap: 16px;
-  min-height: 130px;
+  gap: 2%;
+  min-height: 100px;
 }
 .hero-sheet__banner > .hero-figure {
   width: 100%;
@@ -72,7 +73,7 @@
   display: none;
 }
 .sheet-name h3 {
-  font: bold clamp(21px, 2.1vw, 29px)/1.2 var(--display);
+  font: bold clamp(19px, 4.7cqw, 28px)/1.2 var(--display);
   color: #ffc975;
 }
 .sheet-name h3 small {
@@ -94,6 +95,7 @@
   border: 1px solid #503b25;
   text-align: center;
   padding: 4px 1px;
+  position: relative;
 }
 .sheet-name dt {
   font-size: 12px;
@@ -103,6 +105,14 @@
   font: bold 18px var(--display);
   color: #ffe2ab;
   margin: 0;
+}
+.sheet-name .resource-track {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border: 0;
 }
 .sheet-name dl > div:first-child dd {
   color: #ff8c71;
@@ -134,17 +144,17 @@
 }
 .sheet-overview {
   display: grid;
-  grid-template-columns: 0.93fr 1.1fr;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: var(--ui-inset);
 }
 .sheet-overview > div + div {
   border-left: 1px solid #634623;
-  padding-left: 14px;
+  padding-left: var(--ui-inset);
 }
 .hero-sheet h4,
 .tt-root--formal .hero-sheet h4.tt-detail__section {
   color: #eabc72;
-  font: 17px/1.4 var(--display);
+  font: bold clamp(16px, 3.5cqw, 20px)/1.4 var(--display);
   margin: 0 0 5px;
 }
 .hero-sheet :is(p, div) + h4 {
@@ -159,8 +169,10 @@
   gap: 5px;
 }
 .tt-root--formal .hero-sheet .tt-detail__status-list .tt-condition-chip {
-  padding: 3px 5px;
-  font-size: 13px;
+  padding: 4px 5px;
+  white-space: normal;
+  max-width: 100%;
+  font-size: var(--ui-caption);
 }
 .hero-sheet .tt-rule-box {
   margin: 3px 0;
@@ -194,25 +206,6 @@
   max-width: 140px;
   width: 140px;
 }
-.tt-root--formal.tt-root--phase-battle .tt-detail[data-hero-open="true"] {
-  bottom: calc(var(--battle-dock) + 2 * var(--gutter));
-}
-.tt-root--formal.tt-root--phase-battle .hero-sheet__banner {
-  min-height: 100px;
-  grid-template-columns: 96px minmax(0, 1fr) 125px;
-}
-.tt-root--formal.tt-root--phase-battle .hero-sheet__banner :is(.tt-detail__hero-stat img) {
-  height: 110px;
-}
-.tt-root--formal.tt-root--phase-battle .hero-sheet__banner > .hero-figure {
-  height: 114px;
-}
-.tt-root--formal.tt-root--phase-battle .hero-sheet {
-  gap: 6px;
-}
-.tt-root--formal.tt-root--phase-battle .hero-sheet :is(p, li) {
-  line-height: 1.4;
-}
 .hero-sheet__banner > .hero-figure {
   border-radius: 50% 50% 0 0 / 32% 32% 0 0;
 }
@@ -236,20 +229,38 @@
   font-size: 15px;
   color: #ffce78;
 }
+.skill-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.hero-sheet .skill-filters button {
+  font-size: var(--ui-caption);
+  padding: 4px 8px;
+  color: #d0bca1;
+  background: #140f0c;
+}
+.hero-sheet .skill-filters button[aria-pressed="true"] {
+  color: #ffe099;
+  background: #35230e;
+  border-color: #c08946;
+}
 .owned-skills {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
-  margin: 6px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  margin: 8px 0;
 }
 .hero-sheet .owned-skills button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 4px 2px;
+  display: grid;
+  grid-template-columns: clamp(26px, 6.4cqw, 40px) minmax(0, 1fr);
+  align-content: center;
+  gap: 2px 6px;
+  text-align: left;
   background: #120f0b;
-  font: 12px/1.25 system-ui;
+  padding: 5px;
+  font: 600 var(--ui-caption)/1.25 system-ui;
   overflow-wrap: anywhere;
   text-wrap: balance;
   white-space: normal;
@@ -264,16 +275,16 @@
   color: #ffe09c;
 }
 .owned-skills .skill-emblem {
-  display: block;
-  width: 46px;
-  height: 46px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
-  line-height: 46px;
+  grid-row: span 2;
+  align-self: center;
 }
 .owned-skills small {
-  margin-top: auto;
-  font-size: 11px;
-  color: #cab699;
+  color: #c6bba6;
+  font: normal clamp(12px, 2.5cqw, 14px) system-ui;
 }
 .owned-skills [data-equipped="true"] small {
   color: #f1bf7d;
@@ -319,89 +330,403 @@
 .skill-comparison .card-face__caption {
   display: none;
 }
-@media (max-width: 1050px), (max-height: 790px) {
-  .hero-sheet__banner {
-    grid-template-columns: 92px minmax(0, 1fr) 120px;
-    min-height: 103px;
-    gap: 10px;
-  }
-  .hero-sheet__banner > .hero-figure,
-  .tt-root--formal .hero-sheet__banner .tt-detail__hero-stat img {
-    height: 110px;
-  }
-  .hero-sheet {
-    gap: 6px;
-  }
-  .hero-sheet nav button {
-    font-size: 13px;
-    padding: 5px;
-  }
+
+/* 资料页共用信息结构。当前战斗数值与用于升级的永久属性卡分列。 */
+.tt-root--formal .tt-detail[data-hero-open="true"] .tt-detail__title {
+  margin-right: auto;
 }
-@media (max-width: 1439px) {
-  .tt-root--formal:not(.tt-root--phase-battle):has([data-testid="dungeon-pending-choice"])
-    .tt-detail[data-hero-open="true"] {
-    width: var(--tt-reserved-detail);
-  }
+.hero-sheet .sheet-sources,
+.sheet-growth {
+  margin-top: 10px;
+  border-top: 1px solid var(--ui-divider);
+  padding-top: 8px;
+}
+.sheet-sources summary {
+  cursor: pointer;
+  color: var(--ui-selected);
+}
+.sheet-sources p,
+.sheet-growth p,
+.status-group-label,
+.hero-sheet .sheet-lock,
+.hero-sheet .skill-slots,
+.hero-sheet .skill-edit {
+  font-size: var(--ui-caption);
+}
+.status-group + .status-group {
+  margin-top: 6px;
+}
+.status-group-label strong {
+  color: #f8d8a0;
+}
+.sheet-growth .xp-total {
+  display: flex;
+  gap: 2px 7px;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  font-size: var(--ui-caption);
+}
+.xp-total strong {
+  font-size: var(--ui-body);
+  color: #f5d49a;
+}
+.sheet-growth p {
+  color: #c7b495;
+}
+.sheet-growth table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: var(--ui-caption);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.sheet-growth :is(th, td) {
+  padding: 5px 1px;
+  border-bottom: 1px solid #5b4429;
+}
+.sheet-growth th {
+  font-weight: 500;
+  color: #e1caa4;
+}
+.sheet-growth th:first-child {
+  text-align: left;
+  padding-left: 4px;
+}
+.sheet-growth thead {
+  background: #2d1f12;
+}
+.sheet-growth td[data-changed="true"] {
+  color: var(--ui-good);
+  font-weight: bold;
+  background: #24332855;
+}
+.sheet-empty-slots {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  padding: 0;
+  list-style: none;
+  margin: 6px 0;
+}
+.sheet-empty-slots li {
+  flex: 1;
+  min-width: 7em;
+  padding: 12px 6px;
+  border: 1px dashed #745839;
+  text-align: center;
+  background: #100d09;
+  color: #c1af96;
+}
+.sheet-accessory {
+  padding: 6px 0;
+  flex-wrap: wrap;
+}
+.hero-sheet .sheet-accessory button:disabled {
+  color: #c4b292;
+  opacity: 1;
+  background: #1c1812;
+}
+.sheet-trinkets .tt-rule-box__meta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.hero-sheet .skill-edit button {
+  font-size: var(--ui-caption);
+  min-height: var(--ui-control);
+}
+.hero-sheet .skill-edit span,
+.hero-sheet .sheet-lock {
+  color: #cdbb9e;
+  line-height: 1.4;
+}
+.hero-sheet .skill-edit span {
+  flex-basis: 100%;
+}
+.hero-sheet .skill-comparison h4 {
+  font-size: var(--ui-body);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.hero-sheet .skill-comparison p {
+  color: #d6c5a7;
+  margin: 4px 0;
+  font-size: var(--ui-caption);
+}
+.hero-sheet .skill-comparison > button {
+  padding: 2px;
+}
+.hero-sheet .skill-comparison .card-face__print {
+  max-height: clamp(80px, 15dvh, 168px);
+}
+.hero-sheet .skill-split {
+  gap: var(--gutter);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hero-sheet .upgrade-stats :is(dt, dd) {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.hero-sheet .upgrade-detail summary {
+  font-size: var(--ui-caption);
+  min-height: 28px;
 }
 @media (min-width: 1440px) {
-  .tt-root--formal .tt-detail[data-hero-open="true"] {
+  .tt-root--formal:not(.tt-root--phase-battle) .tt-detail[data-hero-open="true"] {
     width: auto;
   }
 }
-@container hero-panel (max-width:545px) {
-  .tt-root--formal .hero-sheet__banner {
-    grid-template-columns: 74px minmax(0, 1fr) 96px;
-    gap: 8px;
-    min-height: 104px;
+@media (max-height: 830px) {
+  .hero-sheet {
+    gap: 6px;
   }
   .tt-root--formal .hero-sheet__banner > .hero-figure,
   .tt-root--formal .hero-sheet__banner .tt-detail__hero-stat img {
-    height: 112px;
+    height: 106px;
   }
+}
+@container hero-panel (max-width:560px) {
   .sheet-name dd {
-    font-size: 15px;
+    font-size: clamp(14px, 3.45cqw, 17px);
+  }
+  .sheet-name > p {
+    font-size: 13px;
   }
   .hero-sheet nav button:not(.tt-detail__zoom-btn) {
     font-size: 13px;
-    padding: 4px;
+    padding: 5px 2px;
+    min-height: 32px;
   }
-  .owned-skills {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .sheet-traits .tt-detail__rule-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet-trinkets .tt-detail__zoom-btn,
+  .sheet-trinkets .tt-detail__zoom-btn .card-face {
+    width: 106px;
+    max-width: 100%;
+  }
+  .sheet-trinkets .tt-rule-box {
+    gap: 7px;
   }
   .sheet-overview {
-    gap: 8px;
+    gap: 9px;
   }
   .sheet-overview > div + div {
-    padding-left: 8px;
-  }
-  .hero-sheet {
-    font-size: 13px;
+    padding-left: 9px;
   }
 }
-@container hero-panel (max-width:417px) {
-  .tt-root--formal .hero-sheet__banner {
-    grid-template-columns: 57px minmax(0, 1fr) 72px;
+@container hero-panel (max-width:475px) {
+  .tt-root--formal .hero-sheet__banner .tt-detail__zoom-hint {
+    white-space: nowrap;
+    font-size: 11px;
+    bottom: 0;
+    right: 0;
+    padding: 1px 2px;
   }
-  .sheet-name dl {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .tt-root--formal .hero-sheet__banner > .hero-figure,
+  .tt-root--formal .hero-sheet__banner .tt-detail__hero-stat img {
+    height: clamp(84px, 23cqw, 108px);
   }
-  .sheet-name h3 {
-    font-size: 19px;
+  .hero-sheet__banner {
+    min-height: 0;
   }
-  .sheet-name h3 small {
-    font-size: 14px;
-  }
-  .sheet-name dl > div {
-    padding: 0;
-  }
-  .hero-sheet nav {
+  .owned-skills {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .hero-sheet .tt-rule-box {
     overflow-wrap: anywhere;
   }
-  .sheet-trinkets .tt-detail__zoom-btn,
-  .sheet-trinkets .tt-detail__zoom-btn .card-face {
-    width: 100px;
+  .hero-sheet .skill-edit button {
+    padding: 5px;
+  }
+  .hero-sheet .skill-slots {
+    gap: 4px;
+  }
+  .sheet-name dl {
+    margin-top: 4px;
+  }
+  .sheet-name h3 small {
+    font-size: 13px;
+  }
+  .sheet-name dl > div {
+    padding: 2px 0 5px;
+  }
+  .hero-sheet .skill-split .upgrade-stats:has(> div:nth-child(4)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(50px, 1.5fr);
+  }
+}
+@container hero-panel (max-width:411px) {
+  .hero-sheet__banner {
+    grid-template-columns: 15% minmax(0, 1fr) 16%;
+    gap: 1.5%;
+  }
+  .sheet-name h3 {
+    font-size: 18px;
+  }
+  .sheet-name dd {
+    font-size: 13px;
+  }
+  .sheet-name dl {
+    gap: 2px;
+  }
+  .sheet-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sheet-overview > div + div {
+    padding-left: 0;
+    border-left: none;
+  }
+  .tt-root--formal .hero-sheet .skill-comparison h4 {
+    font-size: 13px;
+  }
+}
+/* 战斗速览完全留在敌方名册区域。手动展开时覆盖地图，行动栏保持可操作。 */
+.tt-root--formal.tt-root--phase-battle .tt-detail[data-hero-open="true"] {
+  width: var(--battle-side);
+  bottom: calc(var(--battle-dock) + 2 * var(--gutter));
+  padding: 0 var(--gutter) 6px;
+}
+.tt-root--formal.tt-root--phase-battle .tt-detail[data-reading="true"] {
+  right: calc(var(--battle-side) + 2 * var(--gutter));
+  bottom: var(--gutter);
+  width: min(
+    650px,
+    calc(100vw - var(--battle-side) - max(236px, 21vw - var(--gutter)) - 4 * var(--gutter))
+  );
+}
+.tt-root--phase-battle .tt-detail[data-reading="false"][data-hero-open="true"] {
+  .tt-detail__header {
+    padding: 3px 0;
+    gap: 5px;
+  }
+  .tt-detail__header button {
+    padding: 4px 9px;
+    font-size: var(--ui-caption);
+  }
+  .tt-detail__title {
+    font-size: var(--ui-title);
+  }
+  .tt-detail__scroll {
+    padding: 0 2px;
+    scrollbar-width: thin;
+  }
+  .hero-sheet {
+    gap: 4px;
+    font-size: var(--ui-caption);
+  }
+  .hero-sheet__banner {
+    min-height: 0;
+    grid-template-columns: 14% minmax(0, 1fr) 14%;
+    gap: 2%;
+  }
+  .hero-sheet__banner > .hero-figure,
+  .hero-sheet__banner .tt-detail__hero-stat img {
+    height: clamp(66px, 9.8dvh, 107px);
+  }
+  .hero-sheet__banner .tt-detail__zoom-hint {
+    font-size: 11px;
+    white-space: nowrap;
+    bottom: 0;
+    right: 0;
+    padding: 1px;
+  }
+  .sheet-name h3 {
+    font-size: var(--ui-title);
+    margin: 0;
+  }
+  .sheet-name h3 small,
+  .sheet-name p {
+    font-size: var(--ui-caption);
+    margin: 0;
+    line-height: 1.25;
+  }
+  .sheet-name dl {
+    margin: 3px 0 0;
+    gap: 3px;
+  }
+  .sheet-name dl > div {
+    padding: 1px 0 4px;
+  }
+  .sheet-name dd {
+    font: 600 var(--ui-body)/1.18 system-ui;
+  }
+  .sheet-name dt {
+    font-size: 12px;
+    line-height: 1.12;
+  }
+  .hero-sheet nav {
+    padding-block: 2px;
+  }
+  .hero-sheet nav button {
+    padding: 4px 1px;
+    min-height: 29px;
+  }
+  .hero-sheet h4 {
+    font-size: var(--ui-body);
+    margin: 0 0 3px;
+  }
+  .sheet-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .sheet-overview > div + div {
+    padding-left: 6px;
+    border-left: 1px solid var(--ui-divider);
+  }
+  .sheet-overview p {
+    margin: 1px 0;
+    line-height: 1.35;
+  }
+  .sheet-growth {
+    margin-top: 4px;
+    padding-top: 4px;
+  }
+
+  .owned-skills {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.hero-sheet .skill-comparison {
+  display: flex;
+  flex-direction: column;
+}
+.hero-sheet .skill-comparison h4 {
+  order: -2;
+  margin: 0;
+}
+.hero-sheet .skill-comparison .upgrade-stats {
+  order: -1;
+}
+.upgrade-stats dd[data-changed="true"] {
+  color: var(--ui-good);
+  background: #26362988;
+}
+@media (max-height: 830px) {
+  .tt-root--formal .tt-detail[data-hero-open="true"] .hero-sheet .skill-edit {
+    margin: 4px 0;
+    gap: 4px;
+  }
+  .tt-detail .sheet-skills .skill-split {
+    margin-top: 6px;
+  }
+  .hero-sheet .owned-skills button {
+    padding-block: 3px;
+  }
+  .tt-root--formal .hero-sheet .owned-skills {
+    margin: 5px 0;
+  }
+}
+
+/* 触发停靠时，优先保留地图和行动的双栏空间。 */
+@media (min-width: 1440px) {
+  .tt-root--formal.tt-root--phase-dungeonExploration:has(.tt-detail[data-hero-open="true"]) {
+    --tt-reserved-detail: clamp(
+      358px,
+      calc(100vw - var(--party-width, 16vw) - 4 * var(--gutter) - 768px),
+      610px
+    );
   }
 }

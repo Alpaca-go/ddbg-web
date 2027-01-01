@@ -1,6 +1,7 @@
 import type { BattleEntity } from "@ddbg/engine";
 import { TokenFace } from "../../battle/battle-insight";
-import { stanceLabelZh } from "../tabletop-stance-label";
+import { levelLabel } from "../../battle/skill-labels";
+import { heroName } from "../../shared/hero-name";
 import { CampaignIcon } from "../../card-art/campaign-art";
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -16,9 +17,11 @@ const tabs = [
 ] as const;
 export type BattleTab = (typeof tabs)[number][0];
 
-/** 控件仍由 BattleView 持有，仅将正式流程的表现放入底栏。 */
+/** 控件仍由 BattleView 持有，通过固定宿主将正式流程的操作放入右下栏。 */
 export function BattleActionsSurface({
-  recapHost,
+  primary,
+  level,
+  skillDetails,
   formal,
   tab,
   onTab,
@@ -33,7 +36,9 @@ export function BattleActionsSurface({
   children,
 }: {
   readonly formal: boolean;
-  readonly recapHost?: HTMLDivElement | null;
+  readonly primary: ReactNode;
+  readonly skillDetails?: ReactNode;
+  readonly level?: number | undefined;
   readonly tab: BattleTab;
   readonly onTab: (tab: BattleTab) => void;
   readonly awaitingDraw: boolean;
@@ -53,13 +58,12 @@ export function BattleActionsSurface({
   readonly children: ReactNode;
 }) {
   const ui = useTabletopFormalUi();
+  const detail = useRef<HTMLDialogElement>(null);
   const body = useRef<HTMLDivElement>(null);
-  const host = recapHost ?? ui?.battleActionHost;
+  const host = ui?.battleActionHost;
   useLayoutEffect(() => {
     if (!host || !body.current) return;
     body.current.scrollTop = 0;
-    for (const panel of body.current.querySelectorAll(".turn-stock, .turn-decision"))
-      panel.scrollTop = 0;
     const active = document.activeElement;
     if (
       (!active || active === document.body || active.matches(":disabled")) &&
@@ -73,7 +77,7 @@ export function BattleActionsSurface({
         {children}
       </aside>
     );
-  if (!host || !ui) return null;
+  if (!host || !ui || ui.turnReview) return null;
   return createPortal(
     <aside className="actions tt-battle-actions" aria-label="行动面板" data-active-tab={tab}>
       <div className="tt-battle-actions__header">
@@ -89,40 +93,48 @@ export function BattleActionsSurface({
             </button>
           )}
           <strong data-testid="turn-status">
-            <span data-testid="tabletop-turn-actor">{caption}</span>
-            {actor && (
-              <small>
-                {actor.stance && stanceLabelZh(actor.stance)} · 区域 {actor.areaId}
-              </small>
+            <span data-testid="tabletop-turn-actor">
+              {actions !== undefined && actor?.hero
+                ? heroName(actor.hero) + " " + levelLabel(level)
+                : caption}
+            </span>
+            {skillDetails && (
+              <button
+                type="button"
+                className="open-skill-detail"
+                aria-haspopup="dialog"
+                onClick={() => detail.current?.showModal()}
+              >
+                技能详情
+              </button>
+            )}
+            {actions !== undefined && (
+              <span className="remaining-actions">剩余 {actions} 行动</span>
             )}
           </strong>
-          {actions !== undefined && (
-            <span className="actions-left" aria-hidden="true">
-              {Array.from({ length: actions }, (_, i) => (
-                <i key={i} />
-              ))}
-            </span>
+          {ui.undoAction ? (
+            <button
+              type="button"
+              className="plan-undo"
+              aria-label="撤销上一步"
+              title="撤销上一步，恢复行动、位置和资源"
+              onClick={ui.undoAction}
+            >
+              ↶ 撤销
+            </button>
+          ) : (
+            actions !== undefined && (
+              <span className="actions-left" aria-hidden="true">
+                {Array.from({ length: actions }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </span>
+            )
           )}
         </div>
         {concluding ? (
           <span className="remaining-supplies">剩余补给 {supplies}</span>
-        ) : supplyInspection ? (
-          <button
-            type="button"
-            aria-expanded={supplyInspection.open}
-            aria-controls="battle-turn-stock"
-            className="inspect-battle-stock"
-            onClick={supplyInspection.toggle}
-          >
-            <CampaignIcon name="supplies" />
-            {supplyInspection.open
-              ? "收起补给"
-              : supplyInspection.available
-                ? "使用补给"
-                : "查看补给"}{" "}
-            · {supplies}
-          </button>
-        ) : (
+        ) : supplyInspection ? null : (
           <div role="tablist" aria-label="战斗行动分页">
             {tabs
               .filter(([id]) => heroTurn || id === "provisions")
@@ -171,11 +183,7 @@ export function BattleActionsSurface({
         id="battle-action-panel"
         tabIndex={-1}
         className="tt-battle-actions__body"
-        data-read-only={
-          supplyInspection && !supplyInspection.available && !supplyInspection.open
-            ? true
-            : undefined
-        }
+        data-inspecting={supplyInspection?.open || undefined}
         data-window={
           supplyInspection
             ? awaitingDraw
@@ -201,9 +209,7 @@ export function BattleActionsSurface({
       >
         {supplyInspection ? (
           <>
-            <div key={actor?.id ?? "draw"} className="turn-decision">
-              {children}
-            </div>
+            <div className="turn-decision">{children}</div>
             <div className="turn-stock" id="battle-turn-stock">
               {supplyInspection.panel}
             </div>
@@ -212,6 +218,38 @@ export function BattleActionsSurface({
           children
         )}
       </div>
+      {skillDetails && (
+        <dialog ref={detail} className="forecast-detail skill-reference" aria-label="技能详情">
+          <header>
+            <h2>技能详情</h2>
+            <button type="button" onClick={() => detail.current?.close()}>
+              关闭
+            </button>
+          </header>
+          {skillDetails}
+        </dialog>
+      )}
+      {supplyInspection && (
+        <div className="turn-footer">
+          <button
+            type="button"
+            aria-expanded={supplyInspection.open}
+            aria-controls="battle-turn-stock"
+            className="inspect-battle-stock"
+            onClick={supplyInspection.toggle}
+          >
+            <CampaignIcon name="supplies" />
+            {supplyInspection.open
+              ? "收起补给"
+              : supplyInspection.available
+                ? "使用补给"
+                : "查看补给"}{" "}
+            · {supplies}
+          </button>
+
+          {primary}
+        </div>
+      )}
     </aside>,
     host,
   );

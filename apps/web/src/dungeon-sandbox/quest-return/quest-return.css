@@ -1,0 +1,143 @@
+/* 任务收益、队员状态和兑换预览分开，展开补给时右侧确认区保持原位。 */
+.tt-root--formal .return-inventory {
+  font-size: var(--ui-body);
+}
+.return-title,
+.return-heroes article header {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter);
+  justify-content: space-between;
+}
+.return-inventory .return-title h3 {
+  font: bold var(--ui-title) var(--display);
+  margin: 0;
+}
+.return-title > span {
+  flex: none;
+  font-size: var(--ui-caption);
+  padding: 3px 9px;
+  border: 1px solid #a6814d;
+  color: #ffdb91;
+}
+.return-title [data-met="true"] {
+  border-color: #649d88;
+  color: var(--ui-good);
+}
+.return-title [data-met="false"] {
+  border-color: #955338;
+  color: var(--ui-warning);
+}
+.tt-root--formal .return-figures .return-reward dd {
+  color: #cfbfa3;
+}
+.tt-root--formal .return-figures .return-reward[data-earned="true"] dd {
+  color: var(--ui-good);
+}
+.tt-root--formal .return-heroes {
+  font-size: var(--ui-caption);
+}
+.tt-root--formal .return-heroes summary {
+  font-size: var(--ui-body);
+  color: #f1ce91;
+}
+.tt-root--formal .quest-report .return-stock .return-heroes > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tt-root--formal .quest-report .return-heroes > div {
+  margin: 2px 0 0;
+}
+.tt-root--formal .quest-report .return-heroes > div article {
+  font-size: var(--ui-caption);
+  border: 1px solid #4f3c29;
+  border-left: 3px solid #588473;
+  padding: clamp(5px, 0.75dvh, 10px) var(--gutter);
+  line-height: 1.4;
+}
+.return-heroes article header img,
+.return-heroes article header svg {
+  width: clamp(26px, 4dvh, 44px);
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid #7d5e34;
+}
+.tt-root--formal .quest-report .return-heroes > div article[data-hurt="true"] {
+  border-left-color: #b6674b;
+}
+.tt-root--formal .quest-report .return-heroes > div article[data-dead="true"] {
+  background: #2f1710;
+}
+.tt-root--formal .return-heroes article header strong {
+  font-size: var(--ui-body);
+  color: #ffd99c;
+}
+.return-heroes header span {
+  margin-left: auto;
+  color: #dfc396;
+  font-variant-numeric: tabular-nums;
+}
+.return-vitals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.return-vitals .resource-track {
+  margin-top: 2px;
+}
+.tt-root--formal .quest-report .return-heroes article .return-condition {
+  color: #b8ad9a;
+  font-size: var(--ui-caption);
+  margin: 0;
+}
+.tt-root--formal .quest-report .return-heroes article[data-hurt="true"] .return-condition {
+  color: #eda984;
+}
+.tt-root--formal .return-inventory .return-price {
+  padding: var(--ui-inset);
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-divider);
+  border-top-color: #c9974e;
+}
+.tt-root--formal .return-inventory .return-price h4 {
+  font-size: var(--ui-title);
+}
+.tt-root--formal .return-inventory .return-price strong {
+  color: var(--ui-good);
+  font-weight: bold;
+}
+.tt-root--formal .return-price button {
+  width: 100%;
+  margin: 6px 0 0;
+}
+@container (max-width:795px) {
+  .tt-root--formal .quest-report .return-heroes > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .return-inventory .return-vitals {
+    gap: 6px;
+  }
+}
+@container (max-width:460px) {
+  .tt-root--formal .quest-report .return-stock .return-heroes > div,
+  .tt-root--formal .quest-report .return-heroes > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tt-root--formal .tt-formal-exploration--hub .tt-scouting-tabletop:has(.return-inventory) {
+  padding: var(--gutter);
+}
+.tt-root--formal
+  .quest-report:has(.return-inventory)
+  .return-report:has(.settlement-steps:not([open])) {
+  padding: 3px var(--ui-inset);
+}
+@container (min-width:621px) {
+  .return-inventory .return-price {
+    position: sticky;
+    top: var(--gutter);
+    align-self: start;
+  }
+}

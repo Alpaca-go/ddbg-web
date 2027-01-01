@@ -1,3 +1,4 @@
+import { chooseManualInitiative } from "../helpers/first-battle";
 import { expect, test, type Locator } from "@playwright/test";
 
 test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记录一致", async ({ page }) => {
@@ -96,6 +97,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await click("抽取怪物并记录部署");
   await viewport(effect);
   await viewport(button("进入房间战斗"));
+  await chooseManualInitiative(page);
   await click("进入房间战斗");
   await expect(page.locator("#battle-action-panel")).toBeFocused();
   await page.keyboard.press("Tab");

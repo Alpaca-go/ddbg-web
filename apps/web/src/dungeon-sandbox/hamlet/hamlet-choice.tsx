@@ -132,8 +132,8 @@ export function GuildChoice({ game, choice, choose }: Props) {
           }}
         >
           <div className="skill-split">
-            <SkillComparison label="当前" skill={preview.base} inspect={show} />
-            <SkillComparison label="永久升级后" skill={preview.next} inspect={show} />
+            <SkillComparison compareStats label="当前" skill={preview.base} inspect={show} />
+            <SkillComparison compareStats label="永久升级后" skill={preview.next} inspect={show} />
           </div>
           <div>
             <button type="button" ref={closeButton} onClick={() => setFocus("")}>

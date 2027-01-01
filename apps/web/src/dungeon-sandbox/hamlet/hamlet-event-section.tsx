@@ -22,7 +22,6 @@ import { partyName, playerText } from "../../shared/hero-name";
 import { CampaignIcon, sceneArt } from "../../card-art/campaign-art";
 import {
   canSetHamletStances,
-  upgradableBuildings,
   recoveryBuildingLevel,
   currentHamletEvent,
   currentHamletHero,
@@ -40,7 +39,22 @@ import {
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { buildingLabels } from "../labels";
 import type { DungeonViewProps } from "../view-props";
-import type { PendingChoice } from "@ddbg/engine";
+import type { FormalHeroName, PendingChoice } from "@ddbg/engine";
+import { HeroPortrait } from "../../card-art/hero-portrait";
+import { stanceLabelZh } from "../../tabletop/tabletop-stance-label";
+
+// 与三列建筑图的阅读和键盘焦点顺序一致。
+const buildings = [
+  "graveyard",
+  "abbey",
+  "sanitarium",
+  "survivalist",
+  "tavern",
+  "guild",
+  "stagecoach",
+  "nomadWagon",
+  "blacksmith",
+] as const;
 
 const finalFormNames = {
   ancestor1: "Ancestor 1st Form",
@@ -65,7 +79,8 @@ export function HamletEventSection({
   pendingChoice,
 }: DungeonViewProps & { pendingChoice: PendingChoice | null | undefined }) {
   const [view, select] = useState<{ game: typeof game; building: string }>();
-  const origins = useTabletopFormalUi()?.conditions;
+  const ui = useTabletopFormalUi();
+  const origins = ui?.conditions;
   const services = useRef<HTMLDivElement>(null);
   const buildingTrigger = useRef<HTMLButtonElement>(null);
   const showMap = () => {
@@ -137,7 +152,6 @@ export function HamletEventSection({
   const current = currentHamletHero(game);
   const options = hamletActionOptions(game);
   const pass = options.find((o) => o.command.type === "passHamletDay");
-  const buildings = [...upgradableBuildings, "guild", "graveyard"] as const;
   const choice = view?.game === game ? view.building : "";
   const listing = choice === "all";
   const queue = choice === "queue";
@@ -256,6 +270,346 @@ export function HamletEventSection({
       </p>
     </div>
   );
+  const workspace =
+    formal && !pendingChoice && (day.phase === "heroActions" || day.phase === "awaitingCaretaker");
+  const actorStat =
+    current && d.battleCatalog?.heroStats.find((stat) => stat.id === current.heroStatId);
+  const queueButton = (
+    <button
+      type="button"
+      className="day-detail"
+      aria-expanded={queue}
+      onClick={(event) => {
+        if (queue) return showMap();
+        buildingTrigger.current = event.currentTarget;
+        openService("queue");
+      }}
+    >
+      今日剩余 {remaining.length} 人行动 · 队列与照料
+    </button>
+  );
+  const entryPenalties = new Map<string, string[]>();
+  if (day.day === 1 && day.phase === "heroActions") {
+    for (const h of byStance(d.heroes)) {
+      for (const effect of origins?.[h.id] ?? []) {
+        if (!effect.skill || effect.kind !== "debuff") continue;
+        const key = effect.skill + " · " + effect.remaining + " 回合";
+        const affected = entryPenalties.get(key) ?? [];
+        affected.push(partyName(game, h.id));
+        entryPenalties.set(key, affected);
+      }
+    }
+  }
+  const notices = (
+    <>
+      {Array.from(entryPenalties, ([label, names]) => (
+        <p className="service-caution town-debuff" key={label}>
+          入村减益 · {names.join("、")} · {label}
+        </p>
+      ))}
+      {events
+        ?.filter((e) => e.type === "dungeonUpdated" && e.message.includes("迫近威胁"))
+        .map((e, i) => (
+          <p key={i} className="service-caution">
+            {playerEvent(game, e)}
+          </p>
+        ))}
+    </>
+  );
+  const startDay = day.phase === "awaitingCaretaker" && (
+    <button
+      ref={caretaker}
+      data-intent="primary"
+      disabled={!!pendingChoice}
+      onClick={() => dispatch({ type: "rollHamletCaretaker" })}
+    >
+      {d.hamlet.day === 1 ? "开始首日看守人" : `开始第 ${d.hamlet.day} 天看守人`}
+    </button>
+  );
+  const townMap = formal && day.phase !== "preparationComplete" && (
+    <nav hidden={!!pendingChoice} className="town-map" aria-label="选择村庄建筑">
+      {buildings.map((id) => (
+        <button
+          type="button"
+          key={id}
+          data-building={id}
+          data-status={status(id)}
+          disabled={day.phase !== "heroActions" || !!pendingChoice}
+          aria-pressed={selected === id}
+          onClick={(event) => {
+            buildingTrigger.current = event.currentTarget;
+            openService(id);
+          }}
+        >
+          <CampaignIcon name={"town" + id.toLowerCase()} />
+          <b>
+            {buildingLabels[id]}{" "}
+            {id === "guild" || id === "graveyard"
+              ? ""
+              : ["I", "II", "III"][recoveryBuildingLevel(d, id) - 1]}
+          </b>
+          <span>
+            {status(id)}
+            {costHint(id)}
+            {day.buildingWounds?.[id] ? " · 伤口 " + day.buildingWounds[id] : ""}
+          </span>
+        </button>
+      ))}
+    </nav>
+  );
+  const careList = (
+    <div className="care-list" aria-label="需要照料的英雄">
+      {byStance(d.heroes)
+        .filter((h) => !h.dead && (h.wounds || h.stress || h.diseaseId))
+        .map((h) => (
+          <p key={h.id}>
+            <strong>{partyName(game, h.id)}</strong>
+            {!!h.wounds && (
+              <span title={"伤口 " + h.wounds}>
+                <AidIcon kind="wound" />
+                <span className="care-label">伤口</span> {h.wounds}
+              </span>
+            )}
+            {!!h.stress && (
+              <span title={"压力 " + h.stress}>
+                <AidIcon kind="stress" />
+                <span className="care-label">压力</span> {h.stress}
+              </span>
+            )}
+            {h.diseaseId && (
+              <span>
+                <CampaignIcon name="statusdisease" />
+                患病
+              </span>
+            )}
+          </p>
+        ))}
+    </div>
+  );
+  const actionPanel = (
+    <>
+      {d.hamlet.phase === "heroActions" && (
+        <>
+          {d.hamlet.day === 1 && d.hamlet.hauntedGraveyard && (
+            <p className="town-guard" data-testid="haunted-graveyard">
+              Haunted Graveyard：
+              {d.hamlet.hauntedGraveyard.guardHeroId
+                ? !guardHero || guardHero.dead
+                  ? "原守卫英雄已阵亡，取消其个人守卫义务。"
+                  : `${guardName}${d.hamlet.actedHeroes?.includes(d.hamlet.hauntedGraveyard.guardHeroId) ? "已完成墓地守卫。" : "首日去墓地守卫；服务仍受封锁和每日一次限制。"}`
+                : "请从并列最低点数的英雄中选择一名墓地守卫。"}
+            </p>
+          )}
+          {!formal && daySummary}
+          <div
+            ref={services}
+            className="town-services"
+            data-selected={!!selected}
+            tabIndex={-1}
+            role="region"
+            aria-label={
+              queue
+                ? "行动队列与照料"
+                : selected
+                  ? buildingLabels[selected] + "服务"
+                  : showCatalog
+                    ? "所有村庄服务"
+                    : "英雄行动"
+            }
+            data-mode={queue ? "queue" : selected ? "building" : showCatalog ? "list" : "skills"}
+            onKeyDown={(event) => {
+              if (
+                choice &&
+                event.key === "Escape" &&
+                !event.defaultPrevented &&
+                !document.querySelector('[data-testid="card-inspect-modal"]')
+              ) {
+                event.preventDefault();
+                showMap();
+              }
+            }}
+          >
+            {formal && (
+              <div className="day-queue" hidden={!queue}>
+                <h3>今日行动与照料</h3>
+                {queue && careList}
+                {daySummary}
+                {pass && !pendingChoice && remaining.length > 1 && (
+                  <div className="pass-rest">
+                    <p>结束今天后，剩余英雄将失去今天的行动机会。</p>
+                    <button
+                      type="button"
+                      data-intent="danger"
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            "全队同意跳过今天剩余行动吗？" +
+                              remaining.map((id) => partyName(game, id)).join("、") +
+                              " 今天将不再行动。",
+                          )
+                        )
+                          dispatch(pass.command, "passDay");
+                      }}
+                    >
+                      跳过今日剩余 {remaining.length} 人
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            {formal && !choice && !pendingChoice && (
+              <div className="town-prompt">
+                <h3>选择建筑或使用英雄技能</h3>
+                <p>选择建筑查看服务、花费与本次效果。</p>
+                {options.some((o) => o.command.type === "useHamletSkill") && (
+                  <h4 className="hero-action-heading">
+                    英雄技能 <small>消耗本次行动</small>
+                  </h4>
+                )}
+              </div>
+            )}
+            {selected && (
+              <div
+                className="town-selection"
+                style={{ backgroundImage: sceneArt("inside" + selected.toLowerCase(), "region") }}
+              >
+                <div
+                  className="town-keeper"
+                  aria-hidden="true"
+                  style={{
+                    backgroundImage: sceneArt("keeper" + selected.toLowerCase(), "region"),
+                  }}
+                />
+                <div>
+                  <h3>{buildingLabels[selected]}</h3>
+                  <p>
+                    {status(selected)}
+                    {costHint(selected)}
+                  </p>
+                  <small>Esc 返回英雄行动</small>
+                </div>
+                <ServiceUpgrade id={selected} game={game} send={dispatch} />
+              </div>
+            )}
+            {selected && (
+              <BuildingService
+                key={selected}
+                id={selected}
+                game={game}
+                status={status(selected)}
+                smith={guarding ? [] : smith}
+                send={dispatch}
+                go={(building) => {
+                  select({ game, building });
+                  services.current?.focus();
+                }}
+              />
+            )}
+            <div
+              aria-label="村庄行动"
+              hidden={queue || pendingChoice?.id.startsWith("hamlet-haunted:")}
+            >
+              {(listing ? [...buildings, "skills"] : [selected]).map((group) => {
+                const actions = options.flatMap((option) => {
+                  if (formal && option === pass) return [];
+                  const icon =
+                    option.command.type === "visitHamletBuilding" &&
+                    serviceIcon(option.command.serviceId);
+                  if (
+                    listing
+                      ? group !== (icon || "skills")
+                      : !showCatalog && (selected ? selected !== icon : icon)
+                  )
+                    return [];
+                  return [
+                    <ServiceAction
+                      key={JSON.stringify(option.command)}
+                      game={game}
+                      option={option}
+                      icon={icon}
+                      send={dispatch}
+                    />,
+                  ];
+                });
+                const withGuild =
+                  !guarding && ((showCatalog && !listing) || group === "guild") && guild && current;
+                const withWagon =
+                  !guarding && ((showCatalog && !listing) || group === "nomadWagon") && wagon;
+                const withSmith =
+                  !guarding &&
+                  showCatalog &&
+                  (!listing || group === "blacksmith") &&
+                  smith.length > 0;
+                const content = (
+                  <>
+                    {withGuild && guild && current && (
+                      <GuildVisit actorId={current.id} offer={guild} send={dispatch} />
+                    )}
+
+                    {withWagon && (
+                      <button
+                        onClick={() =>
+                          dispatch({
+                            type: "visitNomadWagon",
+                            actorId: currentHamletHero(game)!.id,
+                          })
+                        }
+                      >
+                        <CampaignIcon name="nomadwagon" />
+                        访问游商马车
+                        {["I", "II", "III"][(d.buildingLevels?.nomadWagon ?? 1) - 1]}
+                        ：陈列与购买饰品
+                      </button>
+                    )}
+
+                    {withSmith &&
+                      smith.map((option) => (
+                        <ForgePurchase
+                          key={option.command.skillId}
+                          game={game}
+                          send={dispatch}
+                          option={option}
+                          enabled={
+                            !d.hamlet?.blockedBuildings.includes("blacksmith") &&
+                            !d.hamlet?.visitedBuildings?.includes("blacksmith")
+                          }
+                        />
+                      ))}
+
+                    {actions}
+                  </>
+                );
+                if (!listing) return <Fragment key={group}>{content}</Fragment>;
+                if (group === "skills" && !actions.length) return null;
+                return (
+                  <section className="service-group" key={group}>
+                    <h4>{group === "skills" ? "英雄技能" : buildingLabels[group]}</h4>
+                    {content}
+                    {group !== "skills" &&
+                      !actions.length &&
+                      !withGuild &&
+                      !withWagon &&
+                      !withSmith && (
+                        <span>
+                          {status(group)}
+                          {costHint(group)}
+                        </span>
+                      )}
+                  </section>
+                );
+              })}
+            </div>
+            {formal && !choice && !pendingChoice && (
+              <section className="town-care">
+                <h4>需要照料</h4>
+                {careList}
+              </section>
+            )}
+          </div>
+        </>
+      )}
+    </>
+  );
   return (
     <section
       onClickCapture={(e) => {
@@ -274,409 +628,162 @@ export function HamletEventSection({
         }
       }}
       className="town-week"
+      data-workspace={workspace || undefined}
       data-phase={day.phase}
       data-view={choice || "map"}
       aria-label="村庄事件"
       data-testid="hamlet-event"
     >
-      {formal && day.phase !== "preparationComplete" && (
+      {workspace ? (
+        <div className="town-workbench">
+          <div className="town-district">
+            {eventDescription}
+            <div className="town-directory">
+              <h3>村庄建筑</h3>
+              <span>每栋建筑全队每天可访问一次</span>
+            </div>
+            {townMap}
+            <div className="town-notices">
+              {notices}
+              {day.phase === "heroActions" && (
+                <details className="day-history">
+                  <summary>
+                    {receipt.length ? "上一步 · " + receipt[receipt.length - 1] : "事件记录与牌堆"}
+                  </summary>
+                  <p>{receipt.join(" ｜ ")}</p>
+                  {deckCount}
+                </details>
+              )}
+            </div>
+          </div>
+          <div className="town-operation">
+            {day.phase === "awaitingCaretaker" ? (
+              <div className="town-start">
+                <CampaignIcon name="townstagecoach" />
+                <h3>安排看守人</h3>
+                <p>先安排看守人，再按姿态顺序行动。</p>
+                <p>含今天还剩 {day.remainingDays ?? day.preparationDays} 天</p>
+                {startDay}
+                <details className="day-history">
+                  <summary>事件记录与牌堆</summary>
+                  {receipt.length > 0 && <p>{receipt.join(" ｜ ")}</p>}
+                  {deckCount}
+                </details>
+              </div>
+            ) : (
+              <>
+                <div className="day-plan" ref={handoff} tabIndex={-1} aria-live="polite">
+                  {current && (
+                    <div className="town-current" key={current.id}>
+                      {actorStat?.name && <HeroPortrait name={actorStat.name as FormalHeroName} />}
+                      <div className="handoff-action">
+                        <strong>轮到 {partyName(game, current.id)}</strong>
+                        <small>
+                          {ui?.owners?.get(current.id)}{" "}
+                          {current.stance && stanceLabelZh(current.stance)}{" "}
+                        </small>
+                      </div>
+                      <span>
+                        共享金币 <b>{d.gold}</b>
+                      </span>
+                    </div>
+                  )}
+                  <div className="town-tabs">
+                    <button
+                      type="button"
+                      className="town-list-toggle"
+                      aria-pressed={listing}
+                      onClick={(e) => {
+                        if (listing || selected) {
+                          showMap();
+                          return;
+                        }
+                        buildingTrigger.current = e.currentTarget;
+                        openService("all");
+                      }}
+                    >
+                      {listing ? "返回村庄地图" : selected ? "返回英雄行动" : "全部服务"}
+                    </button>
+
+                    {queueButton}
+                  </div>
+                </div>
+                {actionPanel}
+                {pass && current && (
+                  <div className="day-pass">
+                    <span>
+                      {remaining.length > 1
+                        ? "下一位 · " + partyName(game, remaining[1]!)
+                        : "今日最后一位"}
+                    </span>
+                    <button
+                      type="button"
+                      data-intent="danger"
+                      onClick={() => dispatch(pass.command)}
+                    >
+                      跳过{partyName(game, current.id)}今天的行动
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
         <>
-          {pass && current && !pendingChoice && (
-            <div className="day-pass">
-              <span className="handoff-action">
-                <strong>轮到 {partyName(game, current.id)}</strong>
-                <small>
-                  含今天还剩 {day.remainingDays ?? day.preparationDays} 天 · 每栋每天限用一次
-                </small>
-              </span>
-              <button
-                type="button"
-                className="town-list-toggle"
-                aria-pressed={listing}
-                onClick={(e) => {
-                  if (listing || selected) {
-                    showMap();
-                    return;
-                  }
-                  buildingTrigger.current = e.currentTarget;
-                  openService("all");
-                }}
-              >
-                {listing ? "返回村庄地图" : selected ? "返回英雄行动" : "全部服务"}
-              </button>
-              <button type="button" onClick={() => dispatch(pass.command)}>
-                跳过{partyName(game, current.id)}今天的行动
-              </button>
+          {formal && day.phase !== "preparationComplete" && (
+            <div className="day-plan" ref={handoff} tabIndex={-1} aria-live="polite">
+              {day.phase === "awaitingCaretaker" ? (
+                <details className="day-history">
+                  <summary>事件记录与牌堆</summary>
+                  {receipt.length > 0 && <p>{receipt.join(" ｜ ")}</p>}
+                  {deckCount}
+                </details>
+              ) : (
+                receipt.length > 0 && <p className="last-visit">上一步 · {receipt.join(" ｜ ")}</p>
+              )}
+              {day.phase === "heroActions"
+                ? queueButton
+                : day.phase === "awaitingCaretaker"
+                  ? "先安排看守人，再按姿态顺序行动。"
+                  : "先完成村庄事件决定。"}
             </div>
           )}
-          <div className="day-plan" ref={handoff} tabIndex={-1} aria-live="polite">
-            {day.phase === "awaitingCaretaker" ? (
-              <details className="day-history">
-                <summary>事件记录与牌堆</summary>
-                {receipt.length > 0 && <p>{receipt.join(" ｜ ")}</p>}
-                {deckCount}
-              </details>
-            ) : (
-              receipt.length > 0 && <p className="last-visit">上一步 · {receipt.join(" ｜ ")}</p>
+          {notices}
+          {formal && day.phase === "preparationComplete" ? (
+            <details className="completed-event">
+              <summary>回看村庄事件</summary>
+              {eventDescription}
+            </details>
+          ) : (
+            eventDescription
+          )}
+          {d.hamlet.phase === "eventBlocked" &&
+            !(
+              formal &&
+              pendingChoice &&
+              /^hamlet-(guild-training|feast):/.test(pendingChoice.id)
+            ) && (
+              <p>
+                {pendingChoice?.id.startsWith("hamlet-medical:")
+                  ? "请在下方选择一名英雄移除疾病；结算后开始三天准备。"
+                  : pendingChoice?.id.startsWith("hamlet-caregivers:")
+                    ? "请逐个英雄选择免费移除一张怪癖，或放弃；全部结算后开始两天准备。"
+                    : pendingChoice?.id.startsWith("hamlet-labor-force:")
+                      ? "请选择免费升级一栋建筑，或放弃；事件永久移出后开始三天准备。"
+                      : pendingChoice
+                        ? playerText(game, pendingChoice.prompt)
+                        : "本事件效果尚未接通，保留原卡；准备天数与看守人尚未开始。"}
+              </p>
             )}
-            {day.phase === "heroActions" ? (
-              <button
-                type="button"
-                className="day-detail"
-                aria-expanded={queue}
-                onClick={(event) => {
-                  if (queue) return showMap();
-                  buildingTrigger.current = event.currentTarget;
-                  openService("queue");
-                }}
-              >
-                今日剩余 {remaining.length} 人行动 · 队列与照料
-              </button>
-            ) : day.phase === "awaitingCaretaker" ? (
-              "先安排看守人，再按姿态顺序行动。"
-            ) : (
-              "先完成村庄事件决定。"
-            )}
+
+          {startDay}
+          <div>
+            {townMap}
+            {actionPanel}
           </div>
         </>
       )}
-      {day.day === 1 &&
-        day.phase === "heroActions" &&
-        d.heroes.some((h) => origins?.[h.id]?.some((s) => s.skill && s.kind === "debuff")) && (
-          <p className="service-caution town-debuff">
-            入村减益 ·{" "}
-            {byStance(d.heroes)
-              .flatMap(
-                (h) =>
-                  origins?.[h.id]
-                    ?.filter((s) => s.skill && s.kind === "debuff")
-                    .map(
-                      (s) => partyName(game, h.id) + " " + s.remaining + " 回合（" + s.skill + "）",
-                    ) ?? [],
-              )
-              .join("、")}
-          </p>
-        )}
-      {events
-        ?.filter((e) => e.type === "dungeonUpdated" && e.message.includes("迫近威胁"))
-        .map((e, i) => (
-          <p key={i} className="service-caution">
-            {playerEvent(game, e)}
-          </p>
-        ))}
-      {formal && day.phase === "preparationComplete" ? (
-        <details className="completed-event">
-          <summary>回看村庄事件</summary>
-          {eventDescription}
-        </details>
-      ) : (
-        eventDescription
-      )}
-      {d.hamlet.phase === "eventBlocked" &&
-        !(formal && pendingChoice && /^hamlet-(guild-training|feast):/.test(pendingChoice.id)) && (
-          <p>
-            {pendingChoice?.id.startsWith("hamlet-medical:")
-              ? "请在下方选择一名英雄移除疾病；结算后开始三天准备。"
-              : pendingChoice?.id.startsWith("hamlet-caregivers:")
-                ? "请逐个英雄选择免费移除一张怪癖，或放弃；全部结算后开始两天准备。"
-                : pendingChoice?.id.startsWith("hamlet-labor-force:")
-                  ? "请选择免费升级一栋建筑，或放弃；事件永久移出后开始三天准备。"
-                  : pendingChoice
-                    ? playerText(game, pendingChoice.prompt)
-                    : "本事件效果尚未接通，保留原卡；准备天数与看守人尚未开始。"}
-          </p>
-        )}
-      {d.hamlet.phase === "awaitingCaretaker" && (
-        <button
-          ref={caretaker}
-          disabled={!!pendingChoice}
-          onClick={() => dispatch({ type: "rollHamletCaretaker" })}
-        >
-          {d.hamlet.day === 1 ? "开始首日看守人" : `开始第 ${d.hamlet.day} 天看守人`}
-        </button>
-      )}
-      <div
-        className={
-          formal && day.phase === "heroActions" && !pendingChoice ? "town-workbench" : undefined
-        }
-      >
-        {formal && day.phase !== "preparationComplete" && (
-          <>
-            <nav hidden={listing || !!pendingChoice} className="town-map" aria-label="选择村庄建筑">
-              {buildings.map((id) => (
-                <button
-                  type="button"
-                  key={id}
-                  data-building={id}
-                  data-status={status(id)}
-                  disabled={day.phase !== "heroActions" || !!pendingChoice}
-                  aria-pressed={selected === id}
-                  onClick={(event) => {
-                    buildingTrigger.current = event.currentTarget;
-                    openService(id);
-                  }}
-                >
-                  <CampaignIcon name={"town" + id.toLowerCase()} />
-                  <b>
-                    {buildingLabels[id]}{" "}
-                    {id === "guild" || id === "graveyard"
-                      ? ""
-                      : ["I", "II", "III"][recoveryBuildingLevel(d, id) - 1]}
-                  </b>
-                  <span>
-                    {status(id)}
-                    {costHint(id)}
-                    {day.buildingWounds?.[id] ? " · 伤口 " + day.buildingWounds[id] : ""}
-                  </span>
-                </button>
-              ))}
-            </nav>
-          </>
-        )}
-        {d.hamlet.phase === "heroActions" && (
-          <>
-            {d.hamlet.day === 1 && d.hamlet.hauntedGraveyard && (
-              <p className="town-guard" data-testid="haunted-graveyard">
-                Haunted Graveyard：
-                {d.hamlet.hauntedGraveyard.guardHeroId
-                  ? !guardHero || guardHero.dead
-                    ? "原守卫英雄已阵亡，取消其个人守卫义务。"
-                    : `${guardName}${d.hamlet.actedHeroes?.includes(d.hamlet.hauntedGraveyard.guardHeroId) ? "已完成墓地守卫。" : "首日去墓地守卫；服务仍受封锁和每日一次限制。"}`
-                  : "请从并列最低点数的英雄中选择一名墓地守卫。"}
-              </p>
-            )}
-            {!formal && daySummary}
-            <div
-              ref={services}
-              className="town-services"
-              data-selected={!!selected}
-              tabIndex={-1}
-              role="region"
-              aria-label={
-                queue
-                  ? "行动队列与照料"
-                  : selected
-                    ? buildingLabels[selected] + "服务"
-                    : showCatalog
-                      ? "所有村庄服务"
-                      : "英雄行动"
-              }
-              data-mode={queue ? "queue" : selected ? "building" : showCatalog ? "list" : "skills"}
-              onKeyDown={(event) => {
-                if (
-                  choice &&
-                  event.key === "Escape" &&
-                  !event.defaultPrevented &&
-                  !document.querySelector('[data-testid="card-inspect-modal"]')
-                ) {
-                  event.preventDefault();
-                  showMap();
-                }
-              }}
-            >
-              {formal && (
-                <div hidden={!queue} className="day-queue">
-                  <h3>今日行动与照料</h3>
-                  <div className="care-list" aria-label="需要照料的英雄">
-                    {byStance(d.heroes)
-                      .filter((h) => !h.dead && (h.wounds || h.stress || h.diseaseId))
-
-                      .map((h) => (
-                        <p key={h.id}>
-                          <strong>{partyName(game, h.id)}</strong>
-                          {!!h.wounds && (
-                            <span title={"伤口 " + h.wounds}>
-                              <AidIcon kind="wound" />
-                              <span className="care-label">伤口</span> {h.wounds}
-                            </span>
-                          )}
-                          {!!h.stress && (
-                            <span title={"压力 " + h.stress}>
-                              <AidIcon kind="stress" />
-                              <span className="care-label">压力</span> {h.stress}
-                            </span>
-                          )}
-                          {h.diseaseId && (
-                            <span>
-                              <CampaignIcon name="statusdisease" />
-                              患病
-                            </span>
-                          )}
-                        </p>
-                      ))}
-                  </div>
-                  {daySummary}
-                  {pass && !pendingChoice && remaining.length > 1 && (
-                    <div className="pass-rest">
-                      <p>结束今天后，剩余英雄将失去今天的行动机会。</p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (
-                            window.confirm(
-                              "全队同意跳过今天剩余行动吗？" +
-                                remaining.map((id) => partyName(game, id)).join("、") +
-                                " 今天将不再行动。",
-                            )
-                          )
-                            dispatch(pass.command, "passDay");
-                        }}
-                      >
-                        跳过今日剩余 {remaining.length} 人
-                      </button>
-                    </div>
-                  )}
-                </div>
-              )}
-              {formal && !choice && !pendingChoice && (
-                <div className="town-prompt">
-                  <h3>选择建筑或使用英雄技能</h3>
-                  <p>点地图查看服务、价格和效果。每栋建筑全队每天可访问一次。</p>
-                  {options.some((o) => o.command.type === "useHamletSkill") && (
-                    <h4 className="hero-action-heading">
-                      英雄技能 <small>消耗本次行动</small>
-                    </h4>
-                  )}
-                </div>
-              )}
-              {selected && (
-                <div
-                  className="town-selection"
-                  style={{ backgroundImage: sceneArt("inside" + selected.toLowerCase(), "region") }}
-                >
-                  <div
-                    className="town-keeper"
-                    aria-hidden="true"
-                    style={{
-                      backgroundImage: sceneArt("keeper" + selected.toLowerCase(), "region"),
-                    }}
-                  />
-                  <div>
-                    <h3>{buildingLabels[selected]}</h3>
-                    <p>
-                      {status(selected)}
-                      {costHint(selected)} · 余额 {d.gold} 金
-                    </p>
-                    <small>Esc 返回英雄行动</small>
-                  </div>
-                  <ServiceUpgrade id={selected} game={game} send={dispatch} />
-                </div>
-              )}
-              {selected && (
-                <BuildingService
-                  key={selected}
-                  id={selected}
-                  game={game}
-                  status={status(selected)}
-                  smith={guarding ? [] : smith}
-                  send={dispatch}
-                  go={(building) => {
-                    select({ game, building });
-                    services.current?.focus();
-                  }}
-                />
-              )}
-              <div
-                aria-label="村庄行动"
-                hidden={queue || pendingChoice?.id.startsWith("hamlet-haunted:")}
-              >
-                {(listing ? [...buildings, "skills"] : [selected]).map((group) => {
-                  const actions = options.flatMap((option) => {
-                    if (formal && option === pass) return [];
-                    const icon =
-                      option.command.type === "visitHamletBuilding" &&
-                      serviceIcon(option.command.serviceId);
-                    if (
-                      listing
-                        ? group !== (icon || "skills")
-                        : !showCatalog && (selected ? selected !== icon : icon)
-                    )
-                      return [];
-                    return [
-                      <ServiceAction
-                        key={JSON.stringify(option.command)}
-                        game={game}
-                        option={option}
-                        icon={icon}
-                        send={dispatch}
-                      />,
-                    ];
-                  });
-                  const withGuild =
-                    !guarding &&
-                    ((showCatalog && !listing) || group === "guild") &&
-                    guild &&
-                    current;
-                  const withWagon =
-                    !guarding && ((showCatalog && !listing) || group === "nomadWagon") && wagon;
-                  const withSmith =
-                    !guarding &&
-                    showCatalog &&
-                    (!listing || group === "blacksmith") &&
-                    smith.length > 0;
-                  const content = (
-                    <>
-                      {withGuild && guild && current && (
-                        <GuildVisit actorId={current.id} offer={guild} send={dispatch} />
-                      )}
-
-                      {withWagon && (
-                        <button
-                          onClick={() =>
-                            dispatch({
-                              type: "visitNomadWagon",
-                              actorId: currentHamletHero(game)!.id,
-                            })
-                          }
-                        >
-                          <CampaignIcon name="nomadwagon" />
-                          访问游商马车
-                          {["I", "II", "III"][(d.buildingLevels?.nomadWagon ?? 1) - 1]}
-                          ：陈列与购买饰品
-                        </button>
-                      )}
-
-                      {withSmith &&
-                        smith.map((option) => (
-                          <ForgePurchase
-                            key={option.command.skillId}
-                            game={game}
-                            send={dispatch}
-                            option={option}
-                            enabled={
-                              !d.hamlet?.blockedBuildings.includes("blacksmith") &&
-                              !d.hamlet?.visitedBuildings?.includes("blacksmith")
-                            }
-                          />
-                        ))}
-
-                      {actions}
-                    </>
-                  );
-                  if (!listing) return <Fragment key={group}>{content}</Fragment>;
-                  if (group === "skills" && !actions.length) return null;
-                  return (
-                    <section className="service-group" key={group}>
-                      <h4>{group === "skills" ? "英雄技能" : buildingLabels[group]}</h4>
-                      {content}
-                      {group !== "skills" &&
-                        !actions.length &&
-                        !withGuild &&
-                        !withWagon &&
-                        !withSmith && (
-                          <span>
-                            {status(group)}
-                            {costHint(group)}
-                          </span>
-                        )}
-                    </section>
-                  );
-                })}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
       {d.trinkets?.display !== undefined && !pendingChoice?.id.startsWith("hamlet-nomad:shop:") && (
         <details className="remaining-display" data-testid="nomad-display">
           <summary>查看游商剩余陈列 · {d.trinkets.display.length} 件</summary>

@@ -49,9 +49,9 @@ export function areaTerrain(game: GameState, a: Area): Terrain {
   if (a.feelingThePresence)
     add(
       "end",
-      "每个负面怪癖压力 +" +
+      "压力 +" +
         (a.feelingThePresenceStressPerNegativeQuirk ?? 1) +
-        "，存活后按正面怪癖数 × 英雄等级治疗",
+        "×负面怪癖数，存活后治疗正面怪癖数×英雄等级",
     );
   if (a.toxicVapors) add("standing", "毒雾 · 精准 −3");
   if (a.endTurnToxicBlight)

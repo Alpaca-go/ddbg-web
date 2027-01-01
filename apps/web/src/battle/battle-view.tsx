@@ -12,10 +12,12 @@ import {
   healLabel,
 } from "../shared/provision-feedback";
 import { battleResultLine } from "./battle-result-line";
+import { PartyImpact } from "./incoming-attack";
 import { useBattleShortcuts } from "../shared/battle-shortcuts";
 import { unitChanges, type UnitChanges } from "./unit-changes";
 import { SkillEmblem } from "../card-art/skill-emblem";
 import { BattleSkillButton } from "./battle-skill-button";
+import { skillActionCost } from "./skill-stats";
 import { SkillAim } from "./skill-aim";
 import { OtherHeroActions, StanceActions, StanceComparison } from "./hero-actions";
 import "./battle-command-bar.css";
@@ -59,7 +61,7 @@ import { InitiativeDeck } from "../tabletop/sections/formal-battle-initiative";
 import { BattleActionsSurface } from "../tabletop/sections/battle-actions-surface";
 import { resolveBattleRoomTileId } from "./resolve-battle-room-tile-id";
 import { BattleAreaBoard } from "./battle-area-board";
-import { BattleMonsterControls } from "./battle-monster-controls";
+import { BattleMonsterControls, MonsterStep } from "./battle-monster-controls";
 import { BattleAftermath } from "./battle-aftermath";
 import { BattleEventLog } from "./battle-event-log";
 
@@ -90,7 +92,6 @@ export function BattleView({
   formal?: boolean;
   quickBattle?: boolean;
 }) {
-  const [recapHost, setRecapHost] = useState<HTMLDivElement | null>(null);
   const [replayBoard, setReplayBoard] = useState(false);
   const [folded, fold] = useState<string[]>([]);
   const [seed, setSeed] = useState("1");
@@ -215,7 +216,7 @@ export function BattleView({
   const pendingArea =
     battle.pending?.type === "shuffleArea" || battle.pending?.type === "monsterMove";
   const shuffled = battle.shuffleIntents[0];
-  const frozen = !!pending || battle.shuffleIntents.length > 0;
+  const frozen = !!pending || battle.shuffleIntents.length > 0 || !!formalUi?.turnReview;
   const opportunities = useMemo(
     () => (formal && !frozen ? currentSkillTargets(game) : undefined),
     [formal, frozen, game],
@@ -248,6 +249,44 @@ export function BattleView({
     Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(skill.id)
       ? skill.back_face_skill
       : null;
+  const cardDetails = skill && (
+    <>
+      {formal && <SkillRequirements skill={skill} />}
+      <HeroSkillCardFace
+        skillId={skill.id}
+        size="md"
+        face={
+          actor?.form === "beast" &&
+          Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(skill.id)
+            ? "back"
+            : "front"
+        }
+      />
+      <SkillCardText
+        name={skillBack?.name ?? skill.name}
+        level={skill.level}
+        lines={
+          skillBack
+            ? skillBack.lines
+            : skill.stats_line
+              ? [skill.stats_line, ...skill.effect_lines]
+              : skill.effect_lines
+        }
+      />
+    </>
+  );
+  const skillCaption =
+    skill && turn?.type === "hero"
+      ? (skillBack?.name ?? skill.name) +
+        " · " +
+        skillActionCost +
+        " 行动 · " +
+        (turn.actions === skillActionCost
+          ? formalUi?.roundOrder
+            ? "用后确认回合"
+            : "用后结束回合"
+          : "用后剩 " + (turn.actions - skillActionCost) + " 行动")
+      : "";
   const printedTargets = skill ? readPrintedTargets(skill) : undefined;
   const maxTargets = printedTargets?.kind === "exact" ? printedTargets.max : 1;
   const multiTarget = maxTargets > 1;
@@ -383,7 +422,7 @@ export function BattleView({
           turn.type === "hero" ||
           (turn.type === "monster" && !!action?.positioned))));
 
-  // 先攻、怪物回合和待选时，将补给与决定并排。只有引擎允许的窗口才能实际使用。
+  // 先攻、怪物回合和待选时可展开库存。只有引擎允许的窗口才能实际使用。
   const checkingSupplies = tabChoice?.game === game && tabChoice.tab === "provisions";
   const expandableStock =
     formal &&
@@ -614,6 +653,18 @@ export function BattleView({
               : "返回地牢地图"}
       </button>
     );
+  const drawAction = turn?.type === "awaitingInitiative" && !frozen && (
+    <button
+      className="draw-initiative"
+      aria-keyshortcuts={shortcuts ? "D" : undefined}
+      title={shortcuts ? "D · 抽取先攻" : undefined}
+      onClick={() => send({ type: "drawInitiative" })}
+    >
+      {formalUi?.roundOrder ? "继续自动顺序" : "抽取先攻"}
+    </button>
+  );
+  const startOption =
+    formal && provisionWindow && pending?.options.find((o) => o.id === "continue");
   const report =
     formal &&
     !finalSequence &&
@@ -621,9 +672,30 @@ export function BattleView({
     finishAction &&
     turn?.type === "finished" &&
     formalUi?.lastBattle;
+  const reviewing = report && !replayBoard ? report : undefined;
+  const lastResult = formal ? battleResultLine(events, actorName, skillName) : undefined;
+  const primary =
+    startOption && pending ? (
+      <button
+        type="button"
+        onClick={() =>
+          send({ type: "resolveChoice", choiceId: pending.id, optionId: startOption.id })
+        }
+      >
+        {playerText(game, humanizeChoiceOptionLabel(startOption.label, startOption.id), actorName)}
+      </button>
+    ) : turn?.type === "monster" && !frozen && actor ? (
+      <MonsterStep actor={actor} battle={battle} action={action} send={send} />
+    ) : (
+      drawAction
+    );
   const freeItems = !estate &&
     (!formal || !finishAction || coreTrinketFreeActions(game).some((a) => !a.problem)) && (
-      <CoreTrinketActions game={game} send={send} />
+      <CoreTrinketActions
+        game={game}
+        send={send}
+        foldUnavailable={expandableStock && !checkingSupplies}
+      />
     );
   const stockControls = showStock && (
     <fieldset data-action-group="provisions" disabled={!canUseProvision}>
@@ -885,157 +957,167 @@ export function BattleView({
         </>
       )}
       <div className="workspace">
-        {report && !replayBoard ? (
-          <BattleAftermath battle={battle} report={report} name={actorName}>
-            {notice}
-            <div ref={setRecapHost} className="recap-host" />
-          </BattleAftermath>
-        ) : (
-          <BattleAreaBoard
-            battle={battle}
-            tileName={displayData.tileName}
-            roomTileId={roomTileId}
-            formal={formal}
-            actorId={actor?.id}
-            actorAreaId={actor?.areaId}
-            pending={pending}
-            input={
-              intent && {
-                ...intent.board,
-                notice,
-                ...(canUseProvision &&
-                  intent.board.threats?.length &&
-                  supplies.some((item) =>
-                    battleProvisionEffects(item).some((e) => e !== "raiseLight"),
-                  ) && {
-                    prepareSupplies: (id: string) => {
-                      setProvisionTargetId(id);
-                      if (effect === "raiseLight") {
-                        const personal = supplies.find((item) =>
-                          battleProvisionEffects(item).some((e) => e !== "raiseLight"),
+        <BattleAreaBoard
+          battle={battle}
+          tileName={displayData.tileName}
+          roomTileId={roomTileId}
+          formal={formal}
+          actorId={actor?.id}
+          actorAreaId={actor?.areaId}
+          pending={pending}
+          input={
+            intent && {
+              ...intent.board,
+              report: reviewing ? (
+                <BattleAftermath battle={battle} report={reviewing} name={actorName} />
+              ) : null,
+              ...(!reviewing &&
+                (events.at(-1)?.type === "commandRefused" || battle.infectedOakDisinfected
+                  ? { alert: notice }
+                  : { notice })),
+              ...(canUseProvision &&
+                intent.board.threats?.length &&
+                supplies.some((item) =>
+                  battleProvisionEffects(item).some((e) => e !== "raiseLight"),
+                ) && {
+                  prepareSupplies: (id: string) => {
+                    setProvisionTargetId(id);
+                    if (effect === "raiseLight") {
+                      const personal = supplies.find((item) =>
+                        battleProvisionEffects(item).some((e) => e !== "raiseLight"),
+                      );
+                      if (personal) setProvisionId(personal.face);
+                    }
+                    setTab({ game, tab: "provisions" });
+                  },
+                }),
+              context:
+                pending && battle.pending?.type === "monsterMove" ? (
+                  <MonsterDestinations game={game} choice={pending} name={actorName} />
+                ) : pending && battle.pending?.type === "monsterDisplace" ? (
+                  <div className="move-readout">
+                    <strong>选择挤出对象和落点</strong>
+                    <p>{step.hint}</p>
+                  </div>
+                ) : pending && trinketPreview ? (
+                  <section className="move-readout" aria-label="饰品结算预览">
+                    <DefenceForecast game={game} choice={pending} name={actorName} />
+                    {formal &&
+                      game.trinketChoice?.command.type === "moveHero" &&
+                      !game.trinketChoice.command.path.length && (
+                        <p>本次原地结束移动，增加速度也不会改变落点。仍可选择翻面。</p>
+                      )}
+                    {comparisons
+                      .filter((c) => !folded.includes(c.id))
+                      .map((c) => {
+                        const line = (rows: typeof c.before) =>
+                          rows
+                            .map(
+                              (r) =>
+                                actorName(r.targetId) +
+                                " " +
+                                (r.outcome === "crit"
+                                  ? "暴击"
+                                  : r.outcome === "miss"
+                                    ? "落空"
+                                    : "命中") +
+                                (r.damageDealt ?? r.printedAmount ?? ""),
+                            )
+                            .join("、");
+                        const old = line(c.before),
+                          next = line(c.after);
+                        return (
+                          <p key={c.id}>
+                            当前 {old} · {battle.trinkets?.cards.find((t) => t.id === c.id)?.name}{" "}
+                            {old === next ? "本次命中和数值不变" : "改为 " + next}
+                            {c.penalty !== undefined &&
+                              c.penalty < 0 &&
+                              " · 翻面后可选精准 " + c.penalty}
+                          </p>
                         );
-                        if (personal) setProvisionId(personal.face);
-                      }
-                      setTab({ game, tab: "provisions" });
-                    },
-                  }),
-                context:
-                  pending && battle.pending?.type === "monsterMove" ? (
-                    <MonsterDestinations game={game} choice={pending} name={actorName} />
-                  ) : pending && battle.pending?.type === "monsterDisplace" ? (
+                      })}
+                    <p>{step.hint}</p>
+                  </section>
+                ) : !pending && turn?.type === "hero" ? (
+                  tab === "move" ? (
                     <div className="move-readout">
-                      <strong>选择挤出对象和落点</strong>
-                      <p>{step.hint}</p>
+                      <strong>移动路线 · {intent.board.path.join(" → ")}</strong>
+                      {intent.warnings?.map((line, i) => (
+                        <p key={i} className="caution">
+                          {line}
+                        </p>
+                      ))}
+                      {intent?.projected && (
+                        <div className="move-skill-preview">
+                          {intent.projected.length ? (
+                            <>
+                              落点 {endpoint} · 剩余 {turn.actions - 1} 行动
+                              {intent.projected.map(({ skillId, targetIds }) => {
+                                const s = actorSkills.find((skill) => skill.id === skillId);
+                                if (!s) return null;
+                                const back =
+                                  actor?.form === "beast" &&
+                                  Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(s.id);
+                                const name = back ? (s.back_face_skill?.name ?? s.name) : s.name;
+                                return (
+                                  <span key={s.id}>
+                                    <SkillEmblem id={s.id} back={back} />
+                                    {name}
+                                    <b>
+                                      →{" "}
+                                      {targetIds
+                                        .map((id) => (id === actor?.id ? "自身" : actorName(id)))
+                                        .join("、")}
+                                    </b>
+                                  </span>
+                                );
+                              })}
+                            </>
+                          ) : (
+                            "落点暂无技能可选中角色"
+                          )}
+                          <small>按当前姿态预估，未计入场效果与挤出</small>
+                        </div>
+                      )}
                     </div>
-                  ) : pending && trinketPreview ? (
-                    <section className="move-readout" aria-label="饰品结算预览">
-                      <DefenceForecast game={game} choice={pending} name={actorName} />
-                      {formal &&
-                        game.trinketChoice?.command.type === "moveHero" &&
-                        !game.trinketChoice.command.path.length && (
-                          <p>本次原地结束移动，增加速度也不会改变落点。仍可选择翻面。</p>
-                        )}
-                      {comparisons
-                        .filter((c) => !folded.includes(c.id))
-                        .map((c) => {
-                          const line = (rows: typeof c.before) =>
-                            rows
-                              .map(
-                                (r) =>
-                                  actorName(r.targetId) +
-                                  " " +
-                                  (r.outcome === "crit"
-                                    ? "暴击"
-                                    : r.outcome === "miss"
-                                      ? "落空"
-                                      : "命中") +
-                                  (r.damageDealt ?? r.printedAmount ?? ""),
-                              )
-                              .join("、");
-                          const old = line(c.before),
-                            next = line(c.after);
-                          return (
-                            <p key={c.id}>
-                              当前 {old} · {battle.trinkets?.cards.find((t) => t.id === c.id)?.name}{" "}
-                              {old === next ? "本次命中和数值不变" : "改为 " + next}
-                              {c.penalty !== undefined &&
-                                c.penalty < 0 &&
-                                " · 翻面后可选精准 " + c.penalty}
-                            </p>
-                          );
-                        })}
-                      <p>{step.hint}</p>
+                  ) : tab === "stance" ? (
+                    <StanceComparison battle={battle} name={actorName} skillName={skillName} />
+                  ) : tab === "loot" ? (
+                    <section className="chest-readout" aria-label="宝箱位置">
+                      <strong>战利品 · 剩余 {battle.loot?.placed.length ?? 0} 个宝箱</strong>
+                      {battle.loot?.placed.map((t, i) => (
+                        <p key={i}>
+                          区域 {t.areaId} ·{" "}
+                          {t.areaId === actor?.areaId ? "在当前区域" : "需移至同区"}
+                        </p>
+                      ))}
                     </section>
-                  ) : !pending && turn?.type === "hero" ? (
-                    tab === "move" ? (
-                      <div className="move-readout">
-                        <strong>移动路线 · {intent.board.path.join(" → ")}</strong>
-                        {intent.warnings?.map((line, i) => (
-                          <p key={i} className="caution">
-                            {line}
-                          </p>
-                        ))}
-                        {intent?.projected && (
-                          <div className="move-skill-preview">
-                            {intent.projected.length ? (
-                              <>
-                                落点 {endpoint} · 剩余 {turn.actions - 1} 行动
-                                {intent.projected.map(({ skillId, targetIds }) => {
-                                  const s = actorSkills.find((skill) => skill.id === skillId);
-                                  if (!s) return null;
-                                  const back =
-                                    actor?.form === "beast" &&
-                                    Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(
-                                      s.id,
-                                    );
-                                  const name = back ? (s.back_face_skill?.name ?? s.name) : s.name;
-                                  return (
-                                    <span key={s.id}>
-                                      <SkillEmblem id={s.id} back={back} />
-                                      {name}
-                                      <b>
-                                        →{" "}
-                                        {targetIds
-                                          .map((id) => (id === actor?.id ? "自身" : actorName(id)))
-                                          .join("、")}
-                                      </b>
-                                    </span>
-                                  );
-                                })}
-                              </>
-                            ) : (
-                              "落点暂无技能可选中角色"
-                            )}
-                            <small>按当前姿态预估，未计入场效果与挤出</small>
-                          </div>
-                        )}
-                      </div>
-                    ) : tab === "stance" ? (
-                      <StanceComparison battle={battle} name={actorName} skillName={skillName} />
-                    ) : tab === "loot" ? (
-                      <section className="chest-readout" aria-label="宝箱位置">
-                        <strong>战利品 · 剩余 {battle.loot?.placed.length ?? 0} 个宝箱</strong>
-                        {battle.loot?.placed.map((t, i) => (
-                          <p key={i}>
-                            区域 {t.areaId} ·{" "}
-                            {t.areaId === actor?.areaId ? "在当前区域" : "需移至同区"}
-                          </p>
-                        ))}
-                      </section>
-                    ) : null
-                  ) : null,
-                changes,
-                result: battleResultLine(events, actorName, skillName),
-              }
+                  ) : null
+                ) : null,
+              changes,
+              result: reviewing ? "" : (lastResult ?? ""),
             }
-            pendingArea={!!pendingArea}
-            collectorLootPending={collectorLootPending}
-            entityName={entityName}
-            onSelectEntity={formalUi?.selectBattleEntity}
-          />
-        )}
+          }
+          pendingArea={!!pendingArea}
+          collectorLootPending={collectorLootPending}
+          entityName={entityName}
+          onSelectEntity={formalUi?.selectBattleEntity}
+        />
         <BattleActionsSurface
-          recapHost={report && !replayBoard ? recapHost : null}
+          primary={primary}
+          skillDetails={
+            formal &&
+            heroTurn &&
+            tab === "skills" &&
+            skill && (
+              <>
+                <h3>{skillCaption}</h3>
+                {!skillBack && <p>{skillPreview(skill)}</p>}
+                {cardDetails}
+              </>
+            )
+          }
+          level={actor?.heroLevel ?? actor?.level ?? stat?.level}
           formal={formal}
           tab={tab}
           onTab={changeTab}
@@ -1050,8 +1132,13 @@ export function BattleView({
                         stockControls
                       ) : (
                         <div className="battle-stock-brief">
-                          <strong>{canUseProvision ? "可先用补给" : "队伍补给"}</strong>
-                          <span>{canUseProvision ? "不消耗行动" : "此时仅可查看"}</span>
+                          {!provisionWindow && (
+                            <span>
+                              {canUseProvision
+                                ? "可先用补给 · 不消耗行动"
+                                : "队伍补给 · 此时仅可查看"}
+                            </span>
+                          )}
                           <div>
                             {groups
                               .filter((g) => g.items.length)
@@ -1091,12 +1178,25 @@ export function BattleView({
                 : "准备替补"
               : nextForm
                 ? "形态交接"
-                : actor?.hero
-                  ? turnText.replace(actor.hero, heroName(actor.hero))
-                  : turnText
+                : provisionWindow && actor
+                  ? "回合开始 · " + actorName(actor.id)
+                  : actor?.hero
+                    ? turnText.replace(actor.hero, heroName(actor.hero))
+                    : turnText
           }
         >
           <h2>行动面板</h2>
+          {reviewing && (
+            <>
+              {notice}
+              {lastResult && (
+                <p className="battle-outcome" aria-label="上一步结算" aria-live="polite">
+                  {lastResult}
+                  <PartyImpact changes={changes} battle={battle} name={entityName} />
+                </p>
+              )}
+            </>
+          )}
           {report ? (
             <div className="review-actions">
               {finishAction}
@@ -1252,7 +1352,11 @@ export function BattleView({
           {!expandableStock && stockControls}
           {!expandableStock && freeItems}
           {!turn && (
-            <button disabled={frozen} onClick={() => send(startBattleCommand)}>
+            <button
+              className={formal ? "start-encounter" : undefined}
+              disabled={frozen}
+              onClick={() => send(startBattleCommand)}
+            >
               开始战斗
             </button>
           )}
@@ -1290,6 +1394,7 @@ export function BattleView({
           {formal && turn?.type === "awaitingInitiative" && (
             <div className="initiative-draw-info">
               <InitiativeDeck
+                candidatesOnly
                 encounter={battle.encounter}
                 candidates={Object.fromEntries(
                   (["hero", "monster"] as const).flatMap((side) => {
@@ -1301,16 +1406,7 @@ export function BattleView({
               />
             </div>
           )}
-          {turn?.type === "awaitingInitiative" && !frozen && (
-            <button
-              className="draw-initiative"
-              aria-keyshortcuts={shortcuts ? "D" : undefined}
-              title={shortcuts ? "D · 抽取先攻" : undefined}
-              onClick={() => send({ type: "drawInitiative" })}
-            >
-              抽取先攻
-            </button>
-          )}
+          {!formal && drawAction}
           {formal &&
             quickBattle &&
             turn?.type === "awaitingInitiative" &&
@@ -1328,8 +1424,12 @@ export function BattleView({
             <EstateDecision key={estate.id} game={game} dispatch={dispatch} />
           ) : (
             pending && (
-              <fieldset className="choice" key={pending.id}>
-                <legend>
+              <fieldset
+                className="choice"
+                data-opening={!!startOption || undefined}
+                key={pending.id}
+              >
+                <legend className={startOption ? "sr-only" : undefined}>
                   待选决策 ·{" "}
                   {pending.actorId
                     ? actorName(pending.actorId)
@@ -1356,11 +1456,11 @@ export function BattleView({
                     battle.pending?.type !== "monsterMove" &&
                     battle.pending?.type !== "monsterDisplace")) && (
                   <p className="muted">
-                    {formal &&
-                      provisionWindow &&
-                      actor &&
-                      "全队决定补给，随后由" + actorName(actor.id) + "行动。"}
-                    {formal && provisionWindow ? "可先用补给，再结算回合开始效果。" : step.hint}
+                    {formal && provisionWindow
+                      ? supplies.some((item) => battleProvisionEffects(item).length)
+                        ? "结算前可使用补给，不消耗行动。"
+                        : step.hint
+                      : step.hint}
                   </p>
                 )}
                 {formal &&
@@ -1400,6 +1500,7 @@ export function BattleView({
                   />
                 ) : (
                   pending.options.map((option) => {
+                    if (option === startOption) return null;
                     const charm = charmPreview(battle, option.id, option.label);
                     const optional =
                       game.trinketChoice &&
@@ -1521,7 +1622,8 @@ export function BattleView({
                       onClick={() => send({ type: "moveHero", actorId: actor!.id, path })}
                     >
                       {formal && turn.actions === 1
-                        ? (path.length ? "移至 " + path.at(-1) : "原地移动") + " 并结束回合"
+                        ? (path.length ? "移至 " + path.at(-1) : "原地移动") +
+                          (formalUi?.roundOrder ? " · 最后行动" : " 并结束回合")
                         : path.length
                           ? "确认移动"
                           : "原地移动（花1行动）"}
@@ -1543,7 +1645,9 @@ export function BattleView({
                         (move?.mustMove
                           ? "落点已满，下一行动必须离开"
                           : turn.actions === 1
-                            ? "移动后结束回合，留意落点效果"
+                            ? formalUi?.roundOrder
+                              ? "移动后核对预演，再结束回合"
+                              : "移动后结束回合，留意落点效果"
                             : "移动不改变姿态")}
                     </p>
                   </div>
@@ -1671,9 +1775,19 @@ export function BattleView({
                     }}
                   />
                 ) : formal && !skill ? (
-                  <p>
-                    {skillId === null ? "点选手牌查看可用目标和消耗" : "本回合没有未使用的技能"}
-                  </p>
+                  <>
+                    <p className="hand-prompt">
+                      {skillId === null ? "点选手牌查看可用目标和消耗" : "本回合没有未使用的技能"}
+                    </p>
+                    <div className="cast-controls">
+                      <button type="button" disabled>
+                        取消技能 Esc
+                      </button>
+                      <button type="button" disabled>
+                        请先选择技能
+                      </button>
+                    </div>
+                  </>
                 ) : (
                   formal &&
                   targeting &&
@@ -1687,14 +1801,9 @@ export function BattleView({
                       name={actorName}
                       send={send}
                       cancel={cancel}
-                      caption={
-                        `${skillBack?.name ?? skill.name} · 1 行动 · ${turn.actions === 1 ? "用后结束回合" : "用后剩 " + (turn.actions - 1) + " 行动"}` +
-                        (intent?.board.forecast?.length
-                          ? ""
-                          : skillBack
-                            ? " · 详见背面效果"
-                            : " · 卡面 " + skillPreview(skill))
-                      }
+                      caption={skillCaption}
+                      skill={skill}
+                      back={!!skillBack}
                       alternative={
                         alternative && (
                           <button
@@ -1859,35 +1968,10 @@ export function BattleView({
                   </>
                 )}
               </fieldset>
-              {skill && (
-                <details
-                  open={!formal}
-                  data-action-group="skills"
-                  className="tt-battle-skill-detail"
-                >
-                  <summary hidden={!formal}>技能详情 · {skillBack?.name ?? skill.name}</summary>
-                  {formal && <SkillRequirements skill={skill} />}
-                  <HeroSkillCardFace
-                    skillId={skill.id}
-                    size="md"
-                    face={
-                      actor?.form === "beast" &&
-                      Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(skill.id)
-                        ? "back"
-                        : "front"
-                    }
-                  />
-                  <SkillCardText
-                    name={skillBack?.name ?? skill.name}
-                    level={skill.level}
-                    lines={
-                      skillBack
-                        ? skillBack.lines
-                        : skill.stats_line
-                          ? [skill.stats_line, ...skill.effect_lines]
-                          : skill.effect_lines
-                    }
-                  />
+              {!formal && skill && (
+                <details open data-action-group="skills" className="tt-battle-skill-detail">
+                  <summary hidden>技能详情 · {skillBack?.name ?? skill.name}</summary>
+                  {cardDetails}
                 </details>
               )}
             </>
@@ -1911,6 +1995,7 @@ export function BattleView({
               action={action}
               frozen={frozen}
               monsterCard={monsterCard}
+              planVisible={!!intent?.board.plan}
               intended={intent?.board.threats?.map((t) => t.id)}
               monsterSkill={monsterSkill}
               entityName={actorName}

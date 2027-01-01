@@ -131,12 +131,17 @@ export function TabletopTopBar({
           <details key={phase} className="tt-top__goal" ref={goal}>
             <summary data-testid="tabletop-flow-step" title={stepText}>
               {handoff && (
-                <span className="handoff" aria-live="polite" data-testid="player-handoff">
-                  {handoff}{" "}
+                <span
+                  className="handoff"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  data-testid="player-handoff"
+                >
+                  <span key={handoff}>{handoff}</span>{" "}
                 </span>
               )}
               <span className="phase-name">{flowPhaseLabel(phase)}</span>
-              <span className="phase-context">
+              <span className="phase-context" key={contextLine}>
                 {contextLine.replace(flowPhaseLabel(phase) + " · ", "")}
               </span>
             </summary>

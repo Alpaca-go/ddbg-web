@@ -192,6 +192,9 @@ function OverviewBody({
   const shortcuts = useBattleShortcuts();
   const table = usePlayers((s) => s.table);
   const autoDraw = useDungeonStore((s) => s.autoDraw);
+  const roundOrder = useDungeonStore((s) => s.roundOrder);
+  const planning = useDungeonStore((s) => !!s.plan);
+  const setRoundOrder = useDungeonStore((s) => s.setRoundOrder);
   const quickBattle = useDungeonStore((s) => s.quickBattle);
   const d = game.dungeon!;
   const meta = adaptQuestMetaFromGame(game);
@@ -327,6 +330,25 @@ function OverviewBody({
         <label className="shortcut-check">
           <input
             type="checkbox"
+            checked={roundOrder}
+            aria-label="自动顺序与回合确认"
+            disabled={planning}
+            onChange={(e) => setRoundOrder(e.currentTarget.checked)}
+          />
+          自动顺序与回合确认
+          <span>
+            {planning
+              ? "正在预演。请先结束回合或撤销全部步骤。存档仅含已提交进度。"
+              : roundOrder
+                ? "每轮公开阵营顺序，自动翻牌后可用补给。英雄行动可逐步撤销，结束回合后提交。"
+                : "桌游模式 · 手动抽牌，操作立即生效。开启后若正等待抽牌，会立即翻牌。"}
+          </span>
+        </label>
+      )}
+      {!d.campaignVictory && !d.campaignFailure && (
+        <label className="shortcut-check">
+          <input
+            type="checkbox"
             checked={quickBattle}
             onChange={(e) =>
               useDungeonStore.setState({ quickBattle: e.currentTarget.checked, quickSummary: "" })
@@ -335,9 +357,11 @@ function OverviewBody({
           快速战斗{" "}
           <span>
             仅本页 · 遇到待选决定暂停。
-            {quickBattle && autoDraw
-              ? "无可用补给、主动饰品和死门风险时，完成行动可续抽一张先攻。"
-              : "下一张先攻由你抽取。"}
+            {roundOrder
+              ? "自动先攻独立于快速战斗。"
+              : quickBattle && autoDraw
+                ? "无可用补给、主动饰品和死门风险时，完成行动可续抽一张先攻。"
+                : "下一张先攻由你抽取。"}
           </span>
         </label>
       )}

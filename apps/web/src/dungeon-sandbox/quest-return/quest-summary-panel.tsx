@@ -2,8 +2,9 @@ import { CoreTrinketActions } from "../../shared/core-trinket-actions";
 import { questObjectiveProgressLine } from "../../shared/quest-objective-line";
 import { ReturnRisk } from "../../shared/condition-advice";
 import { byStance } from "../../shared/party-order";
-import { AidIcon } from "../../card-art/player-aid-icon";
-import { provisionGroups } from "../../shared/provision-groups";
+import { ReturnParty } from "./return-party";
+import "./quest-return.css";
+import { provisionGroups, supplyUses } from "../../shared/provision-groups";
 import { questSettlementLine } from "../../shared/quest-objective-line";
 import { ProvisionIcon } from "../../card-art/provision-icon";
 import { heroName, partyName } from "../../shared/hero-name";
@@ -65,10 +66,13 @@ export function QuestSummaryPanel({
   const quest = readBasicQuest(d.questDistribution);
   const advanceRequired = requiresRuinsActAdvance(d);
   const readiness = advanceRequired ? readRuinsActTransitionReadiness(game) : null;
+  const canAdvance = !pendingChoice && readiness?.kind === "ready";
   if (!(d.phase === "exited" || d.hamletReturn)) return null;
   const fallen = d.heroes.filter((h) => h.dead),
     hurt = d.heroes.filter((h) => !h.dead && h.wounds),
     sick = d.heroes.filter((h) => !h.dead && h.diseaseId);
+  const summary = d.questSummary;
+  const met = summary && "objectiveMet" in summary ? summary.objectiveMet : undefined;
   const provisions = d.explorationSetup?.provisions.length ?? 0;
   const stock = provisionGroups(d.explorationSetup?.provisions ?? []);
   const finalStock =
@@ -97,7 +101,8 @@ export function QuestSummaryPanel({
         <div data-testid="ruins-act-advance">
           <p>进入第 {(d.campaignLevel ?? 1) + 1} 幕 · 战役等级提高，英雄仍需在公会单独升级。</p>
           <button
-            disabled={!!pendingChoice || readiness?.kind !== "ready"}
+            data-intent={canAdvance ? "primary" : undefined}
+            disabled={!canAdvance}
             onClick={() => dispatch(advanceActCommand(d))}
           >
             推进战役至{(d.campaignLevel ?? 1) + 1}级
@@ -107,6 +112,7 @@ export function QuestSummaryPanel({
       )}
       {!advanceRequired && (
         <button
+          data-intent="primary"
           onClick={() =>
             dispatch({ type: d.darkest ? "beginFinalPreparation" : "drawHamletEvent" })
           }
@@ -116,6 +122,25 @@ export function QuestSummaryPanel({
       )}
     </section>
   );
+  const supplies = provisions > 0 && (
+    <p className="return-supplies">
+      <span data-testid="dungeon-provision-count">剩余补给 {provisions}/16</span>
+      {stock.groups
+        .filter((g) => g.items.length)
+        .map((g) => (
+          <span key={g.face} title={supplyUses[g.face]}>
+            <ProvisionIcon face={g.face} />
+            {g.face === "tool" ? "工具" : g.label} {g.items.length}
+          </span>
+        ))}
+      {stock.reserved > 0 && (
+        <span>
+          <ProvisionIcon face="potion" />
+          任务药水 {stock.reserved}
+        </span>
+      )}
+    </p>
+  );
   const exchange = d.hamletReturn?.phase === "provisions" && (
     <section
       className="return-exchange"
@@ -123,27 +148,44 @@ export function QuestSummaryPanel({
       tabIndex={-1}
       aria-label="回村补给与兑换"
     >
-      {returnSupplies && provisions > 0 && (
-        <details className="return-use">
-          <summary>先使用补给</summary>
-          {returnSupplies}
-        </details>
+      {(formal || provisions > 0) && (
+        <div className="return-stock">
+          {supplies}
+          {provisions > 0 && returnSupplies && (
+            <details className="return-use">
+              <summary>先使用补给</summary>
+              {returnSupplies}
+            </details>
+          )}
+          {formal && <ReturnParty game={game} />}
+        </div>
       )}
       <div className="return-price">
-        {" "}
+        {!provisions && <h4>结算经验</h4>}
         {provisions > 0 && d.hamletReturn?.phase === "provisions" && (
-          <p>
-            <b>若现在兑换</b> 补给 {provisions} → 0<br />
-            共享金币 {d.gold} → {d.gold + provisions}
-            （+{provisions}）
-          </p>
+          <>
+            <h4>若现在兑换</h4>
+            <dl className="exchange-preview">
+              <div>
+                <dt>补给</dt>
+                <dd>{provisions} → 0</dd>
+              </div>
+              <div>
+                <dt>共享金币</dt>
+                <dd>
+                  {d.gold} → <strong>{d.gold + provisions}</strong>（+{provisions}）
+                </dd>
+              </div>
+            </dl>
+          </>
         )}
         <p>
           {provisions
-            ? "每剩 1 份补给兑换 1 金，完成回村后发放经验。"
+            ? "每剩 1 份补给兑换 1 金。确认后补给清空，完成回村后发放经验。"
             : "没有剩余补给，完成回村后发放经验。"}
         </p>
         <button
+          data-intent="primary"
           disabled={!!pendingChoice}
           onClick={() => dispatch({ type: "finishReturnToHamlet" })}
         >
@@ -245,19 +287,61 @@ export function QuestSummaryPanel({
       )}
       {formal && !d.hamlet && (
         <section className="return-inventory">
-          <h3>
-            {quest?.name ?? "本次出征"} · {d.position} 返程
-          </h3>
+          <div className="return-title">
+            <h3>
+              {quest?.name ?? summary?.name ?? "本次出征"} · {d.position} 返程
+            </h3>
+            <span data-met={met}>
+              {met !== undefined
+                ? met
+                  ? "目标达成"
+                  : "目标未达"
+                : d.hamletReturn?.phase === "complete"
+                  ? "回村完成"
+                  : summary
+                    ? "任务已结算"
+                    : "待核对收益"}
+            </span>
+          </div>
           <aside className="return-tally" aria-label="出征收支">
             <ReturnRisk game={game} />
-            <p>
-              <b>当前队伍</b>{" "}
-              {!d.questSummary && <>清理 {d.rooms.filter((r) => r.cleared).length} 间 · </>}受伤{" "}
-              {hurt.length} 人 · 患病 {sick.length} 人 ·{" "}
-              {fallen.length
-                ? "阵亡 " + fallen.map((h) => partyName(game, h.id)).join("、")
-                : "在队 " + d.heroes.length + " 人"}
-            </p>
+            <dl className="return-figures" aria-label="当前队伍与经验">
+              {!d.questSummary && (
+                <div>
+                  <dt>清理</dt>
+                  <dd>{d.rooms.filter((r) => r.cleared).length} 间</dd>
+                </div>
+              )}
+              <div>
+                <dt>在队</dt>
+                <dd>{d.heroes.length - fallen.length} 人</dd>
+              </div>
+              <div>
+                <dt>受伤</dt>
+                <dd>{hurt.length} 人</dd>
+              </div>
+              <div>
+                <dt>患病</dt>
+                <dd>{sick.length} 人</dd>
+              </div>
+              {d.questSummary && (
+                <>
+                  <div className="return-reward" data-earned={d.questSummary.xpPerHero > 0}>
+                    <dt>每人{d.questSummary.awarded ? "已得经验" : "待发经验"}</dt>
+                    <dd>+{d.questSummary.xpPerHero} XP</dd>
+                  </div>
+                  <div className="return-reward" data-earned={d.questSummary.stagecoachXp > 0}>
+                    <dt>驿站经验</dt>
+                    <dd>+{d.questSummary.stagecoachXp} XP</dd>
+                  </div>
+                </>
+              )}
+            </dl>
+            {fallen.length > 0 && (
+              <p className="estate-risk">
+                阵亡 {fallen.map((h) => partyName(game, h.id)).join("、")}
+              </p>
+            )}
             {!!d.fallenHeroes?.some((f) => !f.revived) && (
               <p>
                 <b>战役阵亡记录</b>{" "}
@@ -275,74 +359,14 @@ export function QuestSummaryPanel({
             {!d.questSummary && quest && <p>{questObjectiveProgressLine(game)}</p>}
             {d.questSummary && (
               <p>
-                <b>{d.questSummary.awarded ? "已得经验" : "待发经验"}</b> 每人 +
-                {d.questSummary.xpPerHero} XP · 驿站 +{d.questSummary.stagecoachXp} XP ·{" "}
-                {questSettlementLine(d, quest?.xpKind)}
+                <b>任务结算</b> · {questSettlementLine(d, quest?.xpKind)}
               </p>
             )}
           </aside>
-          {provisions > 0 && (
-            <p className="return-supplies">
-              <span data-testid="dungeon-provision-count">剩余补给 {provisions}/16</span>
-              {stock.groups
-                .filter((g) => g.items.length)
-                .map((g) => (
-                  <span key={g.face}>
-                    <ProvisionIcon face={g.face} />
-                    {g.face === "tool" ? "工具" : g.label} {g.items.length}
-                  </span>
-                ))}
-              {stock.reserved > 0 && (
-                <span>
-                  <ProvisionIcon face="potion" />
-                  任务药水 {stock.reserved}
-                </span>
-              )}
-            </p>
-          )}
+          {!exchange && supplies}
           {exchange}
           {arrival}
-          <details
-            key={d.hamletReturn?.phase ?? "before-return"}
-            className="return-heroes"
-            open={fallen.length > 0 || d.hamletReturn?.phase === "awaitingReplacement"}
-          >
-            <summary>英雄伤情、意志与饰品</summary>
-            <div>
-              {byStance(d.heroes).map((h) => {
-                const items = d.trinkets?.held
-                  .filter((t) => t.heroId === h.id)
-                  .map((t) => d.trinkets?.cards.find((c) => c.id === t.cardId)?.name)
-                  .filter(Boolean);
-
-                return (
-                  <article key={h.id}>
-                    <strong>
-                      {partyName(game, h.id)}{" "}
-                      {h.deathReason === "madness"
-                        ? "· 第四张负面怪癖，发疯阵亡"
-                        : h.dead
-                          ? "· 阵亡"
-                          : ""}
-                    </strong>
-                    <p>
-                      生命{" "}
-                      {h.life === undefined
-                        ? "—"
-                        : Math.max(0, h.life - (h.wounds ?? 0)) + "/" + h.life}{" "}
-                      · <AidIcon kind="wound" /> 伤口 {h.wounds ?? 0}
-                    </p>
-                    <p>
-                      <AidIcon kind="stress" /> 压力 {h.stress}/10{" "}
-                      {d.resolveCards.find((c) => c.id === h.resolveCardId)?.name}
-                    </p>
-                    {h.diseaseId && <p>患病 · 可在村庄查看疗养院</p>}
-                    {!!items?.length && <p>饰品 · {items.join("、")}</p>}
-                  </article>
-                );
-              })}
-            </div>
-          </details>
+          {!exchange && <ReturnParty game={game} />}
           {!d.questSummary && (
             <p>核对收益后，若无其他选择，将直接进入补给兑换预览。确认兑换后发放经验。</p>
           )}
@@ -374,6 +398,7 @@ export function QuestSummaryPanel({
             </p>
           ) : (
             <button
+              data-intent="primary"
               disabled={!!pendingChoice}
               onClick={() =>
                 dispatch({ type: "summarizeDungeonQuest" }, formal ? "returnIfReady" : undefined)
@@ -385,6 +410,7 @@ export function QuestSummaryPanel({
           {d.questSummary && !d.hamletReturn && (
             <button
               disabled={!!pendingChoice}
+              data-intent="primary"
               onClick={() => dispatch({ type: "beginReturnToHamlet" })}
             >
               开始回村结算

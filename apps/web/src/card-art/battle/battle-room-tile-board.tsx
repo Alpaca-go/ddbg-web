@@ -41,51 +41,71 @@ export function BattleRoomTileBoard({
     </button>
   );
 
+  const face = (
+    <div
+      className="battle-room-tile-board__face"
+      aria-hidden={!canZoom && !overlay}
+      onLoadCapture={(event) => {
+        const image = event.target;
+        if (
+          overlay &&
+          image instanceof HTMLImageElement &&
+          image.classList.contains("battle-room-tile-board__img") &&
+          image.naturalHeight
+        ) {
+          event.currentTarget.style.setProperty(
+            "--tile-ratio",
+            String(image.naturalWidth / image.naturalHeight),
+          );
+        }
+      }}
+    >
+      {faceUrl && faceUrl !== loaded && faceUrl !== missingUrl && (
+        <span className="battle-loading">正在载入房间图 · {tileLabel}</span>
+      )}
+      <TabletopRasterImage
+        onReady={() => setLoaded(faceUrl)}
+        key={faceUrl}
+        onLoadError={() => setMissingUrl(faceUrl)}
+        {...(faceUrl ? { src: faceUrl } : {})}
+        label={tileLabel}
+        placeholderLabel="无房间板块图"
+        assetType="room_tile"
+        className="battle-room-tile-board__img"
+        testId="battle-room-tile-face"
+      />
+      {!expanded && overlay}
+      {canZoom && (
+        <>
+          {!header && zoomButton}
+          <dialog
+            ref={zoom}
+            onClose={() => setExpanded(false)}
+            className="battle-tile-dialog"
+            aria-label={`房间板块 ${tileLabel}`}
+            onClick={(e) => {
+              if (e.target === e.currentTarget) zoom.current?.close();
+            }}
+          >
+            <header>
+              <h2>{tileLabel}</h2>
+              <button type="button" onClick={() => zoom.current?.close()}>
+                关闭
+              </button>
+            </header>
+            <div className="expanded-tile">
+              <img src={faceUrl} alt={tileLabel} />
+              {expanded && overlay}
+            </div>
+            {expanded && zoomDetails}
+          </dialog>
+        </>
+      )}
+    </div>
+  );
   return (
     <div className="battle-room-tile-board" data-testid="battle-room-tile-board">
-      <div className="battle-room-tile-board__face" aria-hidden={!canZoom && !overlay}>
-        {faceUrl && faceUrl !== loaded && faceUrl !== missingUrl && (
-          <span className="battle-loading">正在载入房间图 · {tileLabel}</span>
-        )}
-        <TabletopRasterImage
-          onReady={() => setLoaded(faceUrl)}
-          key={faceUrl}
-          onLoadError={() => setMissingUrl(faceUrl)}
-          {...(faceUrl ? { src: faceUrl } : {})}
-          label={tileLabel}
-          placeholderLabel="无房间板块图"
-          assetType="room_tile"
-          className="battle-room-tile-board__img"
-          testId="battle-room-tile-face"
-        />
-        {!expanded && overlay}
-        {canZoom && (
-          <>
-            {!header && zoomButton}
-            <dialog
-              ref={zoom}
-              onClose={() => setExpanded(false)}
-              className="battle-tile-dialog"
-              aria-label={`房间板块 ${tileLabel}`}
-              onClick={(e) => {
-                if (e.target === e.currentTarget) zoom.current?.close();
-              }}
-            >
-              <header>
-                <h2>{tileLabel}</h2>
-                <button type="button" onClick={() => zoom.current?.close()}>
-                  关闭
-                </button>
-              </header>
-              <div className="expanded-tile">
-                <img src={faceUrl} alt={tileLabel} />
-                {expanded && overlay}
-              </div>
-              {expanded && zoomDetails}
-            </dialog>
-          </>
-        )}
-      </div>
+      {overlay ? <div className="battle-map-viewport">{face}</div> : face}
       <div className="area-grid battle-room-tile-board__grid">
         {header && (
           <header>

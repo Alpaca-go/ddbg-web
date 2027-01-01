@@ -8,12 +8,27 @@ import { setup } from "./fixture-setup";
 import type { Fixture } from "./fixture-types";
 
 import { campaignAction } from "./campaign-action";
+import {
+  canAdvanceOrder,
+  commitPlannedTurn,
+  planAction,
+  readRoundOrder,
+  rememberRoundOrder,
+  undoPlannedAction,
+  type TurnPlan,
+} from "./round-plan";
 import type { DungeonDispatch } from "./view-props";
 
 export const useDungeonStore = create<{
   session: number;
   fileMenuOpen: boolean;
   quickBattle: boolean;
+  roundOrder: boolean;
+  setRoundOrder: (enabled: boolean) => void;
+  plan: TurnPlan | null;
+  planError: string;
+  undoAction: () => void;
+  commitTurn: () => void;
   autoDraw: boolean;
   safeStart: boolean;
   quickSummary: string;
@@ -47,6 +62,21 @@ export const useDungeonStore = create<{
   session: 0,
   fileMenuOpen: false,
   quickBattle: false,
+  roundOrder: readRoundOrder(),
+  plan: null,
+  planError: "",
+  setRoundOrder: (enabled) =>
+    set((s) => {
+      if (s.plan || s.roundOrder === enabled) return s;
+      rememberRoundOrder(enabled);
+      const first =
+        enabled && s.questStart && canAdvanceOrder(s.game)
+          ? campaignAction(s, { type: "drawInitiative" }, false)
+          : {};
+      return { ...first, roundOrder: enabled, planError: "" };
+    }),
+  undoAction: () => set(undoPlannedAction),
+  commitTurn: () => set(commitPlannedTurn),
   autoDraw: false,
   safeStart: false,
   quickSummary: "",
@@ -60,9 +90,15 @@ export const useDungeonStore = create<{
   questStart: null,
   revealedInitiative: [],
   dispatch: (command, follow) =>
-    set((s) => campaignAction(s, command, !!s.questStart && s.quickBattle, follow)),
+    set((s) =>
+      s.questStart && s.roundOrder
+        ? planAction(s, command, s.quickBattle, follow)
+        : campaignAction(s, command, !!s.questStart && s.quickBattle, follow),
+    ),
   beginTask: (game, questStart) =>
     set((s) => ({
+      plan: null,
+      planError: "",
       journal: { quests: [] },
       session: s.session + 1,
       autoDraw: false,
@@ -86,6 +122,8 @@ export const useDungeonStore = create<{
     })),
   restoreTask: (loaded, source, origin) =>
     set((s) => ({
+      plan: null,
+      planError: "",
       session: s.session + 1,
       autoDraw: false,
       safeStart: false,
@@ -109,6 +147,8 @@ export const useDungeonStore = create<{
     })),
   reset: (mode) =>
     set((s) => ({
+      plan: null,
+      planError: "",
       ...setup(mode, s.page, s.fixture),
       journal: { quests: [] },
       fileMenuOpen: false,
@@ -124,6 +164,8 @@ export const useDungeonStore = create<{
     })),
   select: (page, fixture) =>
     set((s) => ({
+      plan: null,
+      planError: "",
       ...setup(s.game.dungeon!.mode, page, fixture),
       journal: { quests: [] },
       fileMenuOpen: false,

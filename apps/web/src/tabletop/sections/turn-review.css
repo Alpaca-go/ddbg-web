@@ -1,0 +1,104 @@
+.tt-dock--formal-battle .tt-battle-action-host[hidden] {
+  display: none;
+}
+.tt-dock--formal-battle:has(.turn-review) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+.turn-review {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  min-height: 0;
+  gap: var(--gutter);
+  padding: var(--battle-pad);
+  font-size: var(--battle-font);
+  color: var(--cream);
+  outline: none;
+}
+.turn-review header,
+.turn-review footer {
+  display: flex;
+  align-items: center;
+  gap: var(--gutter);
+}
+.turn-review header {
+  padding-bottom: var(--gutter);
+  border-bottom: 1px solid var(--brass);
+  color: var(--tt-gold);
+}
+.turn-review header strong {
+  font: bold 1.26em/1.3 var(--display);
+}
+.turn-review header > span:last-child {
+  margin-left: auto;
+  color: #9adecb;
+}
+.turn-review .piece-face {
+  width: 2.15em;
+  height: 2.15em;
+  border: 1px solid var(--brass);
+}
+.turn-review ol {
+  list-style: decimal-leading-zero inside;
+  overflow: auto;
+  scrollbar-width: thin;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.turn-review li {
+  border-left: 2px solid #9b7440;
+  padding: 0.36em 0.75em;
+  background: #30241877;
+  overflow-wrap: anywhere;
+}
+.turn-review li + li {
+  margin-top: 5px;
+}
+.turn-review li::marker {
+  color: #bc985e;
+}
+.turn-review li b {
+  color: #ffdaa1;
+}
+.turn-review p {
+  margin: 0;
+  line-height: 1.45;
+  font-size: max(12px, 0.94em);
+  color: var(--tt-muted);
+}
+.turn-review footer button {
+  flex: 1;
+  min-height: clamp(34px, 5dvh, 58px);
+  font-size: 1.08em;
+}
+.tt-root--formal .action-owner button.plan-undo {
+  flex: none;
+  padding: 2px 6px;
+  color: var(--tt-gold);
+  font-size: var(--battle-font);
+  min-height: 1.9em;
+  border: 1px solid var(--brass);
+  background: #251d13;
+}
+.tt-root--formal .action-owner:has(.plan-undo) strong {
+  gap: 4px;
+  font-size: max(13px, min(1.15vw, 20px));
+}
+.tt-root--formal .action-owner:has(.plan-undo) .open-skill-detail {
+  padding-inline: 2px;
+}
+.turn-plan-error {
+  color: #ffb58b;
+  background: #351b11;
+  padding: 5px 8px;
+}
+@media (max-height: 680px) {
+  .turn-review {
+    gap: 4px;
+    padding: 6px;
+  }
+  .turn-review li {
+    padding-block: 0.18em;
+  }
+}

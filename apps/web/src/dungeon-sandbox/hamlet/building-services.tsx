@@ -90,6 +90,7 @@ export function ServiceAction({
             turns +
             " 回合",
         );
+  const split = option.command.type === "useHamletSkill" ? label.indexOf("：") : -1;
   return (
     <button
       type="button"
@@ -97,6 +98,7 @@ export function ServiceAction({
       aria-describedby={preview ? id : undefined}
       data-action={option.command.type}
       data-no-benefit={!!warning}
+      data-intent={dangerous || warning ? "danger" : undefined}
       onClick={() => {
         if (
           warning &&
@@ -117,7 +119,14 @@ export function ServiceAction({
     >
       {icon && <CampaignIcon name={icon} />}
       {dangerous && <b className="service-caution">压力到 10 将直接死亡</b>}
-      {label}
+      {split > 0 ? (
+        <>
+          <strong className="hamlet-skill-name">{label.slice(0, split)}</strong>
+          {label.slice(split + 1)}
+        </>
+      ) : (
+        label
+      )}
       {!!projected.length && (
         <small style={{ display: "block" }}>
           {projected
@@ -219,6 +228,7 @@ export function GuildVisit({
   return (
     <button
       type="button"
+      data-intent={available ? undefined : "danger"}
       aria-label="访问公会：永久升级英雄/技能"
       aria-describedby={id}
       onClick={() => {
@@ -318,8 +328,14 @@ export function GrowthSummary({
           </div>
           {selected?.next && (
             <div className="skill-split">
-              <SkillComparison label="当前" skill={selected.base} inspect={show} />
-              <SkillComparison label="永久升级后" skill={selected.next} inspect={show} />
+              <SkillComparison compareStats label="当前" skill={selected.base} inspect={show} />
+              <SkillComparison
+                compareStats
+                previous={selected.base}
+                label="永久升级后"
+                skill={selected.next}
+                inspect={show}
+              />
             </div>
           )}
           <CardInspectModal payload={inspect} onClose={() => show(null)} />
@@ -347,15 +363,22 @@ export function ForgePurchase({
   send: Send;
 }) {
   const same = repeated(game, option);
+  const reason = !enabled
+    ? "铁匠今日不可用"
+    : game.dungeon!.gold < option.cost
+      ? "还差 " + (option.cost - game.dungeon!.gold) + " 金"
+      : undefined;
   const warning =
     "已预约 " + option.original.name + " " + level(option.upgraded.level) + " · 本次等级不变";
   return (
     <button
-      disabled={!enabled || game.dungeon!.gold < option.cost}
+      disabled={!!reason}
+      title={reason}
+      data-intent={same ? "danger" : undefined}
       type="button"
       className="campaign-primary"
       aria-label={option.label}
-      aria-description={same ? warning : undefined}
+      aria-description={reason ?? (same ? warning : undefined)}
       onClick={() => {
         if (
           !same ||
@@ -367,6 +390,7 @@ export function ForgePurchase({
       }}
     >
       {same && <b className="service-caution">{warning}</b>}
+      {reason && <b className="service-caution">{reason}</b>}
       强化 {option.original.name} → {level(option.upgraded.level)} · {option.cost} 金
       {recoveryBuildingLevel(game.dungeon!, "blacksmith") === 3 && " · 补给骰 +1"}
     </button>
@@ -405,8 +429,14 @@ function Forge({
         ))}
       </div>
       <div className="skill-split">
-        <SkillComparison label="归还卡" skill={choice.original} inspect={show} />
-        <SkillComparison label="临时强化" skill={choice.upgraded} inspect={show} />
+        <SkillComparison compareStats label="归还卡" skill={choice.original} inspect={show} />
+        <SkillComparison
+          compareStats
+          previous={choice.original}
+          label="临时强化"
+          skill={choice.upgraded}
+          inspect={show}
+        />
       </div>
       <ForgePurchase game={game} option={choice} enabled={enabled} send={send} />
       <CardInspectModal payload={inspect} onClose={() => show(null)} />

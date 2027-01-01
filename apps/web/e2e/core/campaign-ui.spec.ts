@@ -17,6 +17,9 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await waitForArt(page);
   await expect(page.getByRole("button", { name: "治疗 1 项", exact: true })).toBeVisible();
   await expect(page.getByTestId("embark-party-grid").locator(".embark-skill-icon")).toHaveCount(12);
+  const captions = page.getByTestId("embark-party-grid").locator(".muster-skill-caption");
+  await expect(captions).toHaveCount(12);
+  await expect(captions.nth(1)).toHaveText("Zealous Accusation");
   const position = page.getByRole("button", { name: "支援 · 修女" });
   const before = await position.boundingBox();
   await page.getByRole("button", { name: "Divine Grace", exact: true }).click();
@@ -144,7 +147,18 @@ test("建队图鉴、调位、技能校验与出征准备", async ({ page }, tes
   await expect(drawer.getByRole("listitem").first()).toBeVisible();
   await drawer.getByRole("searchbox").fill("不存在的事件");
   await expect(drawer.getByRole("listitem")).toHaveCount(0);
-  await drawer.getByRole("searchbox").fill("");
+  await drawer.getByRole("button", { name: "重置筛选" }).click();
+  await expect(drawer.getByRole("searchbox")).toBeFocused();
+  await expect(drawer.getByRole("searchbox")).toHaveValue("");
+  await expect(drawer.getByRole("listitem").first()).toBeVisible();
+  const latest = await drawer.getByRole("listitem").first().innerText();
+  await drawer.getByRole("button", { name: "最新在前" }).click();
+  await expect(drawer.getByRole("button", { name: "最早在前" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await drawer.getByRole("button", { name: "最早在前" }).click();
+  expect(await drawer.getByRole("listitem").first().innerText()).toEqual(latest);
   await page.keyboard.press("Escape");
   await expect(log).toHaveAttribute("aria-expanded", "false");
   await expect(log).toBeFocused();

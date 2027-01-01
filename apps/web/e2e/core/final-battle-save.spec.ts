@@ -1,3 +1,4 @@
+import { chooseManualInitiative } from "../helpers/first-battle";
 import { expect } from "@playwright/test";
 import { loadQuestAndWait, saveQuestAndWait } from "../helpers/local-quest-save";
 import { ssrTest } from "../helpers/ssr-test";
@@ -124,6 +125,7 @@ test("自然最暗路线存档：真实停止点或最终战首形态可读取�
     return;
   }
   await expect(page.getByRole("button", { name: "开始战斗", exact: true })).toBeVisible();
+  await chooseManualInitiative(page);
   await page.getByRole("button", { name: "开始战斗", exact: true }).click();
   const result = await page.evaluate(async () => {
     const path = "/src/dungeon-sandbox/store.ts";
@@ -194,6 +196,7 @@ test("四包长档两次交接均替换回合轨，胜利后仍可搜索首幕�
       await expect(initiative).toContainText(`已击败 ${index} / 3 个形态`);
       const next = dock.getByRole("button", { name: "部署并迎战下一形态" });
       await expect(next).toBeInViewport({ ratio: 1 });
+      await chooseManualInitiative(page);
       await next.click();
       await expect(button("抽取先攻")).toBeEnabled();
       await expect(initiative).toContainText("第 1 轮");

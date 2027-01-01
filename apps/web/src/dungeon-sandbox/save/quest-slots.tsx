@@ -29,7 +29,7 @@ function SlotDetail({ row }: { row: Row }) {
       {s && (
         <>
           <div className="slot-resources">
-            {s.mode} · {s.packs} · {s.gold} 金
+            <span>{s.mode}</span> · {s.packs} · <b>{s.gold} 金</b>
           </div>
           {s.context && <small className="slot-context">{s.context}</small>}
           <ol aria-label="保存时队伍">
@@ -201,6 +201,7 @@ export function QuestSlots({
       await restore(row.save, slotTarget(row, n, automatic), origin(row));
       dialog.current?.close();
     });
+  const pendingRow = confirm && rows[confirm.n - 1];
   return (
     <>
       <button
@@ -344,7 +345,13 @@ export function QuestSlots({
           const target = slotTarget(row, n, automatic);
           if (draftsOnly && target !== "draft") return null;
           return (
-            <article key={row.key} data-source={target}>
+            <article
+              key={row.key}
+              data-source={target}
+              data-empty={!row.save && !row.corrupt}
+              data-corrupt={row.corrupt || undefined}
+              data-confirm={confirm?.n === n ? confirm.op : undefined}
+            >
               <b>
                 {target === "draft" ? "草稿" : target === "auto" ? "备份" : "0" + n}
                 {row.key === activeDraftKey && <small>本页使用中</small>}
@@ -352,13 +359,28 @@ export function QuestSlots({
               <SlotDetail row={row} />
               <div className="slot-actions">
                 {writeSlot && !automatic && (
-                  <button type="button" disabled={busy} onClick={() => void write(row, n)}>
+                  <button
+                    type="button"
+                    data-slot-action="write"
+                    disabled={busy}
+                    onClick={() => void write(row, n)}
+                  >
                     {confirm?.n === n && confirm.op === "write" ? "确认覆盖" : "写入"} {n}
                   </button>
                 )}
                 <button
                   type="button"
+                  data-slot-action="load"
                   disabled={busy || !row.save}
+                  title={
+                    busy
+                      ? "正在处理存档"
+                      : row.corrupt
+                        ? "记录损坏，无法读取"
+                        : !row.save
+                          ? "此存档位为空"
+                          : row.progress
+                  }
                   onClick={() => void load(row, n)}
                 >
                   {confirm?.n === n && confirm.op === "load" ? "确认读取" : "读取"} {n}
@@ -366,6 +388,7 @@ export function QuestSlots({
                 {target === "draft" && (
                   <button
                     type="button"
+                    data-slot-action="remove"
                     className="remove-draft"
                     disabled={busy}
                     onClick={() => void remove(row, n)}
@@ -377,8 +400,19 @@ export function QuestSlots({
             </article>
           );
         })}
-        <footer>
+        <footer data-confirm={confirm?.op}>
           <p role="status">
+            {pendingRow && confirm && (
+              <span className="slot-target">
+                <strong>
+                  {automatic ? (isDraft(pendingRow.key) ? "草稿" : "备份") : "存档位"} {confirm.n}
+                </strong>
+                {pendingRow.name ||
+                  pendingRow.summary?.quest ||
+                  (pendingRow.corrupt ? "损坏的记录" : "")}
+                {pendingRow.progress && <small>{pendingRow.progress}</small>}
+              </span>
+            )}
             {busy
               ? working
               : confirm
@@ -388,7 +422,7 @@ export function QuestSlots({
                     ? rows[confirm.n - 1]?.key === activeDraftKey
                       ? "移除本页草稿后，下一步才会重新保存。其他进度保留。"
                       : "将移除这份草稿，其他进度保留。"
-                    : "再次确认将覆盖存档位 " + confirm.n + "。"
+                    : "再次确认将覆盖存档位 " + confirm.n + "，原记录将被替换。"
                 : notice}
           </p>
           {confirm && (

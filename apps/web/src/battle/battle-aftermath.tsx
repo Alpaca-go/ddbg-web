@@ -4,7 +4,6 @@ import { heroName } from "../shared/hero-name";
 import { formatStatusStackLabel } from "../shared/semantic-icon-badge";
 import { byStance } from "../shared/party-order";
 import { useTabletopFormalUi } from "../tabletop/tabletop-formal-ui-context";
-import type { ReactNode } from "react";
 
 const delta = (n: number) => (n > 0 ? "+" + n : String(n));
 
@@ -13,12 +12,10 @@ export function BattleAftermath({
   battle,
   report,
   name,
-  children,
 }: {
   battle: BattleState;
   report: NonNullable<CampaignJournal["last"]>;
   name: (id: string) => string;
-  children?: ReactNode;
 }) {
   const seats = useTabletopFormalUi()?.seats ?? [];
   const party = battle.hagCauldron
@@ -31,9 +28,7 @@ export function BattleAftermath({
     <section className="battle-aftermath" aria-label="本场收支">
       <header>
         <div>
-          <p>
-            {report.room} · 第 {report.round} 轮
-          </p>
+          <p>第 {report.round} 轮</p>
           <h1>{report.outcome === "victory" ? "战斗胜利" : "撤退"}</h1>
         </div>
         <dl>
@@ -133,7 +128,6 @@ export function BattleAftermath({
       ) && (
         <p className="estate-risk">仍有英雄在死门，恢复至少 1 点生命可脱离。注意下一次补给机会。</p>
       )}
-      {children}
     </section>
   );
 }

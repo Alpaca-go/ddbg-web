@@ -5,6 +5,9 @@ import { heroName } from "../../shared/hero-name";
 import type { DungeonState, FormalHeroName } from "@ddbg/engine";
 import { byStance } from "../../shared/party-order";
 import { HeroPortrait } from "../../card-art/hero-portrait";
+import { SkillEmblem } from "../../card-art/skill-emblem";
+import { lookupPrintHeroSkillFace } from "../../card-art/resolve-print-hero-skill-art";
+import { levelLabel } from "../../battle/skill-labels";
 import { sceneArt } from "../../card-art/campaign-art";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { HeroStatCardFace } from "../../card-art/hero-stat-card-face";
@@ -102,6 +105,7 @@ function TrinketSlots({ hero }: { readonly hero: TabletopHeroState }) {
 export function TabletopPartyColumn({
   day,
   hints,
+  nextHeroId,
   phase,
   phaseCaption,
   heroes,
@@ -112,6 +116,7 @@ export function TabletopPartyColumn({
   onSelectHero,
 }: {
   readonly day?: DungeonState["hamlet"];
+  readonly nextHeroId?: string | undefined;
   readonly hints?: ReadonlyMap<string, string>;
   readonly phase: FlowPhaseId;
   readonly phaseCaption: string;
@@ -129,13 +134,22 @@ export function TabletopPartyColumn({
   readonly onSelectHero: (id: string) => void;
 }) {
   const table = usePlayers((s) => s.table);
-  const seats = useTabletopFormalUi()?.seats ?? handoff?.seats;
+  const ui = useTabletopFormalUi();
+  const seats = ui?.seats ?? handoff?.seats;
   const ordered = byStance(heroes);
   const queue =
     day?.phase === "heroActions"
       ? day.heroOrder.filter((id) => !day.actedHeroes?.includes(id))
       : [];
 
+  const schedule =
+    compact &&
+    phase === "hamlet" &&
+    day &&
+    (day.phase === "heroActions" || day.phase === "awaitingCaretaker") &&
+    day.preparationDays
+      ? day
+      : undefined;
   const showRoster =
     phase === "battle" ||
     phase === "dungeonExploration" ||
@@ -171,7 +185,9 @@ export function TabletopPartyColumn({
             (dataSource === "setup" ? seatOwner(table, hero.seat - 1) : undefined);
           const active = hero.id === activeHeroId;
           const hint = phase === "battle" && hints?.get(hero.id);
+          const titleStatuses = compact && (phase === "battle" || !!schedule);
           const danger = compact && atDeathsDoor(hero);
+          const reviewing = ui?.turnReview && ui.decisionActor === hero.id;
           const turn = queue.indexOf(hero.id);
           const agenda =
             day?.phase === "heroActions" &&
@@ -193,8 +209,8 @@ export function TabletopPartyColumn({
               className={[
                 "tt-hero-row",
                 active ? "tt-hero-row--active" : "",
-                hero.actedThisRound ? "tt-hero-row--acted" : "",
-                hero.isCurrentActor ? "tt-hero-row--turn" : "",
+                hero.actedThisRound && !reviewing ? "tt-hero-row--acted" : "",
+                hero.isCurrentActor || reviewing ? "tt-hero-row--turn" : "",
                 hero.dead ? "tt-hero-row--dead" : "",
                 danger ? "tt-hero-row--death-door" : "",
               ].join(" ")}
@@ -249,9 +265,18 @@ export function TabletopPartyColumn({
                   </span>
                 )}
                 <div className="tt-hero-row__title">
-                  {phase === "battle" && hero.isCurrentActor && (
-                    <span className="tt-hero-row__turn-tag">行动中</span>
+                  {phase === "battle" && (hero.isCurrentActor || reviewing) && (
+                    <span className="tt-hero-row__turn-tag">{reviewing ? "待确认" : "行动中"}</span>
                   )}
+                  {phase === "battle" &&
+                    !reviewing &&
+                    !hero.isCurrentActor &&
+                    !hero.dead &&
+                    (hero.actedThisRound ? (
+                      <span className="muted">已行动</span>
+                    ) : hero.id === nextHeroId ? (
+                      <span className="tt-hero-row__turn-tag">英雄候选</span>
+                    ) : null)}
                   <span className="tt-hero-row__name">
                     {compact ? heroName(hero.hero) : hero.hero}
                   </span>
@@ -264,6 +289,11 @@ export function TabletopPartyColumn({
                       ? (["I", "II", "III"][hero.heroLevel - 1] ?? hero.heroLevel)
                       : "—"}
                   </span>
+                  {titleStatuses && !!hero.statusStacks.length && (
+                    <div className="tt-hero-row__conditions">
+                      <StatusTray stacks={hero.statusStacks} id={hero.id} />
+                    </div>
+                  )}
                   {hint && <span className="party-target">{hint}</span>}
                   {(hero.quirkCount > 0 || hero.diseaseCount > 0) && (
                     <span className="tt-hero-row__badges muted">
@@ -279,6 +309,7 @@ export function TabletopPartyColumn({
                 ) : (
                   <>
                     <div
+                      title={phase === "battle" ? woundsLabel : undefined}
                       className="tt-hero-row__wounds tt-stat-animate"
                       data-asset-type="punchboard_token"
                     >
@@ -307,32 +338,34 @@ export function TabletopPartyColumn({
                   </>
                 )}
                 {!compact && <StressTrack stress={hero.stress} stressFace={hero.stressFace} />}
-                <div
-                  className="tt-hero-row__conditions"
-                  hidden={compact && !hero.statusStacks.length}
-                >
-                  {compact ? (
-                    <StatusTray stacks={hero.statusStacks} id={hero.id} />
-                  ) : hero.statusStacks.length ? (
-                    hero.statusStacks.map((s, index) => {
-                      const tone = iconBadgeTone(s.kind, "effect");
-                      const tip = statusStackTooltip(s);
-                      return (
-                        <span
-                          key={`${s.kind}-${index}`}
-                          className={`tt-condition-chip tt-stat-animate sem-badge sem-badge--${tone}`}
-                          data-asset-type="punchboard_token"
-                          title={tip}
-                          data-tooltip={tip}
-                        >
-                          {formatStatusStackLabel(s)}
-                        </span>
-                      );
-                    })
-                  ) : (
-                    <span className="tt-hero-row__cond-empty muted">无状态</span>
-                  )}
-                </div>
+                {!titleStatuses && (
+                  <div
+                    className="tt-hero-row__conditions"
+                    hidden={compact && !hero.statusStacks.length}
+                  >
+                    {compact ? (
+                      <StatusTray stacks={hero.statusStacks} id={hero.id} />
+                    ) : hero.statusStacks.length ? (
+                      hero.statusStacks.map((s, index) => {
+                        const tone = iconBadgeTone(s.kind, "effect");
+                        const tip = statusStackTooltip(s);
+                        return (
+                          <span
+                            key={`${s.kind}-${index}`}
+                            className={`tt-condition-chip tt-stat-animate sem-badge sem-badge--${tone}`}
+                            data-asset-type="punchboard_token"
+                            title={tip}
+                            data-tooltip={tip}
+                          >
+                            {formatStatusStackLabel(s)}
+                          </span>
+                        );
+                      })
+                    ) : (
+                      <span className="tt-hero-row__cond-empty muted">无状态</span>
+                    )}
+                  </div>
+                )}
                 {!compact && <TrinketSlots hero={hero} />}
                 <div className="tt-hero-row__meta">
                   {!hero.inCauldron && <span>{stanceLabelZh(hero.stance)}</span>}
@@ -341,17 +374,52 @@ export function TabletopPartyColumn({
                   )}
                   <span>席{seat >= 0 ? seat + 1 : hero.seat}</span>
                   {(!compact || phase === "battle") && (
-                    <span>{hero.inCauldron ? "锅内" : "区" + hero.areaId}</span>
+                    <span>
+                      {hero.inCauldron
+                        ? "锅内"
+                        : (phase === "battle" ? "区域 " : "区") + hero.areaId}
+                    </span>
                   )}
                   {compact && hero.trinkets.length > 0 && <span>饰品×{hero.trinkets.length}</span>}
                   {!agenda && hero.isCurrentActor && phase !== "battle" && (
                     <span className="tt-hero-row__turn-tag">行动中</span>
                   )}
                 </div>
+                {compact && phase !== "battle" && !hero.dead && hero.skillIds.length > 0 && (
+                  <span className="party-loadout" aria-hidden="true">
+                    {hero.skillIds.map((id) => {
+                      const card = lookupPrintHeroSkillFace(id);
+                      return (
+                        <span key={id} title={card && card.name + " " + levelLabel(card.level)}>
+                          <SkillEmblem id={id} />
+                        </span>
+                      );
+                    })}
+                  </span>
+                )}
               </div>
             </button>
           );
         })}
+      {schedule && (
+        <section className="hamlet-calendar" aria-label="村庄准备天数">
+          <div>
+            <strong>村庄准备</strong>
+            <span>含今天剩 {schedule.remainingDays ?? schedule.preparationDays} 天</span>
+          </div>
+          <ol>
+            {Array.from({ length: schedule.preparationDays ?? 0 }, (_, i) => (
+              <li
+                key={i}
+                aria-current={schedule.day === i + 1 ? "step" : undefined}
+                data-past={i + 1 < schedule.day}
+              >
+                第 {i + 1} 天
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </aside>
   );
 }

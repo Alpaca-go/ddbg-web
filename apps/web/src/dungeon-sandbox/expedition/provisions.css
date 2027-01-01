@@ -752,3 +752,83 @@
 .tt-root--formal .expedition-prep-center:has([data-threat="true"]) .supply-tray {
   display: none;
 }
+
+/* 未开始分配时展示选中的任务，进入待选窗口后优先给骰面和分配按钮留空间。 */
+.expedition-prep-center .tt-scouting-tabletop__decisions > .quest-brief {
+  grid-column: 2;
+  margin: 0;
+  padding: clamp(10px, 1vw, 20px);
+  background: linear-gradient(110deg, #21190ffc, #100d0bf5);
+  border: 1px solid var(--tt-panel-edge);
+}
+.expedition-prep-center .quest-brief dl {
+  margin: 0.55em 0;
+  gap: 0.35em 1em;
+}
+.expedition-prep-center .quest-brief > div,
+.expedition-prep-center .quest-brief > div > span,
+.expedition-prep-center .quest-mix {
+  font-size: clamp(13px, 1.03vw, 17px);
+  color: #e8c998;
+}
+.expedition-prep-center .quest-brief dd {
+  font-size: clamp(14px, 1.08vw, 19px);
+}
+.expedition-prep-center .quest-brief dd:first-of-type {
+  font-size: clamp(17px, 1.32vw, 23px);
+}
+.tt-root--formal .expedition-prep-center [data-testid="initial-threat-setup"] button:enabled {
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
+}
+@container (min-width:650px) {
+  .tt-root--formal .expedition-prep-center .tt-scouting-tabletop__decisions:has(> .quest-brief) {
+    grid-template-columns: minmax(186px, 26%) minmax(0, 1fr);
+    gap: clamp(10px, 1.3dvh, 20px) clamp(14px, 1.55vw, 28px);
+  }
+  .expedition-prep-center
+    .tt-scouting-tabletop__decisions:has(> .quest-brief)
+    .expedition-prep-inline {
+    grid-row: 1 / span 3;
+    align-self: stretch;
+    background: #140f0bc9;
+    border: 1px solid #584029;
+    padding: 1.6dvh var(--gutter);
+  }
+}
+@container (max-width:649px) {
+  .expedition-prep-center .tt-scouting-tabletop__decisions > .quest-brief {
+    grid-column: 1/-1;
+  }
+}
+
+@container (min-width:650px) and (max-width:820px) {
+  .tt-root--formal .expedition-prep-center .tt-scouting-tabletop__decisions:has(> .quest-brief) {
+    display: grid;
+    grid-template-columns: minmax(150px, 24%) minmax(0, 1fr);
+    gap: 10px;
+  }
+  .tt-root--formal .expedition-prep-center [data-testid="expedition-start-actions"] {
+    padding: 8px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tt-root--formal .expedition-prep-center [data-testid="initial-threat-result"] {
+    flex: 1 1 55%;
+  }
+}
+@media (max-height: 655px) {
+  .tt-root--formal .tt-scouting-tabletop.expedition-prep-center:has(.quest-brief) {
+    padding: 8px;
+  }
+  .tt-root--formal .expedition-prep-center .tt-scouting-tabletop__decisions:has(> .quest-brief) {
+    row-gap: 6px;
+  }
+  .tt-root--formal .expedition-prep-center .tt-scouting-tabletop__decisions > .quest-brief {
+    padding: 6px 10px;
+  }
+  .tt-root--formal .expedition-prep-center .supply-tray[data-waiting="true"] {
+    padding-block: 8px;
+  }
+}

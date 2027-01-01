@@ -1,88 +1,4 @@
 /* 九栋建筑的位置在切换服务、队列与行动者时不变。 */
-.town-workbench {
-  display: grid;
-  grid-template-columns: minmax(294px, 43%) minmax(0, 1fr);
-  gap: 12px;
-  align-items: start;
-}
-.town-guard {
-  grid-column: 1/-1;
-  grid-row: 1;
-}
-.tt-root--formal .town-workbench .town-map {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(4px, 0.6vw, 12px);
-  min-height: clamp(262px, 38vh, 420px);
-  align-content: space-around;
-  background-size: cover;
-  background-position: center;
-  padding: clamp(5px, 0.7vw, 14px);
-  margin: 0;
-}
-.tt-root--formal .town-workbench .town-map button[data-building] {
-  position: static;
-  transform: none;
-  width: 100%;
-  grid-template-columns: 1fr;
-  justify-items: center;
-  text-align: center;
-  gap: 2px;
-  white-space: normal;
-  padding: 5px 2px;
-  line-height: 1.3;
-  font-size: clamp(13px, 3.45cqw, 17px);
-  background: #100d0ae3;
-}
-.tt-root--formal .town-workbench .town-map button[data-building][aria-pressed="true"] {
-  background: #482f19;
-  outline: 2px solid #ffd981;
-  outline-offset: -2px;
-}
-.tt-root--formal .town-workbench .town-map button[data-building] .campaign-icon {
-  width: clamp(25px, 4.2vh, 46px);
-  height: auto;
-  grid-row: auto;
-}
-.town-map [data-building="graveyard"] {
-  order: 1;
-}
-.town-map [data-building="abbey"] {
-  order: 2;
-}
-.town-map [data-building="sanitarium"] {
-  order: 3;
-}
-.town-map [data-building="survivalist"] {
-  order: 4;
-}
-.town-map [data-building="tavern"] {
-  order: 5;
-}
-.town-map [data-building="guild"] {
-  order: 6;
-}
-.town-map [data-building="stagecoach"] {
-  order: 7;
-}
-.town-map [data-building="nomadWagon"] {
-  order: 8;
-}
-.town-map [data-building="blacksmith"] {
-  order: 9;
-}
-.town-workbench .town-services,
-.town-workbench .town-services[data-selected="true"] {
-  min-width: 0;
-  display: block;
-  margin: 0;
-  padding: clamp(8px, 1vw, 16px);
-  background: linear-gradient(140deg, #281d14, #15110e 70%);
-  border: 1px solid #765739;
-}
-.town-workbench [data-mode="skills"] {
-  align-self: stretch;
-}
 .town-prompt h3,
 .day-queue h3 {
   font: bold 19px var(--display);
@@ -129,12 +45,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(166px, 100%), 1fr));
   gap: 6px;
   margin: 6px 0 0;
-}
-.tt-root--formal .town-workbench .town-services[data-mode="list"] {
-  grid-column: 1/-1;
-  padding: 0;
-  border: 0;
-  background: none;
 }
 .tt-root--formal .town-workbench [data-mode="list"] [aria-label="村庄行动"] {
   grid-template-columns: repeat(auto-fit, minmax(min(244px, 100%), 1fr));
@@ -186,12 +96,6 @@
 }
 .town-workbench .pass-rest button {
   flex: none;
-}
-.town-workbench .town-services:not([data-mode="list"]) {
-  max-height: max(282px, calc(100vh - 365px));
-  scrollbar-width: thin;
-  overflow-y: auto;
-  overscroll-behavior: contain;
 }
 .town-workbench .town-day-summary .town-actor {
   grid-column: 1/-1;
@@ -286,6 +190,8 @@
   padding: 6px;
 }
 .town-workbench .service-detail:has(.forge-panel) {
+  align-self: stretch;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -356,15 +262,7 @@
     font-size: 12px;
   }
 }
-@container (max-width: 740px) {
-  .town-workbench {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 @media (max-height: 760px) {
-  .town-workbench .town-services:not([data-mode="list"]) {
-    max-height: max(282px, calc(100vh - 303px));
-  }
   .town-workbench .day-queue .town-actor {
     display: none;
   }
@@ -380,39 +278,6 @@
 }
 
 @media (min-width: 941px) and (max-height: 610px) {
-  .tt-root--formal .town-week .day-pass .handoff-action small {
-    display: inline;
-    margin-left: 7px;
-    font-size: 12px;
-  }
-  .tt-root--formal .town-week .day-pass .handoff-action {
-    display: flex;
-    align-items: baseline;
-  }
-  .tt-root--formal .town-week .day-pass .handoff-action strong {
-    flex: none;
-  }
-  .tt-root--formal .town-week .day-pass,
-  .tt-root--formal .town-week .day-plan {
-    padding: 2px 0;
-    gap: 6px;
-  }
-  .tt-root--formal .town-week .town-workbench .town-map {
-    min-height: 218px;
-    gap: 4px;
-    padding: 4px;
-  }
-  .tt-root--formal .town-week .town-workbench .town-map button[data-building] {
-    padding-block: 3px;
-    font-size: 13px;
-  }
-  .tt-root--formal .town-week .town-workbench .town-map .campaign-icon {
-    width: 21px;
-  }
-  .tt-root--formal .town-week .town-workbench .town-services:not([data-mode="list"]) {
-    max-height: max(238px, calc(100vh - 286px));
-    margin: 0;
-  }
   .tt-root--formal .town-week .day-queue .town-day-summary {
     font-size: 12px;
     line-height: 1.3;
@@ -488,5 +353,574 @@
   }
   .tt-root--formal .town-workbench .town-prompt h3 {
     display: none;
+  }
+}
+
+/* 缩短交接区，建筑和服务在同一行对照。 */
+@container (min-width: 820px) {
+  .tt-root--formal .quest-report[data-view="agenda"] .return-heading {
+    margin-bottom: 0;
+    padding-bottom: 6px;
+  }
+}
+.tt-root--formal .town-workbench .forge-panel .skill-split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+.tt-root--formal .town-workbench .forge-panel .skill-comparison > button {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+  max-width: 100%;
+}
+.tt-root--formal .town-workbench .forge-panel .skill-comparison .card-face {
+  min-width: 0;
+  margin: 0;
+}
+.tt-root--formal .town-workbench .forge-panel > .campaign-primary {
+  justify-self: stretch;
+  min-height: 36px;
+}
+.tt-root--formal .town-workbench .forge-options button {
+  min-width: 0;
+  text-wrap: balance;
+}
+.tt-root--formal .town-workbench .forge-options button[aria-pressed="true"] {
+  background: linear-gradient(120deg, #4e2f19, #22170d);
+  border-color: #ffca69;
+  box-shadow: inset 0 0 0 1px #e6aa49;
+}
+.skill-comparison .upgrade-stats {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 4px 0;
+  padding: 4px 0;
+  color: var(--cream);
+  background: #120e0a;
+  border-block: 1px solid #654b2f;
+  text-align: center;
+  font: clamp(12px, 0.91vw, 16px)/1.3 system-ui;
+}
+.upgrade-stats > div + div {
+  border-left: 1px solid #44301d;
+}
+.upgrade-stats dd {
+  margin: 2px 0 0;
+  color: #ffda8c;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.upgrade-detail summary {
+  color: #dbbe90;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+@media (min-width: 1160px) and (max-height: 900px) {
+  .tt-root--formal.tt-root--phase-hamlet
+    .tt-formal-exploration--hub
+    .tt-scouting-tabletop:has(.quest-report[data-view="agenda"]) {
+    padding: var(--gutter);
+  }
+  .tt-root--formal .quest-report[data-view="agenda"] {
+    gap: 5px;
+  }
+  .tt-root--formal .quest-report .town-week[data-phase="heroActions"] {
+    padding: 7px;
+  }
+  .tt-root--formal .town-workbench .town-services .forge-panel .skill-comparison .card-face__print {
+    max-height: clamp(52px, calc(24dvh - 112px), 98px);
+  }
+  .tt-root--formal .town-workbench .forge-panel .skill-comparison > p {
+    margin: 2px 0;
+  }
+  .tt-root--formal .town-workbench .service-detail .forge-panel > p {
+    margin: 2px 0;
+  }
+}
+
+/* 正式村庄共用一个工作区。队列、技能和建筑服务只替换右栏中段。 */
+.tt-root--formal .tt-formal-phase-center:has(.town-week[data-workspace]),
+.tt-root--formal .tt-scouting-tabletop__decisions:has(.town-week[data-workspace]),
+.tt-root--formal .quest-report:has(.town-week[data-workspace]) {
+  height: 100%;
+  min-height: 0;
+}
+.quest-report > div:has(> .town-week[data-workspace]) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.tt-root--formal .quest-report .town-week[data-workspace] {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--ui-body);
+}
+.town-workbench {
+  --town-gap: clamp(6px, 1dvh, 12px);
+  display: grid;
+  grid-template-columns: minmax(0, 47fr) minmax(0, 53fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--gutter);
+  flex: 1;
+  min-height: clamp(390px, 60dvh, 600px);
+}
+.town-district,
+.town-operation {
+  min-width: 0;
+  border: 1px solid var(--ui-divider);
+  background: var(--ui-panel);
+}
+.town-district {
+  display: grid;
+  grid-template-rows: auto auto minmax(275px, 1fr) auto;
+  align-content: start;
+  padding: var(--town-gap) var(--ui-inset) 0;
+  overflow-y: auto;
+}
+.tt-root--formal .town-week .town-district .town-event-text {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 13px;
+  margin: 0;
+  padding: 0 0 var(--town-gap);
+  border-bottom: 1px solid var(--ui-divider);
+  font-size: var(--ui-body);
+  line-height: 1.4;
+}
+.tt-root--formal .town-district .town-event-text h3 {
+  font-size: clamp(22px, 1.73vw, 32px);
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+.town-district .town-event-text p:first-of-type {
+  color: #d2b986;
+}
+.town-district .town-event-text p + p {
+  flex: 1 0 100%;
+  color: #e0d4be;
+}
+.town-directory,
+.town-current,
+.town-tabs,
+.hamlet-calendar > div {
+  display: flex;
+  align-items: center;
+  gap: var(--town-gap);
+  justify-content: space-between;
+}
+.town-directory {
+  padding-block: var(--town-gap);
+  color: #c4b395;
+  font-size: var(--ui-caption);
+}
+.tt-root--formal .town-directory h3,
+.town-operation h3 {
+  font: bold var(--ui-title) var(--display);
+  color: var(--ui-selected);
+  margin: 0;
+}
+.tt-root--formal .town-week .town-workbench .town-map {
+  display: grid;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, 1fr);
+  gap: var(--town-gap);
+  background-size: cover;
+  container-type: size;
+}
+.tt-root--formal .town-workbench .town-map button[data-building] {
+  position: static;
+  transform: none;
+  width: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1px, 0.8cqh, 6px);
+  text-align: center;
+  white-space: normal;
+  padding: 2px;
+  line-height: 1.24;
+  font-size: var(--ui-body);
+  background: linear-gradient(#161310df, #090807f7);
+  border-color: #544636;
+  color: #dac7a5;
+  box-shadow: none;
+}
+.tt-root--formal .town-workbench .town-map button[data-building] .campaign-icon {
+  grid-row: auto;
+  width: clamp(22px, 11cqh, 68px);
+  height: auto;
+  margin: 0;
+}
+.tt-root--formal .town-workbench .town-map button[data-building] span:not(.campaign-icon) {
+  font-size: var(--ui-caption);
+  color: #beaf98;
+}
+.tt-root--formal .town-workbench .town-map button[data-status="可访问"] {
+  background: linear-gradient(#282117df, #15110ef7);
+  border-color: #a98550;
+  color: #ffde9d;
+}
+.tt-root--formal .town-workbench .town-map button[data-status="可访问"] span:not(.campaign-icon) {
+  color: var(--ui-good);
+}
+.tt-root--formal .town-workbench .town-map button[data-status$="封锁"] span:not(.campaign-icon) {
+  color: var(--ui-warning);
+}
+.tt-root--formal .town-workbench .town-map button[data-status$="封锁"] .campaign-icon {
+  filter: grayscale(0.72) brightness(0.8);
+}
+.tt-root--formal .town-workbench .town-map button[data-building]:enabled:hover {
+  border-color: #fed785;
+  background-color: #623d1b;
+}
+.tt-root--formal .town-workbench .town-map button[data-building][aria-pressed="true"] {
+  background: linear-gradient(135deg, #563918, #251b0f);
+  border-color: var(--ui-selected);
+  box-shadow:
+    inset 0 0 0 1px var(--ui-selected),
+    inset 0 0 14px #edb55544;
+  color: #ffe1a0;
+}
+.town-notices {
+  min-width: 0;
+  max-height: 14dvh;
+  overflow: auto;
+  font-size: var(--ui-caption);
+  padding: var(--town-gap) 0;
+}
+.town-week .town-notices p {
+  margin: 0 0 3px;
+  line-height: 1.4;
+}
+.town-notices .day-history:not([open]) summary {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.tt-root--formal .town-workbench .day-history summary {
+  color: #d6c09c;
+  font-size: var(--ui-caption);
+}
+.town-operation {
+  display: flex;
+  flex-direction: column;
+  border-top-color: #ce9b4c;
+}
+.tt-root--formal .town-operation :is(.day-plan, .day-pass) {
+  padding: var(--town-gap) var(--ui-inset);
+  margin: 0;
+  gap: var(--town-gap);
+  background: #21180f;
+  border: 0;
+  position: static;
+}
+.tt-root--formal .town-operation .day-plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-bottom: 1px solid var(--ui-divider);
+}
+.town-current > img,
+.town-current > svg {
+  width: clamp(37px, 5.9dvh, 65px);
+  aspect-ratio: 1;
+  border: 1px solid #986833;
+  background: #0d0906;
+}
+.town-current > div {
+  flex: 1;
+}
+.town-current strong,
+.town-current b {
+  font: bold var(--ui-title) var(--display);
+  color: var(--ui-selected);
+}
+.town-current small {
+  display: block;
+  font-size: var(--ui-caption);
+  color: #dbc8a8;
+}
+.town-current b {
+  margin-left: 4px;
+  font-family: inherit;
+}
+.tt-root--formal .town-operation .town-tabs button {
+  margin: 0;
+  flex: auto;
+  min-height: var(--ui-control);
+  padding: 3px;
+  font-size: var(--ui-body);
+  color: #f4d39c;
+}
+.town-tabs button:is([aria-pressed="true"], [aria-expanded="true"]) {
+  box-shadow: inset 0 -2px var(--ui-selected);
+}
+.town-operation .town-guard {
+  padding: 4px var(--ui-inset);
+  color: var(--ui-warning);
+  margin: 0;
+}
+.tt-root--formal .town-operation .town-services[data-mode] {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: block;
+  margin: 0;
+  border: none;
+  padding: var(--town-gap) var(--ui-inset);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  background: none;
+}
+.tt-root--formal .town-operation .day-pass {
+  border-top: 1px solid var(--ui-divider);
+  justify-content: space-between;
+  color: #dfccab;
+}
+.tt-root--formal .town-operation .day-pass button {
+  min-height: var(--ui-control);
+  margin: 0;
+  padding: 4px 10px;
+  font-size: var(--ui-body);
+}
+.town-operation .town-prompt p {
+  padding: 3px 0 var(--town-gap);
+  margin: 0 0 var(--town-gap);
+}
+.town-operation .town-prompt h3,
+.town-operation .day-queue h3 {
+  font: bold var(--ui-title) var(--display);
+  margin: 0;
+}
+.town-operation .hamlet-skill-name {
+  display: block;
+  flex: 1 0 100%;
+  font-size: 1.13em;
+  line-height: 1.4;
+  color: #ffdf9d;
+  margin-bottom: 3px;
+}
+.town-operation .town-services[data-mode="skills"] button small {
+  color: var(--ui-good);
+  flex-basis: 100%;
+  font-size: var(--ui-caption);
+}
+.town-care {
+  margin-top: calc(2 * var(--town-gap));
+  padding-top: var(--town-gap);
+  border-top: 1px solid var(--ui-divider);
+}
+.town-care h4 {
+  color: #f4cf8e;
+}
+.town-care:has(.care-list:empty) {
+  display: none;
+}
+.tt-root--formal .town-operation .care-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+.tt-root--formal .town-operation .care-list p {
+  margin: 0;
+  background: #0e0c09;
+  font-size: var(--ui-caption);
+}
+.town-operation .care-list strong {
+  margin-right: auto;
+  color: #ead6b1;
+}
+.town-operation .town-start {
+  margin: auto 0;
+  text-align: center;
+  overflow: auto;
+  padding: var(--ui-inset);
+}
+.town-start > .campaign-icon {
+  width: clamp(60px, 9dvh, 100px);
+  aspect-ratio: 1;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.tt-root--formal .town-start h3 {
+  font: bold 1.6em var(--display);
+  margin: var(--ui-inset) 0;
+}
+.tt-root--formal .town-start button {
+  min-height: var(--ui-control);
+  margin: var(--ui-inset) 0;
+  padding: 8px 24px;
+  font-size: 1.1em;
+}
+.tt-root--formal .tt-party:has(.hamlet-calendar) {
+  display: grid;
+  grid-template-rows: repeat(4, minmax(min-content, 1fr)) auto;
+}
+.tt-root--formal .tt-party:has(.hamlet-calendar) .tt-hero-row__body {
+  row-gap: clamp(1px, 0.26dvh, 4px);
+}
+.tt-root--formal .tt-party:has(.hamlet-calendar) .tt-hero-row__conditions {
+  margin-left: 5px;
+}
+.hamlet-calendar {
+  color: #d8c5a6;
+  font-size: var(--ui-caption);
+  padding: var(--gutter);
+  border: 1px solid var(--ui-divider);
+  background: var(--ui-panel);
+}
+.hamlet-calendar strong {
+  font-size: var(--ui-body);
+  color: var(--ui-selected);
+}
+.hamlet-calendar ol {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+}
+.hamlet-calendar li {
+  flex: 1;
+  line-height: 2;
+  text-align: center;
+  color: #d0c4b0;
+  border: 1px solid #5b4933;
+}
+.hamlet-calendar li[data-past="true"] {
+  color: #b1a792;
+  background: #0e0c09;
+}
+.hamlet-calendar li[aria-current] {
+  background: var(--action-face);
+  color: var(--action-text);
+  border-color: var(--action-edge);
+  font-weight: 700;
+}
+@container (max-width:649px) {
+  .town-workbench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    flex: none;
+  }
+  .town-workbench .town-map {
+    height: 380px;
+  }
+  .town-operation {
+    min-height: 375px;
+  }
+}
+@media (max-height: 660px) {
+  .town-district {
+    grid-template-rows: auto auto minmax(220px, 1fr) auto;
+  }
+  .town-operation .town-care {
+    margin-top: 6px;
+  }
+  .tt-root--formal .town-operation .town-current small {
+    display: inline;
+    margin-left: 0.6em;
+  }
+  .tt-root--formal .town-operation .town-current > img {
+    width: 31px;
+  }
+  .tt-root--formal .tt-party:has(.hamlet-calendar) .tt-hero-row {
+    padding-block: 4px;
+  }
+}
+
+@media (max-width: 1159px) and (max-height: 830px) {
+  .tt-root--formal .town-workbench .town-services .forge-panel .skill-comparison .card-face__print {
+    max-height: clamp(52px, calc(16dvh - 60px), 76px);
+  }
+  .town-workbench .skill-comparison .upgrade-stats {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(54px, 1.4fr);
+  }
+  .tt-root--formal .town-workbench .town-selection .service-upgrade {
+    font-size: var(--ui-caption);
+    padding: 4px;
+  }
+}
+@media (min-width: 1520px) {
+  .tt-root--formal .town-operation .town-services[data-mode] [aria-label="村庄行动"] button,
+  .tt-root--formal .town-workbench .town-selection p {
+    font-size: var(--ui-body);
+  }
+  .tt-root--formal
+    .town-operation
+    .town-services
+    :is(.service-estimate, .service-caution, .service-upgrade, .hero-action-heading small),
+  .tt-root--formal .town-workbench .town-selection .service-upgrade {
+    font-size: var(--ui-caption);
+  }
+  .town-workbench .town-operation .town-prompt {
+    padding: var(--town-gap) 0;
+  }
+  .tt-root--formal .town-operation .town-care .care-list p {
+    padding: var(--town-gap);
+  }
+}
+
+@media (max-height: 675px) {
+  .tt-root--formal .town-workbench .forge-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tt-root--formal .town-workbench .forge-panel > .skill-split {
+    order: 1;
+  }
+  .tt-root--formal .town-workbench .forge-panel > .campaign-primary {
+    min-height: 32px;
+    margin: 1px 0 3px;
+  }
+}
+
+/* 档案停靠后仍为建筑与服务合计保留约 700px。 */
+@media (min-width: 1440px) {
+  .tt-root--formal.tt-root--phase-hamlet:has(.town-week[data-workspace]):has(
+      .tt-detail[data-hero-open="true"]
+    ) {
+    --tt-reserved-detail: clamp(390px, calc(77vw - 710px), 610px);
+  }
+}
+@container (min-width:650px) and (max-width:800px) {
+  .tt-root--formal .town-workbench {
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+    font-size: 14px;
+  }
+  .tt-root--formal
+    .town-workbench
+    :is(.town-district, .town-services[data-mode], .day-plan, .day-pass) {
+    padding-inline: 7px;
+  }
+  .tt-root--formal .town-workbench .town-map button[data-building] {
+    font-size: 14px;
+  }
+  .tt-root--formal .town-workbench .town-tabs button,
+  .tt-root--formal .town-workbench .day-pass button {
+    font-size: 13px;
+  }
+  .town-workbench .town-directory,
+  .tt-root--formal .town-workbench .town-district .town-event-text {
+    font-size: 13px;
+  }
+  .tt-root--formal .town-workbench .town-map button[data-building] .campaign-icon {
+    width: clamp(25px, 9.5cqh, 50px);
   }
 }

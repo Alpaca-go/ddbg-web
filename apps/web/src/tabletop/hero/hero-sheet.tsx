@@ -1,5 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { coreTrinketFreeActions, type Command, type GameState } from "@ddbg/engine";
+import {
+  coreTrinketFreeActions,
+  heroSkillSlotCount,
+  heroTrinketSlotCount,
+  type Command,
+  type GameState,
+} from "@ddbg/engine";
 import { lookupTrinketHalfRule } from "../../shared/card-rule-catalog";
 import { heroName } from "../../shared/hero-name";
 import { ICON_EFFECT_MAP } from "../../shared/icon-catalog";
@@ -9,6 +15,7 @@ import type { TabletopHeroState } from "../tabletop-types";
 import { stanceLabelZh } from "../tabletop-stance-label";
 import { atDeathsDoor, deathsDoorHint, TabletopStatusList } from "../tabletop-detail-status";
 import { HeroSkills, type Profile } from "./hero-skills";
+import { ResourceTrack } from "../../shared/resource-track";
 import "./hero-sheet.css";
 
 const tabs = ["属性与状态", "技能与成长", "饰品", "怪癖与疾病"] as const;
@@ -25,8 +32,8 @@ function StatSources({ profile: p, game }: { profile: Profile; game: GameState }
   const inTown = game.dungeon?.phase === "inHamlet";
   const modifiers = p.modifiers.filter((m) => m.speed !== undefined || m.dodge !== undefined);
   return (
-    <div className="sheet-sources">
-      <h4>数值来源</h4>
+    <details className="sheet-sources">
+      <summary>数值来源</summary>
       <p>
         闪避 {p.dodge} · 属性卡 {p.stat.dodge}
         {p.lightBonus > 0 && " · 光照 5 " + signed(p.lightBonus)}
@@ -57,7 +64,52 @@ function StatSources({ profile: p, game }: { profile: Profile; game: GameState }
       {p.maximumSteps !== undefined && p.maximumSteps !== p.effectiveSpeed && (
         <p>可选速度修正下最多移动 {p.maximumSteps} 步</p>
       )}
-    </div>
+    </details>
+  );
+}
+function Growth({ profile: p }: { profile: Profile }) {
+  const next = p.nextStat;
+  const { hero: cost, surcharge } = p.prices;
+  if (!next)
+    return <p>{p.stat.level === 3 ? "英雄已达 III 级，技能可独立升级。" : "暂无下一等级资料"}</p>;
+  const stats = [
+    ["生命", p.stat.life, next.life],
+    ["闪避", p.stat.dodge, next.dodge],
+    ["技能位", p.slots, heroSkillSlotCount(next.level)],
+    ["饰品位", p.trinketSlots, heroTrinketSlotCount(next.level)],
+  ] as const;
+  return (
+    <section className="sheet-growth">
+      <div className="xp-total">
+        <strong>公会升级</strong>
+        <span>
+          {p.xp} / {cost.xp} XP · {cost.gold} 金
+        </span>
+      </div>
+      <ResourceTrack kind="xp" value={p.xp} limit={cost.xp} />
+      <p>
+        {p.xp < cost.xp ? "还差 " + (cost.xp - p.xp) + " XP" : "已满足经验要求"}
+        {surcharge > 0 && " · 含首领威胁 +" + surcharge + " 金"}
+      </p>
+      <table aria-label="属性卡升级对比">
+        <thead>
+          <tr>
+            <th>属性卡</th>
+            <th>当前 {["I", "II", "III"][p.stat.level - 1]}</th>
+            <th>升级后 {["I", "II", "III"][next.level - 1]}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {stats.map(([label, now, later]) => (
+            <tr key={label}>
+              <th scope="row">{label}</th>
+              <td>{now}</td>
+              <td data-changed={later !== now}>{later}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -83,7 +135,7 @@ export function HeroSheet({
   send: ((cmd: Command) => void) | undefined;
 }) {
   const [tab, select] = useState<(typeof tabs)[number]>("属性与状态");
-  const costs = p.prices;
+  const life = hero.lifeKnown ? Math.max(0, hero.life - hero.wounds) : undefined;
   const available =
     game.trinketChoice || game.inventoryOverflowHold || game.inventoryOverflowTurn
       ? []
@@ -109,13 +161,13 @@ export function HeroSheet({
           <dl data-testid="tabletop-detail-wounds">
             <div>
               <dt>生命</dt>
-              <dd>
-                {hero.lifeKnown ? Math.max(0, hero.life - hero.wounds) + "/" + hero.life : "—"}
-              </dd>
+              <dd>{life !== undefined ? life + "/" + hero.life : "—"}</dd>
+              {life !== undefined && <ResourceTrack kind="life" value={life} limit={hero.life} />}
             </div>
             <div>
               <dt>压力</dt>
               <dd>{hero.stress}/10</dd>
+              <ResourceTrack kind="stress" value={hero.stress} limit={10} />
             </div>
             <div>
               <dt>闪避</dt>
@@ -152,9 +204,6 @@ export function HeroSheet({
       {tab === "属性与状态" && (
         <div className="sheet-overview">
           <div>
-            <h4>抗性与免疫</h4>
-            <p>抗性 · {names(p.defence?.resistances)}</p>
-            <p>免疫 · {names(p.defence?.immunities)}</p>
             <h4>当前状态</h4>
             <TabletopStatusList
               stacks={hero.statusStacks}
@@ -162,28 +211,17 @@ export function HeroSheet({
               testId="tabletop-detail-hero-status"
             />
             {resolve}
+            <h4>抗性与免疫</h4>
+            <p>抗性 · {names(p.defence?.resistances)}</p>
+            <p>免疫 · {names(p.defence?.immunities)}</p>
+            <StatSources profile={p} game={game} />
           </div>
           <div>
-            <StatSources profile={p} game={game} />
             <h4>成长与装备</h4>
             <p>
               技能 {hero.skillIds.length}/{p.slots} · 饰品 {hero.trinkets.length}/{p.trinketSlots}
             </p>
-            {p.nextStat ? (
-              <>
-                <p>
-                  公会升级 · {costs.hero.xp} XP + {costs.hero.gold} 金
-                  {costs.surcharge > 0 && "（含首领威胁 +" + costs.surcharge + " 金）"}
-                </p>
-                <p>
-                  升至 {["I", "II", "III"][p.nextStat.level - 1]} 级 · 生命 {p.stat.life} →{" "}
-                  {p.nextStat.life} · 闪避 {p.stat.dodge} → {p.nextStat.dodge}
-                </p>
-                {p.xp < costs.hero.xp && <p>还差 {costs.hero.xp - p.xp} XP</p>}
-              </>
-            ) : (
-              <p>{p.stat.level === 3 ? "英雄已达 III 级，技能可独立升级。" : "暂无下一等级资料"}</p>
-            )}
+            <Growth profile={p} />
           </div>
         </div>
       )}
@@ -200,6 +238,13 @@ export function HeroSheet({
       {tab === "饰品" && (
         <section className="sheet-trinkets">
           {trinkets}
+          {p.trinketSlots > hero.trinkets.length && (
+            <ol className="sheet-empty-slots" aria-label="空闲饰品位">
+              {Array.from({ length: p.trinketSlots - hero.trinkets.length }, (_, i) => (
+                <li key={i}>饰品位 {hero.trinkets.length + i + 1} · 空</li>
+              ))}
+            </ol>
+          )}
           {p.modifiers
             .filter((m) => m.used)
             .map((m) => (
@@ -212,13 +257,14 @@ export function HeroSheet({
               <button
                 type="button"
                 disabled={!!a.problem || !send}
+                title={a.problem || (!send ? "当前仅可查看" : undefined)}
                 onClick={() =>
                   send?.({ type: "useCoreTrinket", actorId: hero.id, cardId: a.cardId })
                 }
               >
                 使用并翻面 · {a.label}
               </button>
-              {a.problem && <span>{a.problem}</span>}
+              {(a.problem || !send) && <span>{a.problem || "当前仅可查看"}</span>}
             </div>
           ))}
           {hero.trinkets.length > 0 && (

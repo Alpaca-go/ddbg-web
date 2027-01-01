@@ -186,6 +186,7 @@ export function FormalDungeonExplorationView({
                 ? "rolls"
                 : undefined;
   const staged = layout === "rolls" || layout === "curio";
+  const showMapStage = showQuestMap && !allocating && !staged && !gear;
 
   return (
     <div
@@ -209,7 +210,7 @@ export function FormalDungeonExplorationView({
           <ExplorationStock d={d} active={focusedRoll(d, pendingChoice)?.face} />
         </section>
       )}
-      {showQuestMap && !allocating && !staged && !gear && (
+      {showMapStage && (
         <div className="tt-formal-exploration__map-stage" aria-label="地牢地图与当前房间">
           {briefing && (
             <header className="briefing-heading">
@@ -258,13 +259,14 @@ export function FormalDungeonExplorationView({
                 </h2>
                 <span className="map-key">
                   队伍位于 {d.position}{" "}
-                  {destinations.length > 0 ? " · 绿线预览" : offered.length ? " · 青线预览" : null}
+                  {target
+                    ? " · 已选 " + target
+                    : destinations.length || offered.length
+                      ? " · 青线可选"
+                      : null}
                   {d.exploration?.from === d.position && <b> → {d.exploration.to}（未抵达）</b>}
                 </span>
               </header>
-              {quest && !leaving && (
-                <ExpeditionLedger game={game} openQuest={() => formalUi?.selectQuest?.(quest.id)} />
-              )}
               <div className="tt-formal-exploration__map-slab tabletop-board-slab">
                 <DungeonQuestMapFrame
                   game={game}
@@ -314,21 +316,6 @@ export function FormalDungeonExplorationView({
                 <span>已到访</span>
                 <span>已清理</span>
               </div>
-              {route ? (
-                <p className="map-selection">点击地图预览，右侧确认出发</p>
-              ) : (
-                selectedRoom && (
-                  <p className="map-selection" aria-live="polite">
-                    {selectedRoom.id} · {publicSite(d, selectedRoom.id).label} ·{" "}
-                    {publicSite(d, selectedRoom.id).hint} · 相邻
-                    {d.layout.edges
-                      .flatMap(([a, b]) =>
-                        a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],
-                      )
-                      .join("、")}
-                  </p>
-                )
-              )}
             </>
           )}{" "}
         </div>
@@ -340,6 +327,30 @@ export function FormalDungeonExplorationView({
         aria-label="探索行动"
         data-testid="formal-dungeon-actions"
       >
+        {showMapStage && !showBoard && quest && !leaving && (
+          <ExpeditionLedger game={game} openQuest={() => formalUi?.selectQuest?.(quest.id)} />
+        )}
+        {showMapStage &&
+          !showBoard &&
+          (route ? (
+            <p className="map-selection">
+              {target
+                ? "已选 " + d.position + " → " + target + " · 确认后出发"
+                : "点击地图或下方路线预览"}
+            </p>
+          ) : (
+            selectedRoom && (
+              <p className="map-selection" aria-live="polite">
+                {selectedRoom.id} · {publicSite(d, selectedRoom.id).label} ·{" "}
+                {publicSite(d, selectedRoom.id).hint} · 相邻
+                {d.layout.edges
+                  .flatMap(([a, b]) =>
+                    a === selectedRoom.id ? [b] : b === selectedRoom.id ? [a] : [],
+                  )
+                  .join("、")}
+              </p>
+            )
+          ))}
         <ExplorationStage.Provider value={staged ? stage : null}>
           <ScoutingPanel
             navigation={

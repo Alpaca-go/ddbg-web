@@ -29,6 +29,24 @@ function aliases(event: GameEvent) {
     .join(" ");
 }
 
+/** 只标记界面上实际命中的文字，仍可用别名和步骤查找。 */
+function MatchText({ text, needle }: { text: string; needle: string }) {
+  if (!needle) return text;
+  const lower = text.toLowerCase();
+  const parts = [];
+  let start = 0;
+  for (let i = lower.indexOf(needle); i >= 0; i = lower.indexOf(needle, start)) {
+    parts.push(text.slice(start, i), <mark key={i}>{text.slice(i, i + needle.length)}</mark>);
+    start = i + needle.length;
+  }
+  return (
+    <>
+      {parts}
+      {text.slice(start)}
+    </>
+  );
+}
+
 export function CampaignLog({
   events,
   journal,
@@ -51,8 +69,22 @@ export function CampaignLog({
 
   const [history, setHistory] = useState<History>();
   const [shown, setShown] = useState(100);
+  const [oldest, setOldest] = useState(false);
+  const searchBox = useRef<HTMLInputElement>(null);
   const request = useRef(0);
   const panel = useRef<HTMLDivElement>(null);
+  const resetPage = () => {
+    setShown(100);
+    panel.current?.scrollTo(0, 0);
+  };
+  const clearFilters = () => {
+    setQuery("");
+    selectSection("");
+    selectHero("");
+    setMajor(false);
+    resetPage();
+    searchBox.current?.focus({ preventScroll: true });
+  };
   // 旧分支的异步回放不能覆盖读档后或继续行动后的记录。
   const active = history?.source === events ? history : undefined;
   const all = active?.state === "complete" ? active.entries : undefined;
@@ -78,8 +110,7 @@ export function CampaignLog({
       const entries = await load((done, total) => progress(`回放 ${done} / ${total} 步`));
       if (id !== request.current) return;
       setHistory({ source: events, state: "complete", entries });
-      setShown(100);
-      panel.current?.scrollTo(0, 0);
+      resetPage();
     } catch (error) {
       if (id !== request.current) return;
       setHistory({
@@ -172,15 +203,21 @@ export function CampaignLog({
       !!(stepSearch && line.step === Number(stepSearch[1]))
     );
   });
+  if (oldest) lines.reverse();
+  const filtered = !!(needle || hero || major || (section && all));
   return (
     <div className="tt-log tt-log--open tt-log--campaign">
       <div ref={panel} className="tt-log__panel" role="region" aria-label="日志抽屉">
         {!events.length ? (
-          <p>暂无事件记录</p>
+          <div className="log-empty">
+            <p>暂无事件记录</p>
+            <button type="button" aria-label="关闭日志" onClick={onClose} />
+          </div>
         ) : (
           <>
             <header>
               <input
+                ref={searchBox}
                 autoFocus
                 type="search"
                 aria-label="搜索战役日志"
@@ -190,22 +227,37 @@ export function CampaignLog({
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
-                  setShown(100);
-                  panel.current?.scrollTo(0, 0);
+                  resetPage();
                 }}
               />
               <button type="button" onClick={onClose}>
                 关闭
               </button>
+              <div className="log-summary">
+                <strong aria-live="polite">{lines.length} 条记录</strong>
+                <button
+                  type="button"
+                  title="切换日志顺序"
+                  aria-pressed={oldest}
+                  onClick={() => {
+                    setOldest(!oldest);
+                    resetPage();
+                  }}
+                >
+                  {oldest ? "最早在前" : "最新在前"}
+                </button>
+                <button type="button" disabled={!filtered} onClick={clearFilters}>
+                  重置筛选
+                </button>
+              </div>
             </header>
-            <p aria-live="polite">{lines.length} 条记录 · 最新在前</p>
             <div className="log-range">
               <button
                 type="button"
                 aria-pressed={major}
                 onClick={() => {
                   setMajor(!major);
-                  setShown(100);
+                  resetPage();
                 }}
               >
                 {major ? "显示全部事件" : "只看生死与战役事件"}
@@ -213,7 +265,10 @@ export function CampaignLog({
               {crew.length > 0 && (
                 <select
                   value={hero}
-                  onChange={(e) => selectHero(e.target.value)}
+                  onChange={(e) => {
+                    selectHero(e.target.value);
+                    resetPage();
+                  }}
                   aria-label="按英雄查记录"
                 >
                   <option value="">全部英雄</option>
@@ -227,7 +282,10 @@ export function CampaignLog({
               {all && quests.length > 0 && (
                 <select
                   value={section}
-                  onChange={(e) => selectSection(e.target.value)}
+                  onChange={(e) => {
+                    selectSection(e.target.value);
+                    resetPage();
+                  }}
                   aria-label="按任务查记录"
                 >
                   <option value="">全部任务</option>
@@ -247,6 +305,7 @@ export function CampaignLog({
                     selectHero("");
                     setMajor(false);
                     selectSection("");
+                    resetPage();
                     if (!all && load) void read();
                   }}
                 >
@@ -266,7 +325,8 @@ export function CampaignLog({
                       all
                         ? () => {
                             setHistory(undefined);
-                            setShown(100);
+                            selectSection("");
+                            resetPage();
                           }
                         : read
                     }
@@ -296,11 +356,11 @@ export function CampaignLog({
                 <li key={line.i} data-refused={line.refused}>
                   {lines[i - 1]?.group !== line.group && <h4>{line.group}</h4>}
                   {line.step && <small>第 {line.step} 步 · </small>}
-                  {line.text}
+                  <MatchText text={line.text} needle={needle} />
                   {line.detail && (
                     <details open={!!needle && !line.search.includes(needle)}>
                       <summary>原始记录与调试详情</summary>
-                      {line.detail}
+                      <MatchText text={line.detail} needle={needle} />
                     </details>
                   )}
                 </li>
@@ -308,7 +368,7 @@ export function CampaignLog({
             </ul>
             {lines.length > shown && (
               <button type="button" onClick={() => setShown((n) => n + 100)}>
-                查看更早记录（还有 {lines.length - shown} 条）
+                {oldest ? "查看更新记录" : "查看更早记录"}（还有 {lines.length - shown} 条）
               </button>
             )}
           </>

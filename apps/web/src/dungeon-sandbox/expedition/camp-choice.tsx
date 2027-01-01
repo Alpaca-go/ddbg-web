@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { DungeonDispatch } from "../view-props";
 import { byStance } from "../../shared/party-order";
 import { readCampPlan, type GameState, type PendingChoice } from "@ddbg/engine";
+import { ResourceTrack } from "../../shared/resource-track";
+import { stanceLabelZh } from "../../tabletop/tabletop-stance-label";
 import { partyName } from "../../shared/hero-name";
 
 export function CampChoice({
@@ -59,24 +61,36 @@ export function CampChoice({
           type="button"
           aria-label={who + "撤回1点" + label}
           disabled={!counts(optionId)}
+          title={counts(optionId) ? "撤回本次分配的 1 点" : "没有可撤回的分配"}
           onClick={() => setPicks(picks.filter((_, i) => i !== picks.lastIndexOf(optionId)))}
         >
           −
         </button>
         <small>
           {label} <strong>{assigned}</strong>
+          {full && <span className="camp-full">无收益</span>}
         </small>
         <button
           type="button"
           disabled={!available}
+          title={
+            !available
+              ? "休息点已分完"
+              : full
+                ? "没有主要收益，分配前需再次确认"
+                : "分配 1 点" + label
+          }
+          aria-description={full ? "没有主要收益" : undefined}
           aria-label={who + "分配1点" + label}
           onClick={() => append(1)}
         >
-          +1{full ? "（无收益）" : ""}
+          +1
         </button>
         {bulk > 1 && (
           <button
             type="button"
+            className="camp-bulk"
+            title={"一次分配 " + bulk + " 点" + label}
             aria-label={who + "分配" + bulk + "点" + label}
             onClick={() => append(bulk)}
           >
@@ -91,7 +105,7 @@ export function CampChoice({
       <header>
         <strong>{plan.mode === "equal" ? "各自分配" : "共同分配"}</strong>
         <progress value={plan.spent} max={plan.total} aria-label="已分配休息点" />
-        <span>
+        <span aria-live="polite">
           全队已分 {plan.spent}/{plan.total} ·{" "}
           <strong>
             {actor && partyName(game, actor.id)}剩余 {available} 点
@@ -113,10 +127,38 @@ export function CampChoice({
             data-current={choice.actorId === h.id}
             data-available={!!heal || !!stress}
           >
-            <b>{name}</b>
+            <b>
+              {name}
+              {h.stance && <small>{stanceLabelZh(h.stance)}</small>}
+            </b>
             <span className="camp-outcome">
-              生命 {hp} → {allocation.afterLife ?? "—"}/{h.life ?? "—"} · 压力 {h.stress} →{" "}
-              {allocation.afterStress}
+              <span
+                data-changed={allocation.afterLife !== undefined && hp !== allocation.afterLife}
+              >
+                生命 {hp} →{" "}
+                <strong>
+                  {allocation.afterLife ?? "—"}/{h.life ?? "—"}
+                </strong>
+                {typeof hp === "number" &&
+                  h.life !== undefined &&
+                  allocation.afterLife !== undefined && (
+                    <ResourceTrack
+                      kind="life"
+                      value={allocation.afterLife}
+                      before={hp}
+                      limit={h.life}
+                    />
+                  )}
+              </span>
+              <span data-changed={h.stress !== allocation.afterStress}>
+                压力 {h.stress} → <strong>{allocation.afterStress}</strong>
+                <ResourceTrack
+                  kind="stress"
+                  value={allocation.afterStress}
+                  before={h.stress}
+                  limit={10}
+                />
+              </span>
             </span>
             <div>
               <div className="point-controls">
@@ -153,12 +195,19 @@ export function CampChoice({
             {partyName(game, d.heroes[Number(surplus.id.split(":")[1])]!.id)}减压（可撤回）
           </button>
         )}
-        <button type="button" disabled={!picks.length} onClick={() => setPicks([])}>
+        <button
+          type="button"
+          title={!picks.length ? "尚未分配休息点" : "撤回所有未确认分配"}
+          disabled={!picks.length}
+          onClick={() => setPicks([])}
+        >
           重分
         </button>
         <button
           type="button"
           className="camp-confirm"
+          data-intent="primary"
+          title={available > 0 ? "还需分配 " + available + " 点休息点" : undefined}
           disabled={!picks.length || available !== 0}
           onClick={() => {
             dispatch(
@@ -173,7 +222,9 @@ export function CampChoice({
               ? "确认免费恢复"
               : "确认恢复并弃柴火"}
         </button>{" "}
-        {available > 0 && <>还需分配 {available} 点</>}
+        <span className="camp-balance">
+          {available > 0 ? "还需分配 " + available + " 点" : "分配完成，等待确认"}
+        </span>
       </footer>
       <p>确认前可撤回，刷新会清空未确认的分配。未计可选饰品。</p>
     </section>

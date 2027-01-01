@@ -4,6 +4,7 @@ import {
   passiveStress,
   stagecoachRoster,
   explorationCost,
+  forwardDestinations,
   isQuestProvisionId,
   readCampPlan,
   type DungeonState,
@@ -70,6 +71,53 @@ export function pressureRisk(d: DungeonState, h: DungeonState["heroes"][number],
             : "需意志检定",
   };
 }
+function routeFacts(d: DungeonState, id: string, back = false) {
+  const site = publicSite(d, id);
+  const cost = explorationCost(d, id);
+  const exits = d.layout.edges
+    .flatMap(([a, b]) => (a === id ? [b] : b === id ? [a] : []))
+    .filter((id) => id !== d.position);
+  const route = exits.length
+    ? "另连 " +
+      exits.length +
+      " 点 · " +
+      exits.map((id) => id + ((d.visited ?? []).includes(id) ? "（走过）" : "")).join("、")
+    : "尽头，原路返回";
+  const effort = back
+    ? "全员基础压力 +1 · 不掷骰"
+    : cost.immediate
+      ? "已揭示巢穴 · 直接进入"
+      : "探索骰每人 " + cost.dicePerHero + " 颗";
+
+  return { site, effort, route };
+}
+
+/** 与确认页只读同一份公开路线信息。 */
+export function RouteSummary({ d }: { d: DungeonState }) {
+  const routes = forwardDestinations(d);
+  if (!routes.length) return <p>没有可探索的新走廊。</p>;
+  const room = d.layout.nodes.find((n) => n.id === d.position)?.kind === "room";
+  return (
+    <section className="route-summary" aria-label="下一段探索">
+      {routes.map((id) => {
+        const { site, effort } = routeFacts(d, id);
+        return (
+          <div key={id} data-visibility={site.state}>
+            <b>
+              {d.position} → {id} · {site.label}
+            </b>
+            <span>{effort}</span>
+            <small>{site.hint}</small>
+          </div>
+        );
+      })}
+      {(d.scoutBonus || room) && (
+        <p>{d.scoutBonus ? "已获侦察减骰。" : "侦察前先确认压力消耗。"}</p>
+      )}
+    </section>
+  );
+}
+
 export function RouteOptions({
   preview,
   d,
@@ -107,22 +155,7 @@ export function RouteOptions({
               {o.label}
             </button>
           );
-        const site = publicSite(d, o.id);
-        const cost = explorationCost(d, o.id);
-        const exits = d.layout.edges
-          .flatMap(([a, b]) => (a === o.id ? [b] : b === o.id ? [a] : []))
-          .filter((id) => id !== d.position);
-        const route = exits.length
-          ? "另连 " +
-            exits.length +
-            " 点 · " +
-            exits.map((id) => id + ((d.visited ?? []).includes(id) ? "（走过）" : "")).join("、")
-          : "尽头，原路返回";
-        const effort = back
-          ? "全员基础压力 +1 · 不掷骰"
-          : cost.immediate
-            ? "已揭示巢穴 · 直接进入"
-            : "探索骰每人 " + cost.dicePerHero + " 颗";
+        const { site, route, effort } = routeFacts(d, o.id, back);
         return (
           <button
             key={o.id}

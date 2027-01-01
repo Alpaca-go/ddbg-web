@@ -1068,15 +1068,6 @@
 .tt-root--formal .town-week .day-pass:has(.town-list-toggle) {
   position: static;
 }
-.tt-root--formal
-  .town-week[data-view="all"]
-  :is(.town-debuff, .town-event-text, .town-loadouts:not(:has([open]))) {
-  display: none;
-}
-.tt-root--formal .town-week[data-view="all"] .day-pass {
-  position: sticky;
-  top: 0;
-}
 .tt-root--formal .town-week .town-selection .town-keeper {
   background-repeat: no-repeat;
 }
