@@ -1,9 +1,12 @@
-/* 有待决选择时让两栏共享相同的预留宽度。宽屏详情使用正式外壳的第三列。 */
+/* 优先为地图与操作栏留出双栏空间，窄档案使用单列摘要。 */
 .tt-root--formal:has(.tt-detail[data-hero-open="true"]) {
-  --tt-reserved-detail: clamp(370px, 37vw, 610px);
+  --tt-reserved-detail: clamp(
+    320px,
+    calc(100vw - var(--party-width, 13.5rem) - 4 * var(--gutter) - 768px),
+    610px
+  );
 }
 .tt-root--formal .tt-detail[data-hero-open="true"] {
-  width: min(var(--tt-reserved-detail), calc(100vw - 255px));
   min-width: 0;
   container: hero-panel / inline-size;
   padding: 0 clamp(7px, 0.8vw, 14px) 10px;
@@ -83,6 +86,15 @@
 }
 .sheet-name > p {
   color: #c6ad8d;
+}
+.sheet-name .sheet-dodge {
+  color: var(--ui-good);
+  font-size: var(--ui-caption);
+  margin: 3px 0 0;
+}
+.sheet-dodge span {
+  display: inline-block;
+  word-break: keep-all;
 }
 .sheet-name dl {
   display: grid;
@@ -473,11 +485,6 @@
   font-size: var(--ui-caption);
   min-height: 28px;
 }
-@media (min-width: 1440px) {
-  .tt-root--formal:not(.tt-root--phase-battle) .tt-detail[data-hero-open="true"] {
-    width: auto;
-  }
-}
 @media (max-height: 830px) {
   .hero-sheet {
     gap: 6px;
@@ -558,6 +565,13 @@
   }
 }
 @container hero-panel (max-width:411px) {
+  .hero-sheet nav {
+    grid-template-columns: 5fr 5fr 3fr 5fr;
+  }
+  .hero-sheet nav button:not(.tt-detail__zoom-btn) {
+    padding-inline: 1px;
+    letter-spacing: normal;
+  }
   .hero-sheet__banner {
     grid-template-columns: 15% minmax(0, 1fr) 16%;
     gap: 1.5%;
@@ -717,16 +731,5 @@
   }
   .tt-root--formal .hero-sheet .owned-skills {
     margin: 5px 0;
-  }
-}
-
-/* 触发停靠时，优先保留地图和行动的双栏空间。 */
-@media (min-width: 1440px) {
-  .tt-root--formal.tt-root--phase-dungeonExploration:has(.tt-detail[data-hero-open="true"]) {
-    --tt-reserved-detail: clamp(
-      358px,
-      calc(100vw - var(--party-width, 16vw) - 4 * var(--gutter) - 768px),
-      610px
-    );
   }
 }

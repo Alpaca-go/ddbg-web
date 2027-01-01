@@ -15,7 +15,7 @@ export async function reachFirstBattle(page: Page) {
   await click("掷开局补给骰");
   const choice = page.getByTestId("dungeon-pending-choice");
   for (let step = 0; step < 100; step++) {
-    if (await page.getByRole("button", { name: "进入房间战斗", exact: true }).count()) break;
+    if (await page.getByRole("button", { name: "查看战场部署", exact: true }).count()) break;
     if (await choice.count()) {
       const confirm = choice.getByRole("button", { name: /^确认前往 / });
       const dice = page.getByTestId("dungeon-rolls").getByRole("button");
@@ -48,7 +48,7 @@ export async function reachFirstBattle(page: Page) {
     }
     if (!advanced) throw new Error(await page.getByTestId("tabletop-formal-center").innerText());
   }
-  await expect(page.getByRole("button", { name: "进入房间战斗", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "查看战场部署", exact: true })).toBeVisible();
 }
 
 /** 这些用例逐张核对手动抽牌和即时结算，显式切回桌游模式。 */

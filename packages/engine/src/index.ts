@@ -372,6 +372,7 @@ export {
   establishImminentThreat,
   drawImminentThreatAfterActAdvance,
   readActiveBossThreatScriptId,
+  bossThreatHamletBlockedBuildings,
   applyBossThreatAfterBattleToPool,
   clearedBossThreatScriptIdAfterVictory,
   syncHamletBlockedBuildingsForBossThreat,

@@ -1,5 +1,6 @@
 import { QuirkAdvice } from "../../shared/condition-advice";
 import { HeroSheet } from "../hero/hero-sheet";
+import { buildingClosures } from "../../dungeon-sandbox/hamlet/building-closures";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import {
   hamletUpgradeCost,
@@ -601,8 +602,7 @@ function BuildingDetail({
   const src = tile ? cachedPrintHamletBuildingTileUrl(tile) : undefined;
   const label = buildingLabel(buildingId);
   const hamlet = dungeon?.hamlet;
-  const caretakerHere = hamlet?.caretaker === buildingId;
-  const blocked = Boolean(hamlet?.blockedBuildings?.includes(buildingId));
+  const closure = dungeon && buildingClosures(dungeon).get(buildingId);
   const visitedToday = Boolean(hamlet?.visitedBuildings?.includes(buildingId));
   const woundsOnBuilding = hamlet?.buildingWounds?.[buildingId] ?? 0;
   const upgradeCost = upgradable && level < 3 ? hamletUpgradeCost(buildingId, dungeon) : null;
@@ -645,16 +645,7 @@ function BuildingDetail({
         <p className="tt-rule-box__text">{BUILDING_SUMMARY_ZH[buildingId] ?? "村庄设施"}</p>
       </div>
       <ul className="tt-detail__service-list" data-testid="tabletop-detail-building-info">
-        <li>
-          今日占用：
-          {caretakerHere
-            ? "看守人占用（今日不可访问）"
-            : blocked
-              ? "已封锁（不可访问）"
-              : visitedToday
-                ? "今日已访问"
-                : "可访问"}
-        </li>
+        <li>访问状态：{closure?.detail ?? (visitedToday ? "今日已访问" : "可访问")}</li>
         {woundsOnBuilding > 0 && <li>建筑伤口标记：{woundsOnBuilding}（进入时转移至英雄）</li>}
         <li>
           升级费用：

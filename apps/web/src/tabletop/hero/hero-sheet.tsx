@@ -34,10 +34,6 @@ function StatSources({ profile: p, game }: { profile: Profile; game: GameState }
   return (
     <details className="sheet-sources">
       <summary>数值来源</summary>
-      <p>
-        闪避 {p.dodge} · 属性卡 {p.stat.dodge}
-        {p.lightBonus > 0 && " · 光照 5 " + signed(p.lightBonus)}
-      </p>
       {p.reflexes.length > 0 && (
         <p>
           陷阱闪避 {p.trapDodge} ·{" "}
@@ -94,7 +90,7 @@ function Growth({ profile: p }: { profile: Profile }) {
       <table aria-label="属性卡升级对比">
         <thead>
           <tr>
-            <th>属性卡</th>
+            <th>印刷基础值</th>
             <th>当前 {["I", "II", "III"][p.stat.level - 1]}</th>
             <th>升级后 {["I", "II", "III"][next.level - 1]}</th>
           </tr>
@@ -135,6 +131,7 @@ export function HeroSheet({
   send: ((cmd: Command) => void) | undefined;
 }) {
   const [tab, select] = useState<(typeof tabs)[number]>("属性与状态");
+  const otherDodge = p.dodge - p.stat.dodge - p.lightBonus;
   const life = hero.lifeKnown ? Math.max(0, hero.life - hero.wounds) : undefined;
   const available =
     game.trinketChoice || game.inventoryOverflowHold || game.inventoryOverflowTurn
@@ -178,6 +175,16 @@ export function HeroSheet({
               <dd>{p.effectiveSpeed ?? "—"}</dd>
             </div>
           </dl>
+          {(p.lightBonus !== 0 || otherDodge !== 0) && (
+            <p className="sheet-dodge">
+              当前闪避 {p.dodge}
+              <span>
+                （基础 {p.stat.dodge}
+                {p.lightBonus !== 0 && " · 光照 " + signed(p.lightBonus)}
+                {otherDodge !== 0 && " · 其他 " + signed(otherDodge)}）
+              </span>
+            </p>
+          )}
           {hero.dead ? (
             <p className="sheet-warn">已阵亡</p>
           ) : atDeathsDoor(hero) ? (

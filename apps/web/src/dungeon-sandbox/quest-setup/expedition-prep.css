@@ -1,3 +1,23 @@
+/* 展开种子和队伍设置只滚动内容，保留返回与出征操作。 */
+.tt-root--formal .panel.expedition-plan {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.expedition-plan__body {
+  display: contents;
+}
+.tt-root--formal .expedition-plan__body {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: inherit;
+  align-self: stretch;
+  align-content: start;
+  align-items: inherit;
+  gap: inherit;
+  overflow: auto;
+  padding: 3px;
+}
+
 /* 正式首抽。选关沙盒沿用单卡界面。 */
 .tt-root--formal .panel.expedition-plan[data-draw="ready"] {
   max-width: 860px;

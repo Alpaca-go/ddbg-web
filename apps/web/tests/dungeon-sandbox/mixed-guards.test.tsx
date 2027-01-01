@@ -159,7 +159,7 @@ it("Stygian 种子 27 奇物守卫能在存取前后显示四张战斗面并进�
     expect(html).toContain("查看探索地图");
     expect(html).toContain("rooms_Stygian_FRONT.pdf_p007.png");
     expect(html).toContain("直接开战");
-    expect(html).toContain("进入房间战斗");
+    expect(html).toContain("查看战场部署");
   }
   game = restored.game;
   step({ type: "startDungeonBattle" });

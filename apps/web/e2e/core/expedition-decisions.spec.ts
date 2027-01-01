@@ -70,7 +70,7 @@ test("核心战役可用两名荒野英雄，驯犬大师 I 的旧奇物停点�
   await expect(page.getByTestId("tabletop-flow-step")).toContainText("投掷奇物房守卫骰");
 });
 
-test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记录一致", async ({ page }) => {
+test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记录一致", async ({ page }, info) => {
   test.setTimeout(180000);
   page.setDefaultTimeout(15000);
   await page.setViewportSize({ width: 1280, height: 720 });
@@ -80,6 +80,28 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     for (const name of names) await button(name).click();
   };
   const viewport = (control: Locator) => expect(control).toBeInViewport({ ratio: 1 });
+  const screens = [
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+  ] as const;
+  const reachable = async (...controls: Locator[]) => {
+    for (const [width, height] of screens) {
+      await page.setViewportSize({ width, height });
+      for (const control of controls) {
+        await viewport(control);
+        expect(
+          await control.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+          }),
+          `${width}×${height} ${control}`,
+        ).toBe(true);
+      }
+    }
+    await page.setViewportSize({ width: 1280, height: 720 });
+  };
   const step = page.getByTestId("tabletop-flow-step");
   const panel = page.locator(".tt-formal-exploration__actions");
   const save = page.getByRole("region", { name: "任务存档" }).getByRole("status");
@@ -100,6 +122,10 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await expect(page.getByTestId("quest-pair").locator(".quest-brief dl")).toHaveCount(2);
   await expect(page.getByTestId("quest-pair")).toContainText("上限");
   await click("Scout Ahead I");
+  await page.getByText("查看出征设置与技能", { exact: true }).click();
+  await page.getByText("高级选项 · 战役种子", { exact: true }).click();
+  await reachable(button("返回建队"), button("进入地牢"));
+  await page.screenshot({ path: info.outputPath("expedition-settings.jpg") });
   await click(
     "进入地牢",
     "抽取迫近威胁",
@@ -110,9 +136,22 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     "工具（铲子）",
     "食物",
   );
+  const heroRow = page.getByTestId("tabletop-hero-row-hero-0");
+  await heroRow.click();
+  const sheet = page.getByTestId("tabletop-detail-hero");
+  await expect(sheet.getByText("当前闪避 1（基础 0 · 光照 +1）")).toBeVisible();
+  const growth = sheet.getByRole("table", { name: "属性卡升级对比" });
+  await expect(growth.getByRole("columnheader", { name: "印刷基础值" })).toBeVisible();
+  await expect(growth.getByRole("row", { name: "闪避 0 1" })).toBeVisible();
+  await reachable(button("确认前往 G"), button("离开地牢"), button("关闭详情"));
+  await page.screenshot({ path: info.outputPath("map-detail.jpg") });
+  await page.keyboard.press("Escape");
+  await expect(heroRow).toBeFocused();
+  await click("查看唯一路线风险", "预览路线至 G");
+  await heroRow.click();
+  await reachable(button("确认前往 G"), button("关闭详情"));
+  await click("关闭详情");
   await click(
-    "查看唯一路线风险",
-    "预览路线至 G",
     "确认前往 G",
     "掷探索骰并开始结算",
     "降低光照 光照 5 → 4",
@@ -147,6 +186,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   const outcome = page.getByLabel("上一步探索结果");
   await expect(outcome).toContainText(/修女 · Display Cabinet.*金币 20 → 30/);
   await expect(outcome).toContainText("火把抵消 3 项");
+  await expect(button("投掷奇物房守卫骰")).toHaveClass(/map-primary/);
   await click("投掷奇物房守卫骰");
   await expect(outcome).toContainText("守卫骰 3 · 遭遇守卫");
   await click("日志");
@@ -165,9 +205,10 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await viewport(button("抽取怪物并记录部署"));
   await click("抽取怪物并记录部署");
   await viewport(effect);
-  await viewport(button("进入房间战斗"));
+  await viewport(button("查看战场部署"));
+  await expect(button("查看战场部署")).toHaveText("查看战场部署");
   await chooseManualInitiative(page);
-  await click("进入房间战斗");
+  await click("查看战场部署");
   await expect(page.locator("#battle-action-panel")).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(button("开始战斗")).toBeFocused();
@@ -220,6 +261,18 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
     ).toBe(true);
   }
   await click("收起我方");
+  const movement = page.getByRole("tab", { name: "移动", exact: true });
+  await movement.click();
+  const stay = button("原地移动（花1行动）");
+  await expect(stay).toHaveAttribute("data-intent", "danger");
+  await click("前往 F");
+  await expect(button("确认移动")).toHaveAttribute("data-intent", "primary");
+  const enemies = page.getByRole("region", { name: "怪物站位" }).locator(".unit-pick");
+  await expect(enemies).toHaveCount(4);
+  await reachable(enemies.first(), enemies.last(), button("确认移动"));
+  await page.screenshot({ path: info.outputPath("move-and-roster.jpg") });
+  await page.getByRole("tab", { name: "技能", exact: true }).click();
+  await page.setViewportSize({ width: 1280, height: 800 });
   const rabble = button("1 · Bone Rabble · 区域 F");
   await expect(dock.getByLabel("空放技能至空区域", { exact: true })).toHaveCount(0);
   await expect(
@@ -234,6 +287,7 @@ test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记�
   await expect(rabble).toBeFocused();
   await page.keyboard.press("Enter");
   const use = button("攻击 1 个目标");
+  await reachable(enemies.last(), use);
   await expect(use).toBeEnabled();
   await expect(dock).toContainText("本区无其他可选目标");
   await page.keyboard.press("Tab");

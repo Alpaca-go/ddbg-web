@@ -64,5 +64,14 @@ export function tacticalMap(
       ];
     }),
   );
-  return { room, points, edges, strips: room ? strips[room] : undefined };
+  // 仪式厅的红毯容易被看成通道。只在板块匹配且双方确实不相邻时标出黑墙。
+  const wall =
+    room === "room_tile:ruins:01" && !edges.some((edge) => edge.key === "E-F" || edge.key === "F-E")
+      ? {
+          x: (points.get("E")![0] + points.get("F")![0]) / 2,
+          y: (points.get("E")![1] + points.get("F")![1]) / 2,
+          note: "E 与 F 之间有黑墙，不能直接移动",
+        }
+      : undefined;
+  return { room, points, edges, wall, strips: room ? strips[room] : undefined };
 }

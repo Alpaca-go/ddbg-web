@@ -2137,14 +2137,8 @@
   grid-template-areas: "top" "center";
 }
 .tt-root--formal.tt-root--phase-questSetup.tt-root--detail-open {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "top" "center";
-}
-@media (min-width: 1440px) {
-  .tt-root--formal.tt-root--phase-questSetup.tt-root--detail-open {
-    grid-template-columns: minmax(0, 1fr) minmax(17rem, 20rem);
-    grid-template-areas: "top top" "center detail";
-  }
+  grid-template-columns: minmax(0, 1fr) var(--tt-reserved-detail, 20rem);
+  grid-template-areas: "top top" "center detail";
 }
 .tt-root--formal .tt-party {
   overflow: auto;
@@ -2183,18 +2177,10 @@
   gap: 0.15rem;
 }
 .tt-root--formal .tt-detail {
-  grid-area: auto;
-  position: absolute;
-  top: 80px;
-  bottom: 0.55rem;
-  right: 0.55rem;
-  width: min(20rem, 45vw);
+  min-width: 0;
   z-index: 10;
   background: var(--tt-panel);
   border: 1px solid var(--tt-gold-dim);
-}
-.tt-root--formal.tt-root--phase-battle .tt-detail {
-  bottom: calc(max(15rem, 30vh) + 1.1rem);
 }
 .tt-detail__header {
   display: flex;
@@ -2237,29 +2223,4 @@
 .tt-root--formal :focus-visible {
   outline: 2px solid var(--tt-gold);
   outline-offset: 2px;
-}
-@media (max-width: 1439px) {
-  .tt-root--formal.tt-root--detail-open:not(.tt-root--phase-battle):has(
-      [data-testid="dungeon-pending-choice"]
-    )
-    .tt-formal-center {
-    margin-right: calc(var(--tt-reserved-detail, min(20rem, 45vw)) + var(--gutter, 0.55rem));
-  }
-}
-@media (min-width: 1440px) {
-  .tt-root--formal.tt-root--detail-open {
-    grid-template-columns: minmax(13.5rem, clamp(15rem, 15.5vw, 20rem)) minmax(0, 1fr) var(
-        --tt-reserved-detail,
-        minmax(17rem, 20rem)
-      );
-    grid-template-areas: "top top top" "party center detail" "init dock dock";
-  }
-  .tt-root--formal.tt-root--detail-open:not(.tt-root--phase-battle) {
-    grid-template-areas: "top top top" "party center detail";
-  }
-  .tt-root--formal .tt-detail {
-    grid-area: detail;
-    position: static;
-    width: auto;
-  }
 }

@@ -28,7 +28,7 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
   await page.screenshot({ path: testInfo.outputPath("s2-before-battle-1280.png") });
   await click("保存进度");
   await expect(page.getByRole("status").filter({ hasText: "已保存到本机" })).toBeVisible();
-  await click("进入房间战斗");
+  await click("查看战场部署");
   await expect(page).toHaveURL(/\/\?view=quest-sandbox$/);
   await expect(page.getByTestId("tabletop-view")).toHaveAttribute("data-formal-flow", "1");
   await expect(page.getByRole("region", { name: "怪物站位" })).toBeVisible();
@@ -437,7 +437,7 @@ test("S2/S3：正式同页战斗与右栏技能、分页和移动", async ({ pag
   await expect(saveStatus).toContainText("已读取本机快捷档");
   await page.getByTestId("tabletop-current-room-card").click();
   await expect(page.getByTestId("tabletop-detail-room")).toBeVisible();
-  await click("进入房间战斗");
+  await click("查看战场部署");
   await click("开始战斗");
   await finishBattle();
   await click("返回地牢地图");

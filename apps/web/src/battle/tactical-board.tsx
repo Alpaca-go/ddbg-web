@@ -22,6 +22,7 @@ import { BattleRoomTileBoard } from "../card-art/battle/battle-room-tile-board";
 import { heroName } from "../shared/hero-name";
 import { stanceLabelZh } from "../tabletop/tabletop-stance-label";
 import { tacticalMap } from "./tactical-map";
+import { TileWall } from "./tile-wall";
 import { useBoardKeys } from "./board-keys";
 import { observeZones } from "./zone-layout";
 
@@ -85,6 +86,7 @@ export function TacticalBoard({
   const roomInfo = useDisclosureDismiss();
   const zoneInfo = useDisclosureDismiss();
   const [collapse, fold] = useState(false);
+  const [rosterView, showRoster] = useState<BattleState>();
   const [foes, showFoes] = useState(false);
   const [allies, showAllies] = useState(false);
   const [focus, setFocus] = useState<{ area: string; entity?: string }>();
@@ -142,16 +144,20 @@ export function TacticalBoard({
       ? input.area(active.id)
       : {};
   const terrain = input.terrain?.(active) ?? {};
+  const map = tacticalMap(battle.areas, roomTileId, input.path);
+  const wallNote = (id: string) => (id === "E" || id === "F" ? map.wall?.note : undefined);
   const zoneNote = pick.through
     ? "仅可经过，继续选下一步"
     : pick.mustLeave
       ? "临时停留，下一行动必须离开"
       : !atDestination
-        ? (pick.reason ?? (terrainNotes(terrain).join(" · ") || terrain.benefit))
+        ? (pick.reason ??
+          (terrainNotes(terrain).join(" · ") || terrain.benefit || wallNote(active.id)))
         : undefined;
   const preview = hovered && pick.preview?.().find((row) => row.targetId === hovered.id);
-  const map = tacticalMap(battle.areas, roomTileId, input.path);
   const plan = input.plan;
+  // 只在本次怪物行动临时让出意图区，新决策默认显示提示。
+  const rosterOnly = !!plan && !collapse && rosterView === battle;
   const plannedRoute =
     plan?.routes.length === 1
       ? plan.routes[0]
@@ -193,11 +199,13 @@ export function TacticalBoard({
           />
         ))}
       </svg>
+      <TileWall wall={map.wall} />
       {battle.areas.map((a) => {
         const [x, y] = map.points.get(a.id)!;
         const occupants = living.filter((e) => e.areaId === a.id);
         const option = input.area(a.id);
         const notes = terrainNotes(input.terrain?.(a) ?? {});
+        const wall = wallNote(a.id);
         const loot = battle.loot?.placed.some((t) => t.areaId === a.id);
         const pewCount = battle.woodenPews?.filter((p) => p.areaId === a.id).length ?? 0;
         const token =
@@ -226,9 +234,13 @@ export function TacticalBoard({
               data-testid={"area-" + a.id}
               {...boardKeys.item("area:" + a.id)}
               aria-pressed={option.selected}
-              title={[a.id, ...notes, option.reason].filter(Boolean).join(" · ")}
+              title={[a.id, ...notes, wall, option.reason].filter(Boolean).join(" · ")}
               aria-label={`区域 ${a.id}，相邻 ${a.adjacent.join("、") || "无"}${token && "，" + token + count}${a.teleporter ? "，传送区" : ""}${notes.length ? "，" + notes.join("，") : ""}`}
-              aria-description={option.reason ?? (option.choose ? input.hint : undefined)}
+              aria-description={
+                [option.reason ?? (option.choose ? input.hint : undefined), wall]
+                  .filter(Boolean)
+                  .join(" · ") || undefined
+              }
               {...withFocus(a.id)}
               onClick={() => {
                 option.choose?.();
@@ -365,6 +377,11 @@ export function TacticalBoard({
                       : "敌方 · " + group("monster").length}
                   </strong>
                 </button>
+                {!collapse && plan && (
+                  <button type="button" onClick={() => showRoster(rosterOnly ? undefined : battle)}>
+                    {rosterOnly ? "查看意图" : "完整名单"}
+                  </button>
+                )}
                 {!collapse && supporting && group("monster").length > 0 && (
                   <button type="button" aria-pressed={foes} onClick={() => showFoes(!foes)}>
                     {foes ? "收起敌方" : "显示敌方"}
@@ -394,6 +411,7 @@ export function TacticalBoard({
                 : (pick.reason ?? input.hint)}
             {input.confirmAfterZoom && " · 关闭后确认"}
             <div>{[...terrainNotes(terrain), terrain.benefit].filter(Boolean).join(" · ")}</div>
+            {wallNote(active.id)}
           </div>
         }
       >
@@ -407,8 +425,8 @@ export function TacticalBoard({
             changes={input.changes}
           />
           {input.alert}
-          {input.context}
-          {plan && (
+          {!rosterOnly && input.context}
+          {plan && !rosterOnly && (
             <section className="enemy-plan" aria-label="怪物意图">
               <strong>
                 {entityName(plan.actorId)} · {plan.skill || "技能 " + plan.slot} →{" "}
@@ -632,6 +650,7 @@ export function TacticalBoard({
                 {hovered ? name(hovered) + " · " : ""}区域 {active.id}
               </strong>
               <p>相邻 {active.adjacent.join(" · ") || "无"}</p>
+              {wallNote(active.id) && <p className="caution">{wallNote(active.id)}</p>}
               {!atDestination && terrain.benefit && <p className="can-pick">{terrain.benefit}</p>}
               {!atDestination &&
                 terrainNotes(terrain).map((note) => (

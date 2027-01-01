@@ -943,11 +943,19 @@
 .tt-root--formal .other-actions .stay-put {
   margin-left: auto;
 }
-.tt-root--formal .tt-battle-actions button.confirm-move:enabled {
-  background: var(--action-face);
-  color: var(--action-text);
-  border-color: var(--action-edge);
+.tt-root--formal .tt-battle-actions button.move-destination:enabled {
+  background: #17332e;
+  color: #c3f3dd;
+  border-color: var(--ui-good);
   font-weight: bold;
+}
+.tt-root--formal
+  .tt-battle-actions
+  .choice[data-reaction]
+  button:not(.fold-item, [data-unnecessary]):enabled {
+  color: var(--cream);
+  background: #302417;
+  border-color: #aa895a;
 }
 @media (min-width: 1161px) and (min-height: 716px) {
   .tt-root--formal .tt-battle-actions .skill-aim :is(p, select, .forecast-row),
@@ -1126,7 +1134,7 @@
   padding: 5px 7px;
   font-size: var(--battle-font);
 }
-.tt-root--formal .confirm-move {
+.tt-root--formal [data-action-group="move"] :is(.confirm-move, .stay-put) {
   order: 1;
   margin-left: auto;
 }

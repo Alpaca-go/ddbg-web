@@ -415,10 +415,10 @@ export function FormalDungeonExplorationView({
                         </button>
                       )}
                       <button
-                        aria-label="进入房间战斗"
+                        className={d.darkest ? "map-primary" : undefined}
                         onClick={() => dispatch({ type: "startDungeonBattle" })}
                       >
-                        先看部署再开战
+                        查看战场部署
                       </button>
                     </div>
                   ) : (

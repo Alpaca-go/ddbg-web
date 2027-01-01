@@ -84,6 +84,12 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
     click("1 · Bone Defender · 区域 O5", "3 · Brigand Bloodletter · 区域 O5", "攻击 2 个目标");
   const move = () => click("预览移动至 O5", "移至 O5 · 最后行动");
   await click(resolve);
+  await dock.getByRole("tab", { name: "移动" }).click();
+  await click("前往 O5", "确认移动");
+  await expect(dock.getByRole("tab", { name: "移动" })).toHaveAttribute("aria-selected", "true");
+  await expect(dock).toContainText("已选 0/1 步");
+  await click("撤销上一步");
+  await dock.getByRole("tab", { name: "技能" }).click();
   await attack();
   await expect(page.getByLabel("上一步结算")).toContainText("共造成 8 点伤害");
   await move();
@@ -293,7 +299,9 @@ async function playToTown(page: Page, info: TestInfo) {
     resolve,
   );
   await tab("移动");
-  await click("前往 O1", /^(确认移动|移至 \w+ 并结束回合)$/, /^2 · Bone Arbalist 可选/);
+  await click("前往 O1", "确认移动");
+  await tab("技能");
+  await click(/^2 · Bone Arbalist 可选/);
   await expect(dock).toContainText("未取宝箱");
   await click(attack);
   await expect(page.getByLabel("本场收支")).toContainText("脱离死门");
@@ -348,6 +356,23 @@ async function playToTown(page: Page, info: TestInfo) {
 }
 test("标准模式首战、营火、快捷保存和回村连贯操作", async ({ page }, info) => {
   const { click, button } = await playToTown(page, info);
+  await page.getByTestId("tabletop-hero-row-hero-0").click();
+  for (const [width, height] of [
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(button("关闭详情")).toBeInViewport();
+    if (width === 1280) await click("铁匠 I 可访问");
+    const forge = page.getByRole("region", { name: "铁匠服务" });
+    await forge.locator(".forge-options button").first().click({ trial: true });
+    await forge.locator(".campaign-primary").click({ trial: true });
+    if (width === 1280) await page.screenshot({ path: info.outputPath("town-detail.jpg") });
+  }
+  await click("返回英雄行动", "关闭详情");
+  await page.setViewportSize({ width: 1366, height: 768 });
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByText("今日剩余 4 人行动 · 队列与照料", { exact: true }).click();
   await click("跳过今日剩余 4 人");
@@ -530,14 +555,24 @@ test("游商两条去向、探索流血和第二战饰品试算", async ({ page 
   await page.getByRole("checkbox", { name: "快速战斗" }).check();
   await click(initiative, resolve, monster);
   await shot("defence");
+  const plan = page.getByRole("region", { name: "怪物意图" });
+  await expect(plan).toBeVisible();
+  await expect(button("不使用饰品，继续")).toHaveCSS("background-image", "none");
+  await click("完整名单");
+  await expect(plan).toBeHidden();
+  await expect(page.locator(".rank-monster .unit-pick").nth(3)).toBeInViewport({ ratio: 1 });
+  await click("查看意图");
+  await expect(plan).toBeVisible();
+  await click("完整名单");
   await click("不使用饰品，继续", initiative, resolve);
+  await expect(button("查看意图")).toHaveCount(0);
   await expect(page.getByText(/仅有空区可选/)).toBeVisible();
   await tab("移动");
   const cut = /^2 · Brigand Cutthroat 可选/,
     snake = /^3 · Pliskin 可选/;
+  await click("前往 O5", "确认移动");
+  await tab("技能");
   await click(
-    "前往 O5",
-    /^(确认移动|移至 \w+ 并结束回合)$/,
     cut,
     attack,
     initiative,

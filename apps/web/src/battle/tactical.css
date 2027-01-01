@@ -1680,7 +1680,7 @@
   white-space: nowrap;
 }
 .tactical-board .battle-context {
-  flex: none;
+  flex: 0 1 auto;
   overflow: auto;
   max-height: 53%;
   scrollbar-width: thin;
@@ -1703,7 +1703,7 @@
   line-height: 1.35;
 }
 .tactical-board .tactical-sides {
-  flex: 1 1 auto;
+  flex: 1 0 3.8em;
   position: relative;
   min-height: 0;
   grid-auto-rows: max-content;
@@ -2076,6 +2076,30 @@
 .tactical-board .zoom-readout {
   font-size: var(--battle-font);
   line-height: 1.6;
+}
+
+/* 四敌同屏时按名册实际余高分行。试算等额外内容仍可撑高该行，超员时在名册内滚动。 */
+.tactical-board .rank-monster:only-child:has(.monster:nth-child(4)) {
+  min-height: 0;
+  .unit-grid {
+    min-height: 0;
+    grid-auto-rows: minmax(min-content, 1fr);
+    gap: 2px;
+  }
+  .tactical-unit.monster {
+    min-height: 0;
+  }
+  .unit-pick {
+    padding-block: 0;
+    line-height: 1.1;
+  }
+  .unit-pick .piece-face {
+    width: clamp(26px, 4.2dvh, 45px);
+  }
+  .unit-summary,
+  .unit-stats {
+    row-gap: 1px;
+  }
 }
 
 /* 矮窗口中三名普通敌人的命中与剩余生命仍应完整显示。 */

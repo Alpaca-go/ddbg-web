@@ -2,7 +2,8 @@ import "../web-catalogs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { HamletEventSection } from "../../../src/dungeon-sandbox/hamlet/hamlet-event-section";
-import { createCoreDungeonQuest } from "@ddbg/engine";
+import { COLLECTOR_I_SCRIPT_ID, createCoreDungeonQuest } from "@ddbg/engine";
+import { buildingClosures } from "../../../src/dungeon-sandbox/hamlet/building-closures";
 import { actThreeCompleteFixture } from "../../../../../packages/engine/tests/helpers/act-three-complete";
 import {
   coreParty,
@@ -17,8 +18,7 @@ vi.mock("../../../src/dungeon-sandbox/fixture-setup", () => ({
   setup: () => ({ game: { seed: 1, notes: [] } }),
 }));
 
-function markup() {
-  const s = useDungeonStore.getState();
+function markup(s = useDungeonStore.getState()) {
   return renderToStaticMarkup(
     <HamletEventSection
       game={s.game}
@@ -30,6 +30,50 @@ function markup() {
     />,
   );
 }
+
+it("看守人与村庄事件不改变首领威胁的封锁期限，重叠时保留全部来源", () => {
+  const game = createCoreDungeonQuest(40, "quest:p001", "radiant", coreParty, coreQuestSources);
+  const d = {
+    ...game.dungeon!,
+    phase: "inHamlet" as const,
+    activeBossThreatScriptId: COLLECTOR_I_SCRIPT_ID,
+    hamlet: {
+      ...actThreeCompleteFixture().dungeon!.hamlet!,
+      day: 2,
+      remainingDays: 3,
+      phase: "heroActions" as const,
+      heroOrder: game.dungeon!.heroes.map((h) => h.id),
+      caretaker: "sanitarium",
+      blockedBuildings: ["sanitarium", "abbey", "nomadWagon"],
+      weekBlockedBuildings: ["abbey"],
+    },
+  };
+  const html = markup({
+    ...useDungeonStore.getState(),
+    game: { ...game, dungeon: d },
+    commands: [],
+    events: [],
+  });
+  expect(html).toContain(
+    'data-building="nomadWagon" data-status="威胁封锁" title="威胁封锁 · Collector I"',
+  );
+  expect(html).toContain(
+    'data-building="sanitarium" data-status="今日封锁" title="今日封锁 · 看守人"',
+  );
+  expect(html).toContain('data-building="abbey" data-status="本周封锁"');
+  const overlap = {
+    ...d,
+    hamlet: { ...d.hamlet, caretaker: "nomadWagon", weekBlockedBuildings: ["nomadWagon"] },
+  };
+  expect(buildingClosures(overlap).get("nomadWagon")?.detail).toBe(
+    "威胁封锁 · Collector I / 本周封锁 · 村庄事件 / 今日封锁 · 看守人",
+  );
+  expect(
+    buildingClosures({ ...overlap, bossCombatThreatCeased: COLLECTOR_I_SCRIPT_ID }).get(
+      "nomadWagon",
+    )?.label,
+  ).toBe("本周封锁");
+});
 
 it("III 幕后村庄准备完成：只提供最暗入口，点击后随机抽 1 张并完成最暗出征", () => {
   const previous = useDungeonStore.getState();

@@ -260,11 +260,9 @@ button:enabled:active {
   font-size: 14px;
   padding: 14px;
 }
-.tt-root--formal .tt-detail {
+.tt-root--formal.tt-root--phase-battle .tt-detail {
   top: calc(var(--head) + var(--gutter));
   right: var(--gutter);
-}
-.tt-root--formal.tt-root--phase-battle .tt-detail {
   bottom: calc(var(--battle-dock) + 2 * var(--gutter));
 }
 .tt-root--formal .tt-detail__header {
@@ -1058,6 +1056,7 @@ button:enabled:active {
 }
 .map-heading {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
@@ -2643,9 +2642,17 @@ button:enabled:active {
   gap: 6px;
   flex-wrap: wrap;
 }
-.tt-root--formal .deployment-controls button:first-child {
-  background: #702518;
-  color: #ffe3b0;
+.tile-wall {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  padding: 0 0.8em;
+  border-block: 3px double #ffb293;
+  background: #100a08;
+  box-shadow: 0 1px 5px #000;
+  color: #ffcfad;
+  font: bold clamp(11px, 2.4cqw, 18px)/1.25 system-ui;
+  letter-spacing: 0.1em;
 }
 
 .tt-root--formal.tt-root--phase-battle .tt-hero-row__turn-tag {
@@ -2656,10 +2663,10 @@ button:enabled:active {
 .tt-root--formal.tt-root--phase-battle .tt-hero-row__meta {
   gap: 2px 4px;
 }
-@container (max-width:745px) {
+@container (min-width:630px) and (max-width:745px) {
   .tt-root--formal.tt-root--detail-open .tt-formal-exploration:not(.tt-formal-exploration--hub) {
-    grid-template-rows: minmax(340px, 66%) minmax(180px, 1fr);
-    overflow: auto;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-rows: minmax(0, 1fr);
   }
 }
 .map-threat {
@@ -3015,13 +3022,10 @@ button:enabled:active {
     flex-basis: clamp(34px, 5.6dvh, 60px);
   }
 }
-@media (min-width: 1440px) {
-  .tt-root--formal.tt-root--detail-open:not(.tt-root--phase-battle, .tt-root--phase-questSetup) {
-    grid-template-columns: var(--party-width, 16vw) minmax(0, 1fr) var(
-        --tt-reserved-detail,
-        minmax(17rem, 20rem)
-      );
-  }
+/* 普通行动和待选决策始终共用同一列，详情不覆盖可点击区域。 */
+.tt-root--formal.tt-root--detail-open:not(.tt-root--phase-battle, .tt-root--phase-questSetup) {
+  grid-template-areas: "top top top" "party center detail";
+  grid-template-columns: var(--party-width, 13.5rem) minmax(0, 1fr) var(--tt-reserved-detail, 20rem);
 }
 
 /* 回村先核对人数与经验，再选择使用或兑换补给。 */

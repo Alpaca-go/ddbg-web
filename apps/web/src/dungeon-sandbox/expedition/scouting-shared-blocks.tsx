@@ -627,7 +627,7 @@ export function ScoutingRoomEntryActions({
     d.roomResolution.roomId === d.position
   )
     return d.roomResolution.completed ? null : (
-      <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
+      <button className="map-primary" onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
         {missingObjectivePotion(d) ? "跳过未净化的喷泉" : readObjectiveRecoveryStepLabel(d)}
       </button>
     );
@@ -648,13 +648,13 @@ export function ScoutingRoomEntryActions({
           </button>
         )}
       {d.darkest && currentRoom?.kind === "empty" && !currentRoom.cleared && (
-        <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
+        <button className="map-primary" onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
           结算挖掘点：补给与免费休息
         </button>
       )}
       {(["trap", "dark"].includes(currentRoom?.kind ?? "") ||
         (currentRoom?.kind === "curio" && d.curioRoom?.roomId !== d.position)) && (
-        <button onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
+        <button className="map-primary" onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
           {currentRoom?.kind === "dark"
             ? "结算暗房"
             : currentRoom?.kind === "curio"
@@ -680,7 +680,11 @@ export function ScoutingNavigationButtons({
   const d = game.dungeon!;
   if (d.phase === "ready" && !pendingChoice && hasUnfinishedObjectiveHere(d))
     return (
-      <button type="button" onClick={() => dispatch({ type: "resolveDungeonRoom" })}>
+      <button
+        type="button"
+        className="map-primary"
+        onClick={() => dispatch({ type: "resolveDungeonRoom" })}
+      >
         {missingObjectivePotion(d) ? "跳过未净化的喷泉" : readObjectiveRecoveryStepLabel(d)}
       </button>
     );

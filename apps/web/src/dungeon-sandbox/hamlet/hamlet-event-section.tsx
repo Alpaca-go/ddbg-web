@@ -38,6 +38,7 @@ import {
 } from "@ddbg/engine";
 import { CoreboxPrintCardFace } from "../../card-art/corebox-print-card-face";
 import { buildingLabels } from "../labels";
+import { buildingClosures } from "./building-closures";
 import type { DungeonViewProps } from "../view-props";
 import type { FormalHeroName, PendingChoice } from "@ddbg/engine";
 import { HeroPortrait } from "../../card-art/hero-portrait";
@@ -161,9 +162,10 @@ export function HamletEventSection({
   const guild = current && guildVisitPreview(game, current.id);
   const wagon = current && canVisitNomadWagon(game, current.id);
   const guarding = isHauntedGraveyardGuard(d, currentHamletHero(game)?.id);
+  const closures = buildingClosures(d);
   const status = (id: string) => {
-    if (day.weekBlockedBuildings?.includes(id)) return "本周封锁";
-    if (day.blockedBuildings.includes(id)) return "今日封锁";
+    const closure = closures.get(id);
+    if (closure) return closure.label;
     if (day.visitedBuildings?.includes(id)) return "今日已访问";
     if (id === "stagecoach") return "仅升级";
     if (day.phase === "awaitingCaretaker") return "待看守人";
@@ -334,6 +336,7 @@ export function HamletEventSection({
           key={id}
           data-building={id}
           data-status={status(id)}
+          title={closures.get(id)?.detail}
           disabled={day.phase !== "heroActions" || !!pendingChoice}
           aria-pressed={selected === id}
           onClick={(event) => {
@@ -483,7 +486,7 @@ export function HamletEventSection({
                 <div>
                   <h3>{buildingLabels[selected]}</h3>
                   <p>
-                    {status(selected)}
+                    {closures.get(selected)?.detail ?? status(selected)}
                     {costHint(selected)}
                   </p>
                   <small>Esc 返回英雄行动</small>

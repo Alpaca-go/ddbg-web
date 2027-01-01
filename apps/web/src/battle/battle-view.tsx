@@ -138,8 +138,10 @@ export function BattleView({
         commands.at(-1)?.type === "useProvision" &&
         game.battle?.provisions?.some((p) => battleProvisionEffects(p).length > 0)
         ? { game, tab: "provisions" }
-        : sameActor && tabChoice?.tab === "room"
-          ? { game, tab: "room" }
+        : sameActor &&
+            (tabChoice?.tab === "room" ||
+              (tabChoice?.tab === "move" && after.turn.actions < before.turn.actions))
+          ? { game, tab: tabChoice.tab }
           : undefined,
     );
   }
@@ -1039,48 +1041,7 @@ export function BattleView({
                     <p>{step.hint}</p>
                   </section>
                 ) : !pending && turn?.type === "hero" ? (
-                  tab === "move" ? (
-                    <div className="move-readout">
-                      <strong>移动路线 · {intent.board.path.join(" → ")}</strong>
-                      {intent.warnings?.map((line, i) => (
-                        <p key={i} className="caution">
-                          {line}
-                        </p>
-                      ))}
-                      {intent?.projected && (
-                        <div className="move-skill-preview">
-                          {intent.projected.length ? (
-                            <>
-                              落点 {endpoint} · 剩余 {turn.actions - 1} 行动
-                              {intent.projected.map(({ skillId, targetIds }) => {
-                                const s = actorSkills.find((skill) => skill.id === skillId);
-                                if (!s) return null;
-                                const back =
-                                  actor?.form === "beast" &&
-                                  Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(s.id);
-                                const name = back ? (s.back_face_skill?.name ?? s.name) : s.name;
-                                return (
-                                  <span key={s.id}>
-                                    <SkillEmblem id={s.id} back={back} />
-                                    {name}
-                                    <b>
-                                      →{" "}
-                                      {targetIds
-                                        .map((id) => (id === actor?.id ? "自身" : actorName(id)))
-                                        .join("、")}
-                                    </b>
-                                  </span>
-                                );
-                              })}
-                            </>
-                          ) : (
-                            "落点暂无技能可选中角色"
-                          )}
-                          <small>按当前姿态预估，未计入场效果与挤出</small>
-                        </div>
-                      )}
-                    </div>
-                  ) : tab === "stance" ? (
+                  tab === "stance" ? (
                     <StanceComparison battle={battle} name={actorName} skillName={skillName} />
                   ) : tab === "loot" ? (
                     <section className="chest-readout" aria-label="宝箱位置">
@@ -1426,6 +1387,7 @@ export function BattleView({
             pending && (
               <fieldset
                 className="choice"
+                data-reaction={trinketPreview || undefined}
                 data-opening={!!startOption || undefined}
                 key={pending.id}
               >
@@ -1583,7 +1545,9 @@ export function BattleView({
             )
           )}
           {!pending && battle.shuffleIntents.length > 0 && (
-            <button onClick={() => send({ type: "resolveShuffles" })}>结算位移</button>
+            <button data-intent="primary" onClick={() => send({ type: "resolveShuffles" })}>
+              结算位移
+            </button>
           )}
           {turn?.type === "hero" && (!formal || !pending) && (
             <>
@@ -1602,6 +1566,7 @@ export function BattleView({
                   {adjacent.map((id) => (
                     <button
                       key={id}
+                      className="move-destination"
                       title={intent?.board.area(id).reason}
                       disabled={
                         formal
@@ -1617,7 +1582,8 @@ export function BattleView({
                 <div className="button-row">
                   {(!turn.mustMove || path.length > 0) && (
                     <button
-                      className="confirm-move"
+                      className={path.length ? "confirm-move" : "stay-put"}
+                      data-intent={path.length ? "primary" : "danger"}
                       disabled={formal && !!move?.reason}
                       onClick={() => send({ type: "moveHero", actorId: actor!.id, path })}
                     >
@@ -1650,6 +1616,49 @@ export function BattleView({
                               : "移动后结束回合，留意落点效果"
                             : "移动不改变姿态")}
                     </p>
+                    {tab === "move" && intent && (intent.warnings?.length || intent.projected) ? (
+                      <div className="move-readout">
+                        {intent.warnings?.map((line, i) => (
+                          <p key={i} className="caution">
+                            {line}
+                          </p>
+                        ))}
+                        {intent?.projected && (
+                          <div className="move-skill-preview">
+                            {intent.projected.length ? (
+                              <>
+                                落点 {endpoint} · 剩余 {turn.actions - 1} 行动
+                                {intent.projected.map(({ skillId, targetIds }) => {
+                                  const s = actorSkills.find((skill) => skill.id === skillId);
+                                  if (!s) return null;
+                                  const back =
+                                    actor?.form === "beast" &&
+                                    Object.values(ABOMINATION_DOUBLE_FACED_SKILL_IDS).includes(
+                                      s.id,
+                                    );
+                                  const name = back ? (s.back_face_skill?.name ?? s.name) : s.name;
+                                  return (
+                                    <span key={s.id}>
+                                      <SkillEmblem id={s.id} back={back} />
+                                      {name}
+                                      <b>
+                                        →{" "}
+                                        {targetIds
+                                          .map((id) => (id === actor?.id ? "自身" : actorName(id)))
+                                          .join("、")}
+                                      </b>
+                                    </span>
+                                  );
+                                })}
+                              </>
+                            ) : (
+                              "落点暂无技能可选中角色"
+                            )}
+                            <small>按当前姿态预估，未计入场效果与挤出</small>
+                          </div>
+                        )}
+                      </div>
+                    ) : null}
                   </div>
                 )}
               </fieldset>

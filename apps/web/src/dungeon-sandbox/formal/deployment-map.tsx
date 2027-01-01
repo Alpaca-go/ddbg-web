@@ -1,5 +1,6 @@
 import { revealedRoomAreas, type GameState } from "@ddbg/engine";
 import { tacticalMap } from "../../battle/tactical-map";
+import { TileWall } from "../../battle/tile-wall";
 import { roomLayoutPreview } from "../../battle/resolve-battle-room-tile-id";
 import { areaTerrain, terrainNotes } from "../../battle/terrain";
 import { resolveRoomTileFaceUrl } from "../../card-art/resolve-print-room-tile-art";
@@ -35,6 +36,7 @@ export function DeploymentMap({ game }: { game: GameState }) {
             />
           ))}
         </svg>
+        <TileWall wall={map.wall} />
         {areas.map((a) => {
           const [x, y] = map.points.get(a.id)!;
           const start = layout?.starts.includes(a.id);

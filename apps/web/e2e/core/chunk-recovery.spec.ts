@@ -30,7 +30,7 @@ test("继续操作保留点击时快捷档，过期读取和跨页写入不覆�
     );
   const before = await count();
   const firstQuick = await page.evaluate(() => localStorage.getItem("ddbg.core-quest.save.v1")!);
-  await click("进入房间战斗");
+  await click("查看战场部署");
   await page.getByRole("button", { name: "开始战斗", exact: true }).waitFor();
   await hold();
   await click("保存进度");
@@ -127,7 +127,7 @@ test("首战脚本失败时可离线导出，重新导入后战斗和命令完�
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
   await reachFirstBattle(page);
   await chooseManualInitiative(page);
-  await click("进入房间战斗");
+  await click("查看战场部署");
   await expect(page.getByRole("alert")).toContainText("战斗版图暂时无法显示");
   await page.context().setOffline(true);
   await page.getByRole("button", { name: "存档管理", exact: true }).click();
