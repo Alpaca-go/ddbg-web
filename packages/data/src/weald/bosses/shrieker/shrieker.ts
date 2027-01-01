@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/stable-json";
 import { z } from "zod";
 import type { MonsterEffectPlan } from "../../../shared/monsters/monster-effects";
 import { wealdShriekerTileSchema } from "../../tiles/weald-11-shrieker-room-tile";
@@ -124,8 +125,7 @@ export const wealdShriekerContentSchema = z
     )
       ctx.addIssue({ code: "custom", message: "Nest 字段或无技能边界不符" });
     if (
-      JSON.stringify(boss.selection) !==
-      JSON.stringify([
+      !sameJsonValue(boss.selection, [
         { min: 1, max: 5, slot: 1 },
         { min: 6, max: 9, slot: 2 },
         { min: 10, max: 10, slot: 3 },
@@ -152,7 +152,7 @@ export const wealdShriekerContentSchema = z
           [{ kind: "debuff", duration: 2 }, { kind: "disease" }],
         ][i];
         return (
-          JSON.stringify(s.effects) !== JSON.stringify(effects) ||
+          !sameJsonValue(s.effects, effects) ||
           JSON.stringify([
             s.slot,
             s.name,

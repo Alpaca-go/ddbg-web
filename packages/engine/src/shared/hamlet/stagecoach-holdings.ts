@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../core/stable-json";
 import type { DungeonState } from "../dungeon/dungeon";
 
 type Hero = DungeonState["heroes"][number];
@@ -45,8 +46,8 @@ export function stagecoachHoldingsProblem(
     return "驿站英雄身份重复、仍死亡或等级无效";
   const expected = stagecoachProjections(reserved);
   if (
-    JSON.stringify(d.conditions?.reservedHeroes ?? []) !== JSON.stringify(expected.conditions) ||
-    JSON.stringify(d.trinkets?.reservedHeroes ?? []) !== JSON.stringify(expected.trinkets)
+    !sameJsonValue(d.conditions?.reservedHeroes ?? [], expected.conditions) ||
+    !sameJsonValue(d.trinkets?.reservedHeroes ?? [], expected.trinkets)
   )
     return "驿站完整英雄与共享牌持有投影不一致";
   return null;

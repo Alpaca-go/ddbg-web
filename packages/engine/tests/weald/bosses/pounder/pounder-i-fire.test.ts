@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { reverseJsonKeys } from "../../../helpers/reverse-json-keys";
 import heroStats from "../../../../../data/normalized/corebox/hero_stat.json";
 import coreMedium from "../../../../../data/normalized/corebox/monster_medium.json";
 import { savedCommandSchema } from "../../../../../data/src/shared/quest-save";
@@ -99,6 +100,11 @@ it("同区触发炮击共享一个骰，伤害归本体且只结束 Matchman 回
   expect(result.state.battle!.pounderFire).toBeUndefined();
   expect(state).toEqual(before);
   expect(applyCommand(state, command)).toEqual(result);
+  const reordered = {
+    ...state,
+    battle: { ...state.battle!, monsters: reverseJsonKeys(state.battle!.monsters!) },
+  };
+  expect(applyCommand(reordered, command)).toEqual(result);
   const repeated = applyCommand(result.state, command);
   expect(refused(repeated)).not.toEqual([]);
   expect(repeated.state).toEqual(result.state);

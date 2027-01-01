@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/core/stable-json";
 import { WEALD_POUNDER_HIGHER_CONTENT as higher } from "./pounder-higher-content";
 import corePool from "../../../../../data/normalized/corebox/monster_pool.json";
 import pounderCompanions from "../../../../../data/normalized/extension/weald/pounder_companions.json";
@@ -74,7 +75,7 @@ export function readPounderRuntimeContext(state: GameState) {
   const context = pounderContextForLevel(level);
   if (d.imminentThreatDescriptionCardId !== context.description) return null;
   return context.catalog.every((expected) =>
-    state.battle?.monsters?.some((c) => JSON.stringify(c) === JSON.stringify(expected)),
+    state.battle?.monsters?.some((c) => c.id === expected.id && sameJsonValue(c, expected)),
   )
     ? context
     : null;

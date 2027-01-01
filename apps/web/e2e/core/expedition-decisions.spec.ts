@@ -1,5 +1,74 @@
 import { chooseManualInitiative } from "../helpers/first-battle";
+import { loadQuestAndWait, saveQuestAndWait, waitForQuestFile } from "../helpers/local-quest-save";
 import { expect, test, type Locator } from "@playwright/test";
+
+test("核心战役可用两名荒野英雄，驯犬大师 I 的旧奇物停点读回后只结算一次", async ({ page }) => {
+  page.setDefaultTimeout(20000);
+  await page.goto("/?seed=15");
+  const click = async (...names: string[]) => {
+    for (const name of names) await page.getByRole("button", { name, exact: true }).click();
+  };
+  for (const [from, to] of [
+    ["十字军", "破盾者"],
+    ["修女", "驯犬大师"],
+  ] as const) {
+    await click("查看或更换" + from);
+    await page.getByRole("dialog").getByText(to, { exact: true }).click();
+    await click("选用" + to);
+  }
+  await click(
+    "Radiant",
+    "前往出征准备",
+    "抽取首趟任务",
+    "Scout Ahead I",
+    "进入地牢",
+    "抽取迫近威胁",
+  );
+  await click("掷开局补给骰", "火把", "药水", "药水", "工具（铲子）", "食物");
+  await click("查看唯一路线风险", "预览路线至 G", "确认前往 G", "掷探索骰并开始结算");
+  await click("降低光照 光照 5 → 4", "降低光照 光照 4 → 3", "用 1 份食物 抵消危险 · 余 1 份");
+  await page.locator('[data-hazard-action="draw"]').click();
+  await expect(page.getByTestId("tabletop-flow-step")).toContainText("结算驯犬大师的奇物");
+  const read = () =>
+    page.evaluate(() => JSON.parse(localStorage.getItem("ddbg.core-quest.save.v1")!));
+  await saveQuestAndWait(page);
+  const old = await read();
+  expect(old.snapshot.dungeon.curio.active).toMatchObject({
+    cardId: "curio:p019",
+    protected: false,
+  });
+  const drawn = old.commands.length;
+  // 旧版预检未通过时仅追加日志，v2 规则快照与抽牌后相同。
+  const retry = {
+    type: "resolveDungeonCurio",
+    inventoryOverflow: true,
+    allTrinkets: true,
+    chainCrowding: true,
+  };
+  old.commands.push(retry, retry);
+  await page.reload();
+  await page.getByLabel("导入存档文件", { exact: true }).setInputFiles({
+    name: "curio-retry.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(old)),
+  });
+  await waitForQuestFile(page, drawn);
+  await click("结算当前奇物");
+  await expect(page.getByTestId("tabletop-flow-step")).toContainText("投掷奇物房守卫骰");
+  await saveQuestAndWait(page);
+  const after = await read();
+  expect(after.commands).toHaveLength(drawn + 1);
+  expect(after.snapshot.dungeon.curio).toMatchObject({ active: null, discard: ["curio:p019"] });
+  expect(after.snapshot.dungeon.gold).toBe(old.snapshot.dungeon.gold + 10);
+  expect(after.snapshot.dungeon.heroes[3].statusStacks).toContainEqual({
+    kind: "bleed",
+    amount: 1,
+    remaining: 3,
+  });
+  await page.reload();
+  await loadQuestAndWait(page);
+  await expect(page.getByTestId("tabletop-flow-step")).toContainText("投掷奇物房守卫骰");
+});
 
 test("四人探索到首次攻击，目标、卡面、键盘焦点与读档记录一致", async ({ page }) => {
   test.setTimeout(180000);

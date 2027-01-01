@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../shared/core/stable-json";
 import { ABOMINATION_PROJECTIONS } from "../../../../data/src/core/heroes/annotations/abomination-projection-data";
 import type { HeroSkillCardView, SkillSegment } from "./hero-skill";
 
@@ -88,7 +89,7 @@ export function projectAbominationSkill(
     identity.level !== level ||
     skill.hero !== (transform ? null : "ABOMINATION") ||
     skill.verification.unverified ||
-    JSON.stringify(skill.effect_lines.map(signature)) !== JSON.stringify(expected)
+    !sameJsonValue(skill.effect_lines.map(signature), expected)
   )
     throw new Error("Abomination verified card identity/effects changed");
   if (face === "back" && !transform) throw new Error("Only Transform has a playable back");
@@ -116,7 +117,7 @@ export function projectAbominationSkill(
       `{debuff} ${duration}t, {stress} -1`,
     ];
     if (
-      JSON.stringify(source.slice(-4).map(signature)) !== JSON.stringify(tail) ||
+      !sameJsonValue(source.slice(-4).map(signature), tail) ||
       !source.some((l) => signature(l) === "Beast Form Only")
     )
       throw new Error("Abomination reverse effects changed");

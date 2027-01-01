@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sameJsonValue } from "../../shared/stable-json";
 
 const condition = z.enum(["stun", "bleed", "blight", "debuff", "shuffle", "disease"]);
 export const higherHeroDefenceSchema = z.strictObject({
@@ -19,7 +20,7 @@ export const higherHeroDefenceApprovals: readonly {
   immunities: readonly DefencePrint[];
 }[] = [
   {
-    id: "hero_stat:p001:back",
+    id: "hero_stat:core:h01:p001:back",
     name: "CRUSADER",
     level: 2,
     resistances: [
@@ -29,133 +30,133 @@ export const higherHeroDefenceApprovals: readonly {
     immunities: [],
   },
   {
-    id: "hero_stat:p002:front",
+    id: "hero_stat:core:h01:p002:front",
     name: "CRUSADER",
     level: 3,
     resistances: ["stun", "debuff"],
     immunities: ["shuffle"],
   },
   {
-    id: "hero_stat:p003:back",
+    id: "hero_stat:core:h02:p003:back",
     name: "HELLION",
     level: 2,
     resistances: [[10, "bleed"], "blight"],
     immunities: [],
   },
   {
-    id: "hero_stat:p004:front",
+    id: "hero_stat:core:h02:p004:front",
     name: "HELLION",
     level: 3,
     resistances: ["stun", [11, "bleed"], "blight"],
     immunities: [],
   },
   {
-    id: "hero_stat:p007:back",
+    id: "hero_stat:core:h04:p007:back",
     name: "HIGHWAYMAN",
     level: 2,
     resistances: ["stun", "bleed"],
     immunities: [],
   },
   {
-    id: "hero_stat:p008:front",
+    id: "hero_stat:core:h04:p008:front",
     name: "HIGHWAYMAN",
     level: 3,
     resistances: ["stun", [12, "bleed"], "blight"],
     immunities: [],
   },
   {
-    id: "hero_stat:p009:back",
+    id: "hero_stat:core:h05:p009:back",
     name: "VESTAL",
     level: 2,
     resistances: ["stun", "bleed"],
     immunities: [],
   },
   {
-    id: "hero_stat:p010:front",
+    id: "hero_stat:core:h05:p010:front",
     name: "VESTAL",
     level: 3,
     resistances: ["stun", "bleed"],
     immunities: ["disease"],
   },
   {
-    id: "hero_stat:p005:back",
+    id: "hero_stat:core:h03:p005:back",
     name: "BOUNTY HUNTER",
     level: 2,
     resistances: ["stun", "debuff"],
     immunities: [],
   },
   {
-    id: "hero_stat:p006:front",
+    id: "hero_stat:core:h03:p006:front",
     name: "BOUNTY HUNTER",
     level: 3,
     resistances: ["stun", [11, "debuff"], "bleed"],
     immunities: [],
   },
   {
-    id: "hero_stat:p013:back",
+    id: "hero_stat:core:h07:p013:back",
     name: "PLAGUE DOCTOR",
     level: 2,
     resistances: ["blight"],
     immunities: ["disease"],
   },
   {
-    id: "hero_stat:p014:front",
+    id: "hero_stat:core:h07:p014:front",
     name: "PLAGUE DOCTOR",
     level: 3,
     resistances: [],
     immunities: [[12, "blight"], "disease"],
   },
   {
-    id: "hero_stat:p017:back",
+    id: "hero_stat:core:h09:p017:back",
     name: "GRAVE ROBBER",
     level: 2,
     resistances: [[12, "blight"], "debuff"],
     immunities: [],
   },
   {
-    id: "hero_stat:p018:front",
+    id: "hero_stat:core:h09:p018:front",
     name: "GRAVE ROBBER",
     level: 3,
     resistances: ["bleed", [14, "blight"], "debuff"],
     immunities: [],
   },
   {
-    id: "hero_stat:p019:back",
+    id: "hero_stat:core:h10:p019:back",
     name: "OCCULTIST",
     level: 2,
     resistances: ["bleed", [10, "debuff"]],
     immunities: [],
   },
   {
-    id: "hero_stat:p020:front",
+    id: "hero_stat:core:h10:p020:front",
     name: "OCCULTIST",
     level: 3,
     resistances: ["bleed", [14, "blight"], "debuff"],
     immunities: [],
   },
   {
-    id: "hero_stat:p015:back",
+    id: "hero_stat:core:h08:p015:back",
     name: "ARBALEST",
     level: 2,
     resistances: ["stun", "shuffle"],
     immunities: [],
   },
   {
-    id: "hero_stat:p016:front",
+    id: "hero_stat:core:h08:p016:front",
     name: "ARBALEST",
     level: 3,
     resistances: ["stun"],
     immunities: ["shuffle"],
   },
   {
-    id: "hero_stat:p022:front",
+    id: "hero_stat:core:h11:p022:front",
     name: "ABOMINATION",
     level: 2,
     resistances: ["stun", "blight"],
     immunities: [],
   },
   {
-    id: "hero_stat:p023:front",
+    id: "hero_stat:core:h11:p023:front",
     name: "ABOMINATION",
     level: 3,
     resistances: ["stun"],
@@ -163,7 +164,7 @@ export const higherHeroDefenceApprovals: readonly {
   },
   {
     // （2026-11-08）：Antiquarian III 免疫 = 位移 + 疾病；左栏 Blight 抗性。
-    id: "hero_stat:warrens:antiquarian:p002:front",
+    id: "hero_stat:warrens:h15:p031:front",
     name: "ANTIQUARIAN",
     level: 3,
     resistances: ["blight"],
@@ -178,28 +179,28 @@ const reviewedHeroDefenceRows: readonly (readonly [
   resistances: HigherHeroDefence["resistances"],
   immunities: HigherHeroDefence["immunities"],
 ])[] = [
-  ["hero_stat:warrens:antiquarian:p001:front", "ANTIQUARIAN", 1, ["shuffle"], []],
-  ["hero_stat:warrens:antiquarian:p001:back", "ANTIQUARIAN", 2, ["stun", "shuffle"], []],
-  ["hero_stat:warrens:antiquarian:p002:front", "ANTIQUARIAN", 3, ["stun"], ["shuffle", "disease"]],
-  ["hero_stat:p015:front", "ARBALEST", 1, ["shuffle"], []],
-  ["hero_stat:cove:flagellant:p001:front", "FLAGELLANT", 1, ["bleed"], []],
-  ["hero_stat:cove:flagellant:p001:back", "FLAGELLANT", 2, ["shuffle", "bleed"], []],
-  ["hero_stat:cove:flagellant:p002:front", "FLAGELLANT", 3, ["stun", "shuffle", "bleed"], []],
-  ["hero_stat:weald:houndmaster:p001:back", "HOUNDMASTER", 2, ["stun", "bleed"], []],
-  ["hero_stat:weald:houndmaster:p002:front", "HOUNDMASTER", 3, ["stun", "bleed", "blight"], []],
-  ["hero_stat:p011:back", "JESTER", 2, ["debuff", "bleed"], []],
-  ["hero_stat:p012:front", "JESTER", 3, ["debuff", "bleed", "blight"], []],
-  ["hero_stat:warrens:leper:p001:front", "LEPER", 1, ["debuff"], []],
-  ["hero_stat:warrens:leper:p001:back", "LEPER", 2, ["shuffle", "debuff"], []],
-  ["hero_stat:warrens:leper:p002:front", "LEPER", 3, ["stun", "shuffle", "debuff"], []],
-  ["hero_stat:cove:man-at-arms:p001:front", "MAN-AT-ARMS", 1, ["shuffle"], []],
-  ["hero_stat:cove:man-at-arms:p001:back", "MAN-AT-ARMS", 2, ["shuffle", "bleed"], []],
-  ["hero_stat:cove:man-at-arms:p002:front", "MAN-AT-ARMS", 3, ["stun", "shuffle", "bleed"], []],
-  ["hero_stat:musketeer:musketeer:p001:front", "MUSKETEER", 1, ["shuffle"], []],
-  ["hero_stat:musketeer:musketeer:p001:back", "MUSKETEER", 2, ["stun", "shuffle"], []],
-  ["hero_stat:musketeer:musketeer:p002:front", "MUSKETEER", 3, ["stun"], ["shuffle"]],
-  ["hero_stat:weald:shieldbreaker:p001:back", "SHIELDBREAKER", 2, ["stun", "shuffle"], []],
-  ["hero_stat:weald:shieldbreaker:p002:front", "SHIELDBREAKER", 3, ["stun"], ["shuffle"]],
+  ["hero_stat:warrens:h15:p030:front", "ANTIQUARIAN", 1, ["shuffle"], []],
+  ["hero_stat:warrens:h15:p030:back", "ANTIQUARIAN", 2, ["stun", "shuffle"], []],
+  ["hero_stat:warrens:h15:p031:front", "ANTIQUARIAN", 3, ["stun"], ["shuffle", "disease"]],
+  ["hero_stat:core:h08:p015:front", "ARBALEST", 1, ["shuffle"], []],
+  ["hero_stat:cove:h13:p026:front", "FLAGELLANT", 1, ["bleed"], []],
+  ["hero_stat:cove:h13:p026:back", "FLAGELLANT", 2, ["shuffle", "bleed"], []],
+  ["hero_stat:cove:h13:p027:front", "FLAGELLANT", 3, ["stun", "shuffle", "bleed"], []],
+  ["hero_stat:weald:h17:p034:back", "HOUNDMASTER", 2, ["stun", "bleed"], []],
+  ["hero_stat:weald:h17:p035:front", "HOUNDMASTER", 3, ["stun", "bleed", "blight"], []],
+  ["hero_stat:core:h06:p011:back", "JESTER", 2, ["debuff", "bleed"], []],
+  ["hero_stat:core:h06:p012:front", "JESTER", 3, ["debuff", "bleed", "blight"], []],
+  ["hero_stat:warrens:h14:p028:front", "LEPER", 1, ["debuff"], []],
+  ["hero_stat:warrens:h14:p028:back", "LEPER", 2, ["shuffle", "debuff"], []],
+  ["hero_stat:warrens:h14:p029:front", "LEPER", 3, ["stun", "shuffle", "debuff"], []],
+  ["hero_stat:cove:h12:p024:front", "MAN-AT-ARMS", 1, ["shuffle"], []],
+  ["hero_stat:cove:h12:p024:back", "MAN-AT-ARMS", 2, ["shuffle", "bleed"], []],
+  ["hero_stat:cove:h12:p025:front", "MAN-AT-ARMS", 3, ["stun", "shuffle", "bleed"], []],
+  ["hero_stat:musketeer:h18:p036:front", "MUSKETEER", 1, ["shuffle"], []],
+  ["hero_stat:musketeer:h18:p036:back", "MUSKETEER", 2, ["stun", "shuffle"], []],
+  ["hero_stat:musketeer:h18:p037:front", "MUSKETEER", 3, ["stun"], ["shuffle"]],
+  ["hero_stat:weald:h16:p032:back", "SHIELDBREAKER", 2, ["stun", "shuffle"], []],
+  ["hero_stat:weald:h16:p033:front", "SHIELDBREAKER", 3, ["stun"], ["shuffle"]],
 ];
 const reviewedHeroDefences = new Map(
   reviewedHeroDefenceRows.map(([id, name, level, resistances, immunities]) => [
@@ -234,19 +235,11 @@ export function isRevisedHigherDefence(id: string): boolean {
   return reviewedHeroDefences.has(id);
 }
 
-function sameHigherDefence(got: HigherHeroDefence, expected: HigherHeroDefence | undefined) {
-  return (
-    !!expected &&
-    got.source === expected.source &&
-    JSON.stringify(got.resistances) === JSON.stringify(expected.resistances) &&
-    JSON.stringify(got.immunities) === JSON.stringify(expected.immunities)
-  );
-}
-
 export function readHigherHeroDefence(
   card:
     | {
         id: string;
+        face?: "front" | "back";
         name: string;
         level?: number;
         attributesVerified: boolean;
@@ -258,13 +251,18 @@ export function readHigherHeroDefence(
   const got = card?.rules?.higherConditionDefence ?? card?.annotation_higher_condition_defence;
   if (!card?.attributesVerified || !higherHeroDefenceSchema.safeParse(got).success)
     return undefined;
-  const key =
-    "rawId" in card && "face" in card ? `${String(card.rawId)}:${String(card.face)}` : card.id;
   const row =
-    reviewedHeroDefences.get(key) ?? higherHeroDefenceApprovals.find((entry) => entry.id === key);
-  if (!row || card.name !== row.name || card.level !== row.level) return undefined;
-  return sameHigherDefence(got!, approvedHigherDefence(key)) ||
-    sameHigherDefence(got!, originalHigherDefence(key))
+    reviewedHeroDefences.get(card.id) ??
+    higherHeroDefenceApprovals.find((entry) => entry.id === card.id);
+  if (
+    !row ||
+    card.name !== row.name ||
+    card.level !== row.level ||
+    (card.face !== undefined && !card.id.endsWith(`:${card.face}`))
+  )
+    return undefined;
+  return sameJsonValue(got, approvedHigherDefence(card.id)) ||
+    sameJsonValue(got, originalHigherDefence(card.id))
     ? got
     : undefined;
 }

@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../core/stable-json";
 import { monsterShuffleResist } from "../core/monster-defence";
 import { ensurePackHooksRegistered } from "../core/registry";
 import {
@@ -192,7 +193,7 @@ export function startDungeonBattle(state: GameState): ApplyResult {
       if (
         !ownedHeroSkills(original, d.battleCatalog) ||
         !("heroes" in reapplied) ||
-        JSON.stringify(reapplied.heroes[0]!.skillIds) !== JSON.stringify(hero.skillIds)
+        !sameJsonValue(reapplied.heroes[0]!.skillIds, hero.skillIds)
       )
         return refuse(`${hero.id} 的临时技能与拥有原卡不符`);
     }

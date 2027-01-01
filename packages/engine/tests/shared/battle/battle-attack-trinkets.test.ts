@@ -1,3 +1,4 @@
+import { reverseJsonKeys } from "../../helpers/reverse-json-keys";
 import * as battleRoll from "../../../src/shared/battle/battle-roll";
 import {
   checkHeroAction,
@@ -804,6 +805,32 @@ it.each([true, ["trinket:p006"]] as const)(
     compare(chooseStone(migrated), chooseStone(original));
   },
 );
+
+it("饰品待选允许对象换键序，交换候选顺序或篡改卡面仍拒绝", () => {
+  const { state, command } = fixture(["trinket:p006", "trinket:p001"]);
+  const window = ok(applyCommand(state, command));
+  const battle = window.state.battle!;
+  const pending = battle.pending;
+  if (pending?.type !== "heroAttackTrinkets") throw new Error("缺少使用计划");
+  const offers = reverseJsonKeys(pending.offers);
+  expect(offers).toHaveLength(2);
+  const change = (value: typeof offers) => ({
+    ...window.state,
+    battle: { ...battle, pending: { ...pending, offers: value } },
+  });
+  const accept = {
+    type: "resolveChoice",
+    choiceId: pending.choice.id,
+    optionId: "continue",
+  } as const;
+  expect(ok(applyCommand(change(offers), accept))).toEqual(choose(window, "continue"));
+  for (const bad of [
+    change([...offers].reverse()),
+    change([{ ...offers[0]!, face: "inverted" }, offers[1]!]),
+  ]) {
+    expect(applyCommand(bad, accept).state).toBe(bad);
+  }
+});
 
 it("能力名单固定日志行为；未知、重复、空名单与卡面漂移拒绝", () => {
   const { state, command } = fixture(["trinket:p001"]);

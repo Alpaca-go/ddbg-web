@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../shared/stable-json";
 import approved from "./approved-monster-catalog";
 import { monsterStanceGroupsSchema } from "../../shared/monster-stance";
 
@@ -32,6 +33,6 @@ export function hasApprovedHigherMonsterFields(card: {
     card.pages.length === stance.pages.length &&
     card.pages.every((page, i) => page === speed.pages[i] && page === stance.pages[i]) &&
     groups.success &&
-    JSON.stringify(groups.data) === JSON.stringify(stance.stanceGroups)
+    sameJsonValue(groups.data, stance.stanceGroups)
   );
 }

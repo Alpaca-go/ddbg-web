@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../shared/core/stable-json";
 import {
   normalizedMonsterLargeFileSchema,
   normalizedMonsterMediumFileSchema,
@@ -53,7 +54,8 @@ export function buildWealdMonsterCatalog(
       reference.name !== "Large Ectoplasm" ||
       reference.level !== 1 ||
       reference.copies !== 1 ||
-      JSON.stringify(reference.pages) !== `[${page}]`
+      reference.pages.length !== 1 ||
+      reference.pages[0] !== page
     )
       throw new Error("Weald 大型参考卡不符");
   }
@@ -63,15 +65,15 @@ export function buildWealdMonsterCatalog(
     if (!source || !("skills" in source)) throw new Error("Weald 战斗卡缺失");
     const receipt = wealdMonsterProfileRuleSchema.strip().parse(source.rules?.wealdProfile);
     if (
-      JSON.stringify(receipt) !== JSON.stringify(profile) ||
+      !sameJsonValue(receipt, profile) ||
       source.name !== profile.name ||
       source.level !== 1 ||
       source.life !== profile.life ||
       source.dodge !== profile.dodge ||
       source.speed !== profile.speed ||
       source.copies !== profile.pages.length ||
-      JSON.stringify(source.pages) !== JSON.stringify(profile.pages) ||
-      JSON.stringify(source.stanceGroups) !== JSON.stringify(profile.stanceGroups) ||
+      !sameJsonValue(source.pages, profile.pages) ||
+      !sameJsonValue(source.stanceGroups, profile.stanceGroups) ||
       source.type_position_tags.includes("Large") !== (profile.stanceSlots === 2) ||
       source.resistances.length !== 1 ||
       source.immunities.length !== profile.immunities.length

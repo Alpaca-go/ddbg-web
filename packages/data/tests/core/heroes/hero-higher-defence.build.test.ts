@@ -29,7 +29,7 @@ it("八卡独立黄金表：完整左右栏，不把Shuffle/Disease当作持续�
       .filter(
         (c) =>
           c.rules?.higherConditionDefence &&
-          !isRevisedHigherDefence(`${c.rawId}:${c.face}`) &&
+          !isRevisedHigherDefence(c.id) &&
           !["BOUNTY HUNTER", "PLAGUE DOCTOR", "GRAVE ROBBER", "OCCULTIST"].includes(c.name),
       )
       .map((c) => [
@@ -97,9 +97,11 @@ it("生成确定/不突变，图标缺失/重复/跨左右栏/标题漂移及身
   ]) {
     const face = structuredClone(original);
     mutate(face);
-    expect(() => buildHigherHeroDefence("hero_stat:p001:back", face, lookup)).toThrow(/高等级防御/);
+    expect(() => buildHigherHeroDefence("hero_stat:core:h01:p001:back", face, lookup)).toThrow(
+      /高等级防御/,
+    );
   }
-  expect(buildHigherHeroDefence("hero_stat:p001:front", original, lookup)).toBeUndefined();
+  expect(buildHigherHeroDefence("hero_stat:core:h01:p001:front", original, lookup)).toBeUndefined();
 });
 
 it("高等级抗性按已确认语义和栏位核对，接受同义图样", () => {
@@ -115,10 +117,9 @@ it("高等级抗性按已确认语义和栏位核对，接受同义图样", () =
   const varied = {
     resolve: (id: string) => (id === variant ? { ...oldIcon, iconId: id } : lookup.resolve(id)),
   };
-  expect(buildHigherHeroDefence("hero_stat:p002:front", face, varied)?.resistances).toEqual([
-    "stun",
-    "debuff",
-  ]);
+  expect(
+    buildHigherHeroDefence("hero_stat:core:h01:p002:front", face, varied)?.resistances,
+  ).toEqual(["stun", "debuff"]);
 });
 
 it("仅在本卡已核准的印刷位置解释词典未登记的防御图样", () => {
@@ -126,13 +127,14 @@ it("仅在本卡已核准的印刷位置解释词典未登记的防御图样", (
   const face = structuredClone(card.faces.back!);
   const variant = "0".repeat(10);
   face.icons[9]!.iconId = variant;
-  expect(buildHigherHeroDefence("hero_stat:p001:back", face, lookup)?.resistances).toEqual([
-    "stun",
-    "shuffle",
-  ]);
+  expect(buildHigherHeroDefence("hero_stat:core:h01:p001:back", face, lookup)?.resistances).toEqual(
+    ["stun", "shuffle"],
+  );
   // 两个待审图样的顺序也属于卡面核准的一部分。
   [face.icons[9]!.bbox, face.icons[10]!.bbox] = [face.icons[10]!.bbox, face.icons[9]!.bbox];
-  expect(() => buildHigherHeroDefence("hero_stat:p001:back", face, lookup)).toThrow(/左右栏漂移/);
+  expect(() => buildHigherHeroDefence("hero_stat:core:h01:p001:back", face, lookup)).toThrow(
+    /左右栏漂移/,
+  );
 });
 it("规范化schema与读取拒绝伪造审批/卡级别/免疫栏，不以同名卡或attrsVerified覆盖限定范围", () => {
   const card = cards.find((c) => c.id === "hero_stat:core:h05:p010:front")!;

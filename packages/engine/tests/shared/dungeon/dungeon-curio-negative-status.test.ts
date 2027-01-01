@@ -26,8 +26,8 @@ const stats = normalizedHeroStatFileSchema.parse(rawStats)
 const diseaseCards = diseaseFileSchema.parse(diseases).cards;
 const quirkCards = normalizedQuirkFileSchema.parse(quirks).cards;
 const quirk = (name: string) => quirkCards.find((q) => q.name === name)!.id;
-function setup(seed: number): GameState {
-  const heroes = ["CRUSADER", "HELLION", "HIGHWAYMAN", "VESTAL"].map((name, i) => {
+function setup(seed: number, firstHero = "CRUSADER"): GameState {
+  const heroes = [firstHero, "HELLION", "HIGHWAYMAN", "VESTAL"].map((name, i) => {
     const stat = stats.find((s) => s.name === name && s.level === 1)!;
     return {
       id: `h${i}`,
@@ -70,16 +70,41 @@ function choose(state: GameState, optionId: string) {
     optionId,
   });
 }
-function route(seed: number) {
-  const state = setup(seed);
+function route(seed: number, firstHero?: string) {
+  const state = setup(seed, firstHero);
   return choose(applyCommand(state, { type: "beginDungeonExploration" }).state, "D").state;
 }
-function drawn(protectedCard = false) {
-  const rolled = applyCommand(route(46), { type: "rollDungeonExploration" }).state;
+function drawn(protectedCard = false, seed = 46, firstHero?: string) {
+  const rolled = applyCommand(route(seed, firstHero), { type: "rollDungeonExploration" }).state;
   const hazard = choose(rolled, "h0:1").state;
   return choose(hazard, protectedCard ? "use:torch" : "draw").state;
 }
 const resolve = (state: GameState) => applyCommand(state, { type: "resolveDungeonCurio" });
+it.each(["HOUNDMASTER", "SHIELDBREAKER"])("%s I 未使用火把时能结清状态和疾病奇物", (name) => {
+  for (const [seed, cardId] of [
+    [46, "curio:p004"],
+    [1237, "curio:p021"],
+  ] as const) {
+    const before = drawn(false, seed, name);
+    expect(before.dungeon!.curio!.active).toMatchObject({ cardId, protected: false });
+    const result = resolve(before);
+    const d = result.state.dungeon!;
+    expect(d.curio).toMatchObject({ active: null, discard: [cardId] });
+    expect(d.phase).toBe("awaitingHazards");
+    if (seed === 46) {
+      expect(d.heroes[0]!.statusStacks).toEqual([
+        { kind: "blight", amount: 1, remaining: 3 },
+        { kind: "debuff", remaining: 2 },
+      ]);
+      expect(d.gold).toBe(5);
+    } else {
+      expect(result.events.filter((e) => e.type === "diseaseAcquired")).toHaveLength(1);
+      expect(d.heroes[0]!.diseaseId).toBeTruthy();
+    }
+    expect(resolve(before)).toEqual(result);
+    expect(resolve(result.state).state).toBe(result.state);
+  }
+});
 it("seed46真实完整牌池抽p4：不使用Torch，四行一次提交、续接与完整回放", () => {
   const initial = setup(46),
     before = structuredClone(initial);

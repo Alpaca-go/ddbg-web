@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createCoreDungeonQuest } from "../../../src/shared/dungeon/dungeon-quest-entry";
 import { coreParty } from "../../helpers/core-quest";
+import { reverseJsonKeys } from "../../helpers/reverse-json-keys";
 import { wealdTaskSources } from "../../helpers/weald-task-battle";
 import { applyCommand, type GameState } from "../../../src/shared/core/command";
 import {
@@ -84,6 +85,16 @@ it.each(["quest:weald:p006", "quest:weald:p009", "quest:weald:p012"] as const)(
       expect(active.monsters.reduce((sum, m) => sum + m.stanceSlots, 0)).toBe(
         id.endsWith("009") ? 3 : 4,
       );
+      if (roomId === objectives[0]) {
+        const catalog = game.dungeon!.battleCatalog!;
+        game = {
+          ...game,
+          dungeon: {
+            ...game.dungeon!,
+            battleCatalog: { ...catalog, monsters: reverseJsonKeys(catalog.monsters) },
+          },
+        };
+      }
       step({ type: "startDungeonBattle" });
       step({ type: "startBattle" });
       if (id.endsWith("012"))

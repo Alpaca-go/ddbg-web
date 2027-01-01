@@ -51,11 +51,11 @@ export function readHeroPassiveDefence(
     };
   }
   const defence = hero?.rules?.conditionDefence;
-  const legacyKey = hero?.rawId ? `${hero.rawId}:${hero.face}` : hero?.id;
-  const expected = legacyKey ? approvedHeroConditionDefences[legacyKey] : undefined;
+  const expected = hero && approvedHeroConditionDefences[hero.id];
   if (
     !hero?.attributesVerified ||
     hero.level !== 1 ||
+    (hero.face !== undefined && hero.face !== "front") ||
     !expected ||
     hero.name !== expected.name ||
     !heroConditionDefenceSchema.safeParse(defence).success ||

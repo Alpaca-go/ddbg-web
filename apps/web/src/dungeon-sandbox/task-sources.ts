@@ -82,9 +82,7 @@ export const preHeroStatReviewTaskSources: CoreQuestSources = {
   catalog: {
     ...preLevelThreeMonsterTaskSources.catalog,
     heroStats: preLevelThreeMonsterTaskSources.catalog.heroStats.map((stat) => {
-      // 复核批次按已核准卡身份识别。
-      const key = stat.rawId && stat.face ? `${stat.rawId}:${stat.face}` : undefined;
-      if (!stat.rules?.higherConditionDefence || !key || !isRevisedHigherDefence(key)) return stat;
+      if (!stat.rules?.higherConditionDefence || !isRevisedHigherDefence(stat.id)) return stat;
       const { higherConditionDefence: reviewed, ...rulesRest } = stat.rules ?? {};
       const old = { ...stat, rules: rulesRest };
       if (stat.id === "hero_stat:warrens:h14:p028:front")

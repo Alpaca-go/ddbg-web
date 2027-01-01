@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../core/stable-json";
 import { hasUnfinishedObjectiveHere } from "../dungeon/objective-recovery";
 import { beginScoutAheadReveal } from "./hamlet-scout-ahead";
 import type { ApplyResult, GameState } from "../core/command";
@@ -64,7 +65,7 @@ export function joinPreparedReplacements(state: GameState, resumeObjective = tru
     const stat = catalog.heroStats.find((s) => s.id === h.heroStatId);
     const reserved =
       source === "stagecoach" ? d.stagecoachHeroes?.find((r) => r.id === h.id) : undefined;
-    if (source === "stagecoach" && (!reserved || JSON.stringify(reserved) !== JSON.stringify(h)))
+    if (source === "stagecoach" && (!reserved || !sameJsonValue(reserved, h)))
       return refuse("复活英雄的驿站记录已变化或不存在，不能重复入队");
     if (
       !stat?.attributesVerified ||

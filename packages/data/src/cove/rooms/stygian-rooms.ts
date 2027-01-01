@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../shared/stable-json";
 import { z } from "zod";
 import { coveRoomFileSchema } from "./room";
 import {
@@ -51,7 +52,7 @@ const coveStygianRoomCardSchema = z
     const expectedEffect = coveStygianReviewedEffects[card.source.page];
     if (!expectedEffect)
       ctx.addIssue({ code: "custom", message: "Cove Stygian 核准效果与页码表不一致" });
-    else if (JSON.stringify(card.reviewedEffect) !== JSON.stringify(expectedEffect))
+    else if (!sameJsonValue(card.reviewedEffect, expectedEffect))
       ctx.addIssue({ code: "custom", message: "Cove Stygian 核准效果与页码表不一致" });
   });
 

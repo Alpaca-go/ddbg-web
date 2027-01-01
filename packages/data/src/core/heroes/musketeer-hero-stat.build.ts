@@ -16,9 +16,8 @@ import {
   resolveLines,
   type IconLookup,
 } from "../../shared/icons";
-import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
 import { buildHigherHeroDefence } from "./hero-higher-defence.build";
-import { higherHeroDefenceSchema, readHigherHeroDefence } from "./hero-higher-defence";
+import { canonicalHeroStatCardSchema, heroStatRulesSchema } from "./hero-stat";
 import { heroStatId } from "./hero-registry";
 import { withHeroStatRules } from "../../shared/rules";
 
@@ -51,29 +50,11 @@ export const approvedMusketeerHeroStats = approvedMusketeerHeroStatsRows.map(
   }),
 );
 
-/** Musketeer 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
-const musketeerHeroStatRulesSchema = z.strictObject({
-  higherConditionDefence: higherHeroDefenceSchema.optional(),
+export const musketeerHeroStatCardSchema = canonicalHeroStatCardSchema.safeExtend({
+  ...musketeerAttributesSchema.shape,
+  source: z.strictObject({ file: z.enum([STAT_FRONT, STAT_BACK]), page: z.int().positive() }),
+  rules: heroStatRulesSchema.pick({ higherConditionDefence: true }).optional(),
 });
-
-export const musketeerHeroStatCardSchema = musketeerAttributesSchema
-  .extend({
-    id: z.string().regex(/^hero_stat:musketeer:musketeer:p00[12]:(front|back)$/),
-    source: z.strictObject({
-      file: z.enum([STAT_FRONT, STAT_BACK]),
-      page: z.int().positive(),
-    }),
-    attributesVerified: z.literal(true),
-    /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
-    rules: musketeerHeroStatRulesSchema.optional(),
-    lines: z.array(z.string()),
-    icons: z.array(normalizedIconSchema),
-    verification: verificationSchema,
-  })
-  .superRefine((card, ctx) => {
-    if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
-  });
 
 export type MusketeerHeroStatCard = z.infer<typeof musketeerHeroStatCardSchema>;
 
@@ -129,14 +110,11 @@ export function buildMusketeerHeroStats(
           return icon;
         }),
     );
-    const higherDefence = buildHigherHeroDefence(
-      `${attributes.rawId}:${attributes.face}`,
-      face,
-      lookup,
-    );
+    const id = heroStatId(attributes.name, attributes.level, attributes.face);
+    const higherDefence = buildHigherHeroDefence(id, face, lookup);
     return musketeerHeroStatCardSchema.parse({
       ...attributes,
-      id: `${attributes.rawId}:${attributes.face}`,
+      id,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
       ...(higherDefence ? { rules: { higherConditionDefence: higherDefence } } : {}),
@@ -148,10 +126,5 @@ export function buildMusketeerHeroStats(
       verification: finishVerification(reasons),
     });
   });
-  return cards.map((card) =>
-    withHeroStatRules({
-      ...card,
-      id: heroStatId(card.name, card.level, card.face),
-    }),
-  );
+  return cards.map(withHeroStatRules);
 }

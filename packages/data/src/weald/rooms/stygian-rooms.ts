@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sameJsonValue } from "../../shared/stable-json";
 import { wealdRoomFileSchema } from "./room";
 
 export const WEALD_STYGIAN_ROOM_FRONT =
@@ -132,9 +133,7 @@ const wealdStygianRoomCardSchema = z
     )
       ctx.addIssue({ code: "custom", message: "Weald Stygian 房间身份或替换关系不符" });
     const expectedEffect = wealdStygianReviewedEffects[card.source.page] ?? null;
-    const effectJson = card.reviewedEffect ? JSON.stringify(card.reviewedEffect) : null;
-    const expectedJson = expectedEffect ? JSON.stringify(expectedEffect) : null;
-    if (effectJson !== expectedJson)
+    if (!sameJsonValue(card.reviewedEffect ?? null, expectedEffect))
       ctx.addIssue({ code: "custom", message: "Weald Stygian 核准效果与页码表不一致" });
   });
 

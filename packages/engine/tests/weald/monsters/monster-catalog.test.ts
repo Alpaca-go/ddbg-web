@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildWealdMonsterCatalog } from "../../../src/weald/monsters/monster-catalog";
 import { selectMonsterSkill } from "../../../src/shared/core/monster-stance";
+import { reverseJsonKeys } from "../../helpers/reverse-json-keys";
 
 function sources() {
   const read = (name: string) =>
@@ -19,6 +20,9 @@ describe("Weald 已核准战斗目录", () => {
     const source = sources();
     const before = structuredClone(source);
     const catalog = buildWealdMonsterCatalog(source.medium, source.large);
+    expect(
+      buildWealdMonsterCatalog(reverseJsonKeys(source.medium), reverseJsonKeys(source.large)),
+    ).toEqual(catalog);
     expect(source).toEqual(before);
     expect(
       catalog.map((card) => [card.name, card.dodge, card.speed, card.resistances?.[0]?.key]),

@@ -2,50 +2,51 @@ import type { HeroAttributeApprovalRow } from "./hero-attribute-print.build";
 import { z } from "zod";
 import { levelSchema } from "../../shared/extract/common";
 import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
-import { higherHeroDefenceSchema } from "./hero-higher-defence";
+import { higherHeroDefenceSchema, readHigherHeroDefence } from "./hero-higher-defence";
 import { heroStatId, isHeroName } from "./hero-registry";
 import { heroStatSourcesSchema } from "./hero-sources";
 
-/** 按具体front/I卡限定审批，不改词典；新旧批准日期分别保留。 */
+/** 属性构建与运行时共用同一份 I 级单项抗性核准记录。 */
 export const approvedHeroConditionDefences: Readonly<
   Record<
     string,
     { name: string; iconPosition?: number; kind: "stun" | "bleed" | "blight" | "debuff" }
   >
 > = {
-  "hero_stat:p001:front": { name: "CRUSADER", kind: "stun" },
-  "hero_stat:p003:front": {
+  "hero_stat:core:h01:p001:front": { name: "CRUSADER", kind: "stun" },
+  "hero_stat:core:h02:p003:front": {
     name: "HELLION",
     iconPosition: 9,
     kind: "bleed",
   },
-  "hero_stat:p007:front": { name: "HIGHWAYMAN", kind: "stun" },
-  "hero_stat:p009:front": {
+  "hero_stat:core:h04:p007:front": { name: "HIGHWAYMAN", kind: "stun" },
+  "hero_stat:core:h05:p009:front": {
     name: "VESTAL",
     iconPosition: 8,
     kind: "bleed",
   },
-  "hero_stat:p005:front": { name: "BOUNTY HUNTER", kind: "stun" },
-  "hero_stat:p013:front": {
+  "hero_stat:core:h03:p005:front": { name: "BOUNTY HUNTER", kind: "stun" },
+  "hero_stat:core:h07:p013:front": {
     name: "PLAGUE DOCTOR",
     kind: "blight",
   },
-  "hero_stat:p017:front": {
+  "hero_stat:core:h09:p017:front": {
     name: "GRAVE ROBBER",
     kind: "blight",
   },
-  /** 核心三英雄 2026-10-24：Occ I 与 Jester I 同 hash `unreviewed（词典 705）` 分卡批准。 */
-  "hero_stat:p019:front": {
+  "hero_stat:core:h10:p019:front": {
     name: "OCCULTIST",
     iconPosition: 9,
     kind: "debuff",
   },
-  "hero_stat:p011:front": {
+  "hero_stat:core:h06:p011:front": {
     name: "JESTER",
     iconPosition: 10,
     kind: "debuff",
   },
-  "hero_stat:p021:front": { name: "ABOMINATION", kind: "blight" },
+  "hero_stat:core:h11:p021:front": { name: "ABOMINATION", kind: "blight" },
+  "hero_stat:weald:h16:p032:front": { name: "SHIELDBREAKER", kind: "stun" },
+  "hero_stat:weald:h17:p034:front": { name: "HOUNDMASTER", kind: "stun" },
 };
 export const heroConditionDefenceSchema = z.strictObject({
   resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])).length(1),
@@ -54,7 +55,7 @@ export const heroConditionDefenceSchema = z.strictObject({
 });
 export type HeroConditionDefence = z.infer<typeof heroConditionDefenceSchema>;
 
-/** 核心盒英雄属性的规则语义（与技能 rules 同一命名空间）。 */
+/** 全英雄属性的规则语义。 */
 export const heroStatRulesSchema = z.strictObject({
   buffDefence: z
     .strictObject({
@@ -119,7 +120,7 @@ export const approvedHeroStats = approvedHeroStatsRows.map(
   }),
 );
 
-/** v1.1 canonical：全英雄 STAT ID（pack + hNN + 全局页）；构建器先按旧来源校验，再映射到此形状。 */
+/** 各印刷来源的构建器和发布目录按同一张属性面核对身份与防御。 */
 export const canonicalHeroStatCardSchema = coreHeroStatAttributesSchema
   .extend({
     rawId: z.string().regex(/^hero_stat:(?:[a-z-]+:)*p\d{3}$/),
@@ -138,10 +139,24 @@ export const canonicalHeroStatCardSchema = coreHeroStatAttributesSchema
     const face = card.level === 2 && card.name !== "ABOMINATION" ? "back" : "front";
     if (
       !isHeroName(card.name) ||
+      card.level < 1 ||
+      card.level > 3 ||
       card.face !== face ||
       card.id !== heroStatId(card.name, card.level, face)
     )
       ctx.addIssue({ code: "custom", message: "英雄 STAT canonical ID 与英雄编号/等级/面不符" });
+    const expected = approvedHeroConditionDefences[card.id];
+    if (expected) {
+      if (
+        card.level !== 1 ||
+        card.name !== expected.name ||
+        card.rules?.conditionDefence?.resistances[0] !== expected.kind ||
+        card.rules.higherConditionDefence
+      )
+        ctx.addIssue({ code: "custom", message: "英雄 I 级条件防御与核准记录不一致" });
+    } else if (card.rules?.conditionDefence || !readHigherHeroDefence(card)) {
+      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
+    }
   });
 
 export const normalizedHeroStatFileSchema = z

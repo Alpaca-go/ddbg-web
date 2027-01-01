@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { naturalParty, naturalQuest } from "../../helpers/natural-quest";
 import { coreQuestSources } from "../../helpers/core-quest";
+import { reverseJsonKeys } from "../../helpers/reverse-json-keys";
 import { applyCommand, type Command, type GameState } from "../../../src/shared/core/command";
 import { createQuestSave, loadQuestSave } from "../../../src/shared/quest/quest-save";
 import { conditionPoolProblem } from "../../../src/shared/core/conditions";
@@ -89,6 +90,14 @@ it("seed916公开探索/真实重生池战斗死亡胜利→选择复活→免�
   expect(game.dungeon!.waitingHeroTokens).toBe(tokens);
   checkpoint();
   expect(game.dungeon!.preparedReplacements).toHaveLength(1);
+  // 已准备的记录与驿站记录仅键序不同仍可入队，属性漂移则整次拒绝。
+  const reserved = reverseJsonKeys(game.dungeon!.stagecoachHeroes![0]!);
+  const forged = {
+    ...game,
+    dungeon: { ...game.dungeon!, stagecoachHeroes: [{ ...reserved, stress: reserved.stress + 1 }] },
+  };
+  expect(applyCommand(forged, { type: "joinPreparedReplacements" }).state).toBe(forged);
+  game = { ...game, dungeon: { ...game.dungeon!, stagecoachHeroes: [reserved] } };
   step({ type: "joinPreparedReplacements" });
   expect(game.dungeon!.heroes).toHaveLength(4);
   expect(game.dungeon!.heroes.find((h) => h.id === revived.id)).toMatchObject({

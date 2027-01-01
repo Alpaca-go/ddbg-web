@@ -91,7 +91,7 @@ function setup(cardId = "monster_medium:p031", seed = hitSeed): GameState {
         id: "m",
         hero: null,
         side: "monster",
-        areaId: range.distance === 0 ? "a" : "b",
+        areaId: range.distance === 0 ? "a" : range.distance === 2 ? "c" : "b",
         stance: "aggressive",
         stanceSlots: 1,
         monsterCardId: monster.id,
@@ -114,9 +114,19 @@ function setup(cardId = "monster_medium:p031", seed = hitSeed): GameState {
       negativeDeck: p.quirks.filter((q) => q.polarity === "negative").map((q) => q.id),
     },
     areas: [
-      { id: "a", adjacent: ["b", "c"], capacity: 8, elevation: "normal" },
-      { id: "b", adjacent: ["a"], capacity: 8, elevation: "normal" },
-      { id: "c", adjacent: ["a"], capacity: 8, elevation: "normal" },
+      {
+        id: "a",
+        adjacent: range.distance === 2 ? ["b"] : ["b", "c"],
+        capacity: 8,
+        elevation: "normal",
+      },
+      {
+        id: "b",
+        adjacent: range.distance === 2 ? ["a", "c"] : ["a"],
+        capacity: 8,
+        elevation: "normal",
+      },
+      { id: "c", adjacent: range.distance === 2 ? ["b"] : ["a"], capacity: 8, elevation: "normal" },
     ],
     resolveCards: clean<ResolveCard[]>(
       normalizedVirtueAfflictionFileSchema.parse(resolveData).cards,
@@ -163,7 +173,7 @@ function successful(result: ApplyResult) {
 }
 const attack = { type: "playMonsterSkill", actorId: "m", targetId: "h0", skillSlot: 1 } as const;
 /** 服务/战斗夹具：只替换获批属性面，不冒称自然战役升级。 */
-function higherHero(state: GameState, name: string, level: number): GameState {
+function higherHero(state: GameState, name: string, level: number, id = "h0"): GameState {
   const stat = clean<NonNullable<BattleSetup["heroStats"]>[number] & { dodge: number }>(
     normalizedHeroStatFileSchema
       .parse(heroData)
@@ -175,7 +185,7 @@ function higherHero(state: GameState, name: string, level: number): GameState {
       ...state.battle!,
       heroStats: [...state.battle!.heroStats!, stat],
       entities: state.battle!.entities.map((entity) =>
-        entity.id === "h0"
+        entity.id === id
           ? {
               ...entity,
               hero: name,
@@ -192,6 +202,59 @@ function higherHero(state: GameState, name: string, level: number): GameState {
     },
   };
 }
+it.each(["HOUNDMASTER", "SHIELDBREAKER"])(
+  "%s I 受到蛛网和群体齐射时仅缩短眩晕，攻击只掷一次",
+  (name) => {
+    for (const id of ["monster_medium:p034", "monster_medium:p027"]) {
+      const initial = higherHero(setup(id), name, 1);
+      const result = applyCommand(initial, attack);
+      const done = successful(result);
+      expect(done.battle!.rngCursor).toBe(initial.battle!.rngCursor + 1);
+      expect(hero(done).statusStacks).toContainEqual({ kind: "debuff", remaining: 2 });
+      if (id === "monster_medium:p034") {
+        expect(hero(done).statusStacks).toContainEqual({ kind: "stun", remaining: 1 });
+        expect(hero(done).statusStacks).toContainEqual({ kind: "mark", remaining: 3 });
+      } else {
+        expect(result.events.some((e) => e.type === "monsterSkillTargetsResolved")).toBe(true);
+        expect(done.battle!.entities.find((e) => e.id === "h1")!.statusStacks).toContainEqual({
+          kind: "debuff",
+          remaining: 2,
+        });
+      }
+      expect(applyCommand(initial, attack)).toEqual(result);
+    }
+  },
+);
+it.each(["HOUNDMASTER", "SHIELDBREAKER"])("%s I 可接收队友的增益和守护，保留印刷回合数", (name) => {
+  const base = higherHero(setup(), name, 1);
+  const cast = (actor: string, skillId: string, areaId: string) => {
+    const state = higherHero(base, actor, 1, "h1");
+    const battle = state.battle!;
+    const entities = battle.entities.map((e) => (e.id === "h1" ? { ...e, areaId } : e));
+    return hero(
+      successful(
+        applyCommand(
+          { ...state, battle: { ...battle, entities } },
+          {
+            type: "playHeroSkill",
+            actorId: "h1",
+            targetId: "h0",
+            skillId,
+          },
+        ),
+      ),
+    ).statusStacks;
+  };
+  expect(cast("PLAGUE DOCTOR", "hero_skill:core:h07:p142", "a")).toEqual([
+    { kind: "buff", remaining: 3 },
+  ]);
+  expect(cast("ANTIQUARIAN", "hero_skill:warrens:h15:p313", "c")).toEqual([
+    { kind: "guard", remaining: 2 },
+    { kind: "protection", remaining: 2 },
+    { kind: "mark", remaining: 3 },
+  ]);
+});
+
 it("目标状态仅缩短Nt、自身忽略防御，已有堆保留", () => {
   const cases = [
     ["CRUSADER", 2, ["stun"]],
@@ -205,6 +268,8 @@ it("目标状态仅缩短Nt、自身忽略防御，已有堆保留", () => {
     ["FLAGELLANT", 1, ["bleed"]],
     ["LEPER", 1, ["debuff"]],
     ["JESTER", 3, ["debuff", "bleed", "blight"]],
+    ["HOUNDMASTER", 1, ["stun"]],
+    ["SHIELDBREAKER", 1, ["stun"]],
   ] as const;
   for (const [name, level, resisted] of cases) {
     const state = higherHero(

@@ -1,3 +1,4 @@
+import { sameJsonValue } from "./stable-json";
 import {
   TEMPLARS,
   TEMPLAR_MIDDLE_ATTACK_SLOT,
@@ -54,8 +55,7 @@ export function compileMonsterEffectPlan(
       .join("")
       .replace(/\s+/g, ""),
   );
-  if (JSON.stringify(signatures) !== JSON.stringify(plan.signatures))
-    return refuse("怪物效果计划与卡面整行不符");
+  if (!sameJsonValue(signatures, plan.signatures)) return refuse("怪物效果计划与卡面整行不符");
   const legacyBodySlam = view.id === `${TEMPLARS.impaler.id}:skill${TEMPLAR_MIDDLE_ATTACK_SLOT}`;
   let previousScope = "";
   const plannedSignature = plan.effects

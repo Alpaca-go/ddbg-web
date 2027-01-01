@@ -6,6 +6,7 @@ import { rawFileSchema } from "../../../src/shared/extract/raw";
 import {
   approvedWealdHeroStats,
   buildWealdHeroStats,
+  wealdHeroStatCardSchema,
 } from "../../../src/weald/heroes/hero-stat.build";
 import { loadNormalizedCorebox } from "../../../src/core/write";
 import { canonicalHeroStatCardSchema } from "../../../src/core/heroes/hero-stat";
@@ -38,6 +39,23 @@ it("Weald：六面获批 STAT 与 raw 一致", () => {
   const file = loadNormalizedCorebox().hero_stat;
   const weald = file.cards.filter((c: { id: string }) => c.id.startsWith("hero_stat:weald:"));
   expect(built).toEqual(weald);
+});
+
+it("构建与发布都按 I 级卡号核对眩晕抗性，拒绝缺栏、换面和额外防御", () => {
+  for (const card of buildWealdHeroStats(raw).filter((s) => s.level === 1)) {
+    const defence = { resistances: ["stun"], immunities: [], source: "print_front" };
+    expect(card.rules).toEqual({ conditionDefence: defence });
+    for (const schema of [wealdHeroStatCardSchema, canonicalHeroStatCardSchema]) {
+      expect(schema.safeParse(card).success).toBe(true);
+      for (const patch of [
+        { id: card.id.replace(":front", ":back") },
+        { rules: {} },
+        { rules: { conditionDefence: { ...defence, resistances: ["bleed"] } } },
+        { rules: { conditionDefence: defence, higherConditionDefence: defence } },
+      ])
+        expect(schema.safeParse({ ...card, ...patch }).success).toBe(false);
+    }
+  }
 });
 
 it("免疫栏标题分隔线按印刷位置识别，移出标题的未知图样仍待审", () => {

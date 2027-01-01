@@ -1,6 +1,5 @@
 import {
   assertPrintedHeroAttributes,
-  assertPrintedHeroResistance,
   heroDefenceSeparator,
   reviewedHeroAttributeLookup,
   type HeroAttributeApprovalRow,
@@ -17,12 +16,8 @@ import {
   resolveLines,
   type IconLookup,
 } from "../../shared/icons";
-import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
 import { buildHigherHeroDefence } from "../../core/heroes/hero-higher-defence.build";
-import {
-  higherHeroDefenceSchema,
-  readHigherHeroDefence,
-} from "../../core/heroes/hero-higher-defence";
+import { canonicalHeroStatCardSchema, heroStatRulesSchema } from "../../core/heroes/hero-stat";
 import { heroStatId } from "../../core/heroes/hero-registry";
 import { withHeroStatRules } from "../../shared/rules";
 
@@ -58,56 +53,11 @@ export const approvedWarrensHeroStats = approvedWarrensHeroStatsRows.map(
   }),
 );
 
-export const approvedWarrensConditionDefences: Readonly<
-  Record<string, { name: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
-> = {
-  "hero_stat:warrens:leper:p001:front": {
-    name: "LEPER",
-    kind: "stun",
-  },
-};
-
-const warrensConditionDefenceSchema = z.strictObject({
-  resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])).length(1),
-  immunities: z.array(z.never()).length(0),
-  source: z.literal("print_front"),
+export const warrensHeroStatCardSchema = canonicalHeroStatCardSchema.safeExtend({
+  ...warrensAttributesSchema.shape,
+  source: z.strictObject({ file: z.enum([STAT_FRONT, STAT_BACK]), page: z.int().positive() }),
+  rules: heroStatRulesSchema.pick({ higherConditionDefence: true }).optional(),
 });
-
-/** Warrens 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
-const warrensHeroStatRulesSchema = z.strictObject({
-  conditionDefence: warrensConditionDefenceSchema.optional(),
-  higherConditionDefence: higherHeroDefenceSchema.optional(),
-});
-
-export const warrensHeroStatCardSchema = warrensAttributesSchema
-  .extend({
-    id: z.string().regex(/^hero_stat:warrens:(antiquarian|leper):p00[12]:(front|back)$/),
-    source: z.strictObject({
-      file: z.enum([STAT_FRONT, STAT_BACK]),
-      page: z.int().positive(),
-    }),
-    attributesVerified: z.literal(true),
-    /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
-    rules: warrensHeroStatRulesSchema.optional(),
-    lines: z.array(z.string()),
-    icons: z.array(normalizedIconSchema),
-    verification: verificationSchema,
-  })
-  .superRefine((card, ctx) => {
-    if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
-    const defence = approvedWarrensConditionDefences[card.id];
-    if (defence && !card.rules?.higherConditionDefence) {
-      if (
-        card.face !== "front" ||
-        card.level !== 1 ||
-        card.name !== defence.name ||
-        !card.rules?.conditionDefence ||
-        card.rules.conditionDefence.resistances[0] !== defence.kind
-      )
-        ctx.addIssue({ code: "custom", message: "Warrens I 级条件防御与核准记录不一致" });
-    }
-  });
 
 export type WarrensHeroStatCard = z.infer<typeof warrensHeroStatCardSchema>;
 
@@ -163,31 +113,14 @@ export function buildWarrensHeroStats(
           return icon;
         }),
     );
-    const higherDefence = buildHigherHeroDefence(
-      `${attributes.rawId}:${attributes.face}`,
-      face,
-      lookup,
-    );
-    const defence = approvedWarrensConditionDefences[`${attributes.rawId}:${attributes.face}`];
-    if (defence && !higherDefence) assertPrintedHeroResistance(face, lookup, defence.kind);
-    const rules = {
-      ...(defence && !higherDefence
-        ? {
-            conditionDefence: {
-              resistances: [defence.kind] as const,
-              immunities: [] as const,
-              source: "print_front" as const,
-            },
-          }
-        : {}),
-      ...(higherDefence ? { higherConditionDefence: higherDefence } : {}),
-    };
+    const id = heroStatId(attributes.name, attributes.level, attributes.face);
+    const higherDefence = buildHigherHeroDefence(id, face, lookup);
     return warrensHeroStatCardSchema.parse({
       ...attributes,
-      id: `${attributes.rawId}:${attributes.face}`,
+      id,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
-      ...(Object.keys(rules).length ? { rules } : {}),
+      ...(higherDefence ? { rules: { higherConditionDefence: higherDefence } } : {}),
       lines: renderSemanticLines(
         face.lines.map((line) => line.text),
         renderLookup,
@@ -196,10 +129,5 @@ export function buildWarrensHeroStats(
       verification: finishVerification(reasons),
     });
   });
-  return cards.map((card) =>
-    withHeroStatRules({
-      ...card,
-      id: heroStatId(card.name, card.level, card.face),
-    }),
-  );
+  return cards.map(withHeroStatRules);
 }

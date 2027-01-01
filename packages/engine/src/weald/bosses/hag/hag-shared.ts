@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/core/stable-json";
 import type { GameState } from "../../../shared/core/command";
 import type { MonsterCardView } from "../../../shared/core/monster-skill";
 import { resolveEncounterBossScriptId } from "../../../core/bosses/encounter-rules";
@@ -64,7 +65,9 @@ export function readHagRuntimeContext(state: GameState): HagCaptiveContext | nul
   const context = hagHigherContext(level);
   if (!context.matchesEncounter(state)) return null;
   return context.catalog.every((expected) =>
-    state.battle?.monsters?.some((card) => JSON.stringify(card) === JSON.stringify(expected)),
+    state.battle?.monsters?.some(
+      (card) => card.id === expected.id && sameJsonValue(card, expected),
+    ),
   )
     ? context
     : null;

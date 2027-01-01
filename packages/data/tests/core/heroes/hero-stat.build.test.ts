@@ -17,11 +17,6 @@ import { loadNormalizedCorebox } from "../../../src/write";
 const json = (file: string) =>
   JSON.parse(readFileSync(new URL(`../../../${file}`, import.meta.url), "utf8"));
 
-/** 旧来源校验仍按 rawId:face；canonical 卡只用于验证新 ID。 */
-const withLegacyId = <T extends { rawId?: string; face?: "front" | "back" }>(card: T) => ({
-  ...card,
-  id: `${card.rawId}:${card.face}`,
-});
 const raw = rawFileSchema.parse(json("extract/corebox/raw/hero_stat.json"));
 const lookup = createGlyphLookup();
 const built = buildHeroStats(raw, lookup);
@@ -100,7 +95,7 @@ describe("八名英雄24面获批属性", () => {
       { ...hellion, annotation_condition_defence: { ...annotation, immunities: ["bleed"] } },
       { ...built.cards[1], annotation_condition_defence: annotation },
     ])
-      expect(normalizedHeroStatCardSchema.safeParse(withLegacyId(card)).success).toBe(false);
+      expect(normalizedHeroStatCardSchema.safeParse(card).success).toBe(false);
     expect(resolveGlyphEffect(P003_FRONT_9)).toMatchObject({
       kind: "semantic",
       effect: { key: "bleed" },
@@ -219,12 +214,10 @@ describe("八名英雄24面获批属性", () => {
       }
     }
     expect(
-      normalizedHeroStatCardSchema.safeParse(
-        withLegacyId({
-          ...built.cards[1]!,
-          verification: { unverified: true, reasons: [] },
-        }),
-      ).success,
+      normalizedHeroStatCardSchema.safeParse({
+        ...built.cards[1]!,
+        verification: { unverified: true, reasons: [] },
+      }).success,
     ).toBe(false);
   });
 

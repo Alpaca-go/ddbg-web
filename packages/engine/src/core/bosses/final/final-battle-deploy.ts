@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/core/stable-json";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
 import {
   createBattleState,
@@ -144,7 +145,7 @@ function buildHeroEntities(
       if (
         !ownedHeroSkills(original, d.battleCatalog!) ||
         !("heroes" in reapplied) ||
-        JSON.stringify(reapplied.heroes[0]!.skillIds) !== JSON.stringify(hero.skillIds)
+        !sameJsonValue(reapplied.heroes[0]!.skillIds, hero.skillIds)
       )
         return refuse(`${hero.id} 的临时技能与拥有原卡不符`);
     }

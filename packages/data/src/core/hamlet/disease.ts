@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../shared/stable-json";
 import { z } from "zod";
 import { normalizedIconSchema, segmentSchema, verificationSchema } from "../../shared/schema";
 import { approvedDiseases } from "./disease-rules";
@@ -71,7 +72,7 @@ export const diseaseCardSchema = z
       card.id !== `disease:p${String(card.source.page).padStart(3, "0")}` ||
       !expected ||
       card.name !== expected.name ||
-      JSON.stringify(card.rule) !== JSON.stringify(expected.rule)
+      !sameJsonValue(card.rule, expected.rule)
     )
       ctx.addIssue({ code: "custom", message: "疾病身份 / 印刷页 / 官方规则内容漂移" });
   });

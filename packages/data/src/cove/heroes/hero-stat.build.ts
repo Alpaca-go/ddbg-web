@@ -16,12 +16,8 @@ import {
   resolveLines,
   type IconLookup,
 } from "../../shared/icons";
-import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
 import { buildHigherHeroDefence } from "../../core/heroes/hero-higher-defence.build";
-import {
-  higherHeroDefenceSchema,
-  readHigherHeroDefence,
-} from "../../core/heroes/hero-higher-defence";
+import { canonicalHeroStatCardSchema, heroStatRulesSchema } from "../../core/heroes/hero-stat";
 import { heroStatId } from "../../core/heroes/hero-registry";
 import { withHeroStatRules } from "../../shared/rules";
 
@@ -57,30 +53,11 @@ export const approvedCoveHeroStats = approvedCoveHeroStatsRows.map(
   }),
 );
 
-/** Cove 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
-const coveHeroStatRulesSchema = z.strictObject({
-  higherConditionDefence: higherHeroDefenceSchema.optional(),
+export const coveHeroStatCardSchema = canonicalHeroStatCardSchema.safeExtend({
+  ...coveAttributesSchema.shape,
+  source: z.strictObject({ file: z.enum([STAT_FRONT, STAT_BACK]), page: z.int().positive() }),
+  rules: heroStatRulesSchema.pick({ higherConditionDefence: true }).optional(),
 });
-
-export const coveHeroStatCardSchema = coveAttributesSchema
-  .extend({
-    id: z.string().regex(/^hero_stat:cove:(flagellant|man-at-arms):p00[12]:(front|back)$/),
-    source: z.strictObject({
-      file: z.enum([STAT_FRONT, STAT_BACK]),
-      page: z.int().positive(),
-    }),
-    attributesVerified: z.literal(true),
-    /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
-    rules: coveHeroStatRulesSchema.optional(),
-    lines: z.array(z.string()),
-    icons: z.array(normalizedIconSchema),
-    verification: verificationSchema,
-  })
-  .strict()
-  .superRefine((card, ctx) => {
-    if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
-  });
 
 export type CoveHeroStatCard = z.infer<typeof coveHeroStatCardSchema>;
 
@@ -135,14 +112,11 @@ export function buildCoveHeroStats(
           return icon;
         }),
     );
-    const higherDefence = buildHigherHeroDefence(
-      `${attributes.rawId}:${attributes.face}`,
-      face,
-      lookup,
-    );
+    const id = heroStatId(attributes.name, attributes.level, attributes.face);
+    const higherDefence = buildHigherHeroDefence(id, face, lookup);
     return coveHeroStatCardSchema.parse({
       ...attributes,
-      id: `${attributes.rawId}:${attributes.face}`,
+      id,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
       ...(higherDefence ? { rules: { higherConditionDefence: higherDefence } } : {}),
@@ -154,10 +128,5 @@ export function buildCoveHeroStats(
       verification: finishVerification(reasons),
     });
   });
-  return cards.map((card) =>
-    withHeroStatRules({
-      ...card,
-      id: heroStatId(card.name, card.level, card.face),
-    }),
-  );
+  return cards.map(withHeroStatRules);
 }

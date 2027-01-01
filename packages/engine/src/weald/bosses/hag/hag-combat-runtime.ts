@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/core/stable-json";
 import { readHagRuntimeContext } from "./hag-shared";
 import { stygianBossCritApplies } from "../../../core/bosses/stygian-boss-crit";
 import { monsterShuffleResist } from "../../../shared/core/monster-defence";
@@ -477,7 +478,7 @@ export function applyHagIBoil(state: GameState, actorId: string): ApplyResult {
     card?.id !== full.id ||
     actor.life !== full.life ||
     card.verification.unverified ||
-    JSON.stringify(card.skills) !== JSON.stringify(full.skills)
+    !sameJsonValue(card.skills, full.skills)
   )
     return rejectBattleCommand(state, "Boil 需要核准 Full 卡面、当前锅回合和锅内英雄");
   const captiveView = { ...captive.hero, areaId: actor.areaId };

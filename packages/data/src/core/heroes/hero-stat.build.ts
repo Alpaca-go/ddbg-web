@@ -4,7 +4,6 @@ import {
 } from "./hero-attribute-print.build";
 import { z } from "zod";
 import type { RawFile } from "../../shared/extract/raw";
-import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
 import {
   createGlyphLookup,
   finishVerification,
@@ -15,53 +14,31 @@ import {
   type IconLookup,
 } from "../../shared/icons";
 import { buildHigherHeroDefence } from "./hero-higher-defence.build";
-import { readHigherHeroDefence } from "./hero-higher-defence";
 import { heroStatId } from "./hero-registry";
 import { withHeroStatRules } from "../../shared/rules";
 import {
   approvedHeroConditionDefences,
   approvedHeroStats,
+  canonicalHeroStatCardSchema,
   coreHeroStatAttributesSchema,
-  heroStatRulesSchema,
 } from "./hero-stat";
 
 const FRONT = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_100x180_Hero_STAT_FRONT.pdf";
 const BACK = "02_DD_CARDS_COREBOX/DD_EN_COREBOX_CARDS_100x180_Hero_STAT_BACK.pdf";
 
-export const normalizedHeroStatCardSchema = coreHeroStatAttributesSchema
-  .extend({
-    id: z.string().min(1),
+export const normalizedHeroStatCardSchema = canonicalHeroStatCardSchema
+  .safeExtend({
+    ...coreHeroStatAttributesSchema.shape,
     source: z.strictObject({ file: z.enum([FRONT, BACK]), page: z.int().positive() }),
-    attributesVerified: z.literal(true),
-    /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
-    rules: heroStatRulesSchema.optional(),
-    /** 其他卡面文字只保留，不解释村庄效果、抗性或免疫。 */
-    lines: z.array(z.string()),
-    icons: z.array(normalizedIconSchema),
-    verification: verificationSchema,
   })
   .superRefine((card, ctx) => {
-    const reviewed = approvedHeroStats.find((s) => `${s.rawId}:${s.face}` === card.id);
+    const reviewed = approvedHeroStats.find((s) => s.rawId === card.rawId && s.face === card.face);
     if (
       !reviewed ||
       coreHeroStatAttributesSchema.keyof().options.some((key) => card[key] !== reviewed[key])
     )
       ctx.addIssue({ code: "custom", message: "英雄属性超出已核准范围" });
-    if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "高等级英雄防御超出已核准范围" });
-    if (card.rules?.conditionDefence) {
-      const expected = approvedHeroConditionDefences[card.id];
-      if (
-        !expected ||
-        card.face !== "front" ||
-        card.level !== 1 ||
-        card.name !== expected.name ||
-        card.rules.conditionDefence.resistances[0] !== expected.kind
-      )
-        ctx.addIssue({ code: "custom", message: "英雄条件防御超出 I 级限定审批" });
-    }
     if (
-      card.id !== `${card.rawId}:${card.face}` ||
       card.source.file !== (card.face === "front" ? FRONT : BACK) ||
       card.source.page !== Number(card.rawId.slice(-3))
     )
@@ -91,7 +68,7 @@ const coreHeroStatFileSchema = z
   })
   .superRefine((file, ctx) => {
     if (new Set(file.cards.map((card) => card.id)).size !== file.cards.length)
-      ctx.addIssue({ code: "custom", message: "英雄属性 raw id + face 重复" });
+      ctx.addIssue({ code: "custom", message: "英雄属性卡号重复" });
   });
 
 /** 获批属性单独入库，其他图标仍由表 B + 表 A 决定验证状态；纯函数，不修改 raw。 */
@@ -136,7 +113,8 @@ export function buildHeroStats(
           return icon;
         }),
     );
-    const defence = approvedHeroConditionDefences[`${attributes.rawId}:${attributes.face}`];
+    const id = heroStatId(attributes.name, attributes.level, attributes.face);
+    const defence = approvedHeroConditionDefences[id];
     const defenceKey = defence?.kind ?? (attributes.name === "ARBALEST" ? "shuffle" : undefined);
     const buffReviewed =
       attributes.level === 1 && attributes.face === "front" && defenceKey !== undefined;
@@ -176,7 +154,7 @@ export function buildHeroStats(
       if (!matches || lines[start + 1] !== `{icon:${iconId}}`)
         throw new Error("已复核 Buff 抗性 / 免疫框漂移");
     }
-    const higher = buildHigherHeroDefence(`${attributes.rawId}:${attributes.face}`, face, lookup);
+    const higher = buildHigherHeroDefence(id, face, lookup);
     const rules = {
       ...(higher ? { higherConditionDefence: higher } : {}),
       ...(buffReviewed
@@ -194,7 +172,7 @@ export function buildHeroStats(
     };
     return normalizedHeroStatCardSchema.parse({
       ...attributes,
-      id: `${attributes.rawId}:${attributes.face}`,
+      id,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
       ...(Object.keys(rules).length ? { rules } : {}),
@@ -218,8 +196,6 @@ export function buildHeroStats(
   });
   return {
     ...file,
-    cards: file.cards.map((card) =>
-      withHeroStatRules({ ...card, id: heroStatId(card.name, card.level, card.face) }),
-    ),
+    cards: file.cards.map(withHeroStatRules),
   };
 }

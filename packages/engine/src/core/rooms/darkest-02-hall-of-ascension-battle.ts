@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../shared/core/stable-json";
 import { rejectBattleCommand } from "../../shared/battle/battle";
 import type { ApplyResult, GameState } from "../../shared/core/command";
 import type { DungeonState } from "../../shared/dungeon/dungeon";
@@ -68,9 +69,9 @@ function upgrades(state: GameState, actorId: string): Upgrade[] {
     hero.life !== stat.life ||
     (hero.heroLevel !== undefined && hero.heroLevel !== stat.level) ||
     hero.skillIds?.length !== questHeroSkillCount(hero) ||
-    JSON.stringify(actor.skillIds) !== JSON.stringify(hero.skillIds) ||
+    !sameJsonValue(actor.skillIds, hero.skillIds) ||
     !("heroes" in reapplied) ||
-    JSON.stringify(reapplied.heroes[0]!.skillIds) !== JSON.stringify(hero.skillIds)
+    !sameJsonValue(reapplied.heroes[0]!.skillIds, hero.skillIds)
   )
     return [];
   const options: Upgrade[] = [];

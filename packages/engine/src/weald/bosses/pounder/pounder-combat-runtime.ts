@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/core/stable-json";
 import { distance, rejectBattleCommand, type BattleEntity } from "../../../shared/battle/battle";
 import type { PlayMonsterSkillCommand } from "../../../shared/battle/battle-monster";
 import type { ApplyResult, GameState } from "../../../shared/core/command";
@@ -402,11 +403,11 @@ export function applyPounderIFireInTheHole(
   if (
     !approvedMatchman ||
     matchman.life !== approvedMatchman.life ||
-    JSON.stringify(matchmanCard) !== JSON.stringify(approvedMatchman)
+    !sameJsonValue(matchmanCard, approvedMatchman)
   )
     return rejectBattleCommand(state, "触发者需要核准 Matchman I 运行卡面");
   const card = b.monsters?.find((c) => c.id === plan.cardId);
-  if (!card || JSON.stringify(card) !== JSON.stringify(approved) || pounder.life !== approved.life)
+  if (!card || !sameJsonValue(card, approved) || pounder.life !== approved.life)
     return rejectBattleCommand(state, "炮击需要核准 Pounder I 运行卡面");
   const target = selectMonsterTarget(
     { verification: card.verification, skills: [{ slot: plan.slot, target: "Crowded" }] },
@@ -485,7 +486,7 @@ export function preparePounderITurn(state: GameState, actorId: string): ApplyRes
     return null;
   const approved = actor.monsterCardId === pounder!.id ? pounder! : matchman!;
   const card = b.monsters?.find((c) => c.id === actor.monsterCardId);
-  if (actor.life !== approved.life || JSON.stringify(card) !== JSON.stringify(approved))
+  if (actor.life !== approved.life || !sameJsonValue(card, approved))
     return rejectBattleCommand(state, "怪物回合需要核准 Pounder／Matchman I 卡面");
   if (actor.monsterCardId === pounder!.id) {
     if (

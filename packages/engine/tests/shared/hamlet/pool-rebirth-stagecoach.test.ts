@@ -27,6 +27,7 @@ import { returnPoolRebirthCards } from "../../../src/shared/hamlet/pool-rebirth-
 import { createBattleState } from "../../../src/shared/battle/battle";
 import { resolveBattlePressure } from "../../../src/shared/core/pressure";
 import { naturalQuest } from "../../helpers/natural-quest";
+import { reverseJsonKeys } from "../../helpers/reverse-json-keys";
 
 function fixture() {
   const state = createCoreDungeonQuest(4, "quest:p001", "standard", coreParty, coreQuestSources),
@@ -218,6 +219,33 @@ it("也能从已在驿站的英雄取回原牌，同步完整记录和持牌投�
   expect(stagecoachHoldingsProblem({ ...returned.pools, heroes: returned.heroes })).toBeNull();
   expect(conditionPoolProblem(returned.pools.conditions!, returned.heroes)).toBeNull();
   expect(trinketPoolProblem(returned.pools.trinkets!, returned.heroes)).toBeNull();
+});
+
+it("驿站两类持牌投影忽略键序，仍逐项验证怪癖顺序和英雄等级", () => {
+  const { d } = fixture();
+  const conditions = {
+    ...d.conditions!,
+    reservedHeroes: reverseJsonKeys(d.conditions!.reservedHeroes!),
+  };
+  const trinkets = { ...d.trinkets!, reservedHeroes: reverseJsonKeys(d.trinkets!.reservedHeroes!) };
+  const state = { ...d, conditions, trinkets };
+  expect(stagecoachHoldingsProblem(state)).toBeNull();
+  const hero = conditions.reservedHeroes[0]!;
+  expect(
+    stagecoachHoldingsProblem({
+      ...state,
+      conditions: {
+        ...conditions,
+        reservedHeroes: [{ ...hero, quirkIds: [...hero.quirkIds!].reverse() }],
+      },
+    }),
+  ).toMatch(/投影不一致/);
+  expect(
+    stagecoachHoldingsProblem({
+      ...state,
+      trinkets: { ...trinkets, reservedHeroes: [{ ...trinkets.reservedHeroes[0]!, level: 2 }] },
+    }),
+  ).toMatch(/投影不一致/);
 });
 
 it("伪造持牌投影在公开命令前原子拒绝", () => {

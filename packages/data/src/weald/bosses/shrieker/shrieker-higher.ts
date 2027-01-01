@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/stable-json";
 import { z } from "zod";
 import {
   wealdShriekerCombatFaceSchema as baseFace,
@@ -79,8 +80,7 @@ export const wealdShriekerHigherContentSchema = z
       )
         fail();
       if (
-        JSON.stringify(boss.selection) !==
-        JSON.stringify([
+        !sameJsonValue(boss.selection, [
           { min: 1, max: 5, slot: 1 },
           { min: 6, max: 9, slot: 2 },
           { min: 10, max: 10, slot: 3 },
@@ -135,18 +135,21 @@ export const wealdShriekerHigherContentSchema = z
         boss.skills.length !== 3 ||
         boss.skills.some(
           (s, i) =>
-            JSON.stringify([
-              s.slot,
-              s.name,
-              s.target,
-              s.range,
-              s.maxTargets,
-              s.crit,
-              s.critDamage,
-              s.accuracy,
-              s.damage,
-              s.effects,
-            ]) !== JSON.stringify(expected[i]),
+            !sameJsonValue(
+              [
+                s.slot,
+                s.name,
+                s.target,
+                s.range,
+                s.maxTargets,
+                s.crit,
+                s.critDamage,
+                s.accuracy,
+                s.damage,
+                s.effects,
+              ],
+              expected[i],
+            ),
         )
       )
         fail();

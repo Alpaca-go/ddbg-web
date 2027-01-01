@@ -17,12 +17,12 @@ import {
   resolveLines,
   type IconLookup,
 } from "../../shared/icons";
-import { normalizedIconSchema, verificationSchema } from "../../shared/schema";
 import { buildHigherHeroDefence } from "../../core/heroes/hero-higher-defence.build";
 import {
-  higherHeroDefenceSchema,
-  readHigherHeroDefence,
-} from "../../core/heroes/hero-higher-defence";
+  approvedHeroConditionDefences,
+  canonicalHeroStatCardSchema,
+  heroStatRulesSchema,
+} from "../../core/heroes/hero-stat";
 import { heroStatId } from "../../core/heroes/hero-registry";
 import { withHeroStatRules } from "../../shared/rules";
 
@@ -58,60 +58,13 @@ export const approvedWealdHeroStats = approvedWealdHeroStatsRows.map(
   }),
 );
 
-export const approvedWealdConditionDefences: Readonly<
-  Record<string, { name: string; kind: "stun" | "bleed" | "blight" | "debuff" }>
-> = {
-  "hero_stat:weald:houndmaster:p001:front": {
-    name: "HOUNDMASTER",
-    kind: "stun",
-  },
-  "hero_stat:weald:shieldbreaker:p001:front": {
-    name: "SHIELDBREAKER",
-    kind: "stun",
-  },
-};
-
-const wealdConditionDefenceSchema = z.strictObject({
-  resistances: z.array(z.enum(["stun", "bleed", "blight", "debuff"])).length(1),
-  immunities: z.array(z.never()).length(0),
-  source: z.literal("print_front"),
+export const wealdHeroStatCardSchema = canonicalHeroStatCardSchema.safeExtend({
+  ...wealdAttributesSchema.shape,
+  source: z.strictObject({ file: z.enum([STAT_FRONT, STAT_BACK]), page: z.int().positive() }),
+  rules: heroStatRulesSchema
+    .pick({ conditionDefence: true, higherConditionDefence: true })
+    .optional(),
 });
-
-/** Weald 英雄属性的规则语义（与技能 rules 同一命名空间）。 */
-const wealdHeroStatRulesSchema = z.strictObject({
-  conditionDefence: wealdConditionDefenceSchema.optional(),
-  higherConditionDefence: higherHeroDefenceSchema.optional(),
-});
-
-export const wealdHeroStatCardSchema = wealdAttributesSchema
-  .extend({
-    id: z.string().regex(/^hero_stat:weald:(houndmaster|shieldbreaker):p00[12]:(front|back)$/),
-    source: z.strictObject({
-      file: z.enum([STAT_FRONT, STAT_BACK]),
-      page: z.int().positive(),
-    }),
-    attributesVerified: z.literal(true),
-    /** 规则语义（新命名空间）：只放引擎要执行的解释，不放印刷原文。 */
-    rules: wealdHeroStatRulesSchema.optional(),
-    lines: z.array(z.string()),
-    icons: z.array(normalizedIconSchema),
-    verification: verificationSchema,
-  })
-  .superRefine((card, ctx) => {
-    if (card.rules?.higherConditionDefence && !readHigherHeroDefence(card))
-      ctx.addIssue({ code: "custom", message: "英雄防御超出逐卡核准" });
-    const defence = approvedWealdConditionDefences[card.id];
-    if (defence) {
-      if (
-        card.face !== "front" ||
-        card.level !== 1 ||
-        card.name !== defence.name ||
-        !card.rules?.conditionDefence ||
-        card.rules.conditionDefence.resistances[0] !== defence.kind
-      )
-        ctx.addIssue({ code: "custom", message: "Weald I 级条件防御与核准记录不一致" });
-    }
-  });
 
 export type WealdHeroStatCard = z.infer<typeof wealdHeroStatCardSchema>;
 
@@ -167,13 +120,10 @@ export function buildWealdHeroStats(
           return icon;
         }),
     );
-    const defence = approvedWealdConditionDefences[`${attributes.rawId}:${attributes.face}`];
+    const id = heroStatId(attributes.name, attributes.level, attributes.face);
+    const defence = approvedHeroConditionDefences[id];
     if (defence) assertPrintedHeroResistance(face, lookup, defence.kind);
-    const higherDefence = buildHigherHeroDefence(
-      `${attributes.rawId}:${attributes.face}`,
-      face,
-      lookup,
-    );
+    const higherDefence = buildHigherHeroDefence(id, face, lookup);
     const rules = {
       ...(defence
         ? {
@@ -188,7 +138,7 @@ export function buildWealdHeroStats(
     };
     return wealdHeroStatCardSchema.parse({
       ...attributes,
-      id: `${attributes.rawId}:${attributes.face}`,
+      id,
       source: { file: face.file, page: face.page },
       attributesVerified: true,
       ...(Object.keys(rules).length ? { rules } : {}),
@@ -200,10 +150,5 @@ export function buildWealdHeroStats(
       verification: finishVerification(reasons),
     });
   });
-  return cards.map((card) =>
-    withHeroStatRules({
-      ...card,
-      id: heroStatId(card.name, card.level, card.face),
-    }),
-  );
+  return cards.map(withHeroStatRules);
 }

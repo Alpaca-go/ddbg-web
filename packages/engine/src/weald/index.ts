@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../shared/core/stable-json";
 import { registerBattlePackHooks } from "../shared/core/pack-hooks";
 import { registerEncounterPackHooks } from "../shared/core/encounter-pack-hooks";
 import { registerDungeonBattlePackHooks } from "../shared/core/dungeon-battle-pack-hooks";
@@ -239,7 +240,7 @@ export function registerWealdPackHooks(): void {
       if (
         d.wealdHigherQuestOffers === "tasks-v1" &&
         forcedWealdTaskOutsideIds(d).includes(spawn.instanceId) &&
-        JSON.stringify(card) === JSON.stringify(approvedWealdTaskMonster(card.id))
+        sameJsonValue(card, approvedWealdTaskMonster(card.id))
       ) {
         return { kind: "forced" };
       }
@@ -274,10 +275,10 @@ export function registerWealdPackHooks(): void {
         d.monsterPool?.wealdSourceVersion === "higher-v1" &&
         (card.level === 2 || card.level === 3) &&
         card.level <= poolLevel &&
-        JSON.stringify(card) ===
-          JSON.stringify(
-            buildWealdHigherMonsterCatalog(card.level).find((entry) => entry.id === card.id),
-          );
+        sameJsonValue(
+          card,
+          buildWealdHigherMonsterCatalog(card.level).find((entry) => entry.id === card.id),
+        );
       return {
         kind: "local",
         expectedLevel: approvedWealdHigher ? card.level : 1,

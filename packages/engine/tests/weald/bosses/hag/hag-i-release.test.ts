@@ -1,3 +1,4 @@
+import { reverseJsonKeys } from "../../../helpers/reverse-json-keys";
 import { applyHagIBoil } from "../../../../src/weald/bosses/hag/hag-combat-runtime";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
@@ -309,6 +310,12 @@ it.each(["normal", "door", "heart"] as const)("Boil 锅内结算：%s", (mode) =
     mode === "heart" ? applyHagIBoil(state, command.actorId) : run(state, command);
   const result = execute(input);
   expect(execute(JSON.parse(JSON.stringify(input)) as GameState)).toEqual(result);
+  expect(
+    execute({
+      ...input,
+      battle: { ...input.battle!, monsters: reverseJsonKeys(input.battle!.monsters!) },
+    }),
+  ).toEqual(result);
   expect(input.battle!.hagCauldron!.hero.wounds).toBe(mode === "door" ? hero.life! - 1 : 0);
   expect(result.events.some((e) => e.type === "monsterSkillResolved")).toBe(true);
   if (mode === "door") {

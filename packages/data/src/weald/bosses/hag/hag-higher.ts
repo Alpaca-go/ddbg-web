@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../../shared/stable-json";
 import { z } from "zod";
 import { wealdHagCombatFaceSchema, wealdHagContentSchema } from "./hag";
 
@@ -88,7 +89,7 @@ export const wealdHagHigherContentSchema = z
                 { min: 7, max: 10, slot: 3 },
               ]
             : [];
-        if (JSON.stringify(f.allStancesSelection) !== JSON.stringify(expectedSelection))
+        if (!sameJsonValue(f.allStancesSelection, expectedSelection))
           fail("Hag 选招表不完整，锅不印选招表");
       }
     }

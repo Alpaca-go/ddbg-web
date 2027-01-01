@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../core/stable-json";
 import type { SkillFlow } from "./battle-skill-flow";
 import {
   ATTACK_TRINKET_RULES,
@@ -252,8 +253,10 @@ export function resolveAttackTrinkets(
   if (
     "problem" in available ||
     p.roll !== nextBattleRoll(state.seed, b.rngCursor) ||
-    JSON.stringify(p.offers) !==
-      JSON.stringify(available.offers.map(({ cardId, face }) => ({ cardId, face }))) ||
+    !sameJsonValue(
+      p.offers,
+      available.offers.map(({ cardId, face }) => ({ cardId, face })),
+    ) ||
     new Set(p.selected).size !== p.selected.length ||
     p.selected.some((id) => !available.offers.some((o) => o.cardId === id)) ||
     (optionId !== "continue" &&

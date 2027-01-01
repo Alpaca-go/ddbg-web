@@ -1,3 +1,4 @@
+import { sameJsonValue } from "../../shared/core/stable-json";
 import {
   WEALD_MONSTER_ATTACK_RULES,
   wealdMonsterAttackSchema,
@@ -75,8 +76,7 @@ export function readWealdMonsterAttack(
     parsed.data.targets === 3
       ? { ...approved, targets: 3 }
       : approved;
-  if (!entry || JSON.stringify(parsed.data) !== JSON.stringify(entry))
-    return refuse("Weald 技能与已核准效果不符");
+  if (!entry || !sameJsonValue(parsed.data, entry)) return refuse("Weald 技能与已核准效果不符");
   if (skill.target !== entry.target) return refuse("Weald 技能目标与已核准记录不符");
 
   const rangeIcon = { key: "range", naming: "confirmed" };

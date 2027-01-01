@@ -717,6 +717,67 @@ export function loadQuestSave(
   return loadVerifiedQuest(input, sources, previousSources, replayQuestLog, progress);
 }
 
+/** 旧版会把同一张奇物的每次无效果重试写入日志。只在日志末尾、实际重现该停点时收回重试。 */
+function replayCurioStop(
+  save: QuestSave,
+  start: QuestStart,
+  commands: Command[],
+  sources: CoreQuestSources,
+) {
+  const snapshot = (save.snapshot as GameState | null)?.dungeon;
+  if (
+    commands.at(-1)?.type !== "resolveDungeonCurio" ||
+    snapshot?.phase !== "awaitingCurio" ||
+    snapshot.pending ||
+    !snapshot.curio?.active ||
+    snapshot.curio.active.effectIndex !== undefined
+  )
+    return;
+  let count = commands.length;
+  while (commands[count - 1]?.type === "resolveDungeonCurio") count--;
+  const prefix = commands.slice(0, count);
+  const header = recoveryStart(start, count);
+  const before = replayQuestLog(header, prefix, sources);
+  const d = before.game.dungeon;
+  const active = d?.curio?.active;
+  if (
+    before.game.battle ||
+    d?.phase !== "awaitingCurio" ||
+    d.pending ||
+    !d.battleCatalog ||
+    !active ||
+    active.effectIndex !== undefined ||
+    active.blockedReason
+  )
+    return;
+  const id = d.heroes.find((h) => h.id === active.heroId)?.heroStatId;
+  if (id !== "hero_stat:weald:h16:p032:front" && id !== "hero_stat:weald:h17:p034:front") return;
+
+  // 只模拟当时无法读取的那一栏。所有重试仍逐条校验命令及其版本标记。
+  const heroStats = d.battleCatalog.heroStats.map((s) => (s.id === id ? { ...s, rules: {} } : s));
+  let held: GameState = {
+    ...before.game,
+    dungeon: { ...d, battleCatalog: { ...d.battleCatalog, heroStats } },
+  };
+  for (let i = count; i < commands.length; i++) {
+    const result = applyCommandWithHistory(held, commands[i]!, commandHistory(start, i));
+    if (
+      result.events.some((event) => event.type === "commandRefused") ||
+      result.state.dungeon?.curio?.active?.blockedReason !==
+        "Curio状态需要获批完整英雄抗性 / 免疫，尚未结算本卡"
+    )
+      return;
+    held = result.state;
+  }
+  if (ruleStateJson(held) !== ruleStateJson(before.game)) return;
+  return {
+    start: header,
+    commands: prefix,
+    before,
+    held: { ...held, dungeon: { ...held.dungeon!, battleCatalog: d.battleCatalog } },
+  };
+}
+
 function loadVerifiedQuest(
   input: unknown,
   sources: CoreQuestSources,
@@ -734,15 +795,21 @@ function loadVerifiedQuest(
   const save = migrateLegacyCardIds(parsed.data, skillSources, () => {}) as QuestSave;
   if (!basicQuestEnabledForContentPacks(save.start.questId, save.start.contentPacks))
     throw new Error("存档任务与开局内容包不一致");
-  const commands = replayCommands(save.commands);
-  validateQuestHistory(save.start, commands.length);
-  const start = historicalQuestStart(save.start, commands.length);
-  const { previousDisruptionDeck, beforeCarrion, beforeArmy, entryResolveTest, ...current } = (
-    save.version === 2 ? run : replayQuestLog
-  )(start, commands, sources, { progress });
-  const restored = save.start.deepHorrorsRules
-    ? current
-    : { ...current, game: withoutDeepHorrorsKills(current.game) };
+  const log = replayCommands(save.commands);
+  validateQuestHistory(save.start, log.length);
+  const header = historicalQuestStart(save.start, log.length);
+  const stop = replayCurioStop(save, header, log, sources);
+  const start = stop?.start ?? header;
+  const commands = stop?.commands ?? log;
+  const { previousDisruptionDeck, beforeCarrion, beforeArmy, entryResolveTest, ...current } =
+    stop?.before ??
+    (save.version === 2 ? run : replayQuestLog)(start, commands, sources, { progress });
+  // 校验旧版原停点，交还的是同一张已抽、尚未结算的牌及其完整命令前缀。
+  const replayed = stop?.held ?? current.game;
+  const restored = {
+    ...current,
+    game: save.start.deepHorrorsRules ? replayed : withoutDeepHorrorsKills(replayed),
+  };
   const previousDeployment = () => {
     const d = restored.game.dungeon;
     const priorChoice = d && previousUnpayableObjective(d);
