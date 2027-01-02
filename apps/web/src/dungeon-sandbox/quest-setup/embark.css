@@ -1492,9 +1492,21 @@
   line-height: 1.3;
 }
 .muster-skill-caption {
-  font: 600 var(--caption)/1.13 system-ui;
+  font:
+    600 var(--caption)/1.13 "Segoe UI",
+    sans-serif;
   overflow-wrap: anywhere;
   text-wrap: balance;
+}
+@media (max-width: 1440px) {
+  .muster .embark-seat-column[data-editing="false"] .embark-skill-icon {
+    column-gap: 3px;
+    padding-inline: 2px;
+  }
+  .muster .embark-seat-column[data-editing="false"] .skill-mismatch {
+    padding-inline: 2px;
+    font-size: 11px;
+  }
 }
 .muster
   .embark-seat-column[data-editing="false"]
@@ -1585,6 +1597,17 @@
   }
   .muster [data-editing="false"] .muster-skill-caption {
     line-height: 1.08;
+    letter-spacing: -0.25px;
+  }
+  .muster .embark-seat-column[data-editing="false"] .embark-seat-skills {
+    margin-inline: 2%;
+  }
+  .muster .embark-seat-column[data-editing="false"] .embark-skill-icon {
+    padding-inline: 1px;
+    column-gap: 2px;
+  }
+  .muster .embark-seat-column[data-editing="false"] .skill-mismatch {
+    padding-inline: 1px;
   }
 }
 @media (min-width: 941px) {

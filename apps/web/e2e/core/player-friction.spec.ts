@@ -95,6 +95,9 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
     await page.setViewportSize({ width, height });
     await expect(table).toBeVisible();
     const rect = await table.boundingBox();
+    const party = await page.getByTestId("tabletop-party").boundingBox();
+    const last = await page.locator(".battle-stance-track li").last().boundingBox();
+    expect(last!.x + last!.width).toBeLessThanOrEqual(party!.x + party!.width + 1);
     await shot("compact-" + width);
     await click("展开战斗记录");
     expect(await table.boundingBox()).toEqual(rect);
@@ -163,6 +166,30 @@ test("自动顺序公开本轮阵营，英雄预演可逐步撤销，结束回�
   };
   const move = () => click("预览移动至 O5", "移至 O5 · 最后行动");
   await click(resolve);
+  await dock.getByRole("tab", { name: "换姿态" }).click();
+  const order = () =>
+    page
+      .locator("[data-party-id]")
+      .evaluateAll((rows) => rows.map((row) => row.getAttribute("data-party-id")));
+  const original = await order();
+  await click(/^向后换姿态/);
+  const moving = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .flatMap((a) => {
+          const el = (a.effect as KeyframeEffect).target;
+          return a.id === "table-motion" && el instanceof HTMLElement
+            ? [el.dataset.partyId ?? el.dataset.stanceUnit]
+            : [];
+        })
+        .sort(),
+    );
+  expect(await moving()).toEqual(["hero-0", "hero-0", "hero-1", "hero-1"]);
+  expect(await order()).toEqual([original[1], original[0], ...original.slice(2)]);
+  await click("撤销上一步");
+  expect(await order()).toEqual(original);
+  expect(await moving()).toEqual([]);
   await dock.getByRole("tab", { name: "移动" }).click();
   await click("前往 O5", "撤销路径");
   await expect(dock).toContainText("已选 0/1 步");

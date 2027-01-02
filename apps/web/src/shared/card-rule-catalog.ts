@@ -4,6 +4,10 @@ import coreQuirks from "../../../../packages/data/normalized/corebox/quirk.json"
 import coreDiseases from "../../../../packages/data/normalized/corebox/disease.json";
 import coreResolveCards from "../../../../packages/data/normalized/corebox/virtue_affliction.json";
 import { coreTrinkets } from "../../../../packages/data/src/core/trinkets/trinket-catalog";
+import {
+  ATTACK_TRINKET_RULES,
+  type AttackTrinketDefinition,
+} from "../../../../packages/data/src/core/trinkets/attack-trinket-rules";
 import coreRooms from "../../../../packages/data/normalized/corebox/room.json";
 import coreStygianRooms from "../../../../packages/data/normalized/corebox/stygian_rooms.json";
 import coreQuests from "../../../../packages/data/normalized/corebox/quest_cards.json";
@@ -147,25 +151,47 @@ const resolveMap = new Map<string, ResolveCardRuleInfo>(
   ]),
 );
 
-type RawTrinketCard = {
-  readonly id: string;
-  readonly name: string;
-  readonly level: number;
-  readonly upright_half: {
-    readonly name: string;
-    readonly level: number;
-    readonly effect_lines: readonly (readonly SkillSegment[])[];
-  };
-  readonly inverted_half?: {
-    readonly name: string;
-    readonly level: number;
-    readonly effect_lines: readonly (readonly SkillSegment[])[];
-  } | null;
-};
+type Trinket = (typeof coreTrinkets)[number];
+const trinketMap = new Map<string, Trinket>(coreTrinkets.map((c) => [c.id, c]));
+const attackRules = new Map<string, AttackTrinketDefinition>(Object.entries(ATTACK_TRINKET_RULES));
 
-const trinketMap = new Map<string, RawTrinketCard>(
-  (coreTrinkets as readonly RawTrinketCard[]).map((c) => [c.id, c]),
-);
+// 正面图标清单包含上下两个方向。仅按已核对的卡面和朝向恢复丢失的段，不把整张清单附在文字后。
+function trinketLines(
+  card: Trinket,
+  face: TrinketHalfRuleInfo["face"],
+): TrinketHalfRuleInfo["effectLines"] {
+  const inverted = face === "inverted";
+  const lines = (inverted && card.inverted_half ? card.inverted_half : card.upright_half)
+    .effect_lines;
+  const text = (text: string): SkillSegment => ({ type: "text", text });
+  const icon = (key: string): SkillSegment => {
+    const match = card.front_icons.find((i) => i.key === key && i.naming === "confirmed");
+    return { type: "icon", icon: match ?? { key: null, naming: "unverified" } };
+  };
+  const rule = attackRules.get(card.id);
+  if (
+    !inverted &&
+    rule?.stance &&
+    !lines.flat().some((s) => s.type === "icon" && s.icon.key?.startsWith("stance_"))
+  )
+    return [[icon("stance_" + rule.stance), text(" 时，精准 +" + rule.accuracy)]];
+  if (!inverted && card.id === "trinket:p005") return [[text("侦察时不承受"), icon("stress")]];
+  if (!inverted && card.id === "trinket:p019")
+    return [[icon("light"), text(" ≥ 3 时，"), icon("dodge"), text(" +2")]];
+  if (rule?.light) {
+    const low = (rule.light === "dark") !== inverted;
+    return [
+      [
+        icon("light"),
+        text(low ? " ≤ 3" : " ≥ 3"),
+        ...(inverted
+          ? [text(" 且技能命中时，不造成"), icon("damage")]
+          : [text(" 时，暴击 +" + rule.crit)]),
+      ],
+    ];
+  }
+  return lines;
+}
 
 const ROOM_MINIMAP_ONLY_RE =
   /^(?:\{(?:occupancy_pips|occupancy_limit|loot_token|high_ground|area_d10_marker|room_number|location)\}|\s|!|\d+|-|—|–|BOSS)+$/i;
@@ -379,7 +405,7 @@ export function lookupTrinketHalfRule(
               },
             ],
           ]
-        : half.effect_lines,
+        : trinketLines(card, face),
   };
 }
 

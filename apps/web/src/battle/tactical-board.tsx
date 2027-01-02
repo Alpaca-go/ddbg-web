@@ -462,8 +462,13 @@ export function TacticalBoard({
                   </strong>
                 </button>
                 {!collapse && plan && (
-                  <button type="button" onClick={() => showRoster(rosterOnly ? undefined : battle)}>
-                    {rosterOnly ? "查看意图" : "完整名单"}
+                  <button
+                    type="button"
+                    aria-label={rosterOnly ? "查看意图" : "完整名单"}
+                    onClick={() => showRoster(rosterOnly ? undefined : battle)}
+                  >
+                    <span className="rank-prefix">{rosterOnly ? "查看" : "完整"}</span>
+                    {rosterOnly ? "意图" : "名单"}
                   </button>
                 )}
                 {!collapse && supporting && group("monster").length > 0 && (
@@ -472,8 +477,13 @@ export function TacticalBoard({
                   </button>
                 )}
                 {!collapse && !needsAllies && (
-                  <button type="button" aria-pressed={allies} onClick={() => showAllies(!allies)}>
-                    {allies ? "收起我方" : "显示我方"}
+                  <button
+                    type="button"
+                    aria-label={allies ? "收起我方" : "显示我方"}
+                    aria-pressed={allies}
+                    onClick={() => showAllies(!allies)}
+                  >
+                    <span className="rank-prefix">{allies ? "收起" : "显示"}</span>我方
                   </button>
                 )}
               </div>

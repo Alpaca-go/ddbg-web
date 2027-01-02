@@ -37,10 +37,14 @@ export function TableMotion({ game }: { game: GameState }) {
           : 1,
   );
   const stance = useRef(new Map<string, ReturnType<typeof center>>());
+  const partyOrder = useRef<string[]>([]);
   const last = useRef<typeof action>(undefined);
   useLayoutEffect(() => {
     const root = anchor.current!.parentElement!;
     const prev = stance.current;
+    const previousOrder = partyOrder.current;
+    const rows = Array.from(root.querySelectorAll<HTMLElement>(".tt-party [data-party-id]"));
+    partyOrder.current = rows.map((row) => row.dataset.partyId!);
     const pawns = Array.from(root.querySelectorAll<HTMLElement>("[data-stance-unit]"));
     stance.current = new Map(pawns.map((el) => [el.dataset.stanceUnit!, center(el)]));
     if (action === last.current) return;
@@ -99,6 +103,33 @@ export function TableMotion({ game }: { game: GameState }) {
     if (action.command.type === "rollHamletCaretaker" && after.hamlet?.caretaker)
       run(q('[data-building="' + after.hamlet.caretaker + '"]'), glow);
     if (action.events.some((e) => e.type === "roundStarted")) run(q(".initiative-title"), glow);
+    // 按旧顺序在当前布局中找起点，缩放、打开详情或切换场景不产生位移。
+    if (
+      !!game.battle === !!action.before.battle &&
+      rows.length === previousOrder.length &&
+      partyOrder.current.every((id) => previousOrder.includes(id))
+    ) {
+      const slots = rows.map(center);
+      rows.forEach((row, index) => {
+        const from = previousOrder.indexOf(row.dataset.partyId!);
+        if (from === index) return;
+        const dy = slots[from]!.y - slots[index]!.y;
+        run(
+          row,
+          [
+            { translate: "0 " + dy + "px" },
+            {
+              translate: (dy > 0 ? 4 : -4) + "px " + dy * 0.5 + "px",
+              scale: ".96",
+              filter: "brightness(1.25)",
+              offset: 0.5,
+            },
+            { translate: "0 0" },
+          ],
+          330,
+        );
+      });
+    }
     for (const el of pawns) {
       const from = prev.get(el.dataset.stanceUnit!);
       if (!from || !action.before.battle) continue;

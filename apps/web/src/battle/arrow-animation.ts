@@ -6,6 +6,7 @@ export type Drawing = Tree & {
   key: string;
   theme: Theme;
   actor: string;
+  lockedTargets?: boolean;
   edge?: string;
   from?: string;
   to?: string;
@@ -112,7 +113,8 @@ export function useArrowAnimation(build: () => Drawing[], quick: boolean, still 
       set(full);
       return;
     }
-    const repeat = drawings.some((d) => !d.ring);
+    // 已锁定的怪物群攻保持完整分支，避免循环收回时看不清各受击者。
+    const repeat = drawings.some((d) => !d.ring && !d.lockedTargets);
     function schedule() {
       handle = requestAnimationFrame(tick);
     }

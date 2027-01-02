@@ -18,6 +18,7 @@ type Props = ComponentPropsWithoutRef<"div"> & {
 };
 type Action = {
   actor: string;
+  lockedTargets?: boolean;
   key: string;
   theme: Theme;
   targets: { id: string; preview: boolean }[];
@@ -84,6 +85,7 @@ function actionFor({
     return {
       actor,
       key: "monster" + input.plan?.slot,
+      lockedTargets: ids.length > 1,
       theme,
       moves: [],
       targets: ids.map((id) => ({ id, preview: false })),
@@ -182,7 +184,7 @@ function draw(
     return [];
   });
   const tree = targetTree(source, others, field);
-  if (tree) result.push({ key, actor, theme, ...tree });
+  if (tree) result.push({ key, actor, theme, ...tree, lockedTargets: !!action.lockedTargets });
   return result;
 }
 

@@ -15,6 +15,7 @@
   grid-area: stance;
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 46%) minmax(0, 1fr);
   min-width: 0;
 }
@@ -36,6 +37,7 @@
   min-height: 0;
 }
 .battle-record {
+  min-width: 0;
   border: 1px solid var(--tt-panel-edge);
   border-top-color: var(--brass);
   color: #f5e5ca;

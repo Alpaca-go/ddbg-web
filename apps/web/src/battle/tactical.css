@@ -1655,10 +1655,31 @@
 }
 .tactical-board .room-info summary h2 {
   margin: 0;
-  font-size: clamp(22px, 1.95vw, 38px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: clamp(17px, 1.7vw, 34px);
+  line-height: 1.05;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.tactical-board .area-grid > header:has(.rank-controls button:nth-child(3)) .room-info h2 {
+  font-size: clamp(16px, 1.38vw, 26px);
+}
+@media (max-width: 1480px) {
+  .tactical-board .area-grid > header .rank-controls {
+    gap: 4px;
+  }
+  .tactical-board .area-grid > header .rank-controls button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .tactical-board .area-grid > header .rank-controls strong {
+    font-size: 15px;
+  }
+}
+@media (max-width: 1220px) {
+  .tactical-board .rank-controls .rank-prefix {
+    display: none;
+  }
 }
 .tactical-board .room-info > div {
   position: absolute;

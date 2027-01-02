@@ -1681,6 +1681,31 @@
 }
 .tt-root--formal .battle-aftermath dl {
   gap: 0.55em;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+.tt-root--formal .battle-aftermath dl dt {
+  justify-content: center;
+  white-space: nowrap;
+  flex-wrap: nowrap;
+  min-height: 1.65em;
+  font-size: clamp(12px, 0.94vw, 16px);
+}
+.tt-root--formal .battle-aftermath dl dd {
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 1340px) {
+  .tt-root--formal .battle-aftermath dl dt .campaign-icon {
+    display: none;
+  }
+  .tt-root--formal .battle-aftermath dl {
+    gap: 2px;
+  }
 }
 .tt-root--formal .battle-aftermath th {
   white-space: normal;

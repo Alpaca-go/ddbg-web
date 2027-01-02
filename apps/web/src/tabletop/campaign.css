@@ -2950,6 +2950,11 @@ button:enabled:active {
 .tt-root--formal .party-loadout {
   display: none;
 }
+@media (min-width: 941px) {
+  .tt-root--formal:not(.tt-root--phase-battle) .tt-party {
+    max-height: calc(100dvh - var(--head, 60px) - 3 * var(--gutter, 8px));
+  }
+}
 @media (min-width: 1160px) and (min-height: 680px) {
   .tt-root--formal:is(
     .tt-root--phase-expeditionPrep,
